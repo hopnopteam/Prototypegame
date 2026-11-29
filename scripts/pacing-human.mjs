@@ -522,3 +522,92 @@ export async function runRealtime(args) {
   process.stderr.write(`[realtime] done; ${errors.length} page errors\n`);
   await browser.close();
 }
+
+/**
+ * The final audit (Parts 4 and 5): a recording of a person's first minutes at phone size, frame by frame in lockstep
+ * (`?capture=1`: each frame steps the game, the page's timers and its CSS by exactly 1/fps, then a screenshot), with
+ * popups read for the profile's reading time before they are closed. Writes <dir>/frames/fNNNNN.jpg and <dir>/timeline.json;
+ * ffmpeg makes the video.
+ * node scripts/pacing.mjs --film=docs/audit/video/casual-first10 [--profile=casual] [--seed=1] [--minutes=10] [--fps=10]
+ */
+export async function runFilm(args) {
+  const out = args.film;
+  const name = args.profile ?? 'casual';
+  const prof = PROFILES[name];
+  const seed = Number(args.seed ?? 1);
+  const fps = Number(args.fps ?? 10);
+  const minutes = Number(args.minutes ?? 10);
+  const dt = 1 / fps;
+  mkdirSync(`${out}/frames`, { recursive: true });
+  const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: Number(args.dpr ?? 2) });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.clock.install({ time: START });
+  await page.addInitScript((s0) => {
+    let st = s0 >>> 0;
+    window.__nxReseed = () => { st = s0 >>> 0; };
+    Math.random = () => {
+      st = (st + 0x6d2b79f5) >>> 0;
+      let t = st;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    window.__stepCss = (ms) => {
+      for (const a of document.getAnimations()) {
+        if (a.playState === 'finished') continue;
+        if (a.playState !== 'paused') a.pause();
+        a.currentTime = (a.currentTime ?? 0) + ms;
+      }
+    };
+  }, seed * 7919 + 13 + 1);
+  await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&capture=1&quality=${args.quality ?? 'medium'}`, { timeout: 300000 });
+  await page.waitForTimeout(500);
+  await page.mouse.click(195, 700);
+  await page.waitForFunction(() => window.nightExpress?.booted, null, { timeout: 600000, polling: 1000 });
+  const loaded = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(loaded + 1000);
+  await page.evaluate(({ human, idle, auto }) => {
+    const g = window.nightExpress;
+    window.__nxReseed();
+    g.skipIntro?.();
+    g.setAutopilot(true);
+    g.autopilot.idleShare = idle;
+    g.autopilot.human = human;
+    g.autopilot.seedWith(auto);
+  }, { human: prof.human, idle: prof.idle, auto: seed * 1000 + 1 });
+  const timeline = [];
+  let cardSince = null;
+  let readFor = 0;
+  let rng = seed * 131 + 7;
+  const rand = () => { rng = (rng * 1103515245 + 12345) & 0x7fffffff; return rng / 0x7fffffff; };
+  const total = Math.round(minutes * 60 * fps);
+  for (let f = 0; f < total; f++) {
+    await page.clock.runFor(Math.round(dt * 1000));
+    const st = await page.evaluate((d) => {
+      const g = window.nightExpress;
+      g.captureFrame(d);
+      window.__stepCss(d * 1000);
+      const scrim = document.querySelector('.scrim');
+      return { t: g.lifetimeSeconds(), card: scrim ? (scrim.querySelector('.sheet')?.className ?? scrim.className) : null, level: g.progression.level, cars: g.train.count, cash: Math.floor(g.wallet.get('cash')), reason: g.guidance.reason, phase: g.journey.phase };
+    }, dt);
+    if (st.card && cardSince === null) { cardSince = f; readFor = prof.read[0] + rand() * (prof.read[1] - prof.read[0]); timeline.push({ frame: f, t: st.t, card: st.card }); }
+    if (st.card && cardSince !== null && (f - cardSince) * dt >= readFor) {
+      await page.evaluate(() => {
+        const scrim = document.querySelector('.scrim');
+        if (!scrim) return;
+        if (scrim.querySelector('.golden-ticket')) { scrim.querySelector('.gt-stay')?.click(); return; }
+        const c = scrim.querySelector('[data-default]') ?? [...scrim.querySelectorAll('.btn')].find((b) => /^(Collect|Maybe later|Claim|Continue|Nice!|OK|Great|Thanks)/i.test(b.textContent.trim()));
+        if (c) c.click(); else scrim.querySelector('.close, .x, [aria-label="Close"]')?.click();
+      });
+      cardSince = null;
+    }
+    if (f % fps === 0) timeline.push({ frame: f, t: +st.t.toFixed(1), level: st.level, cars: st.cars, cash: st.cash, reason: st.reason, phase: st.phase });
+    await page.screenshot({ path: `${out}/frames/f${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 85 });
+    if (f % (fps * 30) === 0) process.stderr.write(`[film] ${(f / fps / 60).toFixed(1)} min filmed, level ${st.level}, ${st.cars} carriages\n`);
+  }
+  writeFileSync(`${out}/timeline.json`, JSON.stringify({ fps, profile: name, seed, errors, timeline }, null, 1));
+  await browser.close();
+}
