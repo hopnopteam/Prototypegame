@@ -588,7 +588,10 @@ export async function runFilm(args) {
     await page.clock.runFor(Math.round(dt * 1000));
     const st = await page.evaluate((d) => {
       const g = window.nightExpress;
-      g.captureFrame(d);
+      // A frame steps at most five 1/60 s steps (the catch-up cap), so a slower film simulates the rest first.
+      const draw = Math.min(d, 5 / 60);
+      if (d - draw > 1e-6) g.simulate(d - draw);
+      g.captureFrame(draw);
       window.__stepCss(d * 1000);
       const scrim = document.querySelector('.scrim');
       return { t: g.lifetimeSeconds(), card: scrim ? (scrim.querySelector('.sheet')?.className ?? scrim.className) : null, level: g.progression.level, cars: g.train.count, cash: Math.floor(g.wallet.get('cash')), reason: g.guidance.reason, phase: g.journey.phase };
