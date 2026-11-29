@@ -14,6 +14,31 @@ const INCOME_WINDOW = 30;
 const WANDER_STEP = 1.5;
 
 /**
+ * The final audit (owner: "build human player profiles on top of the pacing bot"): what makes the bot play like a person.
+ * Every field is optional behaviour on top of the bot's choices; with no profile the bot is exactly as before.
+ */
+export interface HumanProfile {
+  /** Seconds before acting on something new to do (min, max). */
+  react: [number, number];
+  /** Extra seconds the first time a kind of job comes up (hesitating at a new mechanic). */
+  hesitate: [number, number];
+  /** Extra seconds before reacting to something off screen (farther than `offScreen` metres). */
+  notice: [number, number];
+  offScreen: number;
+  /** Extra seconds before noticing an upgrade it can now afford. */
+  noticeTile: [number, number];
+  /** Chance a walk starts with a short detour, and chance it heads the wrong way first. */
+  detour: number;
+  wrong: number;
+  /** How far the stick wanders off the line (radians). */
+  wobble: number;
+  /** Chance it saves for a coupling within reach rather than buying the cheap thing in view (rolled every 90 s). */
+  saveChance: number;
+}
+/** A new target seen again within this many seconds is not new (guidance can flick between two jobs). */
+const SEEN_WITHIN = 12;
+
+/**
  * Plays the game like an attentive player: asks the guidance system for the most useful target and walks
  * there along the nav graph. Used to measure first-session pacing against the §14 timeline and to catch
  * soft-locks; also handy for recording hands-free footage. Enable with the #autoplay link or dev tools.
@@ -49,6 +74,24 @@ export class Autopilot {
   private lastCash = -1;
   private earned = 0;
   private window = 0;
+  /** The final audit: the human profile (null: the plain bot), and its state. */
+  human: HumanProfile | null = null;
+  private clock = 0;
+  private waitLeft = 0;
+  private detourTo: Vec2 | null = null;
+  private detourLeft = 0;
+  private readonly seenAt = new Map<string, number>();
+  private readonly seenReasons = new Set<string>();
+  private saveRollAt = -1;
+  private saveRoll = true;
+  /** Seconds spent waiting before acting (reaction and noticing) and walking detours: for the audit's report. */
+  hesitated = 0;
+  detoured = 0;
+
+  /** A seed of its own for each run (the audit's seeds), so profiles differ between seeds but replay exactly. */
+  seedWith(n: number): void {
+    this.seed = (0x2f6b1 + Math.imul(n, 0x9e3779b1)) | 0;
+  }
 
   constructor(private readonly w: World, private readonly setStick: (x: number, y: number) => void) {}
 
@@ -57,6 +100,7 @@ export class Autopilot {
     const w = this.w;
     const player = w.player;
     this.repath -= dt;
+    this.clock += dt;
     this.trackIncome(dt);
     // Like a player who follows the Rail Miles hint: spend them as soon as the Conductor sheet unlocks.
     if (w.progression.level >= w.econ.progression.unlockLevels.conductorUpgrades) {
@@ -64,6 +108,7 @@ export class Autopilot {
     }
     if (this.idleShare > 0 && this.idle(dt)) return;
     const target = w.guidance.bestTarget(true);
+    if (this.human && this.humanGate(target, dt)) return;
     const changed = !target || !this.target || Math.hypot(target.x - this.target.x, target.z - this.target.z) > 0.3;
     if (changed || this.repath <= 0) {
       this.target = target;
@@ -85,7 +130,12 @@ export class Autopilot {
       return;
     }
     const k = Math.min(1, d / 0.5);
-    this.setStick((dx / d) * k, (dz / d) * k);
+    if (this.human && this.human.wobble > 0) {
+      // A hand on a phone: the line wanders a little either side as it walks.
+      const a = this.human.wobble * Math.sin(this.clock * 1.3 + (this.seed & 7)) * Math.min(1, d / 1.5);
+      const c = Math.cos(a), sn = Math.sin(a);
+      this.setStick(((dx * c - dz * sn) / d) * k, ((dx * sn + dz * c) / d) * k);
+    } else this.setStick((dx / d) * k, (dz / d) * k);
 
     // Unstick: if we barely moved while trying, re-plan from scratch.
     const moved = Math.hypot(player.pos.x - this.lastPos.x, player.pos.z - this.lastPos.z);
@@ -122,6 +172,15 @@ export class Autopilot {
     const couple = w.tiles.coupling();
     const left = couple ? w.unlocks.remaining(couple.def.id) - cash : Infinity;
     const within = left > 0 && left <= this.incomeRate * SAVE_WITHIN;
+    if (this.human) {
+      // A person sometimes buys the cheap thing in view instead of saving: the choice is re-made every 90 s.
+      if (this.clock >= this.saveRollAt) {
+        this.saveRollAt = this.clock + 90;
+        this.saveRoll = this.rand() < this.human.saveChance;
+      }
+      w.guidance.botSaving = within && this.saveRoll;
+      return;
+    }
     if (!this.stickySave) {
       w.guidance.botSaving = within;
       return;
@@ -130,6 +189,67 @@ export class Autopilot {
     if (this.savingFor && (!couple || couple.def.id !== this.savingFor || left <= 0)) this.savingFor = null;
     if (!this.savingFor && within && couple) this.savingFor = couple.def.id;
     w.guidance.botSaving = this.savingFor !== null && left > 0;
+  }
+
+  /**
+   * The human layer: before acting on something new, a pause (reaction, a first-time hesitation, noticing what is off
+   * screen or an upgrade now affordable), then perhaps a detour or a few steps the wrong way. True while it holds the
+   * bot (the stick is set here).
+   */
+  private humanGate(target: Vec2 | null, dt: number): boolean {
+    const h = this.human!;
+    const w = this.w;
+    const p = w.player.pos;
+    if (this.waitLeft > 0) {
+      this.waitLeft -= dt;
+      this.hesitated += dt;
+      this.setStick(0, 0);
+      return true;
+    }
+    if (this.detourTo) {
+      this.detourLeft -= dt;
+      this.detoured += dt;
+      const dx = this.detourTo.x - p.x;
+      const dz = this.detourTo.z - p.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 0.3 || this.detourLeft <= 0) {
+        this.detourTo = null;
+        this.repath = 0;
+      } else {
+        this.setStick(dx / d, dz / d);
+        return true;
+      }
+    }
+    if (!target) return false;
+    const reason = w.guidance.reason;
+    const key = `${reason}:${Math.round(target.x * 2)},${Math.round(target.z * 2)}`;
+    const last = this.seenAt.get(key);
+    this.seenAt.set(key, this.clock);
+    if (last != null && this.clock - last < SEEN_WITHIN) return false;
+    if (this.seenAt.size > 400) for (const [k, t] of this.seenAt) if (this.clock - t > SEEN_WITHIN) this.seenAt.delete(k);
+    const span = (r: [number, number]): number => r[0] + this.rand() * (r[1] - r[0]);
+    let wait = span(h.react);
+    if (!this.seenReasons.has(reason)) {
+      this.seenReasons.add(reason);
+      wait += span(h.hesitate);
+    }
+    if (reason === 'tile') wait += span(h.noticeTile);
+    if (Math.hypot(target.x - p.x, target.z - p.z) > h.offScreen) wait += span(h.notice);
+    this.waitLeft = wait;
+    // Then, now and then, a few steps somewhere else first (a detour, or the wrong way).
+    const roll = this.rand();
+    if (roll < h.wrong + h.detour) {
+      const away = Math.atan2(p.z - target.z, p.x - target.x);
+      const a = roll < h.wrong ? away + (this.rand() - 0.5) * 0.8 : this.rand() * Math.PI * 2;
+      const r = roll < h.wrong ? 2.5 + this.rand() * 2 : 1.2 + this.rand() * 1.8;
+      const to = { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r };
+      if (w.map.walk.isWalkable(to.x, to.z)) {
+        this.detourTo = to;
+        this.detourLeft = 4;
+      }
+    }
+    this.setStick(0, 0);
+    return true;
   }
 
   /** True while the average player is taking a breather (looking around, wandering); the stick is set here. */

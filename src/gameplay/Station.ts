@@ -760,7 +760,7 @@ export class Station {
     w.data.route.stopsCompleted++;
     w.save.markDirty();
     const stopSeconds = Math.round(this.bellAt ?? w.journey.stopTime);
-    if (this.stopLog.length < STOP_LOG_MAX) this.stopLog.push({ stop: w.journey.stopSerial, seconds: Math.round(w.journey.stopTime), bell: stopSeconds, carriages: w.train.count, alighted: result.alighted, boarded: result.boarded, boards: this.boardsThisStop });
+    if (this.stopLog.length < STOP_LOG_MAX) this.stopLog.push({ stop: w.journey.stopSerial, seconds: Math.round(w.journey.stopTime), bell: stopSeconds, carriages: w.train.count, alighted: result.alighted, boarded: result.boarded, boards: this.boardsThisStop, stars, event: w.stationEvents?.active?.id ?? null, station: result.stationName });
     log.info('Stop', `stop ${w.journey.stopSerial} at ${result.stationName}: ${stars}★, ${stopSeconds}s to the bell, ${Math.round(w.journey.stopTime)}s in all, boarded ${result.boarded}, restocked ${restocked}, happy ${happy}, grumpy ${this.grumpyThisStop}`);
     w.analytics.log(EVENTS.stationResult, {
       station: result.stationName,
@@ -1174,7 +1174,7 @@ export class Station {
    */
   readonly watchdogLog: { stop: number; reason: string; seconds: number }[] = [];
   /** Phase 3: every stop's length (seconds from the doors opening to the doors closing), for the pacing simulator. */
-  readonly stopLog: { stop: number; seconds: number; bell: number; carriages: number; alighted: number; boarded: number; boards: number }[] = [];
+  readonly stopLog: { stop: number; seconds: number; bell: number; carriages: number; alighted: number; boarded: number; boards: number; stars: number; event: string | null; station: string }[] = [];
   /** Phase 4: surfboards on the barrow at this stop (for the stop statistics). */
   private boardsThisStop = 0;
   private watchdogFor = 0;

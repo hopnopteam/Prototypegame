@@ -26,6 +26,11 @@ const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith
   return [k, v ?? 'true'];
 }));
 const positional = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+// The final audit: human player profiles in sessions over real days (scripts/pacing-human.mjs).
+if (args.human) {
+  await (await import('./pacing-human.mjs')).runHuman(args);
+  process.exit(0);
+}
 const maxSeconds = positional[0] ? Number(positional[0]) : Number(args.minutes ?? 260) * 60;
 const profiles = (args.profile ?? (positional[0] ? 'fast' : 'both')) === 'both' ? ['average', 'fast'] : [args.profile ?? 'fast'];
 const seeds = (args.seeds ?? '1').split(',').map(Number);
@@ -179,7 +184,64 @@ async function run(profile, seed) {
   let lastBuyAt = 0, cashAtLastBuy = 0;
   const flatStalls = [];
   let snap;
+  // The final audit (Part 2): a before shot as the bot reaches each affordable tile and an after shot once its change has
+  // landed, from the game's own camera at phone size (--tileshots=dir). Steps in half seconds to catch the moment.
+  const tileShots = args.tileshots;
+  const shotIndex = [];
+  const pendingAfter = new Map();
+  const shotBefore = new Set();
+  if (tileShots) mkdirSync(tileShots, { recursive: true });
+  const grab = async (file) => {
+    await page.evaluate(() => { window.nightExpress.lockstep = false; });
+    await page.clock.runFor(200);
+    await page.waitForTimeout(350);
+    await page.evaluate(() => { window.nightExpress.lockstep = true; });
+    await page.screenshot({ path: `${tileShots}/${file}`, type: 'jpeg', quality: 82, timeout: 180000 });
+  };
   for (let t = 0; t < maxSeconds; t += chunk) {
+    if (tileShots) {
+      let left = chunk;
+      while (left > 1e-6) {
+        const r = await page.evaluate(({ left, shot, pending }) => {
+          const g = window.nightExpress;
+          const u = g.unlocks;
+          let sim = 0;
+          while (sim < left - 1e-6) {
+            const dt = Math.min(0.5, left - sim);
+            g.simulate(dt);
+            sim += dt;
+            const now = g.lifetimeSeconds();
+            for (const [id, at] of pending) if (now >= at) return { sim, after: id };
+            for (const id of u.defs.map((d) => d.id)) if (u.isUnlocked(id) && !pending.some(([p]) => p === id) && window.__shotWatch?.has(id)) { window.__shotWatch.delete(id); const d = u.defs.find((x) => x.id === id); return { sim, done: id, kind: d.kind }; }
+            const p = g.player.pos;
+            const cash = g.wallet.get('cash');
+            for (const e of g.tiles.entries.values()) {
+              if (shot.includes(e.def.id) || u.isUnlocked(e.def.id)) continue;
+              if (Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 1.4 && u.remaining(e.def.id) <= cash && u.isAvailable(e.def.id)) {
+                (window.__shotWatch ??= new Set()).add(e.def.id);
+                return { sim, before: e.def.id, label: e.def.label, kind: e.def.kind, price: e.def.price, effect: e.def.effect, carriage: e.def.carriage, t: now };
+              }
+            }
+          }
+          return { sim };
+        }, { left, shot: [...shotBefore], pending: [...pendingAfter.entries()] });
+        left -= r.sim;
+        await page.clock.runFor(Math.round(r.sim * 1000));
+        if (r.before) {
+          shotBefore.add(r.before);
+          const n = String(shotIndex.length + 1).padStart(3, '0');
+          shotIndex.push({ n, id: r.before, label: r.label, kind: r.kind, price: r.price, effect: r.effect, carriage: r.carriage, minute: +(r.t / 60).toFixed(2) });
+          await grab(`${n}-${r.before.replace(/\./g, '_')}-before.jpg`);
+        }
+        if (r.done) pendingAfter.set(r.done, (await page.evaluate(() => window.nightExpress.lifetimeSeconds())) + (['couple', 'refurb'].includes(r.kind) ? 7.5 : 3.5));
+        if (r.after) {
+          pendingAfter.delete(r.after);
+          const entry = shotIndex.find((x) => x.id === r.after);
+          if (entry) await grab(`${entry.n}-${r.after.replace(/\./g, '_')}-after.jpg`);
+        }
+      }
+      writeFileSync(`${tileShots}/index.json`, JSON.stringify(shotIndex, null, 1));
+    }
     snap = await page.evaluate((c) => {
       const g = window.nightExpress;
       g.simulate(c);
@@ -214,9 +276,9 @@ async function run(profile, seed) {
           return `${Math.round(g.journey.stopTime)}s bell ${st.bellReady() ? 'ready' : st.bellRung ? 'rung' : 'not ready'}, waiting ${g.guests.waitingCount()} (to buy ${n((x) => x.state === 'platform' && !x.paid && x.ready)}, room ${n((x) => x.state === 'platform' && !x.paid && x.eligible && !x.ready)}, paid ${n((x) => x.state === 'platform' && x.paid)}, walking ${n((x) => x.state === 'boarding')}, riders ${n((x) => x.dayRider)}), blocker ${st.blocker ? st.blocker() : '-'}, event ${g.stationEvents?.active?.id ?? '-'}, guide ${g.guidance.reason}, player x ${g.player.pos.x.toFixed(1)} z ${g.player.pos.z.toFixed(1)}`;
         })() : null,
       };
-    }, chunk);
+    }, tileShots ? 0 : chunk);
     // The page's clock follows the game: its timers (cards closing, toasts, the news strip) run for the same time.
-    await page.clock.runFor(chunk * 1000);
+    if (!tileShots) await page.clock.runFor(chunk * 1000);
     const now = snap.t;
     // Session 69, a debugging aid: DUMP_FROM=<seconds> prints what the bot is doing every chunk from then on (where it
     // stands, what it is guided to, its path), and DUMP_UNTIL ends the run there.
