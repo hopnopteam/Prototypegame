@@ -1,0 +1,141 @@
+id,kind,label,price,stars,carriage,type,tier,comfort,role,effect,requires,flags,work,average-s1_min,average-s2_min,average-s3_min,median_min,income_per_min,minutes_of_income
+"c0.open","open","Open carriage","13","2","0","lobby","","","","Let guests in","","","",0.2,0.2,0.3,0.2,,
+"c0.cabin_1","cabin","Cabin 2","13","2","0","lobby","","","","+1 guest","c0.open","","",0.2,0.2,0.3,0.2,,
+"c0.hire_attendant","hire","Attendant","205","4","0","lobby","","","attendant","Tidies, serves","c0.cabin_1 couple_1","","rooms 4 requests 10",9.1,13.2,16.6,13.2,97,2.1
+"c0.refurb_1","refurb","Repair","100","3","0","lobby","1","","","Fares +25%","c0.cabin_2","","",4.1,2.8,2.8,2.8,38,2.6
+"c0.cabin_2","cabin","Cabin 3","21","2","0","lobby","","","","+1 guest","c0.cabin_1","","",3.0,2.7,2.6,2.7,38,0.5
+"c0.refurb_2","refurb","Comfort","255","4","0","lobby","2","","","Comfier rooms · Fares ×1.8","c0.refurb_1 couple_1","level_2","",52.3,36.7,40.2,40.2,113,2.3
+"c0.comfort_lamp","comfort","Lamps","145","2","0","lobby","","lamp","","Tips +20%","c0.refurb_1 couple_1","","",7.3,8.8,17.5,8.8,82,1.8
+"c0.shoes_1","shoes","Comfy Shoes","60","2","0","lobby","","","","Walk faster","c0.refurb_1","","",10.2,10.1,19.2,10.2,97,0.6
+"c0.shoes_2","shoes","Sport Shoes","700","2","0","lobby","","","","Walk faster","c0.shoes_1 couple_3","","",107.2,91.1,89.4,91.1,871,0.8
+"c0.shoes_3","shoes","Gold Shoes","3000","3","0","lobby","","","","Walk faster","c0.shoes_2 couple_6","","",151.6,127.7,133.7,133.7,959,3.1
+"c0.rack_1","rack","Bigger Rack","410","2","0","lobby","","","","+3 bags","c0.hire_porter couple_3","","",151.7,127.8,133.8,133.8,959,0.4
+"c0.rack_2","rack","Grand Rack","815","3","0","lobby","","","","+3 bags","c0.rack_1 couple_5","","",151.8,127.9,133.8,133.8,959,0.8
+"c0.hire_porter","hire","Porter","475","4","0","lobby","","","porter","Check-in & bags","couple_2","","tickets 24 bags 10",30.2,52.2,62.9,52.2,145,3.3
+"c0.up_attendant","staffUpgrade","Faster Attendant","410","2","0","lobby","","","attendant","Faster, +1 carry","c0.hire_porter couple_3","","",151.8,128.0,133.9,133.9,959,0.4
+"c0.comfort_radio","comfort","Minibars","545","2","0","lobby","","minibar","","Snack sales","c0.comfort_lamp couple_3","","",148.8,63.6,128.2,128.2,1601,0.3
+"c0.comfort_tv","comfort","Small TVs","885","2","0","lobby","","tv","","Tips +20%","c0.comfort_radio couple_4","","",150.1,124.5,130.3,130.3,1559,0.6
+"c0.up_porter","staffUpgrade","Faster Porter","715","2","0","lobby","","","porter","Faster, +1 carry","c0.hire_porter couple_3","","",151.9,128.1,134.0,134.0,959,0.7
+"c0.refurb_4","refurb","First Class","3380","6","0","lobby","4","","","Fares ×14","c0.refurb_2","level_4","",150.1,132.6,136.9,136.9,974,3.5
+"c0.up2_attendant","staffUpgrade","Expert Attendant","1870","3","0","lobby","","","attendant","Faster, +1 carry","c0.up_attendant","level_6","",153.4,128.2,135.5,135.5,959,1.9
+"c0.up2_porter","staffUpgrade","Expert Porter","2210","3","0","lobby","","","porter","Faster, +1 carry","c0.up_porter","level_7","",154.7,128.7,136.8,136.8,974,2.3
+"c0.refurb_5","refurb","Royal Suite","4320","8","0","lobby","5","","","One suite · Fares ×38","c0.refurb_4","level_8","",156.2,142.0,146.2,146.2,1672,2.6
+"c1.table_0","seat","Table","70","2","1","cafe","","","","+2 seats","couple_1","","",5.9,6.4,6.9,6.4,76,0.9
+"c1.table_1","seat","Table","120","2","1","cafe","","","","+2 seats","c1.table_0","","",6.0,6.9,11.1,6.9,76,1.6
+"c1.hire_barista","hire","Barista","255","3","1","cafe","","","barista","Brews & serves","c1.table_0","","cafe 6",12.8,18.6,20.8,18.6,220,1.2
+"c1.refurb_1","refurb","Repair","190","3","1","cafe","1","","","Prices +25%","c1.table_1","","",27.8,15.3,14.7,15.3,97,2.0
+"c1.menu_pastry","menu","Pastries","220","2","1","cafe","","","","Sells pastries","c1.table_1","","",51.5,24.9,38.2,38.2,112,2.0
+"c1.table_2","seat","Table","205","2","1","cafe","","","","+2 seats","c1.table_1","","",51.7,37.9,39.7,39.7,113,1.8
+"c1.table_3","seat","Table","290","2","1","cafe","","","","+2 seats","c1.table_2","","",59.5,41.6,42.7,42.7,113,2.6
+"c1.station_machine","station","Coffee Machine","375","2","1","cafe","","","","Brews faster","c1.hire_barista c1.menu_pastry","","",62.2,43.1,47.6,47.6,229,1.6
+"c1.refurb_2","refurb","Makeover","510","4","1","cafe","2","","","Prices +60%","c1.refurb_1 couple_3","","",71.8,58.7,51.0,58.7,256,2.0
+"c1.table_4","seat","Table","440","2","1","cafe","","","","+2 seats","c1.table_3 couple_3","","",76.6,56.9,63.8,63.8,178,2.5
+"c1.table_5","seat","Table","545","2","1","cafe","","","","+2 seats","c1.table_4","","",100.1,63.2,75.5,75.5,323,1.7
+"c1.up_barista","staffUpgrade","Faster Barista","580","2","1","cafe","","","barista","Faster","c1.hire_barista couple_4","","",103.3,84.9,88.6,88.6,780,0.7
+"c1.refurb_3","refurb","Luxury","1190","5","1","cafe","3","","","Prices ×2.1","c1.refurb_2 couple_5","","",126.6,104.9,115.8,115.8,770,1.5
+"c2.cabin_0","cabin","Cabin 4","110","2","2","sleeper","","","","+1 guest","couple_2","","",21.6,26.2,8.3,21.6,81,1.4
+"c2.cabin_1","cabin","Cabin 5","160","2","2","sleeper","","","","+1 guest","c2.cabin_0","","",26.1,27.8,25.9,26.1,102,1.6
+"c2.refurb_1","refurb","Repair","215","3","2","sleeper","1","","","Fares +25%","c2.cabin_0","","",39.7,36.5,34.2,36.5,169,1.3
+"c2.comfort_lamp","comfort","Lamps","235","2","2","sleeper","","lamp","","Tips +20%","c2.refurb_1","","",67.5,46.2,51.2,51.2,92,2.5
+"c2.cabin_2","cabin","Cabin 6","200","2","2","sleeper","","","","+1 guest","c2.cabin_1","","",67.7,46.8,51.6,51.6,92,2.2
+"c2.refurb_2","refurb","Comfort","540","4","2","sleeper","2","","","Comfier rooms · Fares ×1.8","c2.cabin_1 c2.refurb_1","level_2","",79.1,60.2,75.8,75.8,323,1.7
+"c2.cabin_3","cabin","Cabin 7","270","2","2","sleeper","","","","+1 guest","c2.cabin_2 couple_2","","",71.7,49.4,52.3,52.3,145,1.9
+"c2.cabin_4","cabin","Cabin 8","325","2","2","sleeper","","","","+1 guest","c2.cabin_3","","",72.2,49.8,55.5,55.5,256,1.3
+"c2.cabin_5","cabin","Cabin 9","395","2","2","sleeper","","","","+1 guest","c2.cabin_4","","",73.0,50.5,57.2,57.2,256,1.5
+"c2.hire_attendant","hire","Attendant","430","3","2","sleeper","","","attendant","Tidies, serves","c2.cabin_1 couple_2","","",64.9,45.9,47.8,47.8,229,1.9
+"c2.up_attendant","staffUpgrade","Faster Attendant","685","2","2","sleeper","","","attendant","Faster, +1 carry","c2.hire_attendant couple_3","","",105.8,87.6,88.8,88.8,780,0.9
+"c2.comfort_radio","comfort","Minibars","755","2","2","sleeper","","minibar","","Snack sales","c2.comfort_lamp couple_3","","",110.8,64.0,89.8,89.8,780,1.0
+"c2.comfort_tv","comfort","Small TVs","1115","2","2","sleeper","","tv","","Tips +20%","c2.comfort_radio couple_4","","",124.1,71.7,112.7,112.7,690,1.6
+"c2.refurb_4","refurb","First Class","4920","6","2","sleeper","4","","","2 suites · Fares ×14","c2.refurb_2","level_4","",155.0,130.2,129.6,130.2,1559,3.2
+"c2.up2_attendant","staffUpgrade","Expert Attendant","2250","3","2","sleeper","","","attendant","Faster, +1 carry","c2.up_attendant","level_6","",146.4,120.8,125.4,125.4,780,2.9
+"c2.refurb_5","refurb","Royal Suite","5680","8","2","sleeper","5","","","2 grand suites · Fares ×38","c2.refurb_4","level_8","",156.7,143.1,146.8,146.8,1672,3.4
+"c3.refurb_1","refurb","Repair","65","3","3","bathroom","1","","","Tips +50%","couple_3 couple_2","","",28.6,23.2,28.7,28.6,97,0.7
+"c3.bath_1","bathroom","Toilet 2","85","2","3","bathroom","","","","+1 washroom","couple_3 couple_2","","",19.8,25.2,24.2,24.2,102,0.8
+"c3.bath_2","bathroom","Shower","135","2","3","bathroom","","","","+1 washroom","c3.bath_1","","",23.2,29.4,31.1,29.4,97,1.4
+"c3.bath_3","bathroom","Shower 2","180","2","3","bathroom","","","","+1 washroom","c3.bath_2","","",44.1,35.2,33.9,35.2,254,0.7
+"c3.bath_4","bathroom","Toilet 3","210","2","3","bathroom","","","","+1 washroom","c3.bath_3","","",47.8,38.4,34.5,38.4,112,1.9
+"c3.comfort_soap","comfort","Soaps","105","2","3","bathroom","","soap","","Tips +25%","c3.refurb_1","","",40.6,23.2,29.1,29.1,97,1.1
+"c3.refurb_2","refurb","Makeover","250","4","3","bathroom","2","","","Tips +50%","c3.refurb_1 couple_3","","",63.2,47.1,40.6,47.1,229,1.1
+"c3.comfort_rail","comfort","Towel Rails","230","2","3","bathroom","","rail","","Tips +25%","c3.comfort_soap couple_3","","",55.7,38.3,37.9,38.3,112,2.1
+"c3.refurb_3","refurb","Luxury","495","5","3","bathroom","3","","","Tips +50%","c3.refurb_2 couple_4","","",63.2,47.8,67.1,63.2,178,2.8
+"c4.stool_2","seat","Stool","440","2","4","bar","","","","+1 seat","couple_4","","",75.9,53.8,60.5,60.5,178,2.5
+"c4.refurb_1","refurb","Repair","520","3","4","bar","1","","","Prices +25%","couple_4","","",99.1,59.3,85.5,85.5,780,0.7
+"c4.hire_bartender","hire","Bartender","760","3","4","bar","","","bartender","Mixes & serves","c4.stool_2","","bar 4",107.8,62.2,66.4,66.4,323,2.4
+"c4.stool_3","seat","Stool","520","2","4","bar","","","","+1 seat","c4.stool_2","","",109.8,59.5,86.7,86.7,780,0.7
+"c4.menu_cocktails","menu","Cocktails","1040","2","4","bar","","","","Drinks ×1.5","c4.stool_3 couple_5","","",120.1,101.1,106.2,106.2,739,1.4
+"c4.stool_4","seat","Stool","600","2","4","bar","","","","+1 seat","c4.stool_3","","",120.8,101.5,106.4,106.4,739,0.8
+"c4.chair_5","seat","Armchair","680","2","4","bar","","","","+1 seat","c4.stool_4 couple_5","","",120.8,101.6,106.7,106.7,739,0.9
+"c4.chair_6","seat","Armchair","760","2","4","bar","","","","+1 seat","c4.chair_5","","",120.9,101.7,106.8,106.8,739,1.0
+"c4.refurb_2","refurb","Makeover","1120","4","4","bar","2","","","Prices +60%","c4.refurb_1 couple_5","","",125.7,104.5,114.2,114.2,706,1.6
+"c4.station_piano","station","Piano","1280","3","4","bar","","","","Parties ×1.5","c4.hire_bartender c4.chair_5","","",126.9,105.4,114.2,114.2,706,1.8
+"c4.station_jukebox","station","Jukebox","920","3","4","bar","","","","Happy Hour ×1.5","c4.hire_bartender c4.stool_3","","",127.0,106.4,114.3,114.3,706,1.3
+"c4.chair_7","seat","Armchair","880","2","4","bar","","","","+1 seat","c4.chair_6 couple_6","","",127.1,106.8,115.4,115.4,770,1.1
+"c4.chair_8","seat","Armchair","960","2","4","bar","","","","+1 seat","c4.chair_7","","",127.5,109.5,115.5,115.5,770,1.2
+"c4.chair_9","seat","Armchair","1040","2","4","bar","","","","+1 seat","c4.chair_8","","",127.9,109.6,115.6,115.6,770,1.3
+"c4.up_bartender","staffUpgrade","Faster Bartender","1320","2","4","bar","","","bartender","Faster","c4.hire_bartender couple_6","","",129.1,109.7,116.2,116.2,1102,1.2
+"c4.refurb_3","refurb","Luxury","2200","5","4","bar","3","","","Prices ×2.1","c4.refurb_2 couple_6","","",146.2,120.4,124.6,124.6,780,2.8
+"c5.refurb_1","refurb","Repair","380","3","5","dining","1","","","Prices +25%","couple_5","","",62.9,81.0,78.9,78.9,335,1.1
+"c5.table_0","seat","Table","170","2","5","dining","","","","+1 seat","couple_5","","",47.6,71.2,70.3,70.3,671,0.3
+"c5.table_1","seat","Table","250","2","5","dining","","","","+1 seat","c5.table_0","","",57.0,72.6,72.0,72.0,323,0.8
+"c5.table_2","seat","Table","335","2","5","dining","","","","+1 seat","c5.table_1","","",59.9,80.9,72.3,72.3,323,1.0
+"c5.hire_waiter","hire","Waiter","380","3","5","dining","","","waiter","Serves & clears","couple_5","","dining 3",56.0,76.4,73.3,73.3,323,1.2
+"c5.hire_chef","hire","Chef","545","3","5","dining","","","chef","Cooks the orders","c5.hire_waiter","","dining 4",58.9,77.3,74.3,74.3,323,1.7
+"c5.table_3","seat","Table","420","2","5","dining","","","","+1 seat","c5.table_2","","",63.4,83.1,72.4,72.4,323,1.3
+"c5.table_4","seat","Table","545","2","5","dining","","","","+1 seat","c5.table_3 couple_4","","",101.6,84.3,87.3,87.3,862,0.6
+"c5.refurb_2","refurb","Makeover","880","4","5","dining","2","","","Prices +60%","c5.refurb_1 couple_4","","",114.1,97.3,103.8,103.8,574,1.5
+"c5.station_range","station","Second Stove","800","2","5","dining","","","","Cooks faster","c5.hire_chef c5.table_3","","",111.1,93.6,96.0,96.0,536,1.5
+"c5.table_5","seat","Table","670","2","5","dining","","","","+1 seat","c5.table_4","","",112.3,94.0,98.5,98.5,536,1.2
+"c5.table_6","seat","Table","800","2","5","dining","","","","+1 seat","c5.table_5 couple_5","","",114.0,94.5,101.4,101.4,549,1.5
+"c5.table_7","seat","Table","925","2","5","dining","","","","+1 seat","c5.table_6","","",117.8,97.4,104.6,104.6,574,1.6
+"c5.up_waiter","staffUpgrade","Faster Waiter","880","2","5","dining","","","waiter","Faster, +1 carry","c5.hire_waiter couple_5","","",119.9,97.6,106.1,106.1,739,1.2
+"c5.up_chef","staffUpgrade","Faster Chef","1090","2","5","dining","","","chef","Faster","c5.hire_chef couple_5","","",121.0,101.8,106.9,106.9,739,1.5
+"c5.menu_lobster","menu","Lobster Menu","1890","3","5","dining","","","","Dishes ×1.5","c5.table_3","level_5","",138.7,114.4,120.2,120.2,823,2.3
+"c5.refurb_3","refurb","Luxury","1995","5","5","dining","3","","","Prices ×2.1","c5.refurb_2 couple_6","","",140.8,115.3,123.1,123.1,728,2.7
+"c6.cabin_0","cabin","Cabin 10","130","2","6","familySleeper","","","","+1 family","couple_6","","",85.2,76.6,81.7,81.7,666,0.2
+"c6.cabin_1","cabin","Cabin 11","200","2","6","familySleeper","","","","+1 family","c6.cabin_0","","",86.0,80.2,83.0,83.0,666,0.3
+"c6.refurb_1","refurb","Repair","265","3","6","familySleeper","1","","","Fares +25%","c6.cabin_0","","",93.0,82.6,86.3,86.3,780,0.3
+"c6.cabin_2","cabin","Cabin 12","240","2","6","familySleeper","","","","+1 family","c6.cabin_1","","",92.2,80.5,85.2,85.2,780,0.3
+"c6.comfort_lamp","comfort","Lamps","285","2","6","familySleeper","","lamp","","Tips +20%","c6.refurb_1","","",93.0,82.8,86.4,86.4,780,0.4
+"c6.cabin_3","cabin","Cabin 13","330","2","6","familySleeper","","","","+1 family","c6.cabin_2","","",98.2,80.8,85.2,85.2,780,0.4
+"c6.refurb_2","refurb","Cosy","660","4","6","familySleeper","2","","","Fares ×1.8","c6.cabin_1 c6.refurb_1","","",105.3,89.8,92.2,92.2,871,0.8
+"c6.cabin_4","cabin","Cabin 14","395","2","6","familySleeper","","","","+1 family","c6.cabin_3","","",98.4,82.8,85.3,85.3,780,0.5
+"c6.hire_attendant","hire","Attendant","530","3","6","familySleeper","","","attendant","Tidies, serves","c6.cabin_1","","rooms 6",86.2,80.4,83.9,83.9,666,0.8
+"c6.hire_porter","hire","Porter","705","3","6","familySleeper","","","porter","Second desk","couple_6 c0.hire_porter","","keys 12",82.8,76.0,79.2,79.2,335,2.1
+"c6.comfort_radio","comfort","Minibars","925","2","6","familySleeper","","minibar","","Snack sales","c6.comfort_lamp","","",115.5,100.7,104.4,104.4,574,1.6
+"c6.refurb_3","refurb","Luxury","2970","5","6","familySleeper","3","","","Fares ×2.6","c6.refurb_2","level_5","",149.5,126.8,131.2,131.2,1043,2.8
+"c7.seats_0","seat","Seats","415","2","7","cinema","","","","+2 seats","couple_7","","",97.9,90.1,92.6,92.6,871,0.5
+"c7.seats_1","seat","Seats","550","2","7","cinema","","","","+2 seats","c7.seats_0","","",102.1,90.2,94.0,94.0,844,0.7
+"c7.seats_2","seat","Seats","690","2","7","cinema","","","","+2 seats","c7.seats_1","","",106.2,90.2,94.2,94.2,844,0.8
+"c7.refurb_1","refurb","Repair","735","3","7","cinema","1","","","Prices +25%","couple_7","","",110.4,93.3,95.8,95.8,592,1.2
+"c7.hire_projectionist","hire","Projectionist","965","3","7","cinema","","","projectionist","Runs the films","c7.seats_2","","cinema 3",115.7,98.2,97.2,98.2,536,1.8
+"c7.seats_3","seat","Seats","875","2","7","cinema","","","","+2 seats","c7.seats_2","","",116.8,95.0,102.7,102.7,574,1.5
+"c7.menu_snacks","menu","Candy Bar","1105","2","7","cinema","","","","Popcorn ×1.5","c7.seats_3","","",122.0,102.0,110.3,110.3,706,1.6
+"c7.seats_4","seat","Seats","1060","2","7","cinema","","","","+2 seats","c7.seats_3 couple_6","","",123.7,104.2,112.0,112.0,490,2.2
+"c7.refurb_2","refurb","Makeover","1470","4","7","cinema","2","","","Prices +60%","c7.refurb_1 couple_6","","",136.6,113.3,117.6,117.6,1102,1.3
+"c7.station_sound","station","Speakers","1425","3","7","cinema","","","","Tickets ×1.3","c7.hire_projectionist c7.seats_3","","",131.5,109.8,116.7,116.7,1102,1.3
+"c7.seats_5","seat","Seats","1240","2","7","cinema","","","","+2 seats","c7.seats_4","","",132.3,110.6,116.8,116.8,1102,1.1
+"c7.seats_6","seat","Seats","1380","2","7","cinema","","","","+2 seats","c7.seats_5","","",133.4,113.0,116.8,116.8,1102,1.3
+"c7.seats_7","seat","Seats","1520","2","7","cinema","","","","+2 seats","c7.seats_6","","",137.4,114.2,119.5,119.5,931,1.6
+"c7.menu_premiere","menu","Premieres","2070","3","7","cinema","","","","Tickets ×1.6","c7.menu_snacks couple_7","","",141.0,119.5,123.2,123.2,728,2.8
+"c7.up_projectionist","staffUpgrade","Faster Projectionist","1565","2","7","cinema","","","projectionist","Faster","c7.hire_projectionist couple_7","","",145.6,119.9,123.5,123.5,728,2.2
+"c7.refurb_3","refurb","Luxury","2875","5","7","cinema","3","","","Prices ×2.1","c7.refurb_2 couple_7","","",147.5,123.2,127.2,127.2,1559,1.8
+"st.posters","marketing","Posters","160","3","-1","station","","","","Bigger crowds","couple_1","","",24.2,18.2,18.8,18.8,220,0.7
+"st.booth","platform","Ticket Office","300","3","-1","station","","","","Tickets 2× faster","couple_1","","",38.8,34.3,39.3,38.8,112,2.7
+"st.benches","platform","Waiting Benches","180","3","-1","station","","","","Travellers wait 2× longer","couple_1","","",34.3,30.5,26.9,30.5,97,1.9
+"st.windowboxes","exterior","Flower Boxes","220","3","-1","station","","","","Tips +5%","couple_1","","",38.7,34.2,39.2,38.7,112,2.0
+"st.kiosk","platform","Fruit Kiosk","520","4","-1","station","","","","Earns while stopped","couple_2","","",42.8,56.1,53.7,53.7,169,3.1
+"st.billboard","marketing","Billboards","380","3","-1","station","","","","Bigger crowds, VIPs","st.posters couple_2","","",42.6,41.2,45.9,42.6,113,3.4
+"st.helper","platform","Supply Porter","600","4","-1","station","","","","Restocks for you","couple_2","","restock 6",71.2,58.2,56.8,58.2,256,2.3
+"st.lamps","exterior","Lamps","320","3","-1","station","","","","Tips +5%","st.windowboxes couple_2","","",61.2,57.8,56.7,57.8,256,1.2
+"st.lining","exterior","Gold Trim","680","4","-1","station","","","","Fares +5%","st.lamps couple_3","","",71.2,57.9,59.0,59.0,204,3.3
+"st.band","marketing","Band","920","4","-1","station","","","","Bigger crowds, bonus","st.billboard couple_3","","",81.2,66.6,68.2,68.2,671,1.4
+"st.nameboards","exterior","Name Signs","1040","4","-1","station","","","","Fares +5%","st.lining couple_4","","",71.2,66.7,59.1,66.7,323,3.2
+"st.gate2","platform","Second Door","1200","5","-1","station","","","","A second ticket office","couple_4","","",87.9,79.1,83.8,83.8,666,1.8
+"st.redcarpet","exterior","Red Carpet","1400","5","-1","station","","","","Stop bonus +50%","st.nameboards","","",88.2,75.1,68.2,75.1,323,4.3
+"couple_1","couple","New Carriage","60","6","1","cafe","","","","A surprise joins the train","c0.refurb_1","","",4.2,4.2,3.5,4.2,48,1.2
+"couple_2","couple","New Carriage","320","6","2","sleeper","","","","A surprise joins the train","couple_1","","",15.2,20.8,6.2,15.2,97,3.3
+"couple_3","couple","New Carriage","380","8","3","bathroom","","","","A surprise joins the train","couple_2 c0.hire_attendant","","",15.8,21.9,23.9,21.9,81,4.7
+"couple_4","couple","New Carriage","660","8","4","bar","","","","A surprise joins the train","couple_3","","",19.5,35.2,28.3,28.3,97,6.8
+"couple_5","couple","New Carriage","1650","9","5","dining","","","","A surprise joins the train","couple_4","","",43.8,68.5,69.8,68.5,671,2.5
+"couple_6","couple","New Carriage","3100","10","6","familySleeper","","","","A surprise joins the train","couple_5","","",82.5,73.9,78.8,78.8,335,9.2
+"couple_7","couple","New Carriage","6200","10","7","cinema","","","","A surprise joins the train","couple_6","","",95.8,89.8,92.2,92.2,871,7.1

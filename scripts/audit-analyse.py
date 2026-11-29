@@ -158,3 +158,48 @@ def main():
 
 
 main()
+
+
+def inventory_timed():
+    """Part 2: every tile of both routes with when each Average seed bought it and what it cost in minutes of that
+    player's income at the time (price ÷ income per minute, the minute sample just before). Writes
+    docs/audit/inventory-<route>-timed.csv."""
+    runs = {}
+    for p in sorted(glob.glob(os.path.join(RUNS, 'h-average-s*.csv'))):
+        rows = load(p)
+        bought, income, pend = {}, [], None
+        for r in rows:
+            if r['type'] == 'minute':
+                m = re.search(r'income ([\d.]+)', r['detail'])
+                if m:
+                    income.append((r['a'], r['route'], float(m.group(1))))
+            elif r['type'] == 'purchase':
+                bought[(r['route'], r['name'])] = r['a']
+        runs[os.path.basename(p)[2:-4]] = (bought, income)
+    for route in ('countryside', 'riviera'):
+        path = os.path.join(OUT, f'inventory-{route}.csv')
+        if not os.path.exists(path):
+            continue
+        inv = list(csv.DictReader(open(path)))
+        cols = list(inv[0].keys()) + [f'{k}_min' for k in runs] + ['median_min', 'income_per_min', 'minutes_of_income']
+        with open(os.path.join(OUT, f'inventory-{route}-timed.csv'), 'w') as f:
+            f.write(','.join(cols) + '\n')
+            for t in inv:
+                times = []
+                cells = [f'"{t[c]}"' for c in inv[0].keys()]
+                for k, (bought, income) in runs.items():
+                    at = bought.get((route, t['id']))
+                    times.append(at)
+                    cells.append('' if at is None else f'{at:.1f}')
+                got = sorted(x for x in times if x is not None)
+                med = got[len(got) // 2] if got else None
+                inc = None
+                if med is not None:
+                    k0 = list(runs)[0]
+                    prior = [i for (a, r, i) in runs[k0][1] if r == route and a <= med and i > 0]
+                    inc = statistics.median(prior[-5:]) * 60 if prior else None
+                cells += ['' if med is None else f'{med:.1f}', '' if inc is None else f'{inc:.0f}', '' if not inc else f'{float(t["price"]) / inc:.1f}']
+                f.write(','.join(cells) + '\n')
+
+
+inventory_timed()
