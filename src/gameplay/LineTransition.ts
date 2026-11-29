@@ -232,7 +232,7 @@ export class LineTransition {
       // Session 71 (owner: "better camera angle"): close behind the lever on the line from it to the signal (a portrait
       // view is only about 21 degrees wide), so the lit handle fills the middle with the red signal right behind it,
       // turning green as the points switch; the lantern lighting it stands just out of the picture.
-      { t: LEVER_IN, pos: v(lx - 3.2, 2.75, lz + 4.0), look: v(lx + 1.3, 1.2, lz - 1.6), fov: 40 },
+      { t: LEVER_IN, pos: v(lx - 3.2, 2.75, lz + 4.0), look: v(lx + 1.3, 1.75, lz - 1.6), fov: 44 },
     ]);
     this.pull = 0;
     this.thrown = false;

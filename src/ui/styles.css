@@ -1218,7 +1218,7 @@ body.look-new .sheet h2, body.look-new .celebrate .card .name, body.look-new .ba
 /* Session 71: "Pull the lever" in the HUD's own lettering, over a brass lever in an iron slot down the right side. */
 .gd-lever-word { position: absolute; right: 12px; top: 14px; width: 132px; text-align: center; font: 800 19px/1.05 var(--font); color: #FFFFFF;
   text-shadow: var(--outline-num, 0 2px 0 #0009); letter-spacing: 0.02em; }
-.gd-lever-slot { position: absolute; right: 36px; top: 40px; width: 66px; height: calc(34vh + 66px); border-radius: 33px;
+.gd-lever-slot { position: absolute; left: 30px; top: 40px; width: 66px; height: calc(34vh + 66px); border-radius: 33px;
   background: linear-gradient(90deg, #15181E 0%, #2B3038 45%, #15181E 100%); border: 3px solid var(--ink, #1E2A3A);
   box-shadow: inset 0 0 0 4px #3D434D, inset 0 6px 12px #000A, 0 4px 0 var(--ink, #1E2A3A), 0 0 24px #FFC86733; }
 .gd-lever-slot::before { content: ''; position: absolute; left: 50%; top: 18px; bottom: 18px; width: 8px; margin-left: -4px; border-radius: 4px;
