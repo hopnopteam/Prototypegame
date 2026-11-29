@@ -12,7 +12,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const file = resolve('dist/index.html');
 if (!existsSync(file)) { console.error('dist/index.html missing: run npm run build first.'); process.exit(1); }
 // Phones from the smallest in use, plus the Claude desktop app's artifact panel (letterboxed, ~337×600).
-const SIZES = [[320, 568], [337, 600], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932]];
+const SIZES = process.env.SIZES ? process.env.SIZES.split(',').map((s) => s.split('x').map(Number)) : [[320, 568], [337, 600], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932]];
 
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const problems = [];
