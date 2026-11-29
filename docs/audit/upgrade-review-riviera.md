@@ -39,3 +39,28 @@ Columns: n, tile, price, visible (yes / small / no from the normal camera), note
 - 073 Faster Attendant 1880: no (staff speed).
 - 075 Second Grill 1970: no (the second grill is hard to tell from the first).
 - 076 Table 1665, 077 Table 1970 (one seat each): small.
+- 078 Host 2100: yes (guests shown in past the rope). 080 Entertainer 2155, 084 Masseur 2355: small (out of frame at once).
+- 079 Sun Loungers 1970, 089 Sun Loungers 2410: small (one more row among many).
+- 081 Play Corner 1970: small.
+- 082 Mandolin Band 2250: yes (the band appears).
+- 083 Bamboo Makeover (Diner) 2155: yes.
+- 085 Massage Table 1770, 086 Massage Table 2065: small (a third and fourth table in a row of the same).
+- 087 Table 2260: small.
+- 088 Faster Waiter 2155: no (staff speed).
+- 090 Name Signs 2525 (Fares +5%): not at the tile (on the train).
+- 091 Sundaes 2460 (Gelato ×1.5), 092 Cabanas 2700 (Swims ×1.5): **no** (nothing in frame changes).
+- 093 Faster Chef 2640, 105 Faster Host 3190: no (staff speed).
+- 094 Lounger 2285, 095 Lounger 2620, 096 Sun Loungers 2845, 103 Sun Loungers 3280: small.
+- 097 Tiki Luxury (Smoothie Bar) 2870: yes. 099 Bamboo Makeover (Pool) 3360: yes. 108 Bamboo Makeover (Spa) 3505: yes.
+- 106 Bamboo Makeover (Beach Lounge) 3450 (Views +60%): small (the sand room changes little).
+- 098 Welcome Carpet 3345 (stop bonus +50%): not at the tile.
+- 100 Hot Stones 2835 (Massages ×1.5): no.
+- 101 Massage Table 2460, 102 Massage Table 2835: small.
+- 104 Small TVs 2985 (Tips +20%): no.
+- 107 Lobster Menu 4445 (Dishes ×1.5): small (a tank on the counter, easy to miss).
+- 109 Tiki Luxury 4675, 113 Tiki Luxury (Pool) 6615, 122 Tiki Suites 8440: yes.
+- 111 Tiki Luxury (Beach Lounge) 6135 (Views ×2.1): small.
+- 110 Expert Attendant 5785, 118 Faster Attendant 1025, 119 Faster Porter 1770, 120 Expert Attendant 4400, 121 Expert Porter 5150: no in frame (staff speed; the Expert Attendant's plum and gold jacket shows when she comes by).
+- 112 Minibars 1365 (snack sales), 114 Small TVs 2170: no.
+- 115 Gold Shoes 7500: no (the shoes' colour, tiny at phone size).
+- 116 Bigger Rack 1025, 117 Grand Rack 2005: small (the rack lengthens along the wall).
