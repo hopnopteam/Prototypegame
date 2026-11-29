@@ -339,7 +339,8 @@ export async function runKills(args) {
   const want = Number(args.kills ?? 30);
   const plan = ['random', 'station', 'purchase', 'offline', 'growing', 'random', 'station', 'purchase', 'growing', 'offline'];
   process.stderr.write('[kills] launching\n');
-  const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const launchArgs = { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
+  let browser = await playwright.chromium.launch(launchArgs);
   let ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   process.stderr.write('[kills] browser up\n');
   const prof = PROFILES.average;
@@ -429,7 +430,9 @@ export async function runKills(args) {
     const disk = await page.evaluate(() => ({ ...localStorage }));
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Page.crash').catch(() => {});
-    await Promise.race([ctx.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+    // The crash can take the whole headless browser down with it: start a new one (as the OS relaunching the app).
+    await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+    browser = await playwright.chromium.launch(launchArgs);
     ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript((d) => { if (!sessionStorage.getItem('__nxRestored')) { localStorage.clear(); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); sessionStorage.setItem('__nxRestored', '1'); } }, disk);
     first = true;
