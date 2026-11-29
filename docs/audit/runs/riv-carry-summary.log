@@ -1,0 +1,22 @@
+
+=== fast: 1 seed(s) (1) ===
+milestone         median  slowest   target   real   verdict   per seed
+carriage 2           2.9      2.9        3                    2.9
+carriage 3           5.2      5.2        9                    5.2
+carriage 4          13.1     13.1       18                    13.1
+carriage 5          22.4     22.4       47                    22.4
+carriage 6          42.9     42.9       80                    42.9
+carriage 7          76.3     76.3      110                    76.3
+carriage 8         118.9    118.9      145                    118.9
+carriage 9         236.3    236.3      180                    236.3
+level 2              3.0      3.0                             3.0
+level 3             10.7     10.7                             10.7
+level 4             20.4     20.4                             20.4
+level 5             33.5     33.5                             33.5
+level 6             65.7     65.7                             65.7
+level 7            112.2    112.2                             112.2
+level 8            185.4    185.4                             185.4
+all refits         264.6    264.6                             264.6
+route complete     264.6    264.6   210–240                    264.6
+everything bought       -        -                             -
+  seed 1: stops median 63 s, p90 73 s, max 79 s, 10 hired, not hired: c2.hire_lifeguard, 1 dead stretch(es), 2 flat-cash stall(s)

@@ -1,0 +1,1392 @@
+type,route,active_min,day,session,clock,name,value,detail
+session,countryside,0.00,0,1,2026-01-05T12:00:00.000Z,start,273,
+purchase,countryside,0.42,0,1,,c0.open,13,open|Open carriage|gap 25s
+purchase,countryside,0.42,0,1,,c0.cabin_1,13,cabin|Cabin 2|gap 0s
+minute,countryside,1.08,0,1,,state,17,income 0.50/s|gems 0|miles 0|lvl 1|stars 2|cars 1|open 39|requests 1|late 0|grumpy 0|reason fetch|idle 0|hes 26 (react 4 first 16 offScreen 6 tile 0)|det 3|phase onTheMove
+minute,countryside,2.08,0,1,,state,59,income 0.75/s|gems 0|miles 0|lvl 1|stars 10|cars 1|open 39|requests 0|late 0|grumpy 0|reason board|idle 1|hes 61 (react 11 first 31 offScreen 24 tile 0)|det 4|phase stationStop
+minute,countryside,3.00,0,1,,state,59,income 0.37/s|gems 0|miles 0|lvl 1|stars 10|cars 1|open 39|requests 0|late 0|grumpy 0|reason bell|idle 1|hes 81 (react 15 first 35 offScreen 32 tile 0)|det 5|phase stationStop
+stop,countryside,3.25,0,1,,Hollow Creek,96,stars 3|event -|bell 87|on 2|off 2|cars 1
+card,countryside,3.33,0,1,,sheet.naming,3.7,
+purchase,countryside,3.83,0,1,,c0.cabin_2,21,cabin|Cabin 3|gap 205s
+purchase,countryside,4.00,0,1,,c0.refurb_1,100,refurb|Repair|gap 10s
+minute,countryside,4.00,0,1,,state,41,income 1.81/s|gems 0|miles 0|lvl 1|stars 20|cars 1|open 37|requests 0|late 0|grumpy 0|reason desk|idle 1|hes 100 (react 20 first 35 offScreen 45 tile 0)|det 6|phase onTheMove
+session,countryside,4.50,0,1,2026-01-05T12:04:33.738Z,end,274,reading 4s|cash 41|income 0.90/s|affordable now 0|next Comfy Shoes in 19|coupling 19|level 1|phase onTheMove
+break,countryside,,0,1,2026-01-05T13:41:42.051Z,gap,1.6,hours
+session,countryside,4.50,0,2,2026-01-05T13:41:42.051Z,start,359,
+minute,countryside,5.00,0,2,,state,0,income 0.00/s|gems 0|miles 0|lvl 1|stars 20|cars 1|open 37|requests 0|late 0|grumpy 0|reason board|idle 16|hes 18 (react 2 first 8 offScreen 8 tile 0)|det 0|phase stationStop
+stop,countryside,6.00,0,2,,Ashford Market,70,stars 3|event -|bell 67|on 3|off 0|cars 1
+minute,countryside,6.00,0,2,,state,84,income 2.10/s|gems 0|miles 0|lvl 1|stars 23|cars 1|open 37|requests 0|late 0|grumpy 0|reason tile|idle 16|hes 44 (react 9 first 25 offScreen 14 tile 59)|det 1|phase departing
+purchase,countryside,6.08,0,2,,couple_1,60,couple|New Carriage|gap 125s
+milestone,countryside,6.08,0,2,,carriage 2,,
+card,countryside,6.17,0,2,,sheet.interview,3.8,
+event,countryside,6.16,0,2,,carriage_coupled,{"index":1;"type":"cafe";"count":2;"time":369;"first_count":true;"first_type":true},
+minute,countryside,7.08,0,2,,state,134,income 1.17/s|gems 0|miles 0|lvl 1|stars 29|cars 2|open 49|requests 0|late 0|grumpy 0|reason tile|idle 23|hes 68 (react 12 first 35 offScreen 25 tile 59)|det 1|phase onTheMove
+purchase,countryside,7.42,0,2,,c1.table_0,70,seat|Table|gap 80s
+minute,countryside,8.08,0,2,,state,85,income 0.64/s|gems 0|miles 0|lvl 1|stars 35|cars 2|open 48|requests 1|late 1|grumpy 0|reason fetch|idle 23|hes 83 (react 14 first 41 offScreen 33 tile 59)|det 5|phase arriving
+stop,countryside,9.08,0,2,,Lakeside,55,stars 2|event -|bell 52|on 3|off 3|cars 2
+minute,countryside,9.08,0,2,,state,186,income 1.59/s|gems 0|miles 0|lvl 1|stars 37|cars 2|open 48|requests 0|late 0|grumpy 0|reason cash|idle 23|hes 104 (react 22 first 46 offScreen 42 tile 119)|det 5|phase departing
+card,countryside,9.17,0,2,,scrim.center.press-scrim,3.9,
+minute,countryside,10.08,0,2,,state,217,income 1.04/s|gems 5|miles 0|lvl 1|stars 38|cars 2|open 48|requests 1|late 0|grumpy 0|reason fetch|idle 23|hes 121 (react 27 first 46 offScreen 55 tile 144)|det 5|phase onTheMove
+session,countryside,10.42,0,2,2026-01-05T13:47:44.769Z,end,363,reading 8s|cash 223|income 1.04/s|affordable now 6|next Ticket Office in 77|coupling 97|level 1|phase onTheMove
+break,countryside,,1,2,2026-01-06T05:24:55.169Z,overnight,15.6,hours
+session,countryside,10.42,1,3,2026-01-06T05:24:55.169Z,start,444,
+minute,countryside,11.08,1,3,,state,229,income 0.00/s|gems 5|miles 0|lvl 1|stars 39|cars 2|open 48|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 21 (react 4 first 19 offScreen 12 tile 83)|det 0|phase stationStop
+minute,countryside,12.08,1,3,,state,277,income 1.05/s|gems 5|miles 0|lvl 1|stars 39|cars 2|open 48|requests 0|late 0|grumpy 0|reason deliver|idle 15|hes 40 (react 9 first 22 offScreen 15 tile 83)|det 0|phase stationStop
+card,countryside,12.33,1,3,,sheet.levelup-sheet,3.6,
+event,countryside,12.31,1,3,,route_level_up,{"level":2;"time":738;"first":true},
+purchase,countryside,12.33,1,3,,st.posters,160,marketing|Posters|gap 295s
+milestone,countryside,12.33,1,3,,level 2,,
+stop,countryside,12.58,1,3,,Old Mill Junction,114,stars 3|event festival|bell 111|on 3|off 0|cars 2
+minute,countryside,13.08,1,3,,state,220,income 0.98/s|gems 5|miles 2|lvl 2|stars 45|cars 2|open 47|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 59 (react 14 first 32 offScreen 24 tile 201)|det 0|phase onTheMove
+minute,countryside,14.08,1,3,,state,287,income 1.50/s|gems 5|miles 2|lvl 2|stars 48|cars 2|open 47|requests 2|late 1|grumpy 0|reason deliver|idle 15|hes 80 (react 17 first 38 offScreen 31 tile 201)|det 0|phase onTheMove
+minute,countryside,15.08,1,3,,state,257,income 0.42/s|gems 5|miles 2|lvl 2|stars 51|cars 2|open 47|requests 0|late 0|grumpy 0|reason restock|idle 15|hes 101 (react 25 first 38 offScreen 46 tile 282)|det 0|phase stationStop
+stop,countryside,16.08,1,3,,Millbrook,74,stars 2|event -|bell 71|on 3|off 4|cars 2
+minute,countryside,16.08,1,3,,state,405,income 1.28/s|gems 7|miles 2|lvl 2|stars 56|cars 2|open 47|requests 0|late 0|grumpy 1|reason cash|idle 15|hes 123 (react 30 first 42 offScreen 59 tile 282)|det 0|phase departing
+purchase,countryside,16.42,1,3,,couple_2,320,couple|New Carriage|gap 245s
+milestone,countryside,16.42,1,3,,carriage 3,,
+event,countryside,16.50,1,3,,carriage_coupled,{"index":2;"type":"sleeper";"count":3;"time":990;"first_count":true;"first_type":true},
+purchase,countryside,16.67,1,3,,c0.comfort_lamp,145,comfort|Lamps|gap 15s
+minute,countryside,17.08,1,3,,state,49,income 3.00/s|gems 7|miles 2|lvl 2|stars 65|cars 3|open 61|requests 0|late 0|grumpy 1|reason desk|idle 15|hes 139 (react 34 first 42 offScreen 72 tile 282)|det 0|phase onTheMove
+session,countryside,17.83,1,3,2026-01-06T05:32:23.807Z,end,449,reading 4s|cash 48|income 1.75/s|affordable now 0|next Comfy Shoes in 4|coupling -|level 2|phase onTheMove
+break,countryside,,1,3,2026-01-06T09:25:30.917Z,gap,3.9,hours
+session,countryside,17.83,1,4,2026-01-06T09:25:30.917Z,start,376,
+minute,countryside,18.08,1,4,,state,0,income 0.00/s|gems 7|miles 2|lvl 2|stars 66|cars 3|open 61|requests 0|late 0|grumpy 0|reason save|idle 15|hes 5 (react 1 first 4 offScreen 0 tile 0)|det 0|phase arriving
+purchase,countryside,19.00,1,4,,c0.shoes_1,60,shoes|Comfy Shoes|gap 140s
+minute,countryside,19.08,1,4,,state,75,income 2.10/s|gems 7|miles 2|lvl 2|stars 68|cars 3|open 60|requests 0|late 0|grumpy 0|reason bell|idle 16|hes 29 (react 6 first 22 offScreen 11 tile 0)|det 0|phase stationStop
+stop,countryside,19.58,1,4,,Hollow Creek,86,stars 3|event -|bell 79|on 3|off 0|cars 3
+minute,countryside,20.08,1,4,,state,110,income 1.14/s|gems 7|miles 2|lvl 2|stars 71|cars 3|open 60|requests 1|late 1|grumpy 0|reason desk|idle 16|hes 60 (react 10 first 28 offScreen 23 tile 0)|det 4|phase onTheMove
+purchase,countryside,20.58,1,4,,c2.cabin_0,110,cabin|Cabin 4|gap 95s
+minute,countryside,21.08,1,4,,state,0,income 0.34/s|gems 7|miles 2|lvl 2|stars 73|cars 3|open 59|requests 2|late 2|grumpy 0|reason fetch|idle 16|hes 80 (react 12 first 39 offScreen 28 tile 0)|det 4|phase onTheMove
+minute,countryside,22.08,1,4,,state,0,income 0.08/s|gems 7|miles 2|lvl 2|stars 77|cars 3|open 59|requests 0|late 0|grumpy 0|reason luggage|idle 16|hes 101 (react 17 first 39 offScreen 46 tile 0)|det 4|phase stationStop
+minute,countryside,23.08,1,4,,state,45,income 0.65/s|gems 7|miles 2|lvl 2|stars 77|cars 3|open 59|requests 0|late 0|grumpy 0|reason board|idle 16|hes 127 (react 24 first 39 offScreen 65 tile 0)|det 4|phase stationStop
+stop,countryside,23.42,1,4,,Ashford Market,96,stars 2|event -|bell 71|on 3|off 3|cars 3
+minute,countryside,24.08,1,4,,state,107,income 1.11/s|gems 7|miles 2|lvl 2|stars 82|cars 3|open 59|requests 2|late 0|grumpy 0|reason deliver|idle 16|hes 146 (react 28 first 39 offScreen 80 tile 0)|det 4|phase onTheMove
+session,countryside,24.17,1,4,2026-01-06T09:31:50.917Z,end,380,reading 0s|cash 107|income 1.11/s|affordable now 0|next Table in 13|coupling -|level 2|phase onTheMove
+break,countryside,,2,4,2026-01-07T00:10:08.037Z,overnight,14.6,hours
+session,countryside,24.17,2,5,2026-01-07T00:10:08.037Z,start,333,
+minute,countryside,25.08,2,5,,state,202,income 0.43/s|gems 7|miles 2|lvl 2|stars 82|cars 3|open 59|requests 0|late 0|grumpy 0|reason luggage|idle 16|hes 28 (react 4 first 13 offScreen 12 tile 0)|det 0|phase stationStop
+minute,countryside,26.08,2,5,,state,84,income 0.79/s|gems 7|miles 2|lvl 2|stars 82|cars 3|open 59|requests 0|late 0|grumpy 0|reason tile|idle 16|hes 45 (react 8 first 21 offScreen 17 tile 0)|det 0|phase stationStop
+purchase,countryside,26.17,2,5,,st.benches,180,platform|Waiting Benches|gap 335s
+stop,countryside,26.50,2,5,,Lakeside,120,stars 3|event lost_found|bell 110|on 4|off 0|cars 3
+minute,countryside,27.08,2,5,,state,75,income 1.03/s|gems 7|miles 2|lvl 2|stars 88|cars 3|open 58|requests 4|late 0|grumpy 0|reason fetch|idle 16|hes 76 (react 13 first 34 offScreen 30 tile 0)|det 0|phase onTheMove
+minute,countryside,28.08,2,5,,state,127,income 0.85/s|gems 7|miles 2|lvl 2|stars 98|cars 3|open 58|requests 3|late 0|grumpy 0|reason deliver|idle 16|hes 92 (react 17 first 34 offScreen 42 tile 0)|det 0|phase onTheMove
+minute,countryside,29.08,2,5,,state,180,income 0.85/s|gems 7|miles 2|lvl 2|stars 104|cars 3|open 58|requests 0|late 0|grumpy 0|reason restock|idle 16|hes 104 (react 20 first 34 offScreen 50 tile 0)|det 1|phase stationStop
+purchase,countryside,29.75,2,5,,st.windowboxes,220,exterior|Flower Boxes|gap 215s
+session,countryside,29.75,2,5,2026-01-07T00:15:43.037Z,end,335,reading 0s|cash 93|income 2.43/s|affordable now 0|next Table in 27|coupling -|level 2|phase stationStop
+break,countryside,,2,5,2026-01-07T02:12:11.460Z,gap,1.9,hours
+session,countryside,29.75,2,6,2026-01-07T02:12:11.460Z,start,402,
+minute,countryside,30.08,2,6,,state,172,income 0.00/s|gems 12|miles 2|lvl 2|stars 107|cars 3|open 57|requests 0|late 0|grumpy 0|reason board|idle 0|hes 14 (react 2 first 11 offScreen 8 tile 0)|det 0|phase stationStop
+minute,countryside,31.08,2,6,,state,217,income 2.77/s|gems 12|miles 2|lvl 2|stars 107|cars 3|open 57|requests 0|late 0|grumpy 0|reason restock|idle 0|hes 35 (react 4 first 19 offScreen 11 tile 0)|det 1|phase stationStop
+event,countryside,31.63,2,6,,staff_hired,{"role":"attendant";"carriage":0;"time":1898},
+purchase,countryside,31.67,2,6,,c0.hire_attendant,205,hire|Attendant|gap 115s
+stop,countryside,31.67,2,6,,Old Mill Junction,94,stars 3|event -|bell 88|on 4|off 0|cars 3
+minute,countryside,32.08,2,6,,state,59,income 1.39/s|gems 12|miles 2|lvl 2|stars 116|cars 3|open 56|requests 0|late 0|grumpy 0|reason desk|idle 0|hes 58 (react 11 first 36 offScreen 23 tile 26)|det 1|phase onTheMove
+card,countryside,32.58,2,6,,sheet.levelup-sheet,3.6,
+event,countryside,32.57,2,6,,route_level_up,{"level":3;"time":1954;"first":true},
+milestone,countryside,32.58,2,6,,level 3,,
+minute,countryside,33.08,2,6,,state,207,income 3.15/s|gems 12|miles 0|lvl 3|stars 120|cars 3|open 56|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 84 (react 15 first 36 offScreen 35 tile 26)|det 2|phase onTheMove
+purchase,countryside,33.17,2,6,,c2.cabin_1,160,cabin|Cabin 5|gap 90s
+minute,countryside,34.08,2,6,,state,151,income 1.76/s|gems 12|miles 0|lvl 3|stars 130|cars 3|open 55|requests 1|late 0|grumpy 0|reason board|idle 0|hes 108 (react 20 first 36 offScreen 59 tile 26)|det 3|phase stationStop
+stop,countryside,34.92,2,6,,Millbrook,67,stars 2|event -|bell 59|on 4|off 4|cars 3
+minute,countryside,35.08,2,6,,state,248,income 2.07/s|gems 12|miles 0|lvl 3|stars 134|cars 3|open 55|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 135 (react 27 first 36 offScreen 75 tile 82)|det 3|phase onTheMove
+event,countryside,35.46,2,6,,staff_hired,{"role":"barista";"carriage":1;"time":2127},
+purchase,countryside,35.50,2,6,,c1.hire_barista,255,hire|Barista|gap 140s
+minute,countryside,36.08,2,6,,state,68,income 1.34/s|gems 12|miles 0|lvl 3|stars 142|cars 3|open 54|requests 1|late 0|grumpy 0|reason none|idle 7|hes 148 (react 29 first 40 offScreen 81 tile 82)|det 3|phase onTheMove
+session,countryside,36.42,2,6,2026-01-07T02:18:55.085Z,end,404,reading 4s|cash 13|income 1.07/s|affordable now 0|next Comfort in 101|coupling 367|level 3|phase onTheMove
+break,countryside,,2,6,2026-01-07T19:33:53.521Z,overnight,17.2,hours
+session,countryside,36.42,2,7,2026-01-07T19:33:53.521Z,start,479,
+card,countryside,36.50,2,7,,scrim.center.welcome-back,3.4,
+event,countryside,36.42,2,7,,offline_earnings,{"amount":607;"minutes":180},
+minute,countryside,37.00,2,7,,state,670,income 21.35/s|gems 12|miles 0|lvl 3|stars 147|cars 3|open 54|requests 0|late 0|grumpy 0|reason luggage|idle 5|hes 28 (react 5 first 18 offScreen 14 tile 0)|det 0|phase stationStop
+purchase,countryside,38.00,2,7,,st.booth,300,platform|Ticket Office|gap 150s
+minute,countryside,38.00,2,7,,state,403,income 5.57/s|gems 12|miles 0|lvl 3|stars 150|cars 3|open 53|requests 0|late 0|grumpy 0|reason tile|idle 5|hes 55 (react 9 first 28 offScreen 25 tile 0)|det 0|phase stationStop
+stop,countryside,38.33,2,7,,Hollow Creek,95,stars 3|event -|bell 87|on 5|off 0|cars 3
+minute,countryside,39.00,2,7,,state,388,income 2.73/s|gems 12|miles 0|lvl 3|stars 157|cars 3|open 53|requests 2|late 0|grumpy 0|reason tile|idle 5|hes 75 (react 12 first 28 offScreen 36 tile 35)|det 0|phase onTheMove
+event,countryside,39.02,2,7,,staff_hired,{"role":"attendant";"carriage":2;"time":2341},
+purchase,countryside,39.08,2,7,,c2.hire_attendant,430,hire|Attendant|gap 65s
+minute,countryside,40.00,2,7,,state,191,income 1.41/s|gems 12|miles 0|lvl 3|stars 179|cars 3|open 52|requests 2|late 0|grumpy 0|reason tile|idle 5|hes 91 (react 17 first 37 offScreen 39 tile 62)|det 0|phase onTheMove
+purchase,countryside,40.08,2,7,,c0.refurb_2,255,refurb|Comfort|gap 60s
+minute,countryside,41.00,2,7,,state,391,income 3.64/s|gems 15|miles 0|lvl 3|stars 214|cars 3|open 51|requests 0|late 0|grumpy 0|reason luggage|idle 5|hes 102 (react 21 first 37 offScreen 52 tile 104)|det 0|phase stationStop
+purchase,countryside,41.50,2,7,,st.billboard,380,marketing|Billboards|gap 85s
+minute,countryside,42.00,2,7,,state,213,income 2.64/s|gems 15|miles 0|lvl 3|stars 217|cars 3|open 50|requests 0|late 0|grumpy 0|reason bell|idle 5|hes 117 (react 25 first 37 offScreen 59 tile 104)|det 0|phase stationStop
+stop,countryside,42.25,2,7,,Ashford Market,103,stars 3|event vip|bell 93|on 4|off 5|cars 3
+card,countryside,42.33,2,7,,scrim.center.press-scrim,3.4,
+purchase,countryside,42.42,2,7,,c1.table_1,120,seat|Table|gap 55s
+minute,countryside,43.00,2,7,,state,251,income 2.99/s|gems 25|miles 0|lvl 3|stars 228|cars 3|open 49|requests 1|late 0|grumpy 0|reason cash|idle 19|hes 142 (react 32 first 42 offScreen 74 tile 151)|det 2|phase onTheMove
+purchase,countryside,43.50,2,7,,c1.refurb_1,190,refurb|Repair|gap 65s
+minute,countryside,44.00,2,7,,state,243,income 3.56/s|gems 25|miles 0|lvl 3|stars 248|cars 3|open 48|requests 1|late 0|grumpy 0|reason tile|idle 19|hes 155 (react 35 first 42 offScreen 82 tile 151)|det 6|phase onTheMove
+purchase,countryside,44.08,2,7,,c2.cabin_2,200,cabin|Cabin 6|gap 35s
+session,countryside,44.33,2,7,2026-01-07T19:41:55.319Z,end,482,reading 7s|cash 71|income 3.56/s|affordable now 0|next Table in 134|coupling 309|level 3|phase arriving
+break,countryside,,3,7,2026-01-08T00:41:16.875Z,gap,5.0,hours
+session,countryside,44.33,3,8,2026-01-08T00:41:16.875Z,start,415,
+card,countryside,44.42,3,8,,scrim.center.welcome-back,3.6,
+event,countryside,44.33,3,8,,offline_earnings,{"amount":945;"minutes":180},
+minute,countryside,45.00,3,8,,state,1079,income 33.38/s|gems 25|miles 0|lvl 3|stars 259|cars 3|open 47|requests 0|late 0|grumpy 0|reason board|idle 5|hes 19 (react 4 first 13 offScreen 8 tile 23)|det 1|phase stationStop
+minute,countryside,46.00,3,8,,state,1248,income 11.13/s|gems 25|miles 0|lvl 3|stars 259|cars 3|open 47|requests 0|late 0|grumpy 0|reason tile|idle 5|hes 35 (react 8 first 23 offScreen 13 tile 23)|det 3|phase stationStop
+purchase,countryside,46.17,3,8,,st.kiosk,520,platform|Fruit Kiosk|gap 125s
+stop,countryside,46.42,3,8,,Lakeside,104,stars 3|event -|bell 101|on 6|off 0|cars 3
+card,countryside,47.00,3,8,,sheet.levelup-sheet,3.9,
+event,countryside,47.00,3,8,,route_level_up,{"level":4;"time":2820;"first":true},
+purchase,countryside,47.00,3,8,,couple_3,380,couple|New Carriage|gap 50s
+milestone,countryside,47.00,3,8,,level 4,,
+minute,countryside,47.00,3,8,,state,780,income 4.10/s|gems 25|miles 7|lvl 4|stars 293|cars 3|open 54|requests 2|late 0|grumpy 0|reason cash|idle 5|hes 58 (react 14 first 28 offScreen 23 tile 109)|det 4|phase onTheMove
+milestone,countryside,47.08,3,8,,carriage 4,,
+event,countryside,47.13,3,8,,carriage_coupled,{"index":3;"type":"bathroom";"count":4;"time":2828;"first_count":true;"first_type":true},
+purchase,countryside,47.17,3,8,,c2.cabin_3,270,cabin|Cabin 7|gap 10s
+purchase,countryside,47.58,3,8,,couple_4,660,couple|New Carriage|gap 25s
+milestone,countryside,47.58,3,8,,carriage 5,,
+event,countryside,47.64,3,8,,carriage_coupled,{"index":4;"type":"bar";"count":5;"time":2859;"first_count":true;"first_type":true},
+minute,countryside,48.00,3,8,,state,385,income 8.50/s|gems 25|miles 4|lvl 4|stars 335|cars 5|open 68|requests 1|late 0|grumpy 0|reason cash|idle 5|hes 62 (react 16 first 28 offScreen 26 tile 191)|det 8|phase onTheMove
+minute,countryside,49.00,3,8,,state,529,income 5.43/s|gems 25|miles 4|lvl 4|stars 355|cars 5|open 68|requests 0|late 0|grumpy 0|reason restock|idle 5|hes 72 (react 19 first 28 offScreen 39 tile 191)|det 9|phase stationStop
+stop,countryside,49.67,3,8,,Old Mill Junction,65,stars 2|event -|bell 58|on 4|off 5|cars 5
+card,countryside,49.75,3,8,,sheet.interview,3.2,
+minute,countryside,50.00,3,8,,state,684,income 3.74/s|gems 25|miles 4|lvl 4|stars 357|cars 5|open 68|requests 0|late 0|grumpy 0|reason cash|idle 5|hes 99 (react 26 first 28 offScreen 53 tile 191)|det 10|phase onTheMove
+purchase,countryside,50.50,3,8,,c3.bath_1,85,bathroom|Toilet 2|gap 175s
+minute,countryside,51.00,3,8,,state,846,income 3.52/s|gems 25|miles 4|lvl 4|stars 373|cars 5|open 67|requests 0|late 0|grumpy 0|reason cash|idle 5|hes 102 (react 28 first 28 offScreen 55 tile 263)|det 10|phase onTheMove
+session,countryside,51.08,3,8,2026-01-08T00:48:12.625Z,end,416,reading 11s|cash 884|income 3.52/s|affordable now 16|next Band in 36|coupling 766|level 4|phase onTheMove
+break,countryside,,3,8,2026-01-08T05:11:58.428Z,gap,4.4,hours
+session,countryside,51.08,3,9,2026-01-08T05:11:58.428Z,start,460,
+card,countryside,51.17,3,9,,scrim.center.welcome-back,3.5,
+event,countryside,51.08,3,9,,offline_earnings,{"amount":1282;"minutes":180},
+minute,countryside,52.00,3,9,,state,2373,income 43.24/s|gems 25|miles 4|lvl 4|stars 374|cars 5|open 67|requests 0|late 0|grumpy 0|reason restock|idle 0|hes 38 (react 7 first 16 offScreen 15 tile 0)|det 0|phase stationStop
+minute,countryside,53.00,3,9,,state,2444,income 12.45/s|gems 28|miles 4|lvl 4|stars 374|cars 5|open 67|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 52 (react 9 first 16 offScreen 27 tile 0)|det 0|phase stationStop
+purchase,countryside,53.50,3,9,,st.lamps,320,exterior|Lamps|gap 180s
+purchase,countryside,53.58,3,9,,st.lining,680,exterior|Gold Trim|gap 5s
+purchase,countryside,53.67,3,9,,st.helper,600,platform|Supply Porter|gap 5s
+minute,countryside,54.00,3,9,,state,943,income 5.30/s|gems 28|miles 4|lvl 4|stars 385|cars 5|open 64|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 68 (react 14 first 20 offScreen 37 tile 117)|det 1|phase stationStop
+stop,countryside,54.17,3,9,,Millbrook,168,stars 3|event -|bell 165|on 7|off 0|cars 5
+minute,countryside,55.00,3,9,,state,1218,income 3.57/s|gems 28|miles 4|lvl 4|stars 409|cars 5|open 64|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 95 (react 18 first 31 offScreen 47 tile 117)|det 1|phase onTheMove
+minute,countryside,56.00,3,9,,state,1464,income 3.82/s|gems 28|miles 4|lvl 4|stars 440|cars 5|open 64|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 101 (react 20 first 31 offScreen 53 tile 117)|det 1|phase onTheMove
+minute,countryside,57.00,3,9,,state,1507,income 2.58/s|gems 28|miles 4|lvl 4|stars 459|cars 5|open 64|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 123 (react 25 first 31 offScreen 69 tile 117)|det 1|phase stationStop
+purchase,countryside,58.00,3,9,,st.band,920,marketing|Band|gap 260s
+minute,countryside,58.00,3,9,,state,660,income 0.69/s|gems 28|miles 4|lvl 4|stars 463|cars 5|open 63|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 136 (react 29 first 31 offScreen 82 tile 117)|det 1|phase stationStop
+stop,countryside,58.25,3,9,,Hollow Creek,113,stars 2|event market|bell 110|on 3|off 6|cars 5
+session,countryside,58.75,3,9,2026-01-08T05:19:41.906Z,end,463,reading 3s|cash 836|income 3.71/s|affordable now 14|next Name Signs in 204|coupling 814|level 4|phase onTheMove
+break,countryside,,3,9,2026-01-08T18:24:38.190Z,overnight,13.1,hours
+session,countryside,58.75,3,10,2026-01-08T18:24:38.190Z,start,470,
+card,countryside,58.83,3,10,,scrim.center.welcome-back,3.8,
+event,countryside,58.75,3,10,,offline_earnings,{"amount":1282;"minutes":180},
+minute,countryside,59.00,3,10,,state,2118,income 0.00/s|gems 28|miles 4|lvl 4|stars 464|cars 5|open 63|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 14 (react 3 first 6 offScreen 9 tile 0)|det 1|phase arriving
+minute,countryside,60.00,3,10,,state,2556,income 28.65/s|gems 28|miles 4|lvl 4|stars 464|cars 5|open 63|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 39 (react 6 first 15 offScreen 19 tile 0)|det 2|phase stationStop
+stop,countryside,60.75,3,10,,Ashford Market,103,stars 3|event -|bell 95|on 7|off 0|cars 5
+minute,countryside,61.00,3,10,,state,2691,income 8.43/s|gems 28|miles 4|lvl 4|stars 467|cars 5|open 63|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 68 (react 12 first 19 offScreen 38 tile 50)|det 2|phase onTheMove
+purchase,countryside,61.92,3,10,,couple_5,1650,couple|New Carriage|gap 235s
+milestone,countryside,61.92,3,10,,carriage 6,,
+event,countryside,61.98,3,10,,carriage_coupled,{"index":5;"type":"dining";"count":6;"time":3719;"first_count":true;"first_type":true},
+minute,countryside,62.00,3,10,,state,1197,income 3.01/s|gems 28|miles 4|lvl 4|stars 486|cars 6|open 79|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 77 (react 15 first 19 offScreen 45 tile 50)|det 6|phase onTheMove
+purchase,countryside,62.42,3,10,,c3.refurb_1,65,refurb|Repair|gap 30s
+purchase,countryside,62.50,3,10,,c3.comfort_soap,105,comfort|Soaps|gap 5s
+minute,countryside,63.00,3,10,,state,1220,income 4.49/s|gems 28|miles 4|lvl 4|stars 500|cars 6|open 77|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 90 (react 19 first 25 offScreen 50 tile 76)|det 6|phase stationStop
+stop,countryside,64.00,3,10,,Lakeside,61,stars 2|event -|bell 52|on 6|off 9|cars 6
+minute,countryside,64.00,3,10,,state,1449,income 4.35/s|gems 28|miles 4|lvl 4|stars 520|cars 6|open 77|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 116 (react 25 first 25 offScreen 72 tile 76)|det 6|phase departing
+purchase,countryside,64.83,3,10,,c5.table_0,170,seat|Table|gap 140s
+minute,countryside,65.00,3,10,,state,1313,income 1.86/s|gems 28|miles 4|lvl 4|stars 525|cars 6|open 76|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 131 (react 27 first 25 offScreen 82 tile 76)|det 6|phase onTheMove
+purchase,countryside,65.50,3,10,,c3.bath_2,135,bathroom|Shower|gap 40s
+purchase,countryside,65.58,3,10,,c3.bath_3,180,bathroom|Shower 2|gap 5s
+purchase,countryside,65.75,3,10,,c2.refurb_1,215,refurb|Repair|gap 10s
+purchase,countryside,65.92,3,10,,c3.bath_4,210,bathroom|Toilet 3|gap 10s
+minute,countryside,66.00,3,10,,state,608,income 0.67/s|gems 28|miles 4|lvl 4|stars 537|cars 6|open 72|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 143 (react 32 first 25 offScreen 89 tile 76)|det 6|phase onTheMove
+session,countryside,66.58,3,10,2026-01-08T18:32:31.960Z,end,474,reading 4s|cash 652|income 0.57/s|affordable now 15|next Faster Attendant in 33|coupling 2448|level 4|phase stationStop
+break,countryside,,3,10,2026-01-08T21:23:45.442Z,gap,2.9,hours
+session,countryside,66.58,3,11,2026-01-08T21:23:45.442Z,start,269,
+card,countryside,66.67,3,11,,scrim.center.welcome-back,3.2,
+event,countryside,66.58,3,11,,offline_earnings,{"amount":1204;"minutes":169},
+minute,countryside,67.00,3,11,,state,2084,income 0.00/s|gems 28|miles 4|lvl 4|stars 537|cars 6|open 72|requests 0|late 0|grumpy 0|reason board|idle 0|hes 18 (react 4 first 15 offScreen 9 tile 43)|det 0|phase stationStop
+minute,countryside,68.00,3,11,,state,2322,income 27.82/s|gems 28|miles 4|lvl 4|stars 537|cars 6|open 72|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 36 (react 6 first 19 offScreen 16 tile 43)|det 2|phase stationStop
+purchase,countryside,68.75,3,11,,st.nameboards,1040,exterior|Name Signs|gap 170s
+stop,countryside,68.92,3,11,,Old Mill Junction,121,stars 3|event -|bell 118|on 7|off 0|cars 6
+minute,countryside,69.00,3,11,,state,1155,income 7.00/s|gems 28|miles 4|lvl 4|stars 550|cars 6|open 71|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 56 (react 10 first 22 offScreen 29 tile 43)|det 2|phase onTheMove
+purchase,countryside,69.33,3,11,,c3.comfort_rail,230,comfort|Towel Rails|gap 35s
+minute,countryside,70.00,3,11,,state,1067,income 4.39/s|gems 28|miles 4|lvl 4|stars 559|cars 6|open 70|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 70 (react 14 first 22 offScreen 41 tile 43)|det 6|phase onTheMove
+purchase,countryside,70.33,3,11,,c1.menu_pastry,220,menu|Pastries|gap 60s
+minute,countryside,71.00,3,11,,state,915,income 1.91/s|gems 28|miles 4|lvl 4|stars 571|cars 6|open 69|requests 0|late 0|grumpy 0|reason fetch|idle 0|hes 84 (react 18 first 22 offScreen 50 tile 146)|det 6|phase arriving
+session,countryside,71.08,3,11,2026-01-08T21:28:18.684Z,end,273,reading 3s|cash 915|income 1.91/s|affordable now 16|next Red Carpet in 171|coupling 2185|level 4|phase stationStop
+break,countryside,,3,11,2026-01-08T23:49:21.002Z,gap,2.4,hours
+session,countryside,71.08,3,12,2026-01-08T23:49:21.002Z,start,396,
+card,countryside,71.17,3,12,,scrim.center.welcome-back,3.6,
+event,countryside,71.08,3,12,,offline_earnings,{"amount":1002;"minutes":141},
+purchase,countryside,71.42,3,12,,c1.table_2,205,seat|Table|gap 65s
+minute,countryside,72.00,3,12,,state,2082,income 33.38/s|gems 28|miles 4|lvl 4|stars 573|cars 6|open 68|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 27 (react 3 first 16 offScreen 9 tile 0)|det 0|phase stationStop
+stop,countryside,72.42,3,12,,Millbrook,60,stars 2|event festival|bell 52|on 7|off 0|cars 6
+minute,countryside,73.00,3,12,,state,2154,income 11.61/s|gems 28|miles 4|lvl 4|stars 574|cars 6|open 68|requests 0|late 0|grumpy 0|reason desk|idle 0|hes 36 (react 7 first 21 offScreen 11 tile 99)|det 1|phase onTheMove
+card,countryside,73.67,3,12,,sheet.levelup-sheet,3.1,
+event,countryside,73.62,3,12,,route_level_up,{"level":5;"time":4417;"first":true},
+milestone,countryside,73.67,3,12,,level 5,,
+minute,countryside,74.00,3,12,,state,2873,income 4.31/s|gems 28|miles 0|lvl 5|stars 593|cars 6|open 68|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 51 (react 10 first 24 offScreen 18 tile 99)|det 2|phase onTheMove
+purchase,countryside,74.58,3,12,,c2.comfort_lamp,235,comfort|Lamps|gap 190s
+minute,countryside,75.00,3,12,,state,2702,income 7.47/s|gems 28|miles 0|lvl 5|stars 616|cars 6|open 67|requests 0|late 0|grumpy 0|reason board|idle 0|hes 68 (react 13 first 24 offScreen 32 tile 99)|det 3|phase stationStop
+minute,countryside,76.00,3,12,,state,2832,income 4.03/s|gems 28|miles 0|lvl 5|stars 618|cars 6|open 67|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 84 (react 17 first 24 offScreen 44 tile 99)|det 7|phase stationStop
+purchase,countryside,76.67,3,12,,st.redcarpet,1400,exterior|Red Carpet|gap 125s
+stop,countryside,76.92,3,12,,Hollow Creek,139,stars 2|event -|bell 136|on 4|off 8|cars 6
+card,countryside,77.00,3,12,,scrim.center.ceremony-stage,3.8,
+minute,countryside,77.00,3,12,,state,2289,income 1.11/s|gems 48|miles 6|lvl 5|stars 627|cars 6|open 66|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 103 (react 22 first 30 offScreen 52 tile 99)|det 7|phase onTheMove
+session,countryside,77.58,3,12,2026-01-08T23:56:01.509Z,end,401,reading 11s|cash 2160|income 9.50/s|affordable now 17|next New Carriage in 940|coupling 940|level 5|phase onTheMove
+break,countryside,,4,12,2026-01-09T17:31:23.064Z,overnight,17.6,hours
+session,countryside,77.58,4,13,2026-01-09T17:31:23.064Z,start,422,
+card,countryside,77.67,4,13,,scrim.center.welcome-back,3.7,
+event,countryside,77.58,4,13,,offline_earnings,{"amount":1282;"minutes":180},
+minute,countryside,78.00,4,13,,state,3442,income 0.00/s|gems 48|miles 0|lvl 5|stars 634|cars 6|open 66|requests 0|late 0|grumpy 0|reason board|idle 0|hes 24 (react 3 first 7 offScreen 15 tile 0)|det 1|phase stationStop
+stop,countryside,78.67,4,13,,Ashford Market,45,stars 2|event -|bell 40|on 7|off 0|cars 6
+minute,countryside,79.00,4,13,,state,4376,income 25.65/s|gems 58|miles 0|lvl 5|stars 636|cars 6|open 66|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 42 (react 6 first 12 offScreen 23 tile 0)|det 1|phase onTheMove
+purchase,countryside,79.58,4,13,,couple_6,3100,couple|New Carriage|gap 175s
+milestone,countryside,79.67,4,13,,carriage 7,,
+event,countryside,79.68,4,13,,carriage_coupled,{"index":6;"type":"familySleeper";"count":7;"time":4781;"first_count":true;"first_type":true},
+purchase,countryside,79.83,4,13,,c3.refurb_2,250,refurb|Makeover|gap 15s
+purchase,countryside,79.92,4,13,,c3.refurb_3,495,refurb|Luxury|gap 5s
+minute,countryside,80.00,4,13,,state,1054,income 13.71/s|gems 68|miles 0|lvl 5|stars 671|cars 7|open 75|requests 0|late 0|grumpy 0|reason fetch|idle 0|hes 56 (react 9 first 16 offScreen 32 tile 48)|det 2|phase onTheMove
+minute,countryside,81.00,4,13,,state,1204,income 6.96/s|gems 68|miles 0|lvl 5|stars 689|cars 7|open 75|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 65 (react 12 first 16 offScreen 39 tile 48)|det 2|phase stationStop
+minute,countryside,82.00,4,13,,state,1346,income 4.55/s|gems 68|miles 0|lvl 5|stars 691|cars 7|open 75|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 77 (react 15 first 16 offScreen 48 tile 48)|det 3|phase stationStop
+stop,countryside,82.50,4,13,,Lakeside,101,stars 2|event -|bell 98|on 2|off 7|cars 7
+minute,countryside,83.00,4,13,,state,1552,income 4.02/s|gems 68|miles 0|lvl 5|stars 694|cars 7|open 75|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 98 (react 21 first 24 offScreen 57 tile 86)|det 7|phase onTheMove
+purchase,countryside,84.00,4,13,,c6.cabin_0,130,cabin|Cabin 10|gap 245s
+minute,countryside,84.00,4,13,,state,1583,income 3.00/s|gems 68|miles 0|lvl 5|stars 715|cars 7|open 74|requests 1|late 0|grumpy 0|reason clean|idle 0|hes 111 (react 24 first 24 offScreen 69 tile 197)|det 7|phase onTheMove
+session,countryside,84.58,4,13,2026-01-09T17:38:26.759Z,end,424,reading 4s|cash 1645|income 2.46/s|affordable now 18|next First Class in 1735|coupling 4555|level 5|phase arriving
+break,countryside,,4,13,2026-01-09T21:03:56.753Z,gap,3.4,hours
+session,countryside,84.58,4,14,2026-01-09T21:03:56.753Z,start,297,
+card,countryside,84.67,4,14,,scrim.center.welcome-back,3.9,
+event,countryside,84.58,4,14,,offline_earnings,{"amount":1350;"minutes":180},
+minute,countryside,85.00,4,14,,state,2995,income 0.00/s|gems 68|miles 0|lvl 5|stars 728|cars 7|open 74|requests 0|late 0|grumpy 0|reason board|idle 0|hes 16 (react 2 first 9 offScreen 7 tile 0)|det 0|phase stationStop
+minute,countryside,86.00,4,14,,state,3348,income 27.53/s|gems 68|miles 0|lvl 5|stars 728|cars 7|open 74|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 32 (react 6 first 18 offScreen 15 tile 20)|det 1|phase stationStop
+stop,countryside,86.25,4,14,,Old Mill Junction,80,stars 3|event lost_found|bell 77|on 8|off 0|cars 7
+minute,countryside,87.00,4,14,,state,3891,income 15.56/s|gems 68|miles 0|lvl 5|stars 753|cars 7|open 74|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 53 (react 11 first 22 offScreen 22 tile 20)|det 1|phase onTheMove
+purchase,countryside,87.33,4,14,,c6.cabin_1,200,cabin|Cabin 11|gap 200s
+minute,countryside,88.00,4,14,,state,3835,income 5.95/s|gems 68|miles 0|lvl 5|stars 779|cars 7|open 73|requests 1|late 0|grumpy 0|reason deliver|idle 0|hes 71 (react 13 first 28 offScreen 31 tile 66)|det 1|phase onTheMove
+minute,countryside,89.00,4,14,,state,3918,income 2.40/s|gems 68|miles 0|lvl 5|stars 784|cars 7|open 73|requests 0|late 0|grumpy 0|reason board|idle 0|hes 89 (react 17 first 28 offScreen 45 tile 66)|det 1|phase stationStop
+session,countryside,89.50,4,14,2026-01-09T21:08:55.640Z,end,299,reading 4s|cash 4105|income 1.58/s|affordable now 20|next New Carriage in 2095|coupling 2095|level 5|phase stationStop
+break,countryside,,5,14,2026-01-10T09:59:27.512Z,overnight,12.8,hours
+session,countryside,89.50,5,15,2026-01-10T09:59:27.512Z,start,276,
+card,countryside,89.58,5,15,,scrim.center.welcome-back,3.9,
+event,countryside,89.50,5,15,,offline_earnings,{"amount":1417;"minutes":180},
+minute,countryside,90.00,5,15,,state,6004,income 0.00/s|gems 68|miles 0|lvl 5|stars 794|cars 7|open 73|requests 0|late 0|grumpy 0|reason board|idle 0|hes 16 (react 3 first 13 offScreen 6 tile 93)|det 0|phase stationStop
+minute,countryside,91.00,5,15,,state,6336,income 37.16/s|gems 68|miles 0|lvl 5|stars 794|cars 7|open 73|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 32 (react 7 first 20 offScreen 17 tile 93)|det 0|phase stationStop
+stop,countryside,91.58,5,15,,Millbrook,107,stars 3|event -|bell 101|on 9|off 0|cars 7
+minute,countryside,92.00,5,15,,state,6643,income 10.12/s|gems 68|miles 0|lvl 5|stars 820|cars 7|open 73|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 53 (react 11 first 20 offScreen 30 tile 134)|det 0|phase onTheMove
+purchase,countryside,92.58,5,15,,couple_7,6200,couple|New Carriage|gap 315s
+milestone,countryside,92.67,5,15,,carriage 8,,
+event,countryside,92.68,5,15,,carriage_coupled,{"index":7;"type":"cinema";"count":8;"time":5561;"first_count":true;"first_type":true},
+minute,countryside,93.00,5,15,,state,757,income 5.89/s|gems 68|miles 0|lvl 5|stars 847|cars 8|open 88|requests 1|late 0|grumpy 0|reason fetch|idle 0|hes 60 (react 15 first 20 offScreen 36 tile 206)|det 0|phase onTheMove
+minute,countryside,94.00,5,15,,state,938,income 5.81/s|gems 68|miles 0|lvl 5|stars 854|cars 8|open 88|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 75 (react 17 first 23 offScreen 44 tile 206)|det 0|phase stationStop
+session,countryside,94.08,5,15,2026-01-10T10:04:06.397Z,end,279,reading 4s|cash 938|income 3.42/s|affordable now 20|next Second Door in 262|coupling -|level 5|phase stationStop
+break,countryside,,5,15,2026-01-10T12:49:40.315Z,gap,2.8,hours
+session,countryside,94.08,5,16,2026-01-10T12:49:40.315Z,start,357,
+card,countryside,94.17,5,16,,scrim.center.welcome-back,3.0,
+event,countryside,94.08,5,16,,offline_earnings,{"amount":1300;"minutes":165},
+minute,countryside,95.00,5,16,,state,2559,income 52.94/s|gems 68|miles 0|lvl 5|stars 856|cars 8|open 88|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 28 (react 5 first 18 offScreen 13 tile 40)|det 1|phase stationStop
+minute,countryside,96.00,5,16,,state,2886,income 16.27/s|gems 68|miles 0|lvl 5|stars 867|cars 8|open 88|requests 1|late 1|grumpy 0|reason luggage|idle 0|hes 42 (react 7 first 18 offScreen 23 tile 40)|det 2|phase stationStop
+minute,countryside,97.08,5,16,,state,2910,income 4.26/s|gems 68|miles 0|lvl 5|stars 879|cars 8|open 88|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 49 (react 9 first 22 offScreen 25 tile 95)|det 2|phase stationStop
+stop,countryside,97.25,5,16,,Hollow Creek,172,stars 3|event -|bell 169|on 9|off 0|cars 8
+minute,countryside,98.08,5,16,,state,3160,income 4.43/s|gems 68|miles 0|lvl 5|stars 892|cars 8|open 88|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 56 (react 11 first 22 offScreen 30 tile 95)|det 2|phase onTheMove
+purchase,countryside,98.25,5,16,,c6.refurb_1,265,refurb|Repair|gap 340s
+purchase,countryside,98.42,5,16,,c5.refurb_1,380,refurb|Repair|gap 10s
+event,countryside,98.62,5,16,,staff_hired,{"role":"waiter";"carriage":5;"time":5917},
+purchase,countryside,98.67,5,16,,c5.hire_waiter,380,hire|Waiter|gap 15s
+minute,countryside,99.08,5,16,,state,2218,income 2.32/s|gems 68|miles 0|lvl 5|stars 918|cars 8|open 85|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 67 (react 16 first 22 offScreen 38 tile 190)|det 2|phase onTheMove
+event,countryside,99.30,5,16,,staff_hired,{"role":"chef";"carriage":5;"time":5958},
+purchase,countryside,99.33,5,16,,c5.hire_chef,545,hire|Chef|gap 40s
+session,countryside,100.00,5,16,2026-01-10T12:55:38.356Z,end,358,reading 3s|cash 1824|income 2.41/s|affordable now 24|next First Class in 1556|coupling -|level 5|phase stationStop
+break,countryside,,6,16,2026-01-11T06:31:09.110Z,overnight,17.6,hours
+session,countryside,100.00,6,17,2026-01-11T06:31:09.110Z,start,449,
+card,countryside,100.08,6,17,,scrim.center.welcome-back,3.8,
+event,countryside,100.00,6,17,,offline_earnings,{"amount":1417;"minutes":180},
+minute,countryside,100.08,6,17,,state,1824,income 0.00/s|gems 68|miles 0|lvl 5|stars 935|cars 8|open 84|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 5 (react 1 first 3 offScreen 4 tile 0)|det 0|phase onTheMove
+minute,countryside,101.08,6,17,,state,4134,income 38.48/s|gems 68|miles 0|lvl 5|stars 935|cars 8|open 84|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 27 (react 3 first 11 offScreen 15 tile 0)|det 1|phase stationStop
+minute,countryside,102.08,6,17,,state,4134,income 9.62/s|gems 68|miles 0|lvl 5|stars 935|cars 8|open 84|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 47 (react 7 first 11 offScreen 30 tile 0)|det 4|phase stationStop
+purchase,countryside,102.92,6,17,,st.gate2,1200,platform|Second Door|gap 215s
+minute,countryside,103.08,6,17,,state,2934,income 2.40/s|gems 68|miles 0|lvl 5|stars 940|cars 8|open 83|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 54 (react 8 first 14 offScreen 32 tile 0)|det 4|phase stationStop
+stop,countryside,103.50,6,17,,Ashford Market,192,stars 3|event -|bell 189|on 9|off 0|cars 8
+minute,countryside,104.08,6,17,,state,3362,income 5.47/s|gems 68|miles 0|lvl 5|stars 945|cars 8|open 83|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 60 (react 10 first 14 offScreen 36 tile 0)|det 4|phase onTheMove
+purchase,countryside,104.58,6,17,,c7.seats_0,415,seat|Seats|gap 100s
+minute,countryside,105.08,6,17,,state,3041,income 2.22/s|gems 68|miles 0|lvl 5|stars 954|cars 8|open 82|requests 0|late 0|grumpy 0|reason desk|idle 0|hes 68 (react 13 first 18 offScreen 42 tile 112)|det 4|phase onTheMove
+minute,countryside,106.08,6,17,,state,3085,income 1.43/s|gems 68|miles 0|lvl 5|stars 961|cars 8|open 82|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 83 (react 15 first 18 offScreen 51 tile 112)|det 4|phase stationStop
+minute,countryside,107.08,6,17,,state,3085,income 0.36/s|gems 68|miles 0|lvl 5|stars 961|cars 8|open 82|requests 0|late 0|grumpy 0|reason board|idle 0|hes 86 (react 16 first 18 offScreen 54 tile 112)|det 4|phase stationStop
+stop,countryside,107.33,6,17,,Lakeside,97,stars 2|event -|bell 93|on 1|off 6|cars 8
+session,countryside,107.50,6,17,2026-01-11T06:38:42.905Z,end,454,reading 4s|cash 3282|income 0.36/s|affordable now 23|next First Class in 98|coupling -|level 5|phase onTheMove
+break,countryside,,6,17,2026-01-11T09:06:49.112Z,gap,2.5,hours
+session,countryside,107.50,6,18,2026-01-11T09:06:49.112Z,start,389,
+card,countryside,107.58,6,18,,scrim.center.welcome-back,3.7,
+event,countryside,107.50,6,18,,offline_earnings,{"amount":1163;"minutes":148},
+minute,countryside,108.08,6,18,,state,4483,income 40.01/s|gems 68|miles 0|lvl 5|stars 961|cars 8|open 82|requests 0|late 0|grumpy 0|reason board|idle 0|hes 18 (react 3 first 14 offScreen 7 tile 48)|det 0|phase stationStop
+minute,countryside,109.08,6,18,,state,4837,income 13.27/s|gems 68|miles 0|lvl 5|stars 965|cars 8|open 82|requests 4|late 0|grumpy 0|reason luggage|idle 0|hes 34 (react 7 first 19 offScreen 20 tile 48)|det 0|phase stationStop
+stop,countryside,110.00,6,18,,Old Mill Junction,129,stars 3|event festival|bell 120|on 9|off 0|cars 8
+minute,countryside,110.08,6,18,,state,5239,income 9.78/s|gems 68|miles 0|lvl 5|stars 986|cars 8|open 82|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 60 (react 10 first 25 offScreen 32 tile 48)|det 0|phase onTheMove
+purchase,countryside,110.83,6,18,,c5.table_1,250,seat|Table|gap 375s
+minute,countryside,111.08,6,18,,state,5250,income 4.51/s|gems 68|miles 0|lvl 5|stars 1004|cars 8|open 81|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 60 (react 11 first 25 offScreen 32 tile 111)|det 0|phase onTheMove
+minute,countryside,112.08,6,18,,state,5783,income 7.82/s|gems 68|miles 0|lvl 5|stars 1029|cars 8|open 81|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 65 (react 12 first 25 offScreen 38 tile 111)|det 0|phase arriving
+minute,countryside,113.08,6,18,,state,5853,income 2.71/s|gems 68|miles 0|lvl 5|stars 1042|cars 8|open 81|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 80 (react 15 first 25 offScreen 51 tile 111)|det 0|phase stationStop
+session,countryside,114.00,6,18,2026-01-11T09:13:22.801Z,end,394,reading 4s|cash 5834|income 2.32/s|affordable now 24|next -|coupling -|level 5|phase stationStop
+break,countryside,,6,18,2026-01-11T11:39:41.953Z,gap,2.4,hours
+session,countryside,114.00,6,19,2026-01-11T11:39:41.953Z,start,360,
+card,countryside,114.08,6,19,,scrim.center.welcome-back,3.7,
+event,countryside,114.00,6,19,,offline_earnings,{"amount":1149;"minutes":146},
+minute,countryside,114.08,6,19,,state,5834,income 0.00/s|gems 68|miles 0|lvl 5|stars 1042|cars 8|open 81|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 5 (react 1 first 5 offScreen 3 tile 0)|det 0|phase onTheMove
+purchase,countryside,114.33,6,19,,c1.table_3,290,seat|Table|gap 210s
+minute,countryside,115.08,6,19,,state,7184,income 27.32/s|gems 68|miles 0|lvl 5|stars 1044|cars 8|open 80|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 29 (react 4 first 16 offScreen 10 tile 0)|det 1|phase stationStop
+minute,countryside,116.08,6,19,,state,7190,income 6.93/s|gems 68|miles 0|lvl 5|stars 1048|cars 8|open 80|requests 1|late 0|grumpy 0|reason bell|idle 0|hes 49 (react 9 first 21 offScreen 26 tile 0)|det 1|phase stationStop
+stop,countryside,116.58,6,19,,Millbrook,138,stars 3|event -|bell 133|on 9|off 0|cars 8
+minute,countryside,117.08,6,19,,state,7840,income 11.29/s|gems 68|miles 0|lvl 5|stars 1061|cars 8|open 80|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 69 (react 13 first 26 offScreen 32 tile 112)|det 2|phase onTheMove
+minute,countryside,118.08,6,19,,state,8097,income 5.80/s|gems 68|miles 0|lvl 5|stars 1078|cars 8|open 80|requests 3|late 0|grumpy 0|reason cash|idle 0|hes 79 (react 16 first 26 offScreen 38 tile 112)|det 2|phase onTheMove
+purchase,countryside,118.75,6,19,,c2.cabin_4,325,cabin|Cabin 8|gap 265s
+minute,countryside,119.08,6,19,,state,7975,income 4.25/s|gems 68|miles 0|lvl 5|stars 1116|cars 8|open 79|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 89 (react 20 first 26 offScreen 46 tile 139)|det 2|phase stationStop
+session,countryside,120.00,6,19,2026-01-11T11:45:45.699Z,end,364,reading 4s|cash 8339|income 4.82/s|affordable now 24|next -|coupling -|level 5|phase stationStop
+break,countryside,,7,19,2026-01-12T01:01:16.713Z,overnight,13.3,hours
+session,countryside,120.00,7,20,2026-01-12T01:01:16.713Z,start,430,
+card,countryside,120.08,7,20,,scrim.center.welcome-back,3.8,
+event,countryside,120.00,7,20,,offline_earnings,{"amount":1485;"minutes":180},
+minute,countryside,120.08,7,20,,state,8339,income 0.00/s|gems 68|miles 0|lvl 5|stars 1118|cars 8|open 79|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 5 (react 1 first 3 offScreen 3 tile 0)|det 0|phase onTheMove
+minute,countryside,121.08,7,20,,state,10147,income 30.12/s|gems 68|miles 0|lvl 5|stars 1118|cars 8|open 79|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 22 (react 4 first 15 offScreen 11 tile 0)|det 1|phase stationStop
+minute,countryside,122.08,7,20,,state,10153,income 7.63/s|gems 68|miles 0|lvl 5|stars 1118|cars 8|open 79|requests 0|late 0|grumpy 0|reason board|idle 0|hes 47 (react 7 first 21 offScreen 22 tile 0)|det 1|phase stationStop
+stop,countryside,122.50,7,20,,Hollow Creek,131,stars 3|event -|bell 97|on 10|off 0|cars 8
+minute,countryside,123.08,7,20,,state,10479,income 8.72/s|gems 68|miles 0|lvl 5|stars 1125|cars 8|open 79|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 54 (react 9 first 21 offScreen 25 tile 0)|det 1|phase onTheMove
+purchase,countryside,123.17,7,20,,c5.table_2,335,seat|Table|gap 265s
+minute,countryside,124.08,7,20,,state,10479,income 3.88/s|gems 68|miles 0|lvl 5|stars 1142|cars 8|open 78|requests 0|late 0|grumpy 0|reason desk|idle 0|hes 71 (react 14 first 24 offScreen 35 tile 126)|det 1|phase onTheMove
+minute,countryside,125.08,7,20,,state,10590,income 2.44/s|gems 68|miles 0|lvl 5|stars 1150|cars 8|open 78|requests 1|late 0|grumpy 0|reason deliver|idle 0|hes 76 (react 16 first 24 offScreen 38 tile 126)|det 1|phase stationStop
+minute,countryside,126.08,7,20,,state,10619,income 1.09/s|gems 68|miles 0|lvl 5|stars 1156|cars 8|open 78|requests 4|late 4|grumpy 0|reason bell|idle 0|hes 83 (react 18 first 24 offScreen 44 tile 126)|det 1|phase stationStop
+stop,countryside,126.25,7,20,,Ashford Market,93,stars 2|event -|bell 90|on 1|off 9|cars 8
+purchase,countryside,126.42,7,20,,c1.station_machine,375,station|Coffee Machine|gap 195s
+purchase,countryside,126.92,7,20,,c2.cabin_5,395,cabin|Cabin 9|gap 30s
+purchase,countryside,127.08,7,20,,c1.refurb_2,510,refurb|Makeover|gap 10s
+minute,countryside,127.08,7,20,,state,9794,income 4.40/s|gems 68|miles 0|lvl 5|stars 1188|cars 8|open 75|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 105 (react 25 first 24 offScreen 61 tile 126)|det 1|phase onTheMove
+session,countryside,127.17,7,20,2026-01-12T01:08:30.477Z,end,434,reading 4s|cash 9813|income 4.40/s|affordable now 22|next -|coupling -|level 5|phase onTheMove
+break,countryside,,7,20,2026-01-12T03:51:07.810Z,gap,2.7,hours
+session,countryside,127.17,7,21,2026-01-12T03:51:07.810Z,start,384,
+card,countryside,127.25,7,21,,scrim.center.welcome-back,3.8,
+event,countryside,127.17,7,21,,offline_earnings,{"amount":1399;"minutes":162},
+minute,countryside,128.08,7,21,,state,11339,income 47.84/s|gems 68|miles 0|lvl 5|stars 1189|cars 8|open 75|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 32 (react 5 first 18 offScreen 13 tile 110)|det 0|phase stationStop
+stop,countryside,128.67,7,21,,Lakeside,70,stars 2|event -|bell 42|on 10|off 0|cars 8
+minute,countryside,129.08,7,21,,state,11743,income 18.94/s|gems 68|miles 0|lvl 5|stars 1193|cars 8|open 75|requests 2|late 0|grumpy 0|reason desk|idle 0|hes 56 (react 9 first 24 offScreen 27 tile 110)|det 4|phase onTheMove
+minute,countryside,130.08,7,21,,state,11969,income 6.86/s|gems 68|miles 0|lvl 5|stars 1225|cars 8|open 75|requests 3|late 0|grumpy 0|reason cash|idle 0|hes 60 (react 10 first 24 offScreen 30 tile 110)|det 4|phase onTheMove
+purchase,countryside,130.17,7,21,,c4.stool_2,440,seat|Stool|gap 185s
+minute,countryside,131.08,7,21,,state,11947,income 7.29/s|gems 68|miles 0|lvl 5|stars 1257|cars 8|open 74|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 69 (react 13 first 24 offScreen 37 tile 189)|det 4|phase stationStop
+minute,countryside,132.08,7,21,,state,12150,income 5.24/s|gems 68|miles 0|lvl 5|stars 1262|cars 8|open 74|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 78 (react 16 first 24 offScreen 45 tile 189)|det 4|phase stationStop
+stop,countryside,132.50,7,21,,Old Mill Junction,97,stars 2|event market|bell 90|on 5|off 12|cars 8
+minute,countryside,133.08,7,21,,state,12441,income 6.06/s|gems 68|miles 0|lvl 5|stars 1274|cars 8|open 74|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 96 (react 19 first 30 offScreen 53 tile 189)|det 5|phase onTheMove
+purchase,countryside,133.33,7,21,,c5.table_3,420,seat|Table|gap 190s
+session,countryside,133.58,7,21,2026-01-12T03:57:36.606Z,end,389,reading 4s|cash 12100|income 4.56/s|affordable now 25|next -|coupling -|level 5|phase onTheMove
+break,countryside,,7,21,2026-01-12T12:12:49.484Z,overnight,8.3,hours
+session,countryside,133.58,7,22,2026-01-12T12:12:49.484Z,start,261,
+card,countryside,133.67,7,22,,scrim.center.welcome-back,3.9,
+event,countryside,133.58,7,22,,offline_earnings,{"amount":1552;"minutes":180},
+minute,countryside,134.08,7,22,,state,13785,income 0.00/s|gems 68|miles 0|lvl 5|stars 1283|cars 8|open 73|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 18 (react 2 first 12 offScreen 10 tile 0)|det 1|phase stationStop
+minute,countryside,135.08,7,22,,state,13723,income 29.03/s|gems 68|miles 0|lvl 5|stars 1283|cars 8|open 73|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 27 (react 3 first 12 offScreen 12 tile 0)|det 1|phase stationStop
+minute,countryside,136.08,7,22,,state,14013,income 7.31/s|gems 68|miles 0|lvl 5|stars 1283|cars 8|open 73|requests 0|late 0|grumpy 0|reason board|idle 0|hes 56 (react 9 first 20 offScreen 27 tile 0)|det 2|phase stationStop
+stop,countryside,136.67,7,22,,Millbrook,166,stars 3|event -|bell 128|on 10|off 0|cars 8
+event,countryside,136.77,7,22,,staff_hired,{"role":"porter";"carriage":0;"time":8206},
+purchase,countryside,136.83,7,22,,c0.hire_porter,475,hire|Porter|gap 210s
+minute,countryside,137.08,7,22,,state,13896,income 4.24/s|gems 68|miles 0|lvl 5|stars 1297|cars 8|open 72|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 72 (react 12 first 20 offScreen 39 tile 0)|det 6|phase onTheMove
+card,countryside,137.25,7,22,,sheet.levelup-sheet,3.5,
+event,countryside,137.17,7,22,,route_level_up,{"level":6;"time":8230;"first":true},
+milestone,countryside,137.25,7,22,,level 6,,
+event,countryside,137.80,7,22,,staff_hired,{"role":"attendant";"carriage":6;"time":8268},
+purchase,countryside,137.83,7,22,,c6.hire_attendant,530,hire|Attendant|gap 60s
+session,countryside,137.83,7,22,2026-01-12T12:17:11.897Z,end,262,reading 7s|cash 14377|income 19.95/s|affordable now 27|next -|coupling -|level 6|phase onTheMove
+break,countryside,,7,22,2026-01-12T15:25:37.649Z,gap,3.1,hours
+session,countryside,137.83,7,23,2026-01-12T15:25:37.649Z,start,353,
+card,countryside,137.92,7,23,,scrim.center.welcome-back,3.5,
+event,countryside,137.83,7,23,,offline_earnings,{"amount":2227;"minutes":180},
+minute,countryside,138.08,7,23,,state,16652,income 0.00/s|gems 68|miles 0|lvl 6|stars 1314|cars 8|open 71|requests 0|late 0|grumpy 0|reason fetch|idle 0|hes 10 (react 3 first 10 offScreen 4 tile 59)|det 0|phase arriving
+minute,countryside,139.08,7,23,,state,17029,income 44.18/s|gems 68|miles 0|lvl 6|stars 1318|cars 8|open 71|requests 1|late 0|grumpy 0|reason bell|idle 0|hes 27 (react 6 first 20 offScreen 9 tile 59)|det 0|phase stationStop
+stop,countryside,139.50,7,23,,Hollow Creek,84,stars 3|event -|bell 75|on 10|off 0|cars 8
+card,countryside,139.67,7,23,,sheet.interview,3.1,
+purchase,countryside,139.83,7,23,,c2.refurb_2,540,refurb|Comfort|gap 120s
+minute,countryside,140.08,7,23,,state,17276,income 16.54/s|gems 68|miles 0|lvl 6|stars 1355|cars 8|open 70|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 40 (react 10 first 26 offScreen 12 tile 135)|det 0|phase onTheMove
+minute,countryside,141.08,7,23,,state,17565,income 10.98/s|gems 68|miles 0|lvl 6|stars 1375|cars 8|open 70|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 54 (react 13 first 30 offScreen 21 tile 135)|det 0|phase onTheMove
+purchase,countryside,141.17,7,23,,c6.comfort_lamp,285,comfort|Lamps|gap 80s
+minute,countryside,142.08,7,23,,state,17442,income 5.09/s|gems 68|miles 0|lvl 6|stars 1434|cars 8|open 69|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 79 (react 17 first 33 offScreen 38 tile 135)|det 4|phase stationStop
+stop,countryside,143.00,7,23,,Ashford Market,77,stars 2|event -|bell 70|on 9|off 17|cars 8
+minute,countryside,143.08,7,23,,state,18124,income 2.54/s|gems 68|miles 0|lvl 6|stars 1461|cars 8|open 69|requests 3|late 0|grumpy 0|reason tile|idle 0|hes 97 (react 21 first 33 offScreen 51 tile 135)|det 4|phase onTheMove
+purchase,countryside,143.25,7,23,,c1.table_4,440,seat|Table|gap 125s
+session,countryside,143.67,7,23,2026-01-12T15:31:34.232Z,end,357,reading 7s|cash 18047|income 14.71/s|affordable now 27|next -|coupling -|level 6|phase onTheMove
+break,countryside,,8,23,2026-01-13T04:25:19.680Z,overnight,12.9,hours
+session,countryside,143.67,8,24,2026-01-13T04:25:19.680Z,start,336,
+card,countryside,143.75,8,24,,scrim.center.welcome-back,3.7,
+event,countryside,143.67,8,24,,offline_earnings,{"amount":2227;"minutes":180},
+minute,countryside,144.08,8,24,,state,20274,income 0.00/s|gems 68|miles 0|lvl 6|stars 1492|cars 8|open 68|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 18 (react 2 first 10 offScreen 7 tile 0)|det 0|phase stationStop
+minute,countryside,145.08,8,24,,state,21104,income 50.54/s|gems 68|miles 0|lvl 6|stars 1501|cars 8|open 68|requests 2|late 1|grumpy 0|reason bell|idle 0|hes 30 (react 3 first 14 offScreen 13 tile 0)|det 0|phase stationStop
+stop,countryside,145.33,8,24,,Lakeside,84,stars 3|event festival|bell 71|on 10|off 0|cars 8
+minute,countryside,146.08,8,24,,state,22071,income 26.47/s|gems 79|miles 0|lvl 6|stars 1543|cars 8|open 68|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 54 (react 7 first 19 offScreen 27 tile 0)|det 0|phase onTheMove
+purchase,countryside,146.33,8,24,,c4.refurb_1,520,refurb|Repair|gap 185s
+purchase,countryside,147.00,8,24,,c1.table_5,545,seat|Table|gap 40s
+minute,countryside,147.08,8,24,,state,21917,income 10.91/s|gems 79|miles 0|lvl 6|stars 1593|cars 8|open 66|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 61 (react 9 first 19 offScreen 33 tile 33)|det 1|phase onTheMove
+minute,countryside,148.08,8,24,,state,22584,income 18.77/s|gems 79|miles 0|lvl 6|stars 1640|cars 8|open 66|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 71 (react 12 first 19 offScreen 41 tile 33)|det 1|phase stationStop
+purchase,countryside,148.33,8,24,,c5.table_4,545,seat|Table|gap 80s
+minute,countryside,149.08,8,24,,state,22304,income 8.97/s|gems 79|miles 0|lvl 6|stars 1674|cars 8|open 65|requests 3|late 0|grumpy 0|reason bell|idle 0|hes 79 (react 14 first 19 offScreen 47 tile 83)|det 1|phase stationStop
+session,countryside,149.25,8,24,2026-01-13T04:30:58.385Z,end,339,reading 4s|cash 22331|income 5.32/s|affordable now 26|next -|coupling -|level 6|phase stationStop
+break,countryside,,8,24,2026-01-13T06:14:16.914Z,gap,1.7,hours
+session,countryside,149.25,8,25,2026-01-13T06:14:16.914Z,start,422,
+card,countryside,149.33,8,25,,scrim.center.welcome-back,3.7,
+event,countryside,149.25,8,25,,offline_earnings,{"amount":1273;"minutes":103},
+minute,countryside,150.08,8,25,,state,24921,income 86.29/s|gems 79|miles 0|lvl 6|stars 1683|cars 8|open 65|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 20 (react 5 first 10 offScreen 12 tile 41)|det 0|phase stationStop
+stop,countryside,150.67,8,25,,Old Mill Junction,67,stars 3|event -|bell 54|on 10|off 0|cars 8
+minute,countryside,151.08,8,25,,state,25707,income 31.49/s|gems 79|miles 0|lvl 6|stars 1713|cars 8|open 65|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 41 (react 8 first 21 offScreen 16 tile 41)|det 2|phase onTheMove
+purchase,countryside,151.75,8,25,,c7.seats_1,550,seat|Seats|gap 205s
+minute,countryside,152.08,8,25,,state,25482,income 11.27/s|gems 79|miles 0|lvl 6|stars 1747|cars 8|open 64|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 45 (react 9 first 21 offScreen 19 tile 41)|det 2|phase onTheMove
+purchase,countryside,152.50,8,25,,c1.up_barista,580,staffUpgrade|Faster Barista|gap 45s
+minute,countryside,153.08,8,25,,state,25080,income 6.64/s|gems 79|miles 0|lvl 6|stars 1804|cars 8|open 63|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 53 (react 12 first 21 offScreen 29 tile 41)|det 2|phase stationStop
+minute,countryside,154.08,8,25,,state,25080,income 1.66/s|gems 79|miles 0|lvl 6|stars 1820|cars 8|open 63|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 79 (react 16 first 27 offScreen 41 tile 41)|det 6|phase stationStop
+stop,countryside,154.33,8,25,,Millbrook,86,stars 2|event -|bell 77|on 10|off 21|cars 8
+minute,countryside,155.08,8,25,,state,25982,income 12.46/s|gems 79|miles 0|lvl 6|stars 1870|cars 8|open 63|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 90 (react 18 first 27 offScreen 50 tile 41)|det 7|phase onTheMove
+purchase,countryside,155.42,8,25,,c6.refurb_2,660,refurb|Cosy|gap 175s
+minute,countryside,156.08,8,25,,state,26567,income 12.29/s|gems 79|miles 0|lvl 6|stars 1920|cars 8|open 62|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 90 (react 19 first 27 offScreen 50 tile 145)|det 7|phase onTheMove
+session,countryside,156.25,8,25,2026-01-13T06:21:20.654Z,end,424,reading 4s|cash 26631|income 12.29/s|affordable now 25|next -|coupling -|level 6|phase onTheMove
+break,countryside,,8,25,2026-01-13T08:28:45.988Z,gap,2.1,hours
+session,countryside,156.25,8,26,2026-01-13T08:28:45.988Z,start,274,
+card,countryside,156.33,8,26,,scrim.center.welcome-back,3.2,
+event,countryside,156.25,8,26,,offline_earnings,{"amount":1715;"minutes":127},
+minute,countryside,157.08,8,26,,state,29119,income 77.06/s|gems 79|miles 0|lvl 6|stars 1927|cars 8|open 62|requests 0|late 0|grumpy 0|reason fetch|idle 0|hes 27 (react 5 first 14 offScreen 15 tile 104)|det 1|phase stationStop
+stop,countryside,157.83,8,26,,Hollow Creek,78,stars 3|event -|bell 65|on 10|off 0|cars 8
+minute,countryside,158.08,8,26,,state,29770,income 23.73/s|gems 79|miles 0|lvl 6|stars 1945|cars 8|open 62|requests 5|late 0|grumpy 0|reason tile|idle 0|hes 43 (react 9 first 21 offScreen 20 tile 104)|det 1|phase onTheMove
+purchase,countryside,158.25,8,26,,c2.up_attendant,685,staffUpgrade|Faster Attendant|gap 170s
+minute,countryside,159.08,8,26,,state,29613,income 13.55/s|gems 79|miles 0|lvl 6|stars 2003|cars 8|open 61|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 50 (react 11 first 21 offScreen 25 tile 144)|det 1|phase onTheMove
+purchase,countryside,159.83,8,26,,c7.seats_2,690,seat|Seats|gap 95s
+minute,countryside,160.08,8,26,,state,29365,income 9.70/s|gems 79|miles 0|lvl 6|stars 2040|cars 8|open 60|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 60 (react 15 first 25 offScreen 28 tile 165)|det 2|phase stationStop
+event,countryside,160.56,8,26,,staff_hired,{"role":"porter";"carriage":6;"time":9634},
+purchase,countryside,160.58,8,26,,c6.hire_porter,705,hire|Porter|gap 45s
+session,countryside,160.83,8,26,2026-01-13T08:33:24.150Z,end,278,reading 3s|cash 28660|income 3.62/s|affordable now 24|next -|coupling -|level 6|phase stationStop
+break,countryside,,9,26,2026-01-14T02:09:21.515Z,overnight,17.6,hours
+session,countryside,160.83,9,27,2026-01-14T02:09:21.515Z,start,324,
+card,countryside,160.92,9,27,,scrim.center.welcome-back,3.2,
+event,countryside,160.83,9,27,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,161.08,9,27,,state,31495,income 0.00/s|gems 79|miles 0|lvl 6|stars 2072|cars 8|open 59|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 9 (react 1 first 5 offScreen 3 tile 0)|det 0|phase arriving
+minute,countryside,162.08,9,27,,state,31824,income 52.70/s|gems 79|miles 0|lvl 6|stars 2076|cars 8|open 59|requests 2|late 0|grumpy 0|reason deliver|idle 0|hes 26 (react 3 first 10 offScreen 12 tile 0)|det 0|phase stationStop
+stop,countryside,163.00,9,27,,Ashford Market,114,stars 3|event -|bell 90|on 10|off 0|cars 8
+minute,countryside,163.08,9,27,,state,33248,income 31.78/s|gems 79|miles 0|lvl 6|stars 2110|cars 8|open 59|requests 3|late 1|grumpy 0|reason tile|idle 0|hes 45 (react 7 first 19 offScreen 20 tile 0)|det 0|phase departing
+purchase,countryside,164.08,9,27,,c6.cabin_2,240,cabin|Cabin 12|gap 210s
+minute,countryside,164.08,9,27,,state,33588,income 15.34/s|gems 79|miles 0|lvl 6|stars 2156|cars 8|open 58|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 50 (react 8 first 19 offScreen 26 tile 0)|det 0|phase onTheMove
+minute,countryside,165.08,9,27,,state,33973,income 11.92/s|gems 79|miles 0|lvl 6|stars 2191|cars 8|open 58|requests 3|late 0|grumpy 0|reason tile|idle 0|hes 66 (react 11 first 23 offScreen 33 tile 42)|det 1|phase onTheMove
+purchase,countryside,165.17,9,27,,c6.cabin_3,330,cabin|Cabin 13|gap 65s
+purchase,countryside,165.92,9,27,,c6.cabin_4,395,cabin|Cabin 14|gap 45s
+minute,countryside,166.08,9,27,,state,33545,income 4.58/s|gems 79|miles 0|lvl 6|stars 2243|cars 8|open 56|requests 2|late 0|grumpy 0|reason tile|idle 0|hes 81 (react 15 first 23 offScreen 44 tile 42)|det 2|phase stationStop
+session,countryside,166.25,9,27,2026-01-14T02:14:49.744Z,end,328,reading 3s|cash 33545|income 4.58/s|affordable now 23|next -|coupling -|level 6|phase stationStop
+break,countryside,,9,27,2026-01-14T05:57:26.819Z,gap,3.7,hours
+session,countryside,166.25,9,28,2026-01-14T05:57:26.819Z,start,446,
+card,countryside,166.33,9,28,,scrim.center.welcome-back,3.2,
+event,countryside,166.25,9,28,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,167.08,9,28,,state,38027,income 148.25/s|gems 79|miles 0|lvl 6|stars 2251|cars 8|open 56|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 20 (react 4 first 11 offScreen 9 tile 92)|det 1|phase stationStop
+stop,countryside,168.08,9,28,,Lakeside,92,stars 3|event lost_found|bell 55|on 10|off 0|cars 8
+minute,countryside,168.08,9,28,,state,38612,income 42.26/s|gems 79|miles 0|lvl 6|stars 2274|cars 8|open 56|requests 3|late 0|grumpy 0|reason tile|idle 0|hes 42 (react 9 first 20 offScreen 21 tile 92)|det 1|phase departing
+purchase,countryside,168.33,9,28,,c0.shoes_2,700,shoes|Sport Shoes|gap 145s
+event,countryside,168.56,9,28,,staff_hired,{"role":"bartender";"carriage":4;"time":10113},
+purchase,countryside,168.58,9,28,,c4.hire_bartender,760,hire|Bartender|gap 15s
+minute,countryside,169.08,9,28,,state,37875,income 16.59/s|gems 79|miles 0|lvl 6|stars 2325|cars 8|open 54|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 57 (react 13 first 26 offScreen 24 tile 263)|det 5|phase onTheMove
+minute,countryside,170.08,9,28,,state,38823,income 16.94/s|gems 81|miles 0|lvl 6|stars 2375|cars 8|open 54|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 58 (react 14 first 26 offScreen 24 tile 263)|det 5|phase onTheMove
+minute,countryside,171.08,9,28,,state,39110,income 9.90/s|gems 81|miles 0|lvl 6|stars 2437|cars 8|open 54|requests 3|late 0|grumpy 0|reason tile|idle 0|hes 85 (react 20 first 30 offScreen 42 tile 263)|det 5|phase stationStop
+purchase,countryside,171.33,9,28,,c4.stool_3,520,seat|Stool|gap 165s
+minute,countryside,172.08,9,28,,state,38915,income 8.01/s|gems 81|miles 0|lvl 6|stars 2467|cars 8|open 53|requests 3|late 0|grumpy 0|reason bell|idle 0|hes 94 (react 22 first 30 offScreen 49 tile 263)|det 5|phase stationStop
+stop,countryside,172.50,9,28,,Old Mill Junction,134,stars 2|event -|bell 131|on 10|off 22|cars 8
+card,countryside,172.83,9,28,,sheet.levelup-sheet,3.2,
+event,countryside,172.81,9,28,,route_level_up,{"level":7;"time":10369;"first":true},
+milestone,countryside,172.83,9,28,,level 7,,
+minute,countryside,173.08,9,28,,state,41442,income 15.65/s|gems 81|miles 10|lvl 7|stars 2510|cars 8|open 53|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 102 (react 24 first 30 offScreen 54 tile 263)|det 5|phase onTheMove
+session,countryside,173.58,9,28,2026-01-14T06:04:53.225Z,end,446,reading 6s|cash 41656|income 37.52/s|affordable now 25|next -|coupling -|level 7|phase onTheMove
+break,countryside,,9,28,2026-01-14T08:25:44.687Z,gap,2.3,hours
+session,countryside,173.58,9,29,2026-01-14T08:25:44.687Z,start,290,
+card,countryside,173.67,9,29,,scrim.center.welcome-back,3.0,
+event,countryside,173.58,9,29,,offline_earnings,{"amount":2212;"minutes":140},
+minute,countryside,174.08,9,29,,state,44894,income 0.00/s|gems 81|miles 10|lvl 7|stars 2528|cars 8|open 53|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 17 (react 4 first 12 offScreen 6 tile 99)|det 1|phase stationStop
+minute,countryside,175.08,9,29,,state,45419,income 62.43/s|gems 81|miles 10|lvl 7|stars 2541|cars 8|open 53|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 37 (react 7 first 22 offScreen 13 tile 99)|det 1|phase stationStop
+stop,countryside,175.17,9,29,,Millbrook,78,stars 3|event -|bell 58|on 10|off 0|cars 8
+minute,countryside,176.08,9,29,,state,46000,income 21.50/s|gems 81|miles 10|lvl 7|stars 2572|cars 8|open 53|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 48 (react 9 first 22 offScreen 21 tile 99)|det 1|phase onTheMove
+purchase,countryside,176.42,9,29,,c7.refurb_1,735,refurb|Repair|gap 305s
+event,countryside,176.66,9,29,,staff_hired,{"role":"projectionist";"carriage":7;"time":10599},
+purchase,countryside,176.67,9,29,,c7.hire_projectionist,965,hire|Projectionist|gap 15s
+minute,countryside,177.08,9,29,,state,45083,income 10.30/s|gems 81|miles 10|lvl 7|stars 2620|cars 8|open 51|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 54 (react 12 first 27 offScreen 21 tile 207)|det 1|phase onTheMove
+minute,countryside,178.08,9,29,,state,45027,income 10.14/s|gems 81|miles 10|lvl 7|stars 2643|cars 8|open 51|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 70 (react 15 first 33 offScreen 28 tile 207)|det 1|phase stationStop
+purchase,countryside,178.17,9,29,,c2.comfort_radio,755,comfort|Minibars|gap 90s
+session,countryside,178.42,9,29,2026-01-14T08:30:37.702Z,end,293,reading 3s|cash 44704|income 8.35/s|affordable now 26|next -|coupling -|level 7|phase stationStop
+break,countryside,,9,29,2026-01-14T22:10:15.099Z,overnight,13.7,hours
+session,countryside,178.42,9,30,2026-01-14T22:10:15.099Z,start,404,
+card,countryside,178.50,9,30,,scrim.center.welcome-back,3.4,
+event,countryside,178.42,9,30,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,179.08,9,30,,state,48172,income 110.74/s|gems 81|miles 10|lvl 7|stars 2646|cars 8|open 50|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 19 (react 5 first 11 offScreen 8 tile 34)|det 1|phase stationStop
+stop,countryside,180.00,9,30,,Hollow Creek,78,stars 3|event -|bell 71|on 10|off 0|cars 8
+minute,countryside,180.08,9,30,,state,48735,income 31.93/s|gems 81|miles 10|lvl 7|stars 2662|cars 8|open 50|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 38 (react 8 first 20 offScreen 14 tile 34)|det 1|phase onTheMove
+purchase,countryside,180.75,9,30,,c5.station_range,800,station|Second Stove|gap 155s
+minute,countryside,181.08,9,30,,state,48650,income 15.79/s|gems 81|miles 10|lvl 7|stars 2717|cars 8|open 49|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 45 (react 10 first 20 offScreen 20 tile 58)|det 1|phase onTheMove
+purchase,countryside,181.50,9,30,,c5.table_5,670,seat|Table|gap 45s
+purchase,countryside,181.75,9,30,,c5.table_6,800,seat|Table|gap 15s
+purchase,countryside,182.00,9,30,,c7.seats_3,875,seat|Seats|gap 15s
+minute,countryside,182.08,9,30,,state,47179,income 12.85/s|gems 81|miles 10|lvl 7|stars 2768|cars 8|open 46|requests 3|late 1|grumpy 0|reason cash|idle 0|hes 61 (react 15 first 20 offScreen 32 tile 177)|det 2|phase arriving
+minute,countryside,183.08,9,30,,state,47361,income 6.92/s|gems 81|miles 10|lvl 7|stars 2821|cars 8|open 46|requests 2|late 0|grumpy 0|reason bell|idle 0|hes 71 (react 17 first 26 offScreen 35 tile 177)|det 2|phase stationStop
+stop,countryside,183.58,9,30,,Ashford Market,82,stars 3|event -|bell 78|on 10|off 19|cars 8
+purchase,countryside,184.08,9,30,,c5.refurb_2,880,refurb|Makeover|gap 125s
+minute,countryside,184.08,9,30,,state,48270,income 30.70/s|gems 81|miles 10|lvl 7|stars 2856|cars 8|open 45|requests 2|late 0|grumpy 0|reason tile|idle 0|hes 80 (react 20 first 26 offScreen 46 tile 177)|det 3|phase onTheMove
+purchase,countryside,184.75,9,30,,c6.comfort_radio,925,comfort|Minibars|gap 40s
+minute,countryside,185.08,9,30,,state,48287,income 20.68/s|gems 81|miles 10|lvl 7|stars 2907|cars 8|open 44|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 85 (react 22 first 26 offScreen 46 tile 211)|det 3|phase onTheMove
+session,countryside,185.17,9,30,2026-01-14T22:17:03.514Z,end,408,reading 3s|cash 48386|income 20.68/s|affordable now 26|next -|coupling -|level 7|phase onTheMove
+break,countryside,,10,30,2026-01-15T02:30:07.745Z,gap,4.2,hours
+session,countryside,185.17,10,31,2026-01-15T02:30:07.745Z,start,471,
+card,countryside,185.25,10,31,,scrim.center.welcome-back,3.7,
+event,countryside,185.17,10,31,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,186.08,10,31,,state,51317,income 94.45/s|gems 81|miles 10|lvl 7|stars 2909|cars 8|open 44|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 29 (react 3 first 11 offScreen 14 tile 0)|det 0|phase stationStop
+stop,countryside,187.08,10,31,,Lakeside,99,stars 3|event festival|bell 81|on 10|off 0|cars 8
+minute,countryside,187.08,10,31,,state,52025,income 26.01/s|gems 81|miles 10|lvl 7|stars 2938|cars 8|open 44|requests 3|late 0|grumpy 0|reason deliver|idle 0|hes 46 (react 5 first 21 offScreen 22 tile 0)|det 0|phase departing
+minute,countryside,188.08,10,31,,state,53176,income 18.53/s|gems 81|miles 10|lvl 7|stars 2996|cars 8|open 44|requests 2|late 0|grumpy 0|reason return|idle 0|hes 55 (react 6 first 21 offScreen 28 tile 0)|det 8|phase onTheMove
+purchase,countryside,188.50,10,31,,c5.table_7,925,seat|Table|gap 225s
+minute,countryside,189.08,10,31,,state,53673,income 26.31/s|gems 81|miles 10|lvl 7|stars 3057|cars 8|open 43|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 60 (react 8 first 21 offScreen 32 tile 27)|det 8|phase onTheMove
+purchase,countryside,189.92,10,31,,c5.up_waiter,880,staffUpgrade|Faster Waiter|gap 85s
+minute,countryside,190.08,10,31,,state,53286,income 16.16/s|gems 81|miles 10|lvl 7|stars 3112|cars 8|open 42|requests 2|late 0|grumpy 0|reason tile|idle 0|hes 83 (react 14 first 25 offScreen 45 tile 27)|det 12|phase stationStop
+purchase,countryside,190.17,10,31,,c4.menu_cocktails,1040,menu|Cocktails|gap 15s
+minute,countryside,191.08,10,31,,state,52799,income 14.37/s|gems 81|miles 10|lvl 7|stars 3147|cars 8|open 41|requests 1|late 0|grumpy 0|reason bell|idle 0|hes 86 (react 17 first 25 offScreen 47 tile 113)|det 12|phase stationStop
+stop,countryside,191.42,10,31,,Old Mill Junction,125,stars 2|event -|bell 116|on 10|off 19|cars 8
+minute,countryside,192.08,10,31,,state,55279,income 38.37/s|gems 81|miles 10|lvl 7|stars 3194|cars 8|open 41|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 93 (react 19 first 25 offScreen 53 tile 175)|det 12|phase onTheMove
+purchase,countryside,192.92,10,31,,c4.stool_4,600,seat|Stool|gap 165s
+session,countryside,193.00,10,31,2026-01-15T02:38:01.487Z,end,474,reading 4s|cash 55627|income 24.60/s|affordable now 23|next -|coupling -|level 7|phase onTheMove
+break,countryside,,10,31,2026-01-15T04:55:02.132Z,gap,2.3,hours
+session,countryside,193.00,10,32,2026-01-15T04:55:02.132Z,start,254,
+card,countryside,193.08,10,32,,scrim.center.welcome-back,3.2,
+event,countryside,193.00,10,32,,offline_earnings,{"amount":2152;"minutes":137},
+minute,countryside,193.08,10,32,,state,55627,income 0.00/s|gems 81|miles 10|lvl 7|stars 3242|cars 8|open 40|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 5 (react 1 first 3 offScreen 3 tile 0)|det 0|phase onTheMove
+minute,countryside,194.08,10,32,,state,59027,income 56.64/s|gems 81|miles 10|lvl 7|stars 3242|cars 8|open 40|requests 3|late 0|grumpy 0|reason bell|idle 0|hes 20 (react 3 first 7 offScreen 10 tile 0)|det 1|phase stationStop
+stop,countryside,195.00,10,32,,Millbrook,103,stars 3|event -|bell 81|on 10|off 0|cars 8
+minute,countryside,195.08,10,32,,state,59425,income 18.92/s|gems 81|miles 10|lvl 7|stars 3271|cars 8|open 40|requests 4|late 0|grumpy 0|reason tile|idle 0|hes 44 (react 6 first 17 offScreen 20 tile 0)|det 1|phase onTheMove
+purchase,countryside,195.75,10,32,,c4.chair_5,680,seat|Armchair|gap 170s
+minute,countryside,196.08,10,32,,state,59705,income 18.02/s|gems 81|miles 10|lvl 7|stars 3331|cars 8|open 39|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 49 (react 9 first 17 offScreen 24 tile 54)|det 1|phase onTheMove
+purchase,countryside,196.92,10,32,,c4.chair_6,760,seat|Armchair|gap 70s
+minute,countryside,197.08,10,32,,state,59990,income 17.48/s|gems 81|miles 10|lvl 7|stars 3385|cars 8|open 38|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 57 (react 11 first 17 offScreen 29 tile 54)|det 1|phase arriving
+session,countryside,197.25,10,32,2026-01-15T04:59:20.352Z,end,258,reading 3s|cash 60248|income 17.48/s|affordable now 24|next -|coupling -|level 7|phase stationStop
+break,countryside,,10,32,2026-01-15T13:56:31.857Z,overnight,9.0,hours
+session,countryside,197.25,10,33,2026-01-15T13:56:31.857Z,start,289,
+card,countryside,197.33,10,33,,scrim.center.welcome-back,3.2,
+event,countryside,197.25,10,33,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,198.08,10,33,,state,64146,income 124.36/s|gems 81|miles 10|lvl 7|stars 3395|cars 8|open 38|requests 0|late 0|grumpy 0|reason fetch|idle 0|hes 17 (react 4 first 13 offScreen 9 tile 68)|det 0|phase stationStop
+stop,countryside,198.83,10,33,,Hollow Creek,78,stars 3|event -|bell 51|on 10|off 0|cars 8
+minute,countryside,199.08,10,33,,state,64669,income 35.87/s|gems 81|miles 10|lvl 7|stars 3418|cars 8|open 38|requests 5|late 0|grumpy 0|reason tile|idle 0|hes 37 (react 7 first 21 offScreen 14 tile 68)|det 1|phase onTheMove
+purchase,countryside,199.17,10,33,,c1.refurb_3,1190,refurb|Luxury|gap 135s
+minute,countryside,200.08,10,33,,state,64820,income 23.04/s|gems 91|miles 10|lvl 7|stars 3477|cars 8|open 37|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 37 (react 9 first 21 offScreen 14 tile 148)|det 1|phase onTheMove
+purchase,countryside,200.67,10,33,,c5.up_chef,1090,staffUpgrade|Faster Chef|gap 90s
+purchase,countryside,200.92,10,33,,c7.menu_snacks,1105,menu|Candy Bar|gap 15s
+minute,countryside,201.08,10,33,,state,63715,income 23.60/s|gems 91|miles 10|lvl 7|stars 3532|cars 8|open 35|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 56 (react 15 first 21 offScreen 34 tile 224)|det 2|phase stationStop
+minute,countryside,202.08,10,33,,state,64208,income 14.39/s|gems 91|miles 10|lvl 7|stars 3575|cars 8|open 35|requests 1|late 0|grumpy 0|reason bell|idle 0|hes 65 (react 16 first 21 offScreen 36 tile 224)|det 2|phase stationStop
+session,countryside,202.08,10,33,2026-01-15T14:01:25.066Z,end,293,reading 3s|cash 64208|income 14.39/s|affordable now 22|next -|coupling -|level 7|phase stationStop
+break,countryside,,10,33,2026-01-15T16:36:42.751Z,gap,2.6,hours
+session,countryside,202.08,10,34,2026-01-15T16:36:42.751Z,start,267,
+card,countryside,202.17,10,34,,scrim.center.welcome-back,3.1,
+event,countryside,202.08,10,34,,offline_earnings,{"amount":2440;"minutes":155},
+minute,countryside,203.08,10,34,,state,66948,income 81.29/s|gems 91|miles 10|lvl 7|stars 3575|cars 8|open 35|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 24 (react 3 first 9 offScreen 12 tile 0)|det 0|phase stationStop
+stop,countryside,204.00,10,34,,Ashford Market,95,stars 3|event vip|bell 75|on 11|off 0|cars 8
+minute,countryside,204.08,10,34,,state,68922,income 42.86/s|gems 91|miles 10|lvl 7|stars 3609|cars 8|open 35|requests 3|late 0|grumpy 0|reason tile|idle 0|hes 47 (react 7 first 17 offScreen 23 tile 0)|det 0|phase onTheMove
+purchase,countryside,204.58,10,34,,c7.seats_4,1060,seat|Seats|gap 220s
+minute,countryside,205.08,10,34,,state,68867,income 24.45/s|gems 91|miles 10|lvl 7|stars 3674|cars 8|open 34|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 51 (react 8 first 17 offScreen 26 tile 0)|det 0|phase onTheMove
+purchase,countryside,205.25,10,34,,c2.comfort_tv,1115,comfort|Small TVs|gap 40s
+purchase,countryside,205.50,10,34,,c4.refurb_2,1120,refurb|Makeover|gap 15s
+minute,countryside,206.08,10,34,,state,67987,income 23.95/s|gems 91|miles 10|lvl 7|stars 3747|cars 8|open 32|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 55 (react 10 first 17 offScreen 29 tile 24)|det 0|phase arriving
+session,countryside,206.50,10,34,2026-01-15T16:41:10.897Z,end,268,reading 3s|cash 68114|income 21.27/s|affordable now 21|next -|coupling -|level 7|phase stationStop
+break,countryside,,11,34,2026-01-16T11:41:28.974Z,overnight,19.0,hours
+session,countryside,206.50,11,35,2026-01-16T11:41:28.974Z,start,273,
+card,countryside,206.58,11,35,,scrim.center.welcome-back,3.5,
+event,countryside,206.50,11,35,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,207.08,11,35,,state,72577,income 148.68/s|gems 91|miles 10|lvl 7|stars 3787|cars 8|open 32|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 18 (react 3 first 11 offScreen 10 tile 51)|det 0|phase stationStop
+stop,countryside,208.08,11,35,,Lakeside,78,stars 3|event -|bell 61|on 10|off 0|cars 8
+minute,countryside,208.08,11,35,,state,73354,income 42.13/s|gems 91|miles 10|lvl 7|stars 3803|cars 8|open 32|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 49 (react 9 first 18 offScreen 27 tile 51)|det 1|phase departing
+purchase,countryside,208.50,11,35,,c4.station_piano,1280,station|Piano|gap 180s
+minute,countryside,209.08,11,35,,state,73046,income 22.33/s|gems 91|miles 10|lvl 7|stars 3858|cars 8|open 31|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 55 (react 11 first 18 offScreen 31 tile 160)|det 1|phase onTheMove
+minute,countryside,210.08,11,35,,state,73943,income 20.18/s|gems 91|miles 10|lvl 7|stars 3915|cars 8|open 31|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 55 (react 11 first 18 offScreen 31 tile 160)|det 1|phase onTheMove
+purchase,countryside,210.92,11,35,,c4.station_jukebox,920,station|Jukebox|gap 145s
+session,countryside,211.00,11,35,2026-01-16T11:46:02.445Z,end,273,reading 3s|cash 72962|income 16.40/s|affordable now 19|next -|coupling -|level 7|phase stationStop
+break,countryside,,11,35,2026-01-16T16:43:05.683Z,gap,5.0,hours
+session,countryside,211.00,11,36,2026-01-16T16:43:05.683Z,start,343,
+card,countryside,211.08,11,36,,scrim.center.welcome-back,3.7,
+event,countryside,211.00,11,36,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,211.08,11,36,,state,72962,income 0.00/s|gems 91|miles 10|lvl 7|stars 3954|cars 8|open 30|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 5 (react 1 first 4 offScreen 5 tile 0)|det 0|phase onTheMove
+purchase,countryside,212.08,11,36,,c4.chair_7,880,seat|Armchair|gap 70s
+minute,countryside,212.08,11,36,,state,75721,income 53.05/s|gems 91|miles 10|lvl 7|stars 3956|cars 8|open 29|requests 3|late 0|grumpy 0|reason bell|idle 0|hes 29 (react 5 first 13 offScreen 14 tile 0)|det 0|phase stationStop
+stop,countryside,213.00,11,36,,Old Mill Junction,103,stars 3|event -|bell 92|on 10|off 0|cars 8
+minute,countryside,213.08,11,36,,state,77557,income 40.50/s|gems 91|miles 10|lvl 7|stars 3989|cars 8|open 29|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 39 (react 7 first 18 offScreen 14 tile 43)|det 1|phase onTheMove
+purchase,countryside,213.83,11,36,,c4.chair_8,960,seat|Armchair|gap 105s
+purchase,countryside,214.00,11,36,,c4.chair_9,1040,seat|Armchair|gap 10s
+minute,countryside,214.08,11,36,,state,76743,income 26.46/s|gems 91|miles 10|lvl 7|stars 4050|cars 8|open 27|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 49 (react 12 first 18 offScreen 21 tile 156)|det 1|phase onTheMove
+minute,countryside,215.08,11,36,,state,78638,income 29.43/s|gems 91|miles 10|lvl 7|stars 4103|cars 8|open 27|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 49 (react 12 first 18 offScreen 21 tile 156)|det 1|phase arriving
+minute,countryside,216.08,11,36,,state,79015,income 13.15/s|gems 91|miles 10|lvl 7|stars 4130|cars 8|open 27|requests 3|late 0|grumpy 0|reason bell|idle 0|hes 67 (react 17 first 23 offScreen 33 tile 156)|det 1|phase stationStop
+session,countryside,216.67,11,36,2026-01-16T16:48:49.371Z,end,344,reading 4s|cash 79065|income 7.41/s|affordable now 18|next -|coupling -|level 7|phase stationStop
+break,countryside,,11,36,2026-01-16T18:49:27.328Z,gap,2.0,hours
+session,countryside,216.67,11,37,2026-01-16T18:49:27.328Z,start,258,
+card,countryside,216.75,11,37,,scrim.center.welcome-back,4.0,
+event,countryside,216.67,11,37,,offline_earnings,{"amount":1893;"minutes":120},
+minute,countryside,217.08,11,37,,state,82835,income 0.00/s|gems 91|miles 10|lvl 7|stars 4151|cars 8|open 27|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 16 (react 3 first 14 offScreen 7 tile 64)|det 0|phase stationStop
+minute,countryside,218.08,11,37,,state,83910,income 80.02/s|gems 91|miles 10|lvl 7|stars 4160|cars 8|open 27|requests 1|late 1|grumpy 0|reason tile|idle 0|hes 38 (react 8 first 21 offScreen 14 tile 64)|det 0|phase stationStop
+stop,countryside,218.25,11,37,,Millbrook,78,stars 3|event -|bell 56|on 10|off 0|cars 8
+card,countryside,218.33,11,37,,scrim.center.ceremony-stage,3.8,
+purchase,countryside,218.50,11,37,,c4.up_bartender,1320,staffUpgrade|Faster Bartender|gap 270s
+minute,countryside,219.08,11,37,,state,84427,income 40.77/s|gems 131|miles 20|lvl 7|stars 4218|cars 8|open 26|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 38 (react 9 first 21 offScreen 14 tile 116)|det 0|phase onTheMove
+purchase,countryside,219.92,11,37,,c7.station_sound,1425,station|Speakers|gap 85s
+minute,countryside,220.08,11,37,,state,84211,income 25.08/s|gems 131|miles 20|lvl 7|stars 4269|cars 8|open 25|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 45 (react 13 first 21 offScreen 18 tile 210)|det 0|phase onTheMove
+session,countryside,220.92,11,37,2026-01-16T18:53:50.153Z,end,263,reading 8s|cash 84630|income 15.12/s|affordable now 16|next -|coupling -|level 7|phase stationStop
+break,countryside,,12,37,2026-01-17T13:05:56.259Z,overnight,18.2,hours
+session,countryside,220.92,12,38,2026-01-17T13:05:56.259Z,start,271,
+card,countryside,221.00,12,38,,scrim.center.welcome-back,3.4,
+event,countryside,220.92,12,38,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,221.08,12,38,,state,88867,income 0.00/s|gems 131|miles 20|lvl 7|stars 4305|cars 8|open 25|requests 0|late 0|grumpy 0|reason fetch|idle 0|hes 8 (react 2 first 7 offScreen 4 tile 49)|det 0|phase arriving
+minute,countryside,222.08,12,38,,state,89191,income 75.97/s|gems 131|miles 20|lvl 7|stars 4309|cars 8|open 25|requests 2|late 0|grumpy 0|reason bell|idle 0|hes 34 (react 6 first 17 offScreen 16 tile 49)|det 0|phase stationStop
+stop,countryside,222.92,12,38,,Hollow Creek,103,stars 3|event festival|bell 58|on 10|off 0|cars 8
+minute,countryside,223.08,12,38,,state,89948,income 24.99/s|gems 131|miles 20|lvl 7|stars 4345|cars 8|open 25|requests 1|late 1|grumpy 0|reason tile|idle 0|hes 56 (react 11 first 21 offScreen 29 tile 49)|det 1|phase onTheMove
+purchase,countryside,223.83,12,38,,c7.seats_5,1240,seat|Seats|gap 235s
+purchase,countryside,224.00,12,38,,c7.seats_6,1380,seat|Seats|gap 10s
+purchase,countryside,224.08,12,38,,c7.refurb_2,1470,refurb|Makeover|gap 5s
+minute,countryside,224.08,12,38,,state,86811,income 21.31/s|gems 131|miles 20|lvl 7|stars 4400|cars 8|open 22|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 65 (react 15 first 21 offScreen 34 tile 49)|det 2|phase onTheMove
+purchase,countryside,224.17,12,38,,c7.seats_7,1520,seat|Seats|gap 5s
+minute,countryside,225.08,12,38,,state,87537,income 29.95/s|gems 131|miles 20|lvl 7|stars 4459|cars 8|open 21|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 65 (react 16 first 21 offScreen 34 tile 144)|det 2|phase arriving
+session,countryside,225.42,12,38,2026-01-17T13:10:29.676Z,end,273,reading 3s|cash 88180|income 29.95/s|affordable now 15|next -|coupling -|level 7|phase stationStop
+break,countryside,,12,38,2026-01-17T15:31:43.047Z,gap,2.4,hours
+session,countryside,225.42,12,39,2026-01-17T15:31:43.047Z,start,457,
+card,countryside,225.50,12,39,,scrim.center.welcome-back,3.5,
+event,countryside,225.42,12,39,,offline_earnings,{"amount":2218;"minutes":141},
+minute,countryside,226.08,12,39,,state,92359,income 73.89/s|gems 131|miles 20|lvl 7|stars 4493|cars 8|open 21|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 27 (react 3 first 10 offScreen 13 tile 0)|det 1|phase stationStop
+minute,countryside,227.08,12,39,,state,92729,income 38.05/s|gems 131|miles 20|lvl 7|stars 4506|cars 8|open 21|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 33 (react 4 first 13 offScreen 15 tile 0)|det 1|phase stationStop
+stop,countryside,227.33,12,39,,Ashford Market,96,stars 3|event -|bell 85|on 10|off 0|cars 8
+minute,countryside,228.08,12,39,,state,93961,income 20.96/s|gems 131|miles 20|lvl 7|stars 4560|cars 8|open 21|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 47 (react 6 first 17 offScreen 24 tile 0)|det 2|phase onTheMove
+purchase,countryside,228.17,12,39,,c5.menu_lobster,1890,menu|Lobster Menu|gap 240s
+card,countryside,229.00,12,39,,sheet.levelup-sheet,3.2,
+event,countryside,228.94,12,39,,route_level_up,{"level":8;"time":13737;"first":true},
+milestone,countryside,229.00,12,39,,level 8,,
+milestone,countryside,229.00,12,39,,route complete,,
+minute,countryside,229.08,12,39,,state,96348,income 25.13/s|gems 131|miles 32|lvl 8|stars 4608|cars 8|open 20|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 48 (react 8 first 17 offScreen 27 tile 55)|det 2|phase onTheMove
+card,countryside,229.58,12,39,,scrim.center.press-scrim,3.3,
+card,countryside,229.67,12,39,,sheet.nextline-sheet.golden-ticket,3.6,
+minute,countryside,230.08,12,39,,state,97282,income 38.76/s|gems 161|miles 37|lvl 8|stars 4658|cars 8|open 20|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 72 (react 11 first 22 offScreen 39 tile 55)|det 2|phase stationStop
+purchase,countryside,230.25,12,39,,c5.refurb_3,1995,refurb|Luxury|gap 125s
+minute,countryside,231.08,12,39,,state,95475,income 11.89/s|gems 171|miles 37|lvl 8|stars 4688|cars 8|open 19|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 82 (react 14 first 22 offScreen 47 tile 55)|det 3|phase stationStop
+stop,countryside,231.58,12,39,,Lakeside,124,stars 3|event -|bell 117|on 9|off 17|cars 8
+purchase,countryside,232.08,12,39,,c7.menu_premiere,2070,menu|Premieres|gap 110s
+minute,countryside,232.08,12,39,,state,95585,income 29.74/s|gems 171|miles 37|lvl 8|stars 4733|cars 8|open 18|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 93 (react 17 first 22 offScreen 56 tile 55)|det 3|phase onTheMove
+purchase,countryside,232.67,12,39,,c7.up_projectionist,1565,staffUpgrade|Faster Projectionist|gap 35s
+session,countryside,232.83,12,39,2026-01-17T15:39:21.705Z,end,459,reading 14s|cash 95043|income 30.34/s|affordable now 11|next -|coupling -|level 8|phase onTheMove
+break,countryside,,12,39,2026-01-17T19:43:08.213Z,gap,4.1,hours
+session,countryside,232.83,12,40,2026-01-17T19:43:08.213Z,start,246,
+card,countryside,232.92,12,40,,scrim.center.welcome-back,4.0,
+event,countryside,232.83,12,40,,offline_earnings,{"amount":2835;"minutes":180},
+minute,countryside,233.08,12,40,,state,99628,income 0.00/s|gems 171|miles 37|lvl 8|stars 4783|cars 8|open 17|requests 0|late 0|grumpy 0|reason fetch|idle 0|hes 9 (react 2 first 7 offScreen 4 tile 94)|det 1|phase arriving
+minute,countryside,234.08,12,40,,state,100176,income 85.45/s|gems 171|miles 37|lvl 8|stars 4787|cars 8|open 17|requests 2|late 0|grumpy 0|reason bell|idle 0|hes 21 (react 6 first 17 offScreen 11 tile 94)|det 2|phase stationStop
+milestone,countryside,234.08,12,40,,grand departure,95,unbought 17
+milestone,riviera,234.08,12,40,,riviera start,,
+purchase,riviera,234.42,12,40,,c0.open,33,open|Open carriage|gap 105s
+purchase,riviera,234.92,12,40,,c0.cabin_1,33,cabin|Cabin 2|gap 30s
+minute,riviera,235.08,12,40,,state,106,income 5.73/s|gems 291|miles 47|lvl 1|stars 4|cars 1|open 40|requests 0|late 0|grumpy 0|reason desk|idle 25|hes 32 (react 7 first 19 offScreen 15 tile 43)|det 1|phase onTheMove
+session,countryside,235.33,12,40,2026-01-17T19:47:17.178Z,end,249,reading 4s|cash 106|income 2.87/s|affordable now 1|next -|coupling -|level 1|phase onTheMove
+break,countryside,,13,40,2026-01-18T04:54:04.493Z,overnight,9.1,hours
+session,riviera,235.33,13,41,2026-01-18T04:54:04.493Z,start,336,
+purchase,riviera,235.58,13,41,,c0.cabin_2,53,cabin|Cabin 3|gap 40s
+minute,riviera,236.08,13,41,,state,225,income 0.00/s|gems 291|miles 47|lvl 1|stars 6|cars 1|open 39|requests 0|late 0|grumpy 0|reason restock|idle 4|hes 29 (react 4 first 16 offScreen 9 tile 0)|det 4|phase stationStop
+stop,riviera,237.00,13,41,,Lemon Cove,80,stars 3|event -|bell 73|on 2|off 0|cars 1
+minute,riviera,237.08,13,41,,state,245,income 2.87/s|gems 291|miles 47|lvl 1|stars 11|cars 1|open 39|requests 1|late 0|grumpy 0|reason cash|idle 4|hes 54 (react 8 first 23 offScreen 23 tile 0)|det 5|phase onTheMove
+purchase,riviera,237.33,13,41,,c0.refurb_1,250,refurb|Repair|gap 105s
+minute,riviera,238.08,13,41,,state,41,income 1.35/s|gems 291|miles 47|lvl 1|stars 16|cars 1|open 38|requests 1|late 0|grumpy 0|reason cash|idle 6|hes 83 (react 14 first 31 offScreen 37 tile 0)|det 5|phase onTheMove
+minute,riviera,239.08,13,41,,state,197,income 1.08/s|gems 291|miles 47|lvl 1|stars 20|cars 1|open 38|requests 0|late 0|grumpy 0|reason luggage|idle 14|hes 110 (react 19 first 36 offScreen 56 tile 0)|det 5|phase stationStop
+stop,riviera,240.00,13,41,,Marina Bay,80,stars 3|event -|bell 73|on 3|off 2|cars 1
+minute,riviera,240.08,13,41,,state,462,income 4.78/s|gems 291|miles 47|lvl 1|stars 23|cars 1|open 38|requests 0|late 0|grumpy 0|reason cash|idle 14|hes 135 (react 26 first 40 offScreen 69 tile 0)|det 5|phase onTheMove
+purchase,riviera,240.25,13,41,,couple_1,150,couple|New Carriage|gap 175s
+milestone,riviera,240.25,13,41,,carriage 2,,
+event,riviera,240.32,13,41,,carriage_coupled,{"index":1;"type":"cafe";"count":2;"time":374;"first_count":true;"first_type":true},
+purchase,riviera,240.75,13,41,,c1.table_0,175,seat|Table|gap 30s
+session,riviera,241.00,13,41,2026-01-18T04:59:44.493Z,end,340,reading 0s|cash 257|income 2.57/s|affordable now 1|next Cabin 4 in 43|coupling 468|level 1|phase onTheMove
+break,riviera,,13,41,2026-01-18T08:34:01.801Z,gap,3.6,hours
+session,riviera,241.00,13,42,2026-01-18T08:34:01.801Z,start,456,
+minute,riviera,241.08,13,42,,state,257,income 0.00/s|gems 291|miles 47|lvl 1|stars 33|cars 2|open 49|requests 0|late 0|grumpy 0|reason save|idle 5|hes 5 (react 1 first 3 offScreen 4 tile 0)|det 0|phase onTheMove
+minute,riviera,242.08,13,42,,state,327,income 10.89/s|gems 291|miles 47|lvl 1|stars 33|cars 2|open 49|requests 0|late 0|grumpy 0|reason restock|idle 16|hes 31 (react 5 first 16 offScreen 13 tile 0)|det 0|phase stationStop
+stop,riviera,243.08,13,42,,Cliffside,105,stars 2|event -|bell 98|on 3|off 0|cars 2
+minute,riviera,243.08,13,42,,state,328,income 2.90/s|gems 291|miles 47|lvl 1|stars 33|cars 2|open 49|requests 3|late 3|grumpy 0|reason tile|idle 16|hes 56 (react 9 first 25 offScreen 25 tile 0)|det 6|phase departing
+purchase,riviera,243.50,13,42,,c0.comfort_lamp,365,comfort|Lamps|gap 165s
+minute,riviera,244.08,13,42,,state,2,income 1.17/s|gems 291|miles 47|lvl 1|stars 38|cars 2|open 48|requests 2|late 2|grumpy 0|reason fetch|idle 16|hes 78 (react 13 first 30 offScreen 35 tile 0)|det 6|phase onTheMove
+card,riviera,244.92,13,42,,sheet.levelup-sheet,3.7,
+event,riviera,244.88,13,42,,route_level_up,{"level":2;"time":648;"first":true},
+milestone,riviera,244.92,13,42,,level 2,,
+minute,riviera,245.08,13,42,,state,214,income 3.92/s|gems 291|miles 52|lvl 2|stars 42|cars 2|open 48|requests 2|late 2|grumpy 0|reason fetch|idle 16|hes 92 (react 15 first 30 offScreen 46 tile 0)|det 6|phase onTheMove
+minute,riviera,246.08,13,42,,state,525,income 1.75/s|gems 291|miles 52|lvl 2|stars 44|cars 2|open 48|requests 0|late 0|grumpy 0|reason tile|idle 16|hes 111 (react 21 first 34 offScreen 58 tile 0)|det 6|phase stationStop
+purchase,riviera,246.33,13,42,,st.posters,400,marketing|Beach Posters|gap 170s
+stop,riviera,247.00,13,42,,Coral Beach,106,stars 2|event -|bell 103|on 3|off 4|cars 2
+minute,riviera,247.08,13,42,,state,48,income 3.44/s|gems 291|miles 52|lvl 2|stars 49|cars 2|open 47|requests 0|late 0|grumpy 0|reason fetch|idle 16|hes 123 (react 24 first 39 offScreen 61 tile 0)|det 7|phase onTheMove
+minute,riviera,248.08,13,42,,state,72,income 1.44/s|gems 291|miles 52|lvl 2|stars 51|cars 2|open 47|requests 2|late 0|grumpy 0|reason fetch|idle 16|hes 147 (react 31 first 39 offScreen 77 tile 0)|det 7|phase onTheMove
+session,riviera,248.58,13,42,2026-01-18T08:41:40.457Z,end,459,reading 4s|cash 100|income 1.19/s|affordable now 0|next Comfy Shoes in 50|coupling 625|level 2|phase onTheMove
+break,riviera,,13,42,2026-01-18T17:08:25.767Z,overnight,8.4,hours
+session,riviera,248.58,13,43,2026-01-18T17:08:25.767Z,start,246,
+minute,riviera,249.08,13,43,,state,0,income 0.00/s|gems 291|miles 52|lvl 2|stars 55|cars 2|open 47|requests 0|late 0|grumpy 0|reason board|idle 16|hes 16 (react 2 first 10 offScreen 11 tile 0)|det 0|phase stationStop
+minute,riviera,250.08,13,43,,state,333,income 5.91/s|gems 291|miles 52|lvl 2|stars 55|cars 2|open 47|requests 0|late 0|grumpy 0|reason bell|idle 16|hes 47 (react 7 first 23 offScreen 18 tile 0)|det 1|phase stationStop
+stop,riviera,250.50,13,43,,Bellavista,96,stars 3|event festival|bell 87|on 3|off 0|cars 2
+minute,riviera,251.08,13,43,,state,393,income 1.53/s|gems 291|miles 52|lvl 2|stars 59|cars 2|open 47|requests 0|late 0|grumpy 0|reason desk|idle 16|hes 73 (react 13 first 35 offScreen 36 tile 95)|det 2|phase onTheMove
+purchase,riviera,252.08,13,43,,c0.cabin_3,300,cabin|Cabin 4|gap 345s
+minute,riviera,252.08,13,43,,state,325,income 2.03/s|gems 291|miles 52|lvl 2|stars 64|cars 2|open 46|requests 2|late 0|grumpy 0|reason tile|idle 16|hes 92 (react 18 first 35 offScreen 48 tile 95)|det 4|phase onTheMove
+purchase,riviera,252.25,13,43,,c1.table_1,300,seat|Table|gap 10s
+session,riviera,252.75,13,43,2026-01-18T17:12:35.767Z,end,250,reading 0s|cash 64|income 0.62/s|affordable now 0|next Comfy Shoes in 86|coupling 661|level 2|phase stationStop
+break,riviera,,13,43,2026-01-18T22:05:16.742Z,gap,4.9,hours
+session,riviera,252.75,13,44,2026-01-18T22:05:16.742Z,start,333,
+minute,riviera,253.08,13,44,,state,0,income 0.00/s|gems 291|miles 52|lvl 2|stars 66|cars 2|open 45|requests 0|late 0|grumpy 0|reason board|idle 16|hes 14 (react 3 first 8 offScreen 9 tile 0)|det 0|phase stationStop
+minute,riviera,254.08,13,44,,state,434,income 8.43/s|gems 291|miles 52|lvl 2|stars 66|cars 2|open 45|requests 0|late 0|grumpy 0|reason restock|idle 16|hes 35 (react 6 first 18 offScreen 11 tile 0)|det 0|phase stationStop
+stop,riviera,254.75,13,44,,Porto Sole,103,stars 2|event -|bell 84|on 4|off 0|cars 2
+event,riviera,255.08,13,44,,staff_hired,{"role":"attendant";"carriage":0;"time":15305},
+purchase,riviera,255.08,13,44,,c0.hire_attendant,515,hire|Attendant|gap 170s
+minute,riviera,255.08,13,44,,state,0,income 2.11/s|gems 293|miles 52|lvl 2|stars 75|cars 2|open 44|requests 0|late 0|grumpy 0|reason desk|idle 16|hes 69 (react 12 first 32 offScreen 29 tile 0)|det 3|phase onTheMove
+minute,riviera,256.08,13,44,,state,143,income 2.08/s|gems 293|miles 52|lvl 2|stars 83|cars 2|open 44|requests 1|late 0|grumpy 0|reason fetch|idle 16|hes 94 (react 15 first 37 offScreen 42 tile 0)|det 3|phase onTheMove
+purchase,riviera,256.92,13,44,,c0.shoes_1,150,shoes|Comfy Shoes|gap 110s
+minute,riviera,257.08,13,44,,state,65,income 2.47/s|gems 293|miles 52|lvl 2|stars 89|cars 2|open 43|requests 0|late 0|grumpy 0|reason luggage|idle 16|hes 109 (react 19 first 37 offScreen 54 tile 0)|det 5|phase stationStop
+stop,riviera,258.08,13,44,,Lemon Cove,68,stars 2|event -|bell 62|on 2|off 4|cars 2
+minute,riviera,258.08,13,44,,state,30,income 4.45/s|gems 293|miles 52|lvl 2|stars 95|cars 2|open 43|requests 0|late 0|grumpy 0|reason cash|idle 16|hes 130 (react 25 first 37 offScreen 68 tile 0)|det 7|phase departing
+session,riviera,258.33,13,44,2026-01-18T22:10:51.742Z,end,335,reading 0s|cash 125|income 4.31/s|affordable now 0|next Sea View Rooms in 86|coupling 600|level 2|phase onTheMove
+break,riviera,,14,44,2026-01-19T01:21:06.325Z,gap,3.2,hours
+session,riviera,258.33,14,45,2026-01-19T01:21:06.325Z,start,310,
+card,riviera,258.42,14,45,,scrim.center.welcome-back,3.3,
+event,riviera,258.33,14,45,,offline_earnings,{"amount":540;"minutes":180},
+minute,riviera,259.08,14,45,,state,1099,income 18.19/s|gems 293|miles 52|lvl 2|stars 95|cars 2|open 43|requests 0|late 0|grumpy 0|reason restock|idle 5|hes 37 (react 6 first 19 offScreen 16 tile 0)|det 0|phase stationStop
+purchase,riviera,259.33,14,45,,st.booth,750,platform|Ticket Kiosk|gap 145s
+purchase,riviera,259.92,14,45,,st.benches,450,platform|Waiting Chairs|gap 35s
+minute,riviera,260.08,14,45,,state,306,income 8.11/s|gems 293|miles 52|lvl 2|stars 101|cars 2|open 41|requests 0|late 0|grumpy 0|reason board|idle 5|hes 58 (react 10 first 24 offScreen 30 tile 0)|det 0|phase stationStop
+stop,riviera,260.25,14,45,,Marina Bay,97,stars 2|event -|bell 88|on 4|off 0|cars 2
+purchase,riviera,260.42,14,45,,c0.refurb_2,640,refurb|Sea View Rooms|gap 30s
+minute,riviera,261.08,14,45,,state,32,income 2.28/s|gems 293|miles 52|lvl 2|stars 105|cars 2|open 40|requests 0|late 0|grumpy 0|reason fetch|idle 5|hes 83 (react 13 first 33 offScreen 42 tile 0)|det 1|phase onTheMove
+minute,riviera,262.08,14,45,,state,213,income 2.95/s|gems 293|miles 52|lvl 2|stars 110|cars 2|open 40|requests 2|late 0|grumpy 0|reason fetch|idle 5|hes 103 (react 16 first 33 offScreen 54 tile 0)|det 9|phase onTheMove
+card,riviera,262.67,14,45,,sheet.levelup-sheet,4.0,
+event,riviera,262.66,14,45,,route_level_up,{"level":3;"time":1715;"first":true},
+milestone,riviera,262.67,14,45,,level 3,,
+minute,riviera,263.08,14,45,,state,1440,income 11.05/s|gems 301|miles 56|lvl 3|stars 133|cars 2|open 40|requests 0|late 0|grumpy 0|reason restock|idle 5|hes 121 (react 21 first 33 offScreen 67 tile 0)|det 10|phase stationStop
+session,riviera,263.42,14,45,2026-01-19T01:26:18.632Z,end,312,reading 7s|cash 1440|income 15.74/s|affordable now 6|next Tiki Suites in 6915|coupling -715|level 3|phase stationStop
+break,riviera,,14,45,2026-01-19T05:17:49.504Z,gap,3.9,hours
+session,riviera,263.42,14,46,2026-01-19T05:17:49.504Z,start,465,
+card,riviera,263.50,14,46,,scrim.center.welcome-back,3.1,
+event,riviera,263.42,14,46,,offline_earnings,{"amount":540;"minutes":180},
+event,riviera,263.53,14,46,,staff_hired,{"role":"barista";"carriage":1;"time":15812},
+purchase,riviera,263.58,14,46,,c1.hire_barista,640,hire|Barista|gap 190s
+purchase,riviera,263.67,14,46,,couple_2,725,couple|New Carriage|gap 5s
+milestone,riviera,263.75,14,46,,carriage 3,,
+event,riviera,263.77,14,46,,carriage_coupled,{"index":2;"type":"pool";"count":3;"time":1781;"first_count":true;"first_type":true},
+minute,riviera,264.08,14,46,,state,1328,income 20.89/s|gems 301|miles 56|lvl 3|stars 147|cars 3|open 50|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 12 (react 5 first 16 offScreen 8 tile 168)|det 0|phase stationStop
+purchase,riviera,264.92,14,46,,st.windowboxes,550,exterior|Flower Boxes|gap 75s
+stop,riviera,265.08,14,46,,Cliffside,84,stars 3|event rush_hour|bell 81|on 4|off 0|cars 3
+minute,riviera,265.08,14,46,,state,709,income 10.50/s|gems 301|miles 56|lvl 3|stars 153|cars 3|open 49|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 39 (react 12 first 22 offScreen 16 tile 168)|det 1|phase departing
+purchase,riviera,265.92,14,46,,couple_3,550,couple|New Carriage|gap 60s
+milestone,riviera,265.92,14,46,,carriage 4,,
+event,riviera,265.97,14,46,,carriage_coupled,{"index":3;"type":"dome";"count":4;"time":1913;"first_count":true;"first_type":true},
+minute,riviera,266.08,14,46,,state,749,income 5.32/s|gems 301|miles 56|lvl 3|stars 190|cars 4|open 58|requests 2|late 2|grumpy 0|reason fetch|idle 0|hes 43 (react 14 first 27 offScreen 22 tile 206)|det 1|phase onTheMove
+purchase,riviera,267.08,14,46,,c1.refurb_1,475,refurb|Repair|gap 70s
+minute,riviera,267.08,14,46,,state,411,income 5.54/s|gems 301|miles 56|lvl 3|stars 212|cars 4|open 57|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 69 (react 16 first 31 offScreen 31 tile 206)|det 1|phase onTheMove
+minute,riviera,268.08,14,46,,state,549,income 2.80/s|gems 301|miles 56|lvl 3|stars 214|cars 4|open 57|requests 0|late 0|grumpy 0|reason board|idle 0|hes 89 (react 20 first 35 offScreen 45 tile 206)|det 1|phase stationStop
+stop,riviera,268.25,14,46,,Coral Beach,54,stars 2|event -|bell 45|on 0|off 2|cars 4
+minute,riviera,269.08,14,46,,state,845,income 4.67/s|gems 301|miles 56|lvl 3|stars 233|cars 4|open 57|requests 0|late 0|grumpy 0|reason cash|idle 8|hes 107 (react 25 first 39 offScreen 53 tile 264)|det 1|phase onTheMove
+purchase,riviera,269.42,14,46,,c1.menu_pastry,550,menu|Gelato Menu|gap 140s
+minute,riviera,270.08,14,46,,state,900,income 7.72/s|gems 301|miles 56|lvl 3|stars 256|cars 4|open 56|requests 1|late 0|grumpy 0|reason desk|idle 9|hes 128 (react 30 first 43 offScreen 71 tile 264)|det 2|phase onTheMove
+minute,riviera,271.08,14,46,,state,1020,income 4.38/s|gems 301|miles 56|lvl 3|stars 278|cars 4|open 56|requests 0|late 0|grumpy 0|reason luggage|idle 9|hes 152 (react 35 first 43 offScreen 85 tile 264)|det 4|phase stationStop
+session,riviera,271.17,14,46,2026-01-19T05:25:37.609Z,end,468,reading 3s|cash 1636|income 4.38/s|affordable now 12|next Sport Shoes in 114|coupling 364|level 3|phase stationStop
+break,riviera,,14,46,2026-01-19T13:35:51.189Z,overnight,8.2,hours
+session,riviera,271.17,14,47,2026-01-19T13:35:51.189Z,start,359,
+card,riviera,271.25,14,47,,scrim.center.welcome-back,3.9,
+event,riviera,271.17,14,47,,offline_earnings,{"amount":540;"minutes":180},
+minute,riviera,272.08,14,47,,state,2382,income 17.99/s|gems 301|miles 56|lvl 3|stars 278|cars 4|open 56|requests 0|late 0|grumpy 0|reason restock|idle 0|hes 31 (react 7 first 18 offScreen 10 tile 49)|det 1|phase stationStop
+stop,riviera,272.83,14,47,,Bellavista,79,stars 1|event -|bell 42|on 4|off 0|cars 4
+minute,riviera,273.08,14,47,,state,2958,income 11.34/s|gems 301|miles 56|lvl 3|stars 279|cars 4|open 56|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 41 (react 10 first 18 offScreen 15 tile 49)|det 2|phase onTheMove
+purchase,riviera,273.25,14,47,,couple_4,2000,couple|New Carriage|gap 230s
+milestone,riviera,273.25,14,47,,carriage 5,,
+event,riviera,273.31,14,47,,carriage_coupled,{"index":4;"type":"sleeper";"count":5;"time":2353;"first_count":true;"first_type":true},
+card,riviera,273.83,14,47,,sheet.levelup-sheet,3.2,
+event,riviera,273.79,14,47,,route_level_up,{"level":4;"time":2382;"first":true},
+milestone,riviera,273.83,14,47,,level 4,,
+purchase,riviera,274.00,14,47,,c2.lounger_0,1175,seat|Lounger|gap 45s
+minute,riviera,274.08,14,47,,state,565,income 6.97/s|gems 301|miles 63|lvl 4|stars 292|cars 5|open 69|requests 0|late 0|grumpy 0|reason desk|idle 0|hes 59 (react 16 first 23 offScreen 23 tile 96)|det 2|phase onTheMove
+minute,riviera,275.08,14,47,,state,793,income 11.51/s|gems 301|miles 63|lvl 4|stars 317|cars 5|open 69|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 81 (react 20 first 28 offScreen 35 tile 96)|det 2|phase stationStop
+minute,riviera,276.08,14,47,,state,188,income 8.75/s|gems 301|miles 63|lvl 4|stars 330|cars 5|open 69|requests 1|late 0|grumpy 0|reason board|idle 0|hes 99 (react 25 first 34 offScreen 44 tile 96)|det 2|phase stationStop
+stop,riviera,276.17,14,47,,Porto Sole,70,stars 2|event -|bell 64|on 2|off 5|cars 5
+purchase,riviera,276.58,14,47,,c4.cabin_0,300,cabin|Cabin 5|gap 155s
+minute,riviera,277.08,14,47,,state,350,income 6.54/s|gems 301|miles 63|lvl 4|stars 348|cars 5|open 68|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 104 (react 26 first 34 offScreen 47 tile 96)|det 2|phase onTheMove
+session,riviera,277.08,14,47,2026-01-19T13:41:53.306Z,end,362,reading 7s|cash 350|income 6.54/s|affordable now 1|next Cabin 6 in 97|coupling 4900|level 4|phase onTheMove
+break,riviera,,14,47,2026-01-19T16:38:21.729Z,gap,2.9,hours
+session,riviera,277.08,14,48,2026-01-19T16:38:21.729Z,start,330,
+card,riviera,277.17,14,48,,scrim.center.welcome-back,3.7,
+event,riviera,277.08,14,48,,offline_earnings,{"amount":594;"minutes":176},
+minute,riviera,278.08,14,48,,state,2057,income 32.95/s|gems 301|miles 63|lvl 4|stars 348|cars 5|open 68|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 26 (react 5 first 17 offScreen 12 tile 32)|det 0|phase stationStop
+stop,riviera,278.42,14,48,,Lemon Cove,64,stars 1|event lost_found|bell 57|on 5|off 0|cars 5
+purchase,riviera,279.08,14,48,,c4.cabin_1,450,cabin|Cabin 6|gap 150s
+minute,riviera,279.08,14,48,,state,1721,income 14.48/s|gems 301|miles 63|lvl 4|stars 353|cars 5|open 67|requests 0|late 0|grumpy 0|reason desk|idle 15|hes 41 (react 10 first 26 offScreen 19 tile 151)|det 5|phase onTheMove
+minute,riviera,280.08,14,48,,state,1877,income 5.43/s|gems 301|miles 63|lvl 4|stars 356|cars 5|open 67|requests 2|late 0|grumpy 0|reason deliver|idle 15|hes 60 (react 11 first 30 offScreen 24 tile 151)|det 5|phase onTheMove
+minute,riviera,281.08,14,48,,state,2294,income 5.55/s|gems 301|miles 63|lvl 4|stars 386|cars 5|open 67|requests 0|late 0|grumpy 0|reason board|idle 15|hes 84 (react 15 first 34 offScreen 40 tile 151)|det 13|phase stationStop
+minute,riviera,282.08,14,48,,state,2534,income 7.16/s|gems 301|miles 63|lvl 4|stars 390|cars 5|open 67|requests 0|late 0|grumpy 0|reason board|idle 15|hes 106 (react 21 first 40 offScreen 52 tile 207)|det 14|phase stationStop
+stop,riviera,282.17,14,48,,Marina Bay,92,stars 2|event -|bell 83|on 2|off 5|cars 5
+session,riviera,282.58,14,48,2026-01-19T16:43:55.428Z,end,334,reading 4s|cash 2815|income 3.58/s|affordable now 19|next New Carriage in 2435|coupling 2435|level 4|phase onTheMove
+break,riviera,,14,48,2026-01-19T20:45:12.552Z,gap,4.0,hours
+session,riviera,282.58,14,49,2026-01-19T20:45:12.552Z,start,312,
+card,riviera,282.67,14,49,,scrim.center.welcome-back,3.7,
+event,riviera,282.58,14,49,,offline_earnings,{"amount":675;"minutes":180},
+minute,riviera,283.08,14,49,,state,3501,income 0.00/s|gems 301|miles 63|lvl 4|stars 399|cars 5|open 67|requests 0|late 0|grumpy 0|reason board|idle 15|hes 14 (react 3 first 14 offScreen 8 tile 110)|det 1|phase stationStop
+minute,riviera,284.08,14,49,,state,4305,income 11.69/s|gems 301|miles 63|lvl 4|stars 399|cars 5|open 67|requests 0|late 0|grumpy 0|reason restock|idle 15|hes 40 (react 7 first 24 offScreen 13 tile 110)|det 1|phase stationStop
+stop,riviera,284.67,14,49,,Cliffside,109,stars 3|event -|bell 100|on 6|off 0|cars 5
+minute,riviera,285.08,14,49,,state,4477,income 9.59/s|gems 301|miles 63|lvl 4|stars 408|cars 5|open 67|requests 0|late 0|grumpy 0|reason desk|idle 15|hes 68 (react 13 first 35 offScreen 26 tile 166)|det 3|phase onTheMove
+purchase,riviera,285.67,14,49,,c1.table_2,515,seat|Table|gap 395s
+minute,riviera,286.08,14,49,,state,4441,income 6.51/s|gems 301|miles 63|lvl 4|stars 443|cars 5|open 66|requests 1|late 0|grumpy 0|reason cash|idle 15|hes 97 (react 20 first 44 offScreen 41 tile 210)|det 3|phase onTheMove
+minute,riviera,287.08,14,49,,state,4685,income 6.43/s|gems 301|miles 63|lvl 4|stars 460|cars 5|open 66|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 114 (react 23 first 44 offScreen 54 tile 210)|det 6|phase stationStop
+session,riviera,287.75,14,49,2026-01-19T20:50:26.255Z,end,314,reading 4s|cash 4691|income 2.55/s|affordable now 19|next New Carriage in 559|coupling 559|level 4|phase stationStop
+break,riviera,,15,49,2026-01-20T10:36:21.608Z,overnight,13.8,hours
+session,riviera,287.75,15,50,2026-01-20T10:36:21.608Z,start,456,
+card,riviera,287.83,15,50,,scrim.center.welcome-back,3.9,
+event,riviera,287.75,15,50,,offline_earnings,{"amount":675;"minutes":180},
+minute,riviera,288.08,15,50,,state,5814,income 0.00/s|gems 301|miles 63|lvl 4|stars 472|cars 5|open 66|requests 0|late 0|grumpy 0|reason board|idle 5|hes 19 (react 5 first 13 offScreen 14 tile 67)|det 1|phase stationStop
+minute,riviera,289.08,15,50,,state,6620,income 32.03/s|gems 301|miles 63|lvl 4|stars 472|cars 5|open 66|requests 0|late 0|grumpy 0|reason tile|idle 5|hes 49 (react 10 first 22 offScreen 22 tile 67)|det 2|phase stationStop
+purchase,riviera,289.17,15,50,,st.kiosk,1300,platform|Lemonade Stall|gap 210s
+purchase,riviera,289.33,15,50,,st.billboard,950,marketing|Billboards|gap 10s
+stop,riviera,290.08,15,50,,Coral Beach,120,stars 3|event -|bell 117|on 6|off 0|cars 5
+minute,riviera,290.08,15,50,,state,5614,income 8.10/s|gems 301|miles 63|lvl 4|stars 482|cars 5|open 64|requests 0|late 0|grumpy 0|reason tile|idle 5|hes 68 (react 16 first 26 offScreen 33 tile 177)|det 2|phase departing
+purchase,riviera,290.50,15,50,,couple_5,5250,couple|New Carriage|gap 70s
+milestone,riviera,290.58,15,50,,carriage 6,,
+event,riviera,290.61,15,50,,carriage_coupled,{"index":5;"type":"dining";"count":6;"time":3391;"first_count":true;"first_type":true},
+minute,riviera,291.08,15,50,,state,708,income 6.95/s|gems 301|miles 63|lvl 4|stars 499|cars 6|open 80|requests 0|late 0|grumpy 0|reason desk|idle 5|hes 79 (react 17 first 30 offScreen 39 tile 177)|det 2|phase onTheMove
+minute,riviera,292.08,15,50,,state,1096,income 6.72/s|gems 301|miles 63|lvl 4|stars 524|cars 6|open 80|requests 1|late 0|grumpy 0|reason cash|idle 5|hes 99 (react 23 first 39 offScreen 53 tile 266)|det 2|phase onTheMove
+minute,riviera,293.08,15,50,,state,1206,income 3.84/s|gems 301|miles 63|lvl 4|stars 539|cars 6|open 80|requests 1|late 0|grumpy 0|reason bell|idle 5|hes 122 (react 28 first 39 offScreen 64 tile 266)|det 3|phase stationStop
+stop,riviera,293.58,15,50,,Bellavista,78,stars 2|event -|bell 68|on 3|off 8|cars 6
+minute,riviera,294.08,15,50,,state,2078,income 10.30/s|gems 301|miles 63|lvl 4|stars 548|cars 6|open 80|requests 0|late 0|grumpy 0|reason cash|idle 5|hes 138 (react 34 first 39 offScreen 79 tile 316)|det 8|phase onTheMove
+purchase,riviera,294.75,15,50,,c5.table_0,425,seat|Table|gap 255s
+purchase,riviera,294.92,15,50,,c4.refurb_1,600,refurb|Repair|gap 10s
+purchase,riviera,295.08,15,50,,c5.table_1,625,seat|Table|gap 10s
+minute,riviera,295.08,15,50,,state,648,income 6.44/s|gems 301|miles 63|lvl 4|stars 576|cars 6|open 77|requests 1|late 0|grumpy 0|reason cash|idle 5|hes 151 (react 37 first 39 offScreen 85 tile 316)|det 9|phase onTheMove
+card,riviera,295.17,15,50,,sheet.levelup-sheet,3.1,
+event,riviera,295.16,15,50,,route_level_up,{"level":5;"time":3665;"first":true},
+milestone,riviera,295.17,15,50,,level 5,,
+session,riviera,295.25,15,50,2026-01-20T10:43:58.555Z,end,457,reading 7s|cash 2062|income 6.44/s|affordable now 20|next Mandolin Band in 188|coupling 6688|level 5|phase onTheMove
+break,riviera,,15,50,2026-01-20T13:48:00.165Z,gap,3.1,hours
+session,riviera,295.25,15,51,2026-01-20T13:48:00.165Z,start,457,
+card,riviera,295.33,15,51,,scrim.center.welcome-back,3.6,
+event,riviera,295.25,15,51,,offline_earnings,{"amount":945;"minutes":180},
+minute,riviera,296.08,15,51,,state,4204,income 43.18/s|gems 301|miles 69|lvl 5|stars 582|cars 6|open 77|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 25 (react 5 first 17 offScreen 8 tile 118)|det 1|phase stationStop
+stop,riviera,297.00,15,51,,Porto Sole,86,stars 3|event festival|bell 80|on 6|off 0|cars 6
+minute,riviera,297.08,15,51,,state,4369,income 17.94/s|gems 301|miles 69|lvl 5|stars 585|cars 6|open 77|requests 0|late 0|grumpy 0|reason desk|idle 15|hes 57 (react 10 first 32 offScreen 19 tile 118)|det 2|phase onTheMove
+purchase,riviera,297.92,15,51,,c1.table_3,725,seat|Table|gap 170s
+minute,riviera,298.08,15,51,,state,4107,income 11.66/s|gems 301|miles 69|lvl 5|stars 622|cars 6|open 76|requests 1|late 1|grumpy 0|reason cash|idle 15|hes 80 (react 15 first 37 offScreen 35 tile 140)|det 2|phase onTheMove
+purchase,riviera,298.67,15,51,,c5.table_2,840,seat|Table|gap 45s
+minute,riviera,299.08,15,51,,state,3404,income 4.12/s|gems 301|miles 69|lvl 5|stars 633|cars 6|open 75|requests 6|late 6|grumpy 0|reason cash|idle 15|hes 95 (react 20 first 37 offScreen 47 tile 224)|det 2|phase arriving
+minute,riviera,300.08,15,51,,state,3884,income 2.18/s|gems 301|miles 69|lvl 5|stars 650|cars 6|open 75|requests 0|late 0|grumpy 0|reason restock|idle 15|hes 113 (react 24 first 37 offScreen 59 tile 224)|det 2|phase stationStop
+stop,riviera,300.67,15,51,,Lemon Cove,89,stars 2|event -|bell 84|on 4|off 10|cars 6
+minute,riviera,301.08,15,51,,state,3955,income 7.26/s|gems 301|miles 69|lvl 5|stars 657|cars 6|open 75|requests 1|late 0|grumpy 0|reason cash|idle 15|hes 133 (react 29 first 37 offScreen 74 tile 333)|det 2|phase onTheMove
+event,riviera,301.68,15,51,,staff_hired,{"role":"waiter";"carriage":5;"time":18101},
+purchase,riviera,301.75,15,51,,c5.hire_waiter,950,hire|Waiter|gap 185s
+minute,riviera,302.08,15,51,,state,3501,income 7.14/s|gems 301|miles 69|lvl 5|stars 684|cars 6|open 74|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 133 (react 31 first 37 offScreen 74 tile 372)|det 2|phase onTheMove
+event,riviera,302.70,15,51,,staff_hired,{"role":"chef";"carriage":5;"time":18162},
+purchase,riviera,302.75,15,51,,c5.hire_chef,1365,hire|Chef|gap 60s
+session,riviera,302.83,15,51,2026-01-20T13:55:38.792Z,end,459,reading 4s|cash 2409|income 5.61/s|affordable now 21|next Tiki Suites in 5946|coupling 6341|level 5|phase arriving
+break,riviera,,16,51,2026-01-21T03:49:14.011Z,overnight,13.9,hours
+session,riviera,302.83,16,52,2026-01-21T03:49:14.011Z,start,441,
+card,riviera,302.92,16,52,,scrim.center.welcome-back,3.2,
+event,riviera,302.83,16,52,,offline_earnings,{"amount":945;"minutes":180},
+minute,riviera,303.08,16,52,,state,4247,income 0.00/s|gems 301|miles 69|lvl 5|stars 704|cars 6|open 73|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 12 (react 1 first 6 offScreen 5 tile 0)|det 0|phase arriving
+minute,riviera,304.08,16,52,,state,5099,income 44.71/s|gems 301|miles 69|lvl 5|stars 704|cars 6|open 73|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 41 (react 9 first 22 offScreen 18 tile 81)|det 1|phase stationStop
+stop,riviera,304.92,16,52,,Marina Bay,104,stars 3|event -|bell 69|on 6|off 0|cars 6
+minute,riviera,305.08,16,52,,state,5298,income 12.23/s|gems 301|miles 69|lvl 5|stars 708|cars 6|open 73|requests 0|late 0|grumpy 0|reason desk|idle 1|hes 67 (react 12 first 31 offScreen 29 tile 81)|det 1|phase onTheMove
+purchase,riviera,306.00,16,52,,c1.station_machine,940,station|Second Blender|gap 195s
+minute,riviera,306.08,16,52,,state,5065,income 8.97/s|gems 301|miles 69|lvl 5|stars 756|cars 6|open 72|requests 1|late 1|grumpy 0|reason cash|idle 10|hes 85 (react 16 first 36 offScreen 35 tile 129)|det 1|phase onTheMove
+minute,riviera,307.08,16,52,,state,5698,income 11.34/s|gems 301|miles 69|lvl 5|stars 791|cars 6|open 72|requests 0|late 0|grumpy 0|reason luggage|idle 10|hes 101 (react 21 first 36 offScreen 51 tile 129)|det 2|phase stationStop
+minute,riviera,308.08,16,52,,state,6675,income 20.10/s|gems 301|miles 69|lvl 5|stars 808|cars 6|open 72|requests 0|late 0|grumpy 0|reason board|idle 10|hes 127 (react 27 first 42 offScreen 65 tile 129)|det 3|phase stationStop
+stop,riviera,308.50,16,52,,Cliffside,86,stars 2|event -|bell 60|on 6|off 14|cars 6
+card,riviera,308.58,16,52,,scrim.center.press-scrim,3.9,
+minute,riviera,309.08,16,52,,state,7183,income 11.99/s|gems 301|miles 69|lvl 5|stars 817|cars 6|open 72|requests 0|late 0|grumpy 0|reason tile|idle 10|hes 147 (react 30 first 42 offScreen 78 tile 129)|det 3|phase onTheMove
+purchase,riviera,309.17,16,52,,c5.refurb_1,950,refurb|Repair|gap 190s
+purchase,riviera,309.83,16,52,,c4.comfort_lamp,650,comfort|Lamps|gap 40s
+minute,riviera,310.08,16,52,,state,5760,income 9.05/s|gems 301|miles 69|lvl 5|stars 835|cars 6|open 70|requests 0|late 0|grumpy 0|reason cash|idle 10|hes 154 (react 32 first 42 offScreen 84 tile 156)|det 3|phase onTheMove
+session,riviera,310.08,16,52,2026-01-21T03:56:36.111Z,end,442,reading 7s|cash 5760|income 9.05/s|affordable now 20|next Tiki Suites in 2595|coupling 2772|level 5|phase onTheMove
+break,riviera,,16,52,2026-01-21T06:21:51.310Z,gap,2.4,hours
+session,riviera,310.08,16,53,2026-01-21T06:21:51.310Z,start,280,
+card,riviera,310.17,16,53,,scrim.center.welcome-back,3.9,
+event,riviera,310.08,16,53,,offline_earnings,{"amount":760;"minutes":145},
+minute,riviera,311.08,16,53,,state,7650,income 34.91/s|gems 301|miles 69|lvl 5|stars 835|cars 6|open 70|requests 0|late 0|grumpy 0|reason restock|idle 15|hes 28 (react 6 first 21 offScreen 13 tile 81)|det 0|phase stationStop
+stop,riviera,311.58,16,53,,Coral Beach,73,stars 3|event -|bell 69|on 6|off 0|cars 6
+minute,riviera,312.08,16,53,,state,8142,income 18.34/s|gems 301|miles 69|lvl 5|stars 862|cars 6|open 70|requests 1|late 0|grumpy 0|reason cash|idle 16|hes 56 (react 13 first 29 offScreen 22 tile 192)|det 0|phase onTheMove
+minute,riviera,313.08,16,53,,state,8745,income 13.90/s|gems 301|miles 69|lvl 5|stars 892|cars 6|open 70|requests 5|late 2|grumpy 0|reason tile|idle 16|hes 71 (react 15 first 33 offScreen 28 tile 192)|det 5|phase onTheMove
+purchase,riviera,313.33,16,53,,couple_6,8750,couple|New Carriage|gap 210s
+milestone,riviera,313.42,16,53,,carriage 7,,
+event,riviera,313.45,16,53,,carriage_coupled,{"index":6;"type":"spa";"count":7;"time":4762;"first_count":true;"first_type":true},
+minute,riviera,314.08,16,53,,state,627,income 10.25/s|gems 301|miles 69|lvl 5|stars 927|cars 7|open 81|requests 0|late 0|grumpy 0|reason board|idle 16|hes 79 (react 17 first 33 offScreen 34 tile 192)|det 5|phase stationStop
+session,riviera,314.75,16,53,2026-01-21T06:26:35.257Z,end,284,reading 4s|cash 1970|income 25.47/s|affordable now 19|next Minibars in 95|coupling 9030|level 5|phase stationStop
+break,riviera,,16,53,2026-01-21T10:58:16.777Z,gap,4.5,hours
+session,riviera,314.75,16,54,2026-01-21T10:58:16.777Z,start,372,
+card,riviera,314.83,16,54,,scrim.center.welcome-back,4.0,
+event,riviera,314.75,16,54,,offline_earnings,{"amount":945;"minutes":180},
+minute,riviera,315.08,16,54,,state,3257,income 0.00/s|gems 301|miles 69|lvl 5|stars 932|cars 7|open 81|requests 0|late 0|grumpy 0|reason board|idle 15|hes 15 (react 4 first 14 offScreen 8 tile 96)|det 0|phase stationStop
+minute,riviera,316.08,16,54,,state,4009,income 35.53/s|gems 301|miles 69|lvl 5|stars 932|cars 7|open 81|requests 0|late 0|grumpy 0|reason restock|idle 15|hes 35 (react 7 first 22 offScreen 13 tile 96)|det 1|phase stationStop
+purchase,riviera,316.75,16,54,,st.surfrack,1400,platform|Surfboard Rack|gap 205s
+minute,riviera,317.08,16,54,,state,2753,income 8.93/s|gems 301|miles 69|lvl 5|stars 936|cars 7|open 80|requests 0|late 0|grumpy 0|reason deliver|idle 15|hes 58 (react 10 first 27 offScreen 27 tile 96)|det 2|phase stationStop
+stop,riviera,317.83,16,54,,Bellavista,166,stars 3|event lost_found|bell 158|on 6|off 0|cars 7
+minute,riviera,318.08,16,54,,state,3122,income 2.23/s|gems 301|miles 69|lvl 5|stars 941|cars 7|open 80|requests 0|late 0|grumpy 0|reason desk|idle 15|hes 81 (react 17 first 31 offScreen 49 tile 204)|det 3|phase onTheMove
+minute,riviera,319.08,16,54,,state,3588,income 8.65/s|gems 301|miles 69|lvl 5|stars 975|cars 7|open 80|requests 2|late 0|grumpy 0|reason cash|idle 15|hes 114 (react 22 first 39 offScreen 66 tile 204)|det 4|phase onTheMove
+minute,riviera,320.08,16,54,,state,4083,income 7.92/s|gems 301|miles 69|lvl 5|stars 1006|cars 7|open 80|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 129 (react 25 first 39 offScreen 73 tile 204)|det 8|phase stationStop
+session,riviera,320.92,16,54,2026-01-21T11:04:30.734Z,end,374,reading 4s|cash 4696|income 4.06/s|affordable now 23|next Tiki Suites in 3659|coupling 6304|level 5|phase stationStop
+break,riviera,,17,54,2026-01-22T02:17:35.958Z,overnight,15.2,hours
+session,riviera,320.92,17,55,2026-01-22T02:17:35.958Z,start,251,
+card,riviera,321.00,17,55,,scrim.center.welcome-back,4.0,
+event,riviera,320.92,17,55,,offline_earnings,{"amount":945;"minutes":180},
+minute,riviera,321.08,17,55,,state,5641,income 0.00/s|gems 301|miles 69|lvl 5|stars 1018|cars 7|open 80|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 8 (react 1 first 3 offScreen 3 tile 0)|det 0|phase arriving
+minute,riviera,322.08,17,55,,state,6941,income 23.57/s|gems 301|miles 69|lvl 5|stars 1018|cars 7|open 80|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 31 (react 3 first 13 offScreen 14 tile 0)|det 0|phase stationStop
+purchase,riviera,323.08,17,55,,st.lamps,800,exterior|Carriage Lamps|gap 380s
+minute,riviera,323.08,17,55,,state,6157,income 12.94/s|gems 301|miles 69|lvl 5|stars 1021|cars 7|open 79|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 49 (react 9 first 18 offScreen 22 tile 0)|det 1|phase stationStop
+purchase,riviera,323.17,17,55,,st.helper,1500,platform|Supply Porter|gap 5s
+purchase,riviera,323.25,17,55,,st.lining,1690,exterior|Blue Paintwork|gap 5s
+purchase,riviera,323.25,17,55,,st.nameboards,2525,exterior|Name Signs|gap 0s
+stop,riviera,323.58,17,55,,Porto Sole,143,stars 3|event -|bell 139|on 6|off 0|cars 7
+minute,riviera,324.08,17,55,,state,565,income 11.93/s|gems 301|miles 69|lvl 5|stars 1057|cars 7|open 76|requests 0|late 0|grumpy 0|reason cash|idle 1|hes 74 (react 15 first 31 offScreen 31 tile 54)|det 1|phase onTheMove
+minute,riviera,325.08,17,55,,state,1078,income 12.40/s|gems 301|miles 69|lvl 5|stars 1085|cars 7|open 76|requests 5|late 1|grumpy 0|reason cash|idle 1|hes 109 (react 20 first 43 offScreen 47 tile 54)|det 1|phase onTheMove
+session,riviera,325.08,17,55,2026-01-22T02:21:49.953Z,end,254,reading 4s|cash 1078|income 12.40/s|affordable now 2|next Table in 22|coupling 9922|level 5|phase onTheMove
+break,riviera,,17,55,2026-01-22T06:52:31.286Z,gap,4.5,hours
+session,riviera,325.08,17,56,2026-01-22T06:52:31.286Z,start,248,
+card,riviera,325.17,17,56,,scrim.center.welcome-back,3.8,
+event,riviera,325.08,17,56,,offline_earnings,{"amount":945;"minutes":180},
+stop,riviera,326.00,17,56,,Lemon Cove,37,stars 2|event -|bell 34|on 6|off 0|cars 7
+minute,riviera,326.08,17,56,,state,3052,income 34.45/s|gems 301|miles 69|lvl 5|stars 1085|cars 7|open 76|requests 0|late 0|grumpy 0|reason deliver|idle 15|hes 30 (react 6 first 20 offScreen 15 tile 35)|det 0|phase onTheMove
+purchase,riviera,326.67,17,56,,c1.refurb_2,1275,refurb|Bamboo Makeover|gap 205s
+minute,riviera,327.08,17,56,,state,2714,income 20.79/s|gems 301|miles 69|lvl 5|stars 1129|cars 7|open 75|requests 3|late 2|grumpy 0|reason fetch|idle 15|hes 48 (react 9 first 24 offScreen 21 tile 95)|det 0|phase onTheMove
+minute,riviera,328.08,17,56,,state,3378,income 15.30/s|gems 301|miles 69|lvl 5|stars 1157|cars 7|open 75|requests 4|late 4|grumpy 0|reason tile|idle 15|hes 54 (react 10 first 24 offScreen 26 tile 95)|det 0|phase arriving
+purchase,riviera,328.25,17,56,,c6.table_0,1150,seat|Massage Table|gap 95s
+minute,riviera,329.08,17,56,,state,2257,income 6.94/s|gems 301|miles 69|lvl 5|stars 1182|cars 7|open 74|requests 0|late 0|grumpy 0|reason board|idle 15|hes 67 (react 12 first 24 offScreen 37 tile 95)|det 0|phase stationStop
+session,riviera,329.17,17,56,2026-01-22T06:56:40.059Z,end,249,reading 4s|cash 2257|income 3.47/s|affordable now 19|next Faster Chef in 383|coupling 8743|level 5|phase stationStop
+break,riviera,,17,56,2026-01-22T20:15:24.061Z,overnight,13.3,hours
+session,riviera,329.17,17,57,2026-01-22T20:15:24.061Z,start,265,
+card,riviera,329.25,17,57,,scrim.center.welcome-back,3.8,
+event,riviera,329.17,17,57,,offline_earnings,{"amount":945;"minutes":180},
+minute,riviera,330.08,17,57,,state,3562,income 42.94/s|gems 301|miles 69|lvl 5|stars 1182|cars 7|open 74|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 24 (react 5 first 19 offScreen 10 tile 58)|det 1|phase stationStop
+minute,riviera,331.08,17,57,,state,4474,income 18.43/s|gems 301|miles 69|lvl 5|stars 1186|cars 7|open 74|requests 1|late 0|grumpy 0|reason luggage|idle 15|hes 33 (react 6 first 19 offScreen 15 tile 58)|det 1|phase stationStop
+stop,riviera,331.58,17,57,,Marina Bay,129,stars 3|event -|bell 125|on 6|off 0|cars 7
+minute,riviera,332.08,17,57,,state,5116,income 10.54/s|gems 301|miles 69|lvl 5|stars 1212|cars 7|open 74|requests 1|late 0|grumpy 0|reason cash|idle 17|hes 59 (react 14 first 26 offScreen 27 tile 149)|det 1|phase onTheMove
+minute,riviera,333.08,17,57,,state,5825,income 11.72/s|gems 301|miles 69|lvl 5|stars 1243|cars 7|open 74|requests 0|late 0|grumpy 0|reason tile|idle 17|hes 81 (react 17 first 32 offScreen 39 tile 149)|det 1|phase onTheMove
+purchase,riviera,333.33,17,57,,c5.table_3,1050,seat|Table|gap 305s
+session,riviera,333.58,17,57,2026-01-22T20:19:52.851Z,end,269,reading 4s|cash 4974|income 10.52/s|affordable now 24|next Tiki Suites in 3381|coupling 6026|level 5|phase onTheMove
+break,riviera,,17,57,2026-01-22T23:18:53.886Z,gap,3.0,hours
+session,riviera,333.58,17,58,2026-01-22T23:18:53.886Z,start,321,
+card,riviera,333.67,17,58,,scrim.center.welcome-back,3.8,
+event,riviera,333.58,17,58,,offline_earnings,{"amount":937;"minutes":179},
+minute,riviera,334.08,17,58,,state,6016,income 0.00/s|gems 301|miles 69|lvl 5|stars 1254|cars 7|open 73|requests 0|late 0|grumpy 0|reason board|idle 0|hes 21 (react 2 first 9 offScreen 10 tile 0)|det 1|phase stationStop
+minute,riviera,335.08,17,58,,state,6067,income 18.01/s|gems 301|miles 69|lvl 5|stars 1270|cars 7|open 73|requests 3|late 0|grumpy 0|reason luggage|idle 0|hes 34 (react 4 first 14 offScreen 16 tile 0)|det 2|phase stationStop
+stop,riviera,335.92,17,58,,Cliffside,123,stars 3|event festival|bell 118|on 6|off 0|cars 7
+minute,riviera,336.08,17,58,,state,7351,income 4.87/s|gems 301|miles 69|lvl 5|stars 1290|cars 7|open 73|requests 2|late 2|grumpy 0|reason tile|idle 0|hes 44 (react 7 first 14 offScreen 23 tile 0)|det 3|phase onTheMove
+purchase,riviera,336.25,17,58,,c1.table_4,1100,seat|Table|gap 175s
+card,riviera,336.42,17,58,,sheet.levelup-sheet,4.0,
+event,riviera,336.36,17,58,,route_level_up,{"level":6;"time":6137;"first":true},
+event,riviera,336.39,17,58,,staff_hired,{"role":"porter";"carriage":0;"time":20183},
+purchase,riviera,336.42,17,58,,c0.hire_porter,1190,hire|Porter|gap 10s
+milestone,riviera,336.42,17,58,,level 6,,
+event,riviera,336.69,17,58,,staff_hired,{"role":"attendant";"carriage":4;"time":20201},
+purchase,riviera,336.75,17,58,,c4.hire_attendant,1200,hire|Attendant|gap 20s
+minute,riviera,337.08,17,58,,state,6590,income 54.85/s|gems 301|miles 79|lvl 6|stars 1328|cars 7|open 70|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 50 (react 10 first 14 offScreen 29 tile 194)|det 3|phase onTheMove
+minute,riviera,338.08,17,58,,state,8669,income 39.56/s|gems 301|miles 79|lvl 6|stars 1368|cars 7|open 70|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 50 (react 10 first 14 offScreen 29 tile 194)|det 3|phase arriving
+session,riviera,338.83,17,58,2026-01-22T23:24:16.615Z,end,323,reading 8s|cash 10179|income 14.97/s|affordable now 27|next New Carriage in 821|coupling 821|level 6|phase stationStop
+break,riviera,,18,58,2026-01-23T01:34:17.309Z,gap,2.2,hours
+session,riviera,338.83,18,59,2026-01-23T01:34:17.309Z,start,360,
+card,riviera,338.92,18,59,,scrim.center.welcome-back,3.2,
+event,riviera,338.83,18,59,,offline_earnings,{"amount":1167;"minutes":130},
+minute,riviera,339.08,18,59,,state,11346,income 0.00/s|gems 301|miles 79|lvl 6|stars 1394|cars 7|open 70|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 12 (react 2 first 5 offScreen 6 tile 109)|det 1|phase arriving
+stop,riviera,340.00,18,59,,Coral Beach,51,stars 3|event -|bell 39|on 6|off 0|cars 7
+minute,riviera,340.08,18,59,,state,12825,income 26.04/s|gems 301|miles 79|lvl 6|stars 1417|cars 7|open 70|requests 3|late 0|grumpy 0|reason cash|idle 0|hes 46 (react 7 first 21 offScreen 22 tile 109)|det 1|phase onTheMove
+purchase,riviera,340.92,18,59,,couple_7,11000,couple|New Carriage|gap 250s
+milestone,riviera,341.00,18,59,,carriage 8,,
+event,riviera,341.02,18,59,,carriage_coupled,{"index":7;"type":"kids";"count":8;"time":6416;"first_count":true;"first_type":true},
+minute,riviera,341.08,18,59,,state,2930,income 27.48/s|gems 301|miles 79|lvl 6|stars 1464|cars 8|open 82|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 51 (react 8 first 21 offScreen 24 tile 109)|det 1|phase onTheMove
+purchase,riviera,341.17,18,59,,c4.cabin_2,550,cabin|Cabin 7|gap 15s
+minute,riviera,342.08,18,59,,state,3954,income 24.97/s|gems 301|miles 79|lvl 6|stars 1495|cars 8|open 81|requests 0|late 0|grumpy 0|reason clean|idle 0|hes 74 (react 12 first 26 offScreen 38 tile 209)|det 1|phase arriving
+minute,riviera,343.08,18,59,,state,4024,income 10.39/s|gems 301|miles 79|lvl 6|stars 1512|cars 8|open 81|requests 3|late 0|grumpy 0|reason bell|idle 0|hes 92 (react 17 first 31 offScreen 51 tile 251)|det 5|phase stationStop
+stop,riviera,343.42,18,59,,Bellavista,73,stars 2|event -|bell 64|on 3|off 12|cars 8
+minute,riviera,344.08,18,59,,state,5505,income 24.50/s|gems 301|miles 79|lvl 6|stars 1541|cars 8|open 81|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 108 (react 20 first 31 offScreen 60 tile 251)|det 7|phase onTheMove
+purchase,riviera,344.67,18,59,,c7.corner_0,950,seat|Play Corner|gap 210s
+session,riviera,344.83,18,59,2026-01-23T01:40:20.497Z,end,363,reading 3s|cash 5054|income 16.78/s|affordable now 28|next Tiki Suites in 3301|coupling 16946|level 6|phase onTheMove
+break,riviera,,18,59,2026-01-23T06:24:21.022Z,gap,4.7,hours
+session,riviera,344.83,18,60,2026-01-23T06:24:21.022Z,start,423,
+card,riviera,344.92,18,60,,scrim.center.welcome-back,3.5,
+event,riviera,344.83,18,60,,offline_earnings,{"amount":1687;"minutes":180},
+minute,riviera,345.08,18,60,,state,7172,income 0.00/s|gems 301|miles 79|lvl 6|stars 1571|cars 8|open 80|requests 0|late 0|grumpy 0|reason none|idle 14|hes 11 (react 2 first 11 offScreen 4 tile 48)|det 0|phase arriving
+minute,riviera,346.08,18,60,,state,7195,income 35.28/s|gems 301|miles 79|lvl 6|stars 1587|cars 8|open 80|requests 5|late 0|grumpy 0|reason tile|idle 15|hes 35 (react 5 first 20 offScreen 16 tile 48)|det 1|phase stationStop
+purchase,riviera,346.17,18,60,,st.band,2250,marketing|Mandolin Band|gap 90s
+purchase,riviera,346.42,18,60,,st.redcarpet,3345,exterior|Welcome Carpet|gap 15s
+stop,riviera,346.58,18,60,,Porto Sole,88,stars 3|event -|bell 82|on 7|off 0|cars 8
+minute,riviera,347.08,18,60,,state,3946,income 32.65/s|gems 301|miles 79|lvl 6|stars 1633|cars 8|open 78|requests 0|late 0|grumpy 0|reason tile|idle 15|hes 57 (react 11 first 23 offScreen 34 tile 48)|det 2|phase onTheMove
+purchase,riviera,347.50,18,60,,c4.cabin_3,750,cabin|Cabin 8|gap 65s
+purchase,riviera,347.67,18,60,,c4.cabin_4,900,cabin|Cabin 9|gap 10s
+purchase,riviera,347.67,18,60,,c4.cabin_5,1100,cabin|Cabin 10|gap 0s
+minute,riviera,348.08,18,60,,state,2025,income 20.62/s|gems 301|miles 79|lvl 6|stars 1666|cars 8|open 75|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 70 (react 15 first 23 offScreen 39 tile 143)|det 2|phase onTheMove
+minute,riviera,349.08,18,60,,state,3270,income 22.80/s|gems 301|miles 79|lvl 6|stars 1702|cars 8|open 75|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 87 (react 18 first 30 offScreen 47 tile 143)|det 2|phase stationStop
+stop,riviera,349.67,18,60,,Lemon Cove,50,stars 2|event -|bell 47|on 8|off 15|cars 8
+minute,riviera,350.08,18,60,,state,4869,income 25.22/s|gems 301|miles 79|lvl 6|stars 1723|cars 8|open 75|requests 4|late 0|grumpy 0|reason tile|idle 15|hes 100 (react 22 first 30 offScreen 56 tile 143)|det 2|phase onTheMove
+purchase,riviera,350.42,18,60,,c7.corner_1,1265,seat|Play Corner|gap 165s
+minute,riviera,351.08,18,60,,state,4411,income 17.22/s|gems 301|miles 79|lvl 6|stars 1778|cars 8|open 74|requests 4|late 0|grumpy 0|reason tile|idle 15|hes 113 (react 25 first 30 offScreen 65 tile 143)|det 2|phase onTheMove
+purchase,riviera,351.50,18,60,,c1.table_5,1365,seat|Table|gap 65s
+session,riviera,351.83,18,60,2026-01-23T06:31:24.514Z,end,423,reading 3s|cash 3624|income 17.24/s|affordable now 23|next Lobster Menu in 821|coupling 18376|level 6|phase stationStop
+break,riviera,,18,60,2026-01-23T22:07:58.005Z,overnight,15.6,hours
+session,riviera,351.83,18,61,2026-01-23T22:07:58.005Z,start,275,
+card,riviera,351.92,18,61,,scrim.center.welcome-back,3.3,
+event,riviera,351.83,18,61,,offline_earnings,{"amount":1890;"minutes":180},
+minute,riviera,352.08,18,61,,state,5514,income 0.00/s|gems 301|miles 79|lvl 6|stars 1810|cars 8|open 73|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 7 (react 1 first 4 offScreen 2 tile 0)|det 0|phase arriving
+minute,riviera,353.08,18,61,,state,7102,income 55.80/s|gems 301|miles 79|lvl 6|stars 1830|cars 8|open 73|requests 1|late 0|grumpy 0|reason bell|idle 0|hes 26 (react 6 first 12 offScreen 13 tile 0)|det 0|phase stationStop
+stop,riviera,353.42,18,61,,Marina Bay,76,stars 3|event lost_found|bell 68|on 10|off 0|cars 8
+purchase,riviera,353.92,18,61,,c5.table_4,1365,seat|Table|gap 145s
+minute,riviera,354.08,18,61,,state,7999,income 50.07/s|gems 301|miles 79|lvl 6|stars 1876|cars 8|open 72|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 45 (react 8 first 17 offScreen 21 tile 0)|det 0|phase onTheMove
+purchase,riviera,354.83,18,61,,c2.lounger_1,1440,seat|Lounger|gap 55s
+minute,riviera,355.08,18,61,,state,7245,income 21.25/s|gems 301|miles 79|lvl 6|stars 1908|cars 8|open 71|requests 1|late 0|grumpy 0|reason desk|idle 0|hes 67 (react 14 first 27 offScreen 36 tile 104)|det 0|phase onTheMove
+minute,riviera,356.08,18,61,,state,7675,income 9.36/s|gems 301|miles 79|lvl 6|stars 1951|cars 8|open 71|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 80 (react 15 first 27 offScreen 38 tile 104)|det 0|phase stationStop
+session,riviera,356.42,18,61,2026-01-23T22:12:36.297Z,end,278,reading 3s|cash 9363|income 36.21/s|affordable now 26|next New Carriage in 12637|coupling 12637|level 6|phase stationStop
+break,riviera,,19,61,2026-01-24T02:15:09.115Z,gap,4.0,hours
+session,riviera,356.42,19,62,2026-01-24T02:15:09.115Z,start,383,
+card,riviera,356.50,19,62,,scrim.center.welcome-back,3.8,
+event,riviera,356.42,19,62,,offline_earnings,{"amount":1890;"minutes":180},
+minute,riviera,357.08,19,62,,state,12003,income 87.95/s|gems 301|miles 79|lvl 6|stars 1951|cars 8|open 71|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 18 (react 3 first 15 offScreen 6 tile 58)|det 0|phase stationStop
+stop,riviera,357.50,19,62,,Cliffside,48,stars 3|event -|bell 39|on 10|off 0|cars 8
+purchase,riviera,357.75,19,62,,c1.up_barista,1450,staffUpgrade|Faster Barista|gap 175s
+minute,riviera,358.08,19,62,,state,12680,income 57.42/s|gems 301|miles 79|lvl 6|stars 1982|cars 8|open 70|requests 2|late 0|grumpy 0|reason cash|idle 15|hes 42 (react 10 first 35 offScreen 11 tile 167)|det 1|phase onTheMove
+minute,riviera,359.08,19,62,,state,13416,income 23.54/s|gems 301|miles 79|lvl 6|stars 2031|cars 8|open 70|requests 4|late 0|grumpy 0|reason cash|idle 15|hes 49 (react 10 first 35 offScreen 11 tile 167)|det 1|phase onTheMove
+purchase,riviera,359.67,19,62,,c4.refurb_2,1500,refurb|Sea View Rooms|gap 115s
+minute,riviera,360.08,19,62,,state,12787,income 14.27/s|gems 301|miles 79|lvl 6|stars 2083|cars 8|open 69|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 62 (react 13 first 35 offScreen 20 tile 167)|det 2|phase stationStop
+stop,riviera,360.58,19,62,,Coral Beach,53,stars 2|event -|bell 50|on 2|off 20|cars 8
+minute,riviera,361.08,19,62,,state,13682,income 16.68/s|gems 301|miles 79|lvl 6|stars 2118|cars 8|open 69|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 75 (react 17 first 35 offScreen 29 tile 167)|det 2|phase onTheMove
+purchase,riviera,361.42,19,62,,c6.table_1,1475,seat|Massage Table|gap 105s
+event,riviera,361.98,19,62,,staff_hired,{"role":"entertainer";"carriage":7;"time":21719},
+purchase,riviera,362.00,19,62,,c7.hire_entertainer,2155,hire|Entertainer|gap 35s
+minute,riviera,362.08,19,62,,state,10427,income 10.87/s|gems 301|miles 79|lvl 6|stars 2148|cars 8|open 67|requests 0|late 0|grumpy 0|reason fetch|idle 15|hes 88 (react 24 first 35 offScreen 39 tile 310)|det 2|phase onTheMove
+event,riviera,362.64,19,62,,staff_hired,{"role":"masseur";"carriage":6;"time":21758},
+purchase,riviera,362.67,19,62,,c6.hire_masseur,2355,hire|Masseur|gap 40s
+session,riviera,362.75,19,62,2026-01-24T02:21:32.907Z,end,384,reading 4s|cash 8614|income 10.05/s|affordable now 24|next Tiki Suites in 4666|coupling 13386|level 6|phase arriving
+break,riviera,,19,62,2026-01-24T07:00:20.089Z,gap,4.6,hours
+session,riviera,362.75,19,63,2026-01-24T07:00:20.089Z,start,340,
+card,riviera,362.83,19,63,,scrim.center.welcome-back,3.4,
+event,riviera,362.75,19,63,,offline_earnings,{"amount":1890;"minutes":180},
+minute,riviera,363.08,19,63,,state,12028,income 0.00/s|gems 301|miles 79|lvl 6|stars 2173|cars 8|open 66|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 15 (react 4 first 14 offScreen 9 tile 47)|det 0|phase stationStop
+minute,riviera,364.08,19,63,,state,12028,income 56.87/s|gems 301|miles 79|lvl 6|stars 2189|cars 8|open 66|requests 2|late 0|grumpy 0|reason board|idle 15|hes 35 (react 6 first 24 offScreen 15 tile 47)|det 1|phase stationStop
+stop,riviera,364.17,19,63,,Bellavista,68,stars 3|event -|bell 62|on 10|off 0|cars 8
+purchase,riviera,364.92,19,63,,c3.row_1,1525,seat|Sun Loungers|gap 135s
+minute,riviera,365.08,19,63,,state,13426,income 39.91/s|gems 301|miles 79|lvl 6|stars 2274|cars 8|open 65|requests 1|late 0|grumpy 0|reason fetch|idle 15|hes 55 (react 10 first 32 offScreen 25 tile 82)|det 5|phase onTheMove
+minute,riviera,366.08,19,63,,state,14442,income 26.95/s|gems 301|miles 79|lvl 6|stars 2324|cars 8|open 65|requests 1|late 0|grumpy 0|reason tile|idle 15|hes 69 (react 12 first 32 offScreen 32 tile 82)|det 7|phase onTheMove
+purchase,riviera,366.17,19,63,,c7.corner_2,1570,seat|Play Corner|gap 75s
+minute,riviera,367.08,19,63,,state,12767,income 11.00/s|gems 301|miles 79|lvl 6|stars 2375|cars 8|open 64|requests 1|late 0|grumpy 0|reason cash|idle 15|hes 85 (react 16 first 37 offScreen 42 tile 82)|det 7|phase stationStop
+stop,riviera,367.58,19,63,,Porto Sole,73,stars 2|event heatwave|bell 70|on 8|off 20|cars 8
+purchase,riviera,368.00,19,63,,c3.refurb_1,1785,refurb|Repair|gap 110s
+minute,riviera,368.08,19,63,,state,13424,income 30.54/s|gems 301|miles 79|lvl 6|stars 2418|cars 8|open 63|requests 6|late 0|grumpy 0|reason desk|idle 15|hes 103 (react 22 first 37 offScreen 52 tile 116)|det 7|phase onTheMove
+session,riviera,368.42,19,63,2026-01-24T07:06:03.517Z,end,343,reading 3s|cash 13487|income 19.58/s|affordable now 25|next New Carriage in 8513|coupling 8513|level 6|phase onTheMove
+break,riviera,,20,63,2026-01-25T02:24:57.756Z,overnight,19.3,hours
+session,riviera,368.42,20,64,2026-01-25T02:24:57.756Z,start,265,
+card,riviera,368.50,20,64,,scrim.center.welcome-back,3.2,
+event,riviera,368.42,20,64,,offline_earnings,{"amount":1890;"minutes":180},
+minute,riviera,369.08,20,64,,state,18348,income 161.94/s|gems 301|miles 79|lvl 6|stars 2448|cars 8|open 63|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 27 (react 4 first 11 offScreen 14 tile 0)|det 0|phase stationStop
+stop,riviera,369.75,20,64,,Lemon Cove,62,stars 3|event -|bell 52|on 10|off 0|cars 8
+minute,riviera,370.08,20,64,,state,20371,income 73.33/s|gems 301|miles 79|lvl 6|stars 2493|cars 8|open 63|requests 4|late 1|grumpy 0|reason tile|idle 0|hes 52 (react 7 first 18 offScreen 27 tile 0)|det 0|phase onTheMove
+purchase,riviera,370.75,20,64,,c7.refurb_1,1665,refurb|Repair|gap 165s
+minute,riviera,371.08,20,64,,state,19859,income 29.61/s|gems 301|miles 79|lvl 6|stars 2567|cars 8|open 62|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 57 (react 8 first 18 offScreen 31 tile 0)|det 0|phase onTheMove
+purchase,riviera,371.83,20,64,,c0.shoes_2,1750,shoes|Sport Shoes|gap 65s
+minute,riviera,372.08,20,64,,state,18765,income 18.75/s|gems 301|miles 79|lvl 6|stars 2621|cars 8|open 61|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 61 (react 9 first 18 offScreen 34 tile 0)|det 1|phase stationStop
+session,riviera,372.83,20,64,2026-01-25T02:29:25.918Z,end,268,reading 3s|cash 18771|income 9.47/s|affordable now 24|next New Carriage in 3229|coupling 3229|level 6|phase stationStop
+break,riviera,,20,64,2026-01-25T04:53:06.577Z,gap,2.4,hours
+session,riviera,372.83,20,65,2026-01-25T04:53:06.577Z,start,385,
+card,riviera,372.92,20,65,,scrim.center.welcome-back,3.1,
+event,riviera,372.83,20,65,,offline_earnings,{"amount":1504;"minutes":143},
+minute,riviera,373.08,20,65,,state,23833,income 0.00/s|gems 301|miles 79|lvl 6|stars 2649|cars 8|open 61|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 4 (react 2 first 5 offScreen 3 tile 83)|det 0|phase arriving
+stop,riviera,374.08,20,65,,Marina Bay,56,stars 3|event -|bell 50|on 10|off 0|cars 8
+minute,riviera,374.08,20,65,,state,25544,income 84.94/s|gems 301|miles 79|lvl 6|stars 2672|cars 8|open 61|requests 3|late 0|grumpy 0|reason tile|idle 0|hes 26 (react 6 first 15 offScreen 14 tile 83)|det 0|phase departing
+minute,riviera,375.08,20,65,,state,26515,income 46.22/s|gems 301|miles 79|lvl 6|stars 2753|cars 8|open 61|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 35 (react 7 first 15 offScreen 19 tile 83)|det 1|phase onTheMove
+purchase,riviera,375.17,20,65,,couple_8,22000,couple|New Carriage|gap 200s
+milestone,riviera,375.25,20,65,,carriage 9,,
+event,riviera,375.28,20,65,,carriage_coupled,{"index":8;"type":"honeymoon";"count":9;"time":8472;"first_count":true;"first_type":true},
+purchase,riviera,375.42,20,65,,c8.cabin_0,625,cabin|Suite 11|gap 15s
+card,riviera,375.92,20,65,,sheet.levelup-sheet,3.0,
+event,riviera,375.91,20,65,,route_level_up,{"level":7;"time":8509;"first":true},
+milestone,riviera,375.92,20,65,,level 7,,
+minute,riviera,376.08,20,65,,state,8782,income 27.18/s|gems 301|miles 89|lvl 7|stars 2808|cars 9|open 69|requests 0|late 0|grumpy 0|reason desk|idle 0|hes 61 (react 14 first 20 offScreen 40 tile 166)|det 2|phase onTheMove
+minute,riviera,377.08,20,65,,state,10284,income 42.79/s|gems 301|miles 89|lvl 7|stars 2845|cars 9|open 69|requests 1|late 0|grumpy 0|reason bell|idle 0|hes 73 (react 16 first 20 offScreen 45 tile 166)|det 2|phase stationStop
+stop,riviera,377.42,20,65,,Cliffside,67,stars 2|event -|bell 64|on 8|off 19|cars 9
+minute,riviera,378.08,20,65,,state,12204,income 47.77/s|gems 301|miles 89|lvl 7|stars 2892|cars 9|open 69|requests 5|late 2|grumpy 0|reason cash|idle 0|hes 78 (react 18 first 20 offScreen 48 tile 166)|det 2|phase onTheMove
+purchase,riviera,378.50,20,65,,c8.cabin_1,900,cabin|Suite 12|gap 185s
+minute,riviera,379.08,20,65,,state,11803,income 19.04/s|gems 301|miles 89|lvl 7|stars 2948|cars 9|open 68|requests 4|late 3|grumpy 0|reason cash|idle 0|hes 89 (react 21 first 20 offScreen 56 tile 251)|det 3|phase onTheMove
+session,riviera,379.17,20,65,2026-01-25T04:59:32.652Z,end,386,reading 6s|cash 11871|income 19.04/s|affordable now 29|next Tiki Suites in 1409|coupling -|level 7|phase onTheMove
+break,riviera,,20,65,2026-01-25T15:09:03.117Z,overnight,10.2,hours
+session,riviera,379.17,20,66,2026-01-25T15:09:03.117Z,start,450,
+card,riviera,379.25,20,66,,scrim.center.welcome-back,3.2,
+event,riviera,379.17,20,66,,offline_earnings,{"amount":2025;"minutes":180},
+minute,riviera,380.08,20,66,,state,15758,income 127.90/s|gems 301|miles 89|lvl 7|stars 2963|cars 9|open 68|requests 2|late 0|grumpy 0|reason bell|idle 15|hes 28 (react 6 first 19 offScreen 14 tile 62)|det 1|phase stationStop
+stop,riviera,380.67,20,66,,Coral Beach,73,stars 3|event -|bell 62|on 10|off 0|cars 9
+minute,riviera,381.08,20,66,,state,17940,income 59.09/s|gems 301|miles 89|lvl 7|stars 3031|cars 9|open 68|requests 2|late 0|grumpy 0|reason tile|idle 15|hes 44 (react 8 first 22 offScreen 20 tile 62)|det 1|phase onTheMove
+purchase,riviera,381.50,20,66,,c8.refurb_1,1265,refurb|Repair|gap 180s
+minute,riviera,382.08,20,66,,state,16739,income 24.76/s|gems 301|miles 89|lvl 7|stars 3061|cars 9|open 67|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 50 (react 10 first 22 offScreen 25 tile 62)|det 1|phase onTheMove
+purchase,riviera,382.33,20,66,,c6.refurb_1,1865,refurb|Repair|gap 50s
+purchase,riviera,382.42,20,66,,c6.table_2,1770,seat|Massage Table|gap 5s
+event,riviera,382.79,20,66,,staff_hired,{"role":"host";"carriage":3;"time":22967},
+purchase,riviera,382.83,20,66,,c3.hire_host,2100,hire|Host|gap 25s
+minute,riviera,383.08,20,66,,state,12274,income 14.49/s|gems 301|miles 89|lvl 7|stars 3092|cars 9|open 64|requests 1|late 1|grumpy 0|reason luggage|idle 15|hes 63 (react 15 first 26 offScreen 30 tile 198)|det 1|phase stationStop
+stop,riviera,384.08,20,66,,Bellavista,74,stars 2|event lost_found|bell 66|on 10|off 21|cars 9
+minute,riviera,384.08,20,66,,state,14126,income 4.37/s|gems 301|miles 89|lvl 7|stars 3126|cars 9|open 64|requests 6|late 3|grumpy 0|reason cash|idle 15|hes 85 (react 19 first 30 offScreen 44 tile 198)|det 1|phase departing
+purchase,riviera,384.50,20,66,,c2.refurb_1,1865,refurb|Repair|gap 100s
+purchase,riviera,385.00,20,66,,c4.up_attendant,1880,staffUpgrade|Faster Attendant|gap 30s
+minute,riviera,385.08,20,66,,state,12062,income 22.02/s|gems 301|miles 89|lvl 7|stars 3187|cars 9|open 62|requests 4|late 1|grumpy 0|reason cash|idle 15|hes 94 (react 23 first 30 offScreen 51 tile 267)|det 1|phase onTheMove
+minute,riviera,386.08,20,66,,state,13439,income 28.24/s|gems 301|miles 89|lvl 7|stars 3241|cars 9|open 62|requests 4|late 4|grumpy 0|reason tile|idle 15|hes 95 (react 24 first 30 offScreen 53 tile 267)|det 1|phase onTheMove
+purchase,riviera,386.25,20,66,,c3.row_2,1970,seat|Sun Loungers|gap 75s
+session,riviera,386.67,20,66,2026-01-25T15:16:36.311Z,end,453,reading 3s|cash 11492|income 23.82/s|affordable now 30|next Tiki Suites in 1788|coupling -|level 7|phase stationStop
+break,riviera,,20,66,2026-01-25T16:51:41.309Z,gap,1.6,hours
+session,riviera,386.67,20,67,2026-01-25T16:51:41.309Z,start,352,
+card,riviera,386.75,20,67,,scrim.center.welcome-back,3.2,
+event,riviera,386.67,20,67,,offline_earnings,{"amount":1065;"minutes":95},
+minute,riviera,387.08,20,67,,state,12557,income 0.00/s|gems 301|miles 89|lvl 7|stars 3259|cars 9|open 61|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 16 (react 2 first 8 offScreen 7 tile 0)|det 0|phase stationStop
+minute,riviera,388.08,20,67,,state,13707,income 35.15/s|gems 301|miles 89|lvl 7|stars 3288|cars 9|open 61|requests 4|late 0|grumpy 0|reason board|idle 0|hes 36 (react 4 first 17 offScreen 16 tile 0)|det 1|phase stationStop
+stop,riviera,388.17,20,67,,Porto Sole,70,stars 3|event -|bell 59|on 10|off 0|cars 9
+purchase,riviera,388.83,20,67,,c5.station_range,1970,station|Second Grill|gap 155s
+minute,riviera,389.08,20,67,,state,15043,income 31.67/s|gems 301|miles 89|lvl 7|stars 3358|cars 9|open 60|requests 2|late 2|grumpy 0|reason cash|idle 0|hes 45 (react 8 first 17 offScreen 22 tile 101)|det 1|phase onTheMove
+minute,riviera,390.08,20,67,,state,16625,income 29.63/s|gems 301|miles 89|lvl 7|stars 3417|cars 9|open 60|requests 2|late 1|grumpy 0|reason cash|idle 0|hes 45 (react 8 first 17 offScreen 22 tile 101)|det 1|phase onTheMove
+minute,riviera,391.08,20,67,,state,16761,income 15.77/s|gems 301|miles 89|lvl 7|stars 3439|cars 9|open 60|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 55 (react 10 first 21 offScreen 26 tile 101)|det 2|phase stationStop
+stop,riviera,391.58,20,67,,Lemon Cove,75,stars 2|event -|bell 72|on 10|off 20|cars 9
+minute,riviera,392.08,20,67,,state,18690,income 33.33/s|gems 301|miles 89|lvl 7|stars 3484|cars 9|open 60|requests 5|late 4|grumpy 0|reason tile|idle 0|hes 69 (react 13 first 21 offScreen 35 tile 101)|det 2|phase onTheMove
+purchase,riviera,392.50,20,67,,c5.table_5,1665,seat|Table|gap 220s
+session,riviera,392.50,20,67,2026-01-25T16:57:34.511Z,end,353,reading 3s|cash 17252|income 20.59/s|affordable now 30|next -|coupling -|level 7|phase onTheMove
+break,riviera,,21,67,2026-01-26T04:29:56.287Z,overnight,11.5,hours
+session,riviera,392.50,21,68,2026-01-26T04:29:56.287Z,start,362,
+card,riviera,392.58,21,68,,scrim.center.welcome-back,3.1,
+event,riviera,392.50,21,68,,offline_earnings,{"amount":2025;"minutes":180},
+minute,riviera,393.08,21,68,,state,20363,income 103.64/s|gems 301|miles 89|lvl 7|stars 3499|cars 9|open 59|requests 0|late 0|grumpy 0|reason deliver|idle 15|hes 22 (react 4 first 13 offScreen 10 tile 55)|det 0|phase stationStop
+stop,riviera,393.50,21,68,,Marina Bay,43,stars 3|event -|bell 35|on 10|off 0|cars 9
+minute,riviera,394.08,21,68,,state,22627,income 48.26/s|gems 301|miles 89|lvl 7|stars 3553|cars 9|open 59|requests 2|late 1|grumpy 0|reason deliver|idle 15|hes 46 (react 8 first 22 offScreen 20 tile 55)|det 5|phase onTheMove
+purchase,riviera,394.58,21,68,,c5.table_6,1970,seat|Table|gap 125s
+minute,riviera,395.08,21,68,,state,22073,income 31.21/s|gems 301|miles 89|lvl 7|stars 3610|cars 9|open 58|requests 3|late 2|grumpy 0|reason cash|idle 15|hes 50 (react 10 first 22 offScreen 23 tile 141)|det 5|phase onTheMove
+minute,riviera,396.08,21,68,,state,22804,income 17.32/s|gems 301|miles 89|lvl 7|stars 3654|cars 9|open 58|requests 0|late 0|grumpy 0|reason deliver|idle 15|hes 53 (react 11 first 22 offScreen 25 tile 141)|det 5|phase stationStop
+stop,riviera,396.92,21,68,,Cliffside,71,stars 2|event -|bell 68|on 10|off 21|cars 9
+minute,riviera,397.08,21,68,,state,24693,income 35.80/s|gems 301|miles 89|lvl 7|stars 3698|cars 9|open 58|requests 1|late 0|grumpy 0|reason cash|idle 15|hes 73 (react 15 first 27 offScreen 36 tile 141)|det 5|phase onTheMove
+purchase,riviera,397.67,21,68,,c7.corner_3,1970,seat|Play Corner|gap 185s
+minute,riviera,398.08,21,68,,state,23689,income 20.48/s|gems 301|miles 89|lvl 7|stars 3775|cars 9|open 57|requests 2|late 2|grumpy 0|reason tile|idle 15|hes 79 (react 16 first 27 offScreen 41 tile 141)|det 5|phase onTheMove
+purchase,riviera,398.50,21,68,,c4.comfort_radio,2065,comfort|Minibars|gap 50s
+session,riviera,398.50,21,68,2026-01-26T04:35:59.372Z,end,363,reading 3s|cash 22614|income 20.48/s|affordable now 31|next -|coupling -|level 7|phase onTheMove
+break,riviera,,21,68,2026-01-26T08:10:40.253Z,gap,3.6,hours
+session,riviera,398.50,21,69,2026-01-26T08:10:40.253Z,start,375,
+card,riviera,398.58,21,69,,scrim.center.welcome-back,3.0,
+event,riviera,398.50,21,69,,offline_earnings,{"amount":2025;"minutes":180},
+minute,riviera,399.08,21,69,,state,25775,income 105.31/s|gems 301|miles 89|lvl 7|stars 3803|cars 9|open 56|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 23 (react 6 first 14 offScreen 15 tile 70)|det 0|phase stationStop
+stop,riviera,399.92,21,69,,Coral Beach,67,stars 3|event vip|bell 55|on 11|off 0|cars 9
+minute,riviera,400.08,21,69,,state,28541,income 72.35/s|gems 301|miles 89|lvl 7|stars 3838|cars 9|open 56|requests 5|late 1|grumpy 0|reason cash|idle 15|hes 53 (react 9 first 22 offScreen 28 tile 70)|det 1|phase onTheMove
+purchase,riviera,400.50,21,69,,c6.table_3,2065,seat|Massage Table|gap 120s
+minute,riviera,401.08,21,69,,state,27530,income 30.82/s|gems 301|miles 89|lvl 7|stars 3912|cars 9|open 55|requests 4|late 3|grumpy 0|reason tile|idle 15|hes 63 (react 13 first 22 offScreen 36 tile 70)|det 1|phase onTheMove
+event,riviera,401.41,21,69,,staff_hired,{"role":"lifeguard";"carriage":2;"time":24084},
+purchase,riviera,401.42,21,69,,c2.hire_lifeguard,2285,hire|Lifeguard|gap 55s
+purchase,riviera,401.75,21,69,,c2.lounger_2,1700,seat|Lounger|gap 20s
+minute,riviera,402.08,21,69,,state,24284,income 17.03/s|gems 301|miles 89|lvl 7|stars 3973|cars 9|open 53|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 78 (react 16 first 22 offScreen 51 tile 70)|det 1|phase stationStop
+minute,riviera,403.08,21,69,,state,26172,income 35.79/s|gems 301|miles 89|lvl 7|stars 3998|cars 9|open 53|requests 3|late 1|grumpy 0|reason bell|idle 15|hes 102 (react 21 first 28 offScreen 61 tile 166)|det 1|phase stationStop
+stop,riviera,403.33,21,69,,Bellavista,71,stars 2|event -|bell 68|on 7|off 18|cars 9
+minute,riviera,404.08,21,69,,state,28132,income 39.34/s|gems 301|miles 89|lvl 7|stars 4056|cars 9|open 53|requests 2|late 0|grumpy 0|reason cash|idle 15|hes 103 (react 22 first 28 offScreen 61 tile 166)|det 1|phase onTheMove
+purchase,riviera,404.58,21,69,,c2.lounger_3,1950,seat|Lounger|gap 170s
+session,riviera,404.75,21,69,2026-01-26T08:16:58.256Z,end,378,reading 3s|cash 26656|income 25.08/s|affordable now 33|next -|coupling -|level 7|phase onTheMove
+break,riviera,,21,69,2026-01-26T12:14:01.475Z,gap,4.0,hours
+session,riviera,404.75,21,70,2026-01-26T12:14:01.475Z,start,479,
+card,riviera,404.83,21,70,,scrim.center.welcome-back,3.4,
+event,riviera,404.75,21,70,,offline_earnings,{"amount":2025;"minutes":180},
+minute,riviera,405.08,21,70,,state,29201,income 0.00/s|gems 301|miles 89|lvl 7|stars 4084|cars 9|open 52|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 14 (react 3 first 15 offScreen 5 tile 54)|det 0|phase stationStop
+minute,riviera,406.08,21,70,,state,29201,income 42.39/s|gems 301|miles 89|lvl 7|stars 4104|cars 9|open 52|requests 4|late 0|grumpy 0|reason board|idle 15|hes 33 (react 6 first 25 offScreen 12 tile 54)|det 1|phase stationStop
+stop,riviera,406.25,21,70,,Porto Sole,69,stars 3|event -|bell 50|on 10|off 0|cars 9
+purchase,riviera,406.75,21,70,,c5.refurb_2,2155,refurb|Bamboo Makeover|gap 130s
+minute,riviera,407.08,21,70,,state,29522,income 33.30/s|gems 301|miles 89|lvl 7|stars 4175|cars 9|open 51|requests 2|late 2|grumpy 0|reason tile|idle 15|hes 44 (react 7 first 25 offScreen 18 tile 54)|det 1|phase onTheMove
+purchase,riviera,407.33,21,70,,c8.comfort_flowers,1365,comfort|Roses|gap 35s
+purchase,riviera,407.67,21,70,,c5.table_7,2260,seat|Table|gap 20s
+minute,riviera,408.08,21,70,,state,27806,income 21.18/s|gems 301|miles 89|lvl 7|stars 4230|cars 9|open 49|requests 4|late 2|grumpy 0|reason cash|idle 15|hes 53 (react 11 first 25 offScreen 24 tile 168)|det 1|phase onTheMove
+minute,riviera,409.08,21,70,,state,28453,income 16.14/s|gems 301|miles 89|lvl 7|stars 4273|cars 9|open 49|requests 1|late 0|grumpy 0|reason cash|idle 15|hes 68 (react 15 first 28 offScreen 32 tile 168)|det 4|phase stationStop
+stop,riviera,409.92,21,70,,Lemon Cove,90,stars 2|event -|bell 81|on 10|off 21|cars 9
+minute,riviera,410.08,21,70,,state,30616,income 11.96/s|gems 301|miles 89|lvl 7|stars 4286|cars 9|open 49|requests 5|late 5|grumpy 0|reason tile|idle 15|hes 85 (react 19 first 28 offScreen 46 tile 168)|det 5|phase onTheMove
+purchase,riviera,410.42,21,70,,c5.up_waiter,2155,staffUpgrade|Faster Waiter|gap 165s
+purchase,riviera,411.08,21,70,,c3.row_3,2410,seat|Sun Loungers|gap 40s
+minute,riviera,411.08,21,70,,state,26718,income 25.05/s|gems 301|miles 89|lvl 7|stars 4353|cars 9|open 47|requests 5|late 5|grumpy 0|reason cash|idle 15|hes 93 (react 21 first 28 offScreen 52 tile 168)|det 5|phase onTheMove
+event,riviera,411.87,21,70,,staff_hired,{"role":"attendant";"carriage":8;"time":24712},
+purchase,riviera,411.92,21,70,,c8.hire_attendant,2460,hire|Attendant|gap 50s
+purchase,riviera,412.08,21,70,,c8.cabin_2,1150,cabin|Suite 13|gap 10s
+minute,riviera,412.08,21,70,,state,23673,income 13.49/s|gems 301|miles 89|lvl 7|stars 4412|cars 9|open 45|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 108 (react 27 first 28 offScreen 66 tile 208)|det 5|phase stationStop
+session,riviera,412.75,21,70,2026-01-26T12:22:04.873Z,end,483,reading 3s|cash 23813|income 9.43/s|affordable now 30|next -|coupling -|level 7|phase stationStop
+break,riviera,,22,70,2026-01-27T06:45:47.601Z,overnight,18.4,hours
+session,riviera,412.75,22,71,2026-01-27T06:45:47.601Z,start,267,
+card,riviera,412.83,22,71,,scrim.center.welcome-back,3.5,
+event,riviera,412.75,22,71,,offline_earnings,{"amount":2362;"minutes":180},
+minute,riviera,413.08,22,71,,state,26175,income 0.00/s|gems 301|miles 89|lvl 7|stars 4452|cars 9|open 45|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 13 (react 3 first 8 offScreen 10 tile 0)|det 1|phase stationStop
+stop,riviera,414.08,22,71,,Marina Bay,64,stars 3|event -|bell 56|on 10|off 0|cars 9
+minute,riviera,414.08,22,71,,state,27808,income 39.99/s|gems 301|miles 89|lvl 7|stars 4475|cars 9|open 45|requests 2|late 1|grumpy 0|reason tile|idle 0|hes 38 (react 5 first 19 offScreen 16 tile 0)|det 1|phase departing
+minute,riviera,415.08,22,71,,state,28896,income 31.78/s|gems 301|miles 89|lvl 7|stars 4540|cars 9|open 45|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 41 (react 5 first 19 offScreen 16 tile 0)|det 1|phase onTheMove
+purchase,riviera,415.25,22,71,,c8.comfort_lamp,2155,comfort|Lamps|gap 190s
+minute,riviera,416.08,22,71,,state,28339,income 28.89/s|gems 301|miles 89|lvl 7|stars 4584|cars 9|open 44|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 41 (react 7 first 19 offScreen 16 tile 77)|det 1|phase onTheMove
+minute,riviera,417.08,22,71,,state,32074,income 70.70/s|gems 301|miles 89|lvl 7|stars 4626|cars 9|open 44|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 58 (react 10 first 19 offScreen 31 tile 77)|det 1|phase stationStop
+session,riviera,417.17,22,71,2026-01-27T06:50:16.053Z,end,268,reading 3s|cash 32074|income 70.70/s|affordable now 29|next -|coupling -|level 7|phase stationStop
+break,riviera,,22,71,2026-01-27T08:26:45.884Z,gap,1.6,hours
+session,riviera,417.17,22,72,2026-01-27T08:26:45.884Z,start,376,
+card,riviera,417.25,22,72,,scrim.center.welcome-back,3.4,
+event,riviera,417.17,22,72,,offline_earnings,{"amount":1261;"minutes":96},
+minute,riviera,418.08,22,72,,state,36123,income 132.43/s|gems 301|miles 89|lvl 7|stars 4630|cars 9|open 44|requests 2|late 0|grumpy 0|reason bell|idle 0|hes 29 (react 5 first 14 offScreen 15 tile 0)|det 0|phase stationStop
+stop,riviera,418.58,22,72,,Cliffside,66,stars 3|event festival|bell 54|on 10|off 0|cars 9
+minute,riviera,419.08,22,72,,state,38529,income 62.04/s|gems 301|miles 89|lvl 7|stars 4697|cars 9|open 44|requests 2|late 0|grumpy 0|reason tile|idle 0|hes 50 (react 7 first 18 offScreen 25 tile 0)|det 0|phase onTheMove
+purchase,riviera,419.58,22,72,,c8.cabin_3,1475,cabin|Suite 14|gap 260s
+minute,riviera,420.08,22,72,,state,38610,income 34.42/s|gems 301|miles 89|lvl 7|stars 4742|cars 9|open 43|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 50 (react 8 first 18 offScreen 25 tile 74)|det 0|phase onTheMove
+minute,riviera,421.08,22,72,,state,40331,income 42.90/s|gems 301|miles 89|lvl 7|stars 4805|cars 9|open 43|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 57 (react 10 first 18 offScreen 33 tile 74)|det 0|phase stationStop
+minute,riviera,422.08,22,72,,state,40331,income 11.56/s|gems 301|miles 89|lvl 7|stars 4829|cars 9|open 43|requests 3|late 0|grumpy 0|reason bell|idle 0|hes 67 (react 11 first 18 offScreen 39 tile 74)|det 0|phase stationStop
+stop,riviera,422.33,22,72,,Coral Beach,95,stars 2|event -|bell 88|on 10|off 19|cars 9
+minute,riviera,423.08,22,72,,state,43585,income 40.73/s|gems 301|miles 89|lvl 7|stars 4891|cars 9|open 43|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 80 (react 14 first 18 offScreen 49 tile 74)|det 1|phase onTheMove
+purchase,riviera,423.25,22,72,,c7.menu_sundaes,2460,menu|Sundaes|gap 220s
+session,riviera,423.42,22,72,2026-01-27T08:33:04.291Z,end,378,reading 3s|cash 41281|income 31.59/s|affordable now 27|next -|coupling -|level 7|phase onTheMove
+break,riviera,,22,72,2026-01-27T10:12:54.189Z,gap,1.7,hours
+session,riviera,423.42,22,73,2026-01-27T10:12:54.189Z,start,304,
+card,riviera,423.50,22,73,,scrim.center.welcome-back,3.4,
+event,riviera,423.42,22,73,,offline_earnings,{"amount":1342;"minutes":99},
+minute,riviera,424.08,22,73,,state,42623,income 44.71/s|gems 301|miles 89|lvl 7|stars 4914|cars 9|open 42|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 23 (react 3 first 11 offScreen 10 tile 0)|det 0|phase stationStop
+stop,riviera,424.67,22,73,,Bellavista,56,stars 3|event -|bell 44|on 10|off 0|cars 9
+minute,riviera,425.08,22,73,,state,47110,income 62.49/s|gems 301|miles 89|lvl 7|stars 4943|cars 9|open 42|requests 3|late 0|grumpy 0|reason cash|idle 0|hes 49 (react 6 first 21 offScreen 22 tile 0)|det 0|phase onTheMove
+purchase,riviera,425.67,22,73,,c7.corner_4,2355,seat|Play Corner|gap 145s
+minute,riviera,426.08,22,73,,state,45758,income 26.18/s|gems 301|miles 89|lvl 7|stars 5008|cars 9|open 41|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 56 (react 8 first 21 offScreen 27 tile 0)|det 0|phase onTheMove
+purchase,riviera,426.50,22,73,,c1.refurb_3,2870,refurb|Tiki Luxury|gap 50s
+minute,riviera,427.08,22,73,,state,44819,income 31.41/s|gems 311|miles 89|lvl 7|stars 5078|cars 9|open 40|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 60 (react 10 first 21 offScreen 30 tile 59)|det 0|phase stationStop
+stop,riviera,427.83,22,73,,Porto Sole,59,stars 2|event -|bell 56|on 10|off 21|cars 9
+minute,riviera,428.08,22,73,,state,46528,income 25.37/s|gems 311|miles 89|lvl 7|stars 5104|cars 9|open 40|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 81 (react 16 first 24 offScreen 46 tile 59)|det 1|phase onTheMove
+session,riviera,428.50,22,73,2026-01-27T10:18:02.546Z,end,308,reading 3s|cash 46997|income 21.85/s|affordable now 27|next -|coupling -|level 7|phase onTheMove
+break,riviera,,23,73,2026-01-28T05:53:20.480Z,overnight,19.6,hours
+session,riviera,428.50,23,74,2026-01-28T05:53:20.480Z,start,450,
+card,riviera,428.58,23,74,,scrim.center.welcome-back,3.9,
+event,riviera,428.50,23,74,,offline_earnings,{"amount":2430;"minutes":180},
+minute,riviera,429.08,23,74,,state,51373,income 145.79/s|gems 311|miles 89|lvl 7|stars 5136|cars 9|open 40|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 22 (react 5 first 14 offScreen 15 tile 64)|det 1|phase stationStop
+stop,riviera,429.83,23,74,,Lemon Cove,62,stars 3|event lost_found|bell 49|on 10|off 0|cars 9
+minute,riviera,430.08,23,74,,state,53193,income 65.88/s|gems 311|miles 89|lvl 7|stars 5164|cars 9|open 40|requests 2|late 0|grumpy 0|reason cash|idle 15|hes 52 (react 8 first 24 offScreen 26 tile 64)|det 1|phase onTheMove
+purchase,riviera,430.75,23,74,,c5.up_chef,2640,staffUpgrade|Faster Chef|gap 255s
+purchase,riviera,431.08,23,74,,c2.menu_cabanas,2700,menu|Cabanas|gap 20s
+minute,riviera,431.08,23,74,,state,48847,income 27.26/s|gems 311|miles 89|lvl 7|stars 5228|cars 9|open 38|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 57 (react 10 first 24 offScreen 29 tile 182)|det 2|phase onTheMove
+minute,riviera,432.08,23,74,,state,50662,income 31.12/s|gems 311|miles 89|lvl 7|stars 5266|cars 9|open 38|requests 0|late 0|grumpy 0|reason luggage|idle 15|hes 62 (react 11 first 24 offScreen 35 tile 182)|det 2|phase stationStop
+minute,riviera,433.08,23,74,,state,50751,income 8.65/s|gems 311|miles 89|lvl 7|stars 5298|cars 9|open 38|requests 2|late 0|grumpy 0|reason board|idle 15|hes 79 (react 14 first 24 offScreen 47 tile 182)|det 2|phase stationStop
+stop,riviera,433.17,23,74,,Marina Bay,67,stars 2|event -|bell 59|on 10|off 20|cars 9
+minute,riviera,434.08,23,74,,state,53537,income 31.79/s|gems 311|miles 89|lvl 7|stars 5366|cars 9|open 38|requests 1|late 0|grumpy 0|reason cash|idle 15|hes 79 (react 16 first 24 offScreen 47 tile 248)|det 2|phase onTheMove
+purchase,riviera,434.67,23,74,,c2.lounger_4,2285,seat|Lounger|gap 215s
+minute,riviera,435.08,23,74,,state,52162,income 23.11/s|gems 311|miles 89|lvl 7|stars 5417|cars 9|open 37|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 89 (react 19 first 24 offScreen 54 tile 300)|det 2|phase onTheMove
+session,riviera,436.00,23,74,2026-01-28T06:00:54.384Z,end,454,reading 4s|cash 52714|income 19.45/s|affordable now 26|next -|coupling -|level 7|phase stationStop
+break,riviera,,23,74,2026-01-28T10:48:13.630Z,gap,4.8,hours
+session,riviera,436.00,23,75,2026-01-28T10:48:13.630Z,start,315,
+card,riviera,436.08,23,75,,scrim.center.welcome-back,4.0,
+event,riviera,436.00,23,75,,offline_earnings,{"amount":2430;"minutes":180},
+minute,riviera,436.08,23,75,,state,52714,income 0.00/s|gems 311|miles 89|lvl 7|stars 5461|cars 9|open 37|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 5 (react 1 first 6 offScreen 5 tile 0)|det 0|phase onTheMove
+minute,riviera,437.08,23,75,,state,55144,income 40.48/s|gems 311|miles 89|lvl 7|stars 5465|cars 9|open 37|requests 0|late 0|grumpy 0|reason board|idle 0|hes 38 (react 6 first 17 offScreen 22 tile 0)|det 0|phase stationStop
+stop,riviera,437.25,23,75,,Cliffside,58,stars 3|event -|bell 48|on 10|off 0|cars 9
+purchase,riviera,437.92,23,75,,c2.lounger_5,2620,seat|Lounger|gap 195s
+minute,riviera,438.08,23,75,,state,54294,income 26.24/s|gems 311|miles 89|lvl 7|stars 5526|cars 9|open 36|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 57 (react 8 first 17 offScreen 32 tile 0)|det 0|phase onTheMove
+purchase,riviera,438.42,23,75,,c7.corner_5,2745,seat|Play Corner|gap 30s
+purchase,riviera,439.08,23,75,,c6.menu_stones,2835,menu|Hot Stones|gap 40s
+minute,riviera,439.08,23,75,,state,49505,income 16.87/s|gems 311|miles 89|lvl 7|stars 5575|cars 9|open 34|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 67 (react 11 first 17 offScreen 42 tile 0)|det 4|phase onTheMove
+purchase,riviera,439.25,23,75,,c6.table_4,2460,seat|Massage Table|gap 10s
+minute,riviera,440.08,23,75,,state,47853,income 13.09/s|gems 311|miles 89|lvl 7|stars 5609|cars 9|open 33|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 77 (react 14 first 17 offScreen 47 tile 63)|det 4|phase stationStop
+stop,riviera,441.08,23,75,,Coral Beach,96,stars 2|event -|bell 92|on 10|off 18|cars 9
+minute,riviera,441.08,23,75,,state,48971,income 4.99/s|gems 311|miles 89|lvl 7|stars 5650|cars 9|open 33|requests 3|late 0|grumpy 0|reason tile|idle 0|hes 88 (react 17 first 17 offScreen 58 tile 63)|det 5|phase departing
+session,riviera,441.25,23,75,2026-01-28T10:53:32.622Z,end,319,reading 4s|cash 49094|income 4.99/s|affordable now 23|next -|coupling -|level 7|phase onTheMove
+break,riviera,,23,75,2026-01-28T14:40:03.067Z,gap,3.8,hours
+session,riviera,441.25,23,76,2026-01-28T14:40:03.067Z,start,456,
+card,riviera,441.33,23,76,,scrim.center.welcome-back,3.9,
+event,riviera,441.25,23,76,,offline_earnings,{"amount":2430;"minutes":180},
+minute,riviera,442.08,23,76,,state,55576,income 215.95/s|gems 311|miles 89|lvl 7|stars 5660|cars 9|open 33|requests 0|late 0|grumpy 0|reason bell|idle 15|hes 22 (react 6 first 17 offScreen 11 tile 33)|det 0|phase stationStop
+stop,riviera,442.42,23,76,,Bellavista,52,stars 3|event festival|bell 43|on 10|off 0|cars 9
+minute,riviera,443.08,23,76,,state,56882,income 73.63/s|gems 311|miles 89|lvl 7|stars 5696|cars 9|open 33|requests 3|late 1|grumpy 0|reason tile|idle 15|hes 43 (react 8 first 21 offScreen 19 tile 33)|det 1|phase onTheMove
+purchase,riviera,443.42,23,76,,c6.table_5,2835,seat|Massage Table|gap 250s
+minute,riviera,444.08,23,76,,state,55495,income 35.05/s|gems 311|miles 89|lvl 7|stars 5760|cars 9|open 32|requests 1|late 0|grumpy 0|reason cash|idle 15|hes 43 (react 9 first 21 offScreen 19 tile 65)|det 1|phase onTheMove
+purchase,riviera,445.00,23,76,,c3.row_4,2845,seat|Sun Loungers|gap 95s
+minute,riviera,445.08,23,76,,state,54035,income 21.09/s|gems 311|miles 89|lvl 7|stars 5804|cars 9|open 31|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 52 (react 13 first 21 offScreen 25 tile 130)|det 1|phase stationStop
+stop,riviera,445.92,23,76,,Porto Sole,79,stars 2|event -|bell 51|on 10|off 19|cars 9
+minute,riviera,446.08,23,76,,state,56704,income 48.44/s|gems 311|miles 89|lvl 7|stars 5832|cars 9|open 31|requests 3|late 0|grumpy 0|reason tile|idle 15|hes 61 (react 18 first 21 offScreen 31 tile 130)|det 1|phase onTheMove
+purchase,riviera,446.67,23,76,,c4.comfort_tv,2985,comfort|Small TVs|gap 100s
+minute,riviera,447.08,23,76,,state,55723,income 37.05/s|gems 311|miles 89|lvl 7|stars 5913|cars 9|open 30|requests 2|late 0|grumpy 0|reason cash|idle 15|hes 62 (react 19 first 21 offScreen 31 tile 200)|det 1|phase onTheMove
+minute,riviera,448.08,23,76,,state,57154,income 31.49/s|gems 311|miles 89|lvl 7|stars 5977|cars 9|open 30|requests 1|late 0|grumpy 0|reason tile|idle 15|hes 66 (react 20 first 21 offScreen 33 tile 200)|det 1|phase arriving
+session,riviera,448.83,23,76,2026-01-28T14:47:41.956Z,end,459,reading 4s|cash 57154|income 10.58/s|affordable now 21|next -|coupling -|level 7|phase stationStop
+break,riviera,,24,76,2026-01-29T03:06:38.298Z,overnight,12.3,hours
+session,riviera,448.83,24,77,2026-01-29T03:06:38.298Z,start,380,
+card,riviera,448.92,24,77,,scrim.center.welcome-back,3.2,
+event,riviera,448.83,24,77,,offline_earnings,{"amount":2430;"minutes":180},
+minute,riviera,449.08,24,77,,state,63389,income 0.00/s|gems 311|miles 89|lvl 7|stars 6029|cars 9|open 30|requests 0|late 0|grumpy 0|reason none|idle 14|hes 7 (react 2 first 9 offScreen 3 tile 37)|det 0|phase arriving
+stop,riviera,450.00,24,77,,Lemon Cove,53,stars 3|event -|bell 44|on 10|off 0|cars 9
+minute,riviera,450.08,24,77,,state,64167,income 103.86/s|gems 311|miles 89|lvl 7|stars 6040|cars 9|open 30|requests 2|late 0|grumpy 0|reason tile|idle 15|hes 39 (react 6 first 19 offScreen 21 tile 37)|det 1|phase departing
+purchase,riviera,451.00,24,77,,c8.refurb_2,3030,refurb|Sea View Suites|gap 260s
+minute,riviera,451.08,24,77,,state,62387,income 43.90/s|gems 311|miles 89|lvl 7|stars 6104|cars 9|open 29|requests 0|late 0|grumpy 0|reason cash|idle 15|hes 44 (react 7 first 19 offScreen 24 tile 37)|det 1|phase onTheMove
+purchase,riviera,451.58,24,77,,c7.refurb_2,3220,refurb|Bamboo Makeover|gap 35s
+purchase,riviera,452.08,24,77,,c2.up_lifeguard,3280,staffUpgrade|Faster Lifeguard|gap 30s
+minute,riviera,452.08,24,77,,state,56499,income 21.89/s|gems 311|miles 89|lvl 7|stars 6147|cars 9|open 27|requests 1|late 0|grumpy 0|reason tile|idle 15|hes 52 (react 9 first 19 offScreen 30 tile 37)|det 2|phase onTheMove
+purchase,riviera,452.25,24,77,,c3.row_5,3280,seat|Sun Loungers|gap 10s
+purchase,riviera,452.75,24,77,,c3.refurb_2,3450,refurb|Bamboo Makeover|gap 30s
+minute,riviera,453.08,24,77,,state,50069,income 17.72/s|gems 311|miles 89|lvl 7|stars 6206|cars 9|open 25|requests 2|late 0|grumpy 0|reason bell|idle 15|hes 62 (react 13 first 19 offScreen 37 tile 131)|det 6|phase stationStop
+stop,riviera,453.42,24,77,,Marina Bay,70,stars 2|event -|bell 62|on 10|off 21|cars 9
+minute,riviera,454.08,24,77,,state,52694,income 41.69/s|gems 311|miles 89|lvl 7|stars 6277|cars 9|open 25|requests 1|late 1|grumpy 0|reason cash|idle 15|hes 67 (react 15 first 19 offScreen 41 tile 210)|det 6|phase onTheMove
+minute,riviera,455.08,24,77,,state,55843,income 45.52/s|gems 311|miles 89|lvl 7|stars 6338|cars 9|open 25|requests 1|late 1|grumpy 0|reason cash|idle 15|hes 67 (react 15 first 19 offScreen 41 tile 210)|det 6|phase onTheMove
+session,riviera,455.17,24,77,2026-01-29T03:13:01.516Z,end,383,reading 3s|cash 55856|income 45.52/s|affordable now 19|next -|coupling -|level 7|phase onTheMove
+break,riviera,,24,77,2026-01-29T08:10:53.457Z,gap,5.0,hours
+session,riviera,455.17,24,78,2026-01-29T08:10:53.457Z,start,357,
+card,riviera,455.25,24,78,,scrim.center.welcome-back,3.8,
+event,riviera,455.17,24,78,,offline_earnings,{"amount":2430;"minutes":180},
+minute,riviera,456.08,24,78,,state,59883,income 80.96/s|gems 311|miles 89|lvl 7|stars 6347|cars 9|open 25|requests 3|late 0|grumpy 0|reason bell|idle 0|hes 22 (react 3 first 10 offScreen 11 tile 0)|det 0|phase stationStop
+stop,riviera,456.50,24,78,,Cliffside,62,stars 3|event lost_found|bell 51|on 10|off 0|cars 9
+minute,riviera,457.08,24,78,,state,60816,income 39.77/s|gems 311|miles 89|lvl 7|stars 6428|cars 9|open 25|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 46 (react 7 first 17 offScreen 22 tile 0)|det 0|phase onTheMove
+purchase,riviera,457.17,24,78,,c3.up_host,3190,staffUpgrade|Faster Host|gap 265s
+minute,riviera,458.08,24,78,,state,59868,income 31.91/s|gems 311|miles 89|lvl 7|stars 6474|cars 9|open 24|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 46 (react 8 first 17 offScreen 22 tile 118)|det 0|phase onTheMove
+card,riviera,458.83,24,78,,sheet.levelup-sheet,3.8,
+event,riviera,458.79,24,78,,route_level_up,{"level":8;"time":13482;"first":true},
+milestone,riviera,458.83,24,78,,level 8,,
+milestone,riviera,458.83,24,78,,route complete,,
+minute,riviera,459.08,24,78,,state,66180,income 25.32/s|gems 311|miles 101|lvl 8|stars 6518|cars 9|open 24|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 53 (react 9 first 17 offScreen 28 tile 118)|det 0|phase stationStop
+stop,riviera,459.92,24,78,,Coral Beach,74,stars 2|event -|bell 67|on 9|off 17|cars 9
+minute,riviera,460.08,24,78,,state,67271,income 52.14/s|gems 311|miles 101|lvl 8|stars 6536|cars 9|open 24|requests 3|late 0|grumpy 0|reason tile|idle 0|hes 75 (react 13 first 17 offScreen 45 tile 118)|det 0|phase onTheMove
+purchase,riviera,460.25,24,78,,c2.refurb_2,3360,refurb|Bamboo Makeover|gap 185s
+session,riviera,461.00,24,78,2026-01-29T08:16:51.084Z,end,358,reading 8s|cash 64551|income 30.06/s|affordable now 18|next -|coupling -|level 8|phase onTheMove
+break,riviera,,24,78,2026-01-29T09:57:33.762Z,gap,1.7,hours
+session,riviera,461.00,24,79,2026-01-29T09:57:33.762Z,start,285,
+card,riviera,461.08,24,79,,scrim.center.welcome-back,3.9,
+event,riviera,461.00,24,79,,offline_earnings,{"amount":1354;"minutes":100},
+minute,riviera,461.08,24,79,,state,64551,income 0.00/s|gems 311|miles 101|lvl 8|stars 6628|cars 9|open 23|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 5 (react 1 first 4 offScreen 4 tile 0)|det 0|phase onTheMove
+minute,riviera,462.08,24,79,,state,68446,income 64.88/s|gems 311|miles 101|lvl 8|stars 6628|cars 9|open 23|requests 1|late 0|grumpy 0|reason bell|idle 0|hes 31 (react 4 first 14 offScreen 18 tile 0)|det 0|phase stationStop
+stop,riviera,462.67,24,79,,Bellavista,80,stars 3|event -|bell 55|on 10|off 0|cars 9
+minute,riviera,463.08,24,79,,state,70015,income 42.36/s|gems 311|miles 101|lvl 8|stars 6701|cars 9|open 23|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 52 (react 6 first 20 offScreen 26 tile 0)|det 0|phase onTheMove
+purchase,riviera,463.42,24,79,,c6.refurb_2,3505,refurb|Bamboo Makeover|gap 190s
+minute,riviera,464.08,24,79,,state,69058,income 37.37/s|gems 311|miles 101|lvl 8|stars 6760|cars 9|open 22|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 52 (react 8 first 20 offScreen 26 tile 86)|det 0|phase onTheMove
+minute,riviera,465.08,24,79,,state,70338,income 27.53/s|gems 311|miles 101|lvl 8|stars 6806|cars 9|open 22|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 59 (react 9 first 20 offScreen 31 tile 86)|det 0|phase stationStop
+session,riviera,465.75,24,79,2026-01-29T10:02:22.666Z,end,289,reading 4s|cash 70338|income 13.76/s|affordable now 18|next -|coupling -|level 8|phase stationStop
+break,riviera,,24,79,2026-01-29T21:10:51.683Z,overnight,11.1,hours
+session,riviera,465.75,24,80,2026-01-29T21:10:51.683Z,start,410,
+card,riviera,465.83,24,80,,scrim.center.welcome-back,4.0,
+event,riviera,465.75,24,80,,offline_earnings,{"amount":2430;"minutes":180},
+minute,riviera,466.08,24,80,,state,72768,income 0.00/s|gems 311|miles 101|lvl 8|stars 6822|cars 9|open 22|requests 0|late 0|grumpy 0|reason luggage|idle 0|hes 15 (react 2 first 9 offScreen 9 tile 0)|det 0|phase stationStop
+stop,riviera,467.08,24,80,,Porto Sole,63,stars 3|event -|bell 50|on 10|off 0|cars 9
+minute,riviera,467.08,24,80,,state,73653,income 40.48/s|gems 311|miles 101|lvl 8|stars 6841|cars 9|open 22|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 43 (react 6 first 18 offScreen 23 tile 0)|det 1|phase departing
+card,riviera,467.25,24,80,,scrim.center.ceremony-stage,3.9,
+minute,riviera,468.08,24,80,,state,77657,income 50.79/s|gems 391|miles 117|lvl 8|stars 6931|cars 9|open 22|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 54 (react 8 first 18 offScreen 28 tile 0)|det 1|phase onTheMove
+purchase,riviera,468.17,24,80,,c7.menu_puppets,3505,menu|Puppet Show|gap 285s
+purchase,riviera,468.42,24,80,,c7.up_entertainer,3415,staffUpgrade|Faster Entertainer|gap 15s
+purchase,riviera,468.58,24,80,,c6.up_masseur,3595,staffUpgrade|Faster Masseur|gap 10s
+minute,riviera,469.08,24,80,,state,68694,income 26.66/s|gems 391|miles 117|lvl 8|stars 7000|cars 9|open 19|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 65 (react 12 first 18 offScreen 36 tile 69)|det 2|phase onTheMove
+minute,riviera,470.08,24,80,,state,67030,income 24.00/s|gems 391|miles 117|lvl 8|stars 7056|cars 9|open 19|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 77 (react 14 first 18 offScreen 48 tile 69)|det 2|phase stationStop
+purchase,riviera,470.17,24,80,,c5.menu_lobster,4445,menu|Lobster Menu|gap 95s
+stop,riviera,471.08,24,80,,Lemon Cove,104,stars 2|event vip|bell 74|on 11|off 20|cars 9
+minute,riviera,471.08,24,80,,state,70820,income 45.84/s|gems 391|miles 117|lvl 8|stars 7122|cars 9|open 18|requests 1|late 1|grumpy 0|reason cash|idle 0|hes 84 (react 18 first 18 offScreen 51 tile 145)|det 2|phase departing
+purchase,riviera,471.92,24,80,,c5.refurb_3,4675,refurb|Tiki Luxury|gap 105s
+minute,riviera,472.08,24,80,,state,70017,income 83.99/s|gems 401|miles 117|lvl 8|stars 7196|cars 9|open 17|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 85 (react 20 first 18 offScreen 51 tile 247)|det 2|phase onTheMove
+session,riviera,472.50,24,80,2026-01-29T21:17:44.568Z,end,413,reading 8s|cash 71241|income 63.22/s|affordable now 13|next -|coupling -|level 8|phase onTheMove
+break,riviera,,25,80,2026-01-30T00:22:46.385Z,gap,3.1,hours
+session,riviera,472.50,25,81,2026-01-30T00:22:46.385Z,start,272,
+card,riviera,472.58,25,81,,scrim.center.welcome-back,3.4,
+event,riviera,472.50,25,81,,offline_earnings,{"amount":2430;"minutes":180},
+minute,riviera,473.08,25,81,,state,73671,income 80.96/s|gems 401|miles 117|lvl 8|stars 7218|cars 9|open 17|requests 0|late 0|grumpy 0|reason deliver|idle 0|hes 22 (react 2 first 8 offScreen 11 tile 0)|det 0|phase stationStop
+stop,riviera,474.00,25,81,,Marina Bay,73,stars 3|event -|bell 66|on 10|off 0|cars 9
+minute,riviera,474.08,25,81,,state,74772,income 35.40/s|gems 401|miles 117|lvl 8|stars 7249|cars 9|open 17|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 46 (react 7 first 18 offScreen 22 tile 0)|det 0|phase onTheMove
+purchase,riviera,474.50,25,81,,c4.up2_attendant,5785,staffUpgrade|Expert Attendant|gap 155s
+minute,riviera,475.08,25,81,,state,71506,income 45.75/s|gems 401|miles 117|lvl 8|stars 7336|cars 9|open 16|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 46 (react 8 first 18 offScreen 22 tile 44)|det 0|phase onTheMove
+minute,riviera,476.08,25,81,,state,74419,income 41.13/s|gems 401|miles 117|lvl 8|stars 7390|cars 9|open 16|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 51 (react 9 first 18 offScreen 26 tile 44)|det 0|phase arriving
+purchase,riviera,476.25,25,81,,c7.refurb_3,6060,refurb|Tiki Luxury|gap 105s
+session,riviera,477.00,25,81,2026-01-30T00:27:19.763Z,end,273,reading 3s|cash 68731|income 21.11/s|affordable now 11|next -|coupling -|level 8|phase stationStop
+break,riviera,,25,81,2026-01-30T04:06:54.667Z,gap,3.7,hours
+session,riviera,477.00,25,82,2026-01-30T04:06:54.667Z,start,451,
+card,riviera,477.08,25,82,,scrim.center.welcome-back,4.0,
+event,riviera,477.00,25,82,,offline_earnings,{"amount":2430;"minutes":180},
+minute,riviera,477.08,25,82,,state,68731,income 0.00/s|gems 411|miles 117|lvl 8|stars 7438|cars 9|open 15|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 5 (react 1 first 3 offScreen 5 tile 0)|det 0|phase onTheMove
+stop,riviera,478.08,25,82,,Cliffside,47,stars 3|event -|bell 39|on 10|off 0|cars 9
+minute,riviera,478.08,25,82,,state,72033,income 40.48/s|gems 411|miles 117|lvl 8|stars 7441|cars 9|open 15|requests 1|late 0|grumpy 0|reason tile|idle 0|hes 31 (react 6 first 17 offScreen 9 tile 0)|det 0|phase departing
+purchase,riviera,478.67,25,82,,c3.refurb_3,6135,refurb|Tiki Luxury|gap 145s
+purchase,riviera,478.92,25,82,,c2.refurb_3,6615,refurb|Tiki Luxury|gap 15s
+minute,riviera,479.08,25,82,,state,60988,income 34.40/s|gems 431|miles 117|lvl 8|stars 7538|cars 9|open 13|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 45 (react 9 first 17 offScreen 18 tile 0)|det 1|phase onTheMove
+purchase,riviera,479.67,25,82,,c6.refurb_3,6740,refurb|Tiki Luxury|gap 45s
+minute,riviera,480.08,25,82,,state,55883,income 29.22/s|gems 441|miles 117|lvl 8|stars 7603|cars 9|open 12|requests 0|late 0|grumpy 0|reason tile|idle 0|hes 50 (react 11 first 17 offScreen 22 tile 0)|det 1|phase onTheMove
+purchase,riviera,481.00,25,82,,c0.shoes_3,7500,shoes|Gold Shoes|gap 80s
+minute,riviera,481.08,25,82,,state,52049,income 37.70/s|gems 441|miles 117|lvl 8|stars 7647|cars 9|open 11|requests 0|late 0|grumpy 0|reason bell|idle 0|hes 64 (react 15 first 17 offScreen 31 tile 0)|det 2|phase stationStop
+stop,riviera,481.25,25,82,,Coral Beach,58,stars 2|event -|bell 51|on 10|off 19|cars 9
+purchase,riviera,481.33,25,82,,c0.rack_1,1025,rack|Bigger Rack|gap 20s
+purchase,riviera,481.33,25,82,,c0.rack_2,2005,rack|Grand Rack|gap 0s
+minute,riviera,482.08,25,82,,state,52482,income 50.87/s|gems 441|miles 117|lvl 8|stars 7725|cars 9|open 9|requests 2|late 0|grumpy 0|reason cash|idle 0|hes 73 (react 19 first 17 offScreen 38 tile 28)|det 2|phase onTheMove
+purchase,riviera,483.00,25,82,,c0.up_attendant,1025,staffUpgrade|Faster Attendant|gap 100s
+minute,riviera,483.08,25,82,,state,53938,income 35.30/s|gems 441|miles 117|lvl 8|stars 7792|cars 9|open 8|requests 1|late 0|grumpy 0|reason cash|idle 0|hes 89 (react 23 first 17 offScreen 50 tile 101)|det 2|phase onTheMove
+minute,riviera,484.08,25,82,,state,54319,income 16.11/s|gems 441|miles 117|lvl 8|stars 7864|cars 9|open 8|requests 0|late 0|grumpy 0|reason cash|idle 0|hes 94 (react 24 first 17 offScreen 54 tile 101)|det 3|phase stationStop
+stop,riviera,484.33,25,82,,Bellavista,55,stars 2|event rush_hour|bell 52|on 10|off 20|cars 9
+purchase,riviera,484.50,25,82,,c0.up_porter,1770,staffUpgrade|Faster Porter|gap 90s
+session,riviera,484.50,25,82,2026-01-30T04:14:28.639Z,end,454,reading 4s|cash 54229|income 16.11/s|affordable now 6|next -|coupling -|level 8|phase onTheMove
+break,riviera,,25,82,2026-01-30T16:14:00.786Z,overnight,12.0,hours
+session,riviera,484.50,25,83,2026-01-30T16:14:00.786Z,start,261,
+card,riviera,484.58,25,83,,scrim.center.welcome-back,3.8,
+event,riviera,484.50,25,83,,offline_earnings,{"amount":2430;"minutes":180},
+purchase,riviera,484.67,25,83,,c0.up2_attendant,4400,staffUpgrade|Expert Attendant|gap 10s
+minute,riviera,485.08,25,83,,state,55457,income 187.50/s|gems 441|miles 117|lvl 8|stars 7878|cars 9|open 6|requests 0|late 0|grumpy 0|reason deliver|idle 15|hes 27 (react 5 first 12 offScreen 14 tile 21)|det 0|phase stationStop
+stop,riviera,486.00,25,83,,Porto Sole,71,stars 3|event -|bell 32|on 10|off 0|cars 9
+minute,riviera,486.08,25,83,,state,56636,income 65.36/s|gems 441|miles 117|lvl 8|stars 7926|cars 9|open 6|requests 3|late 0|grumpy 0|reason cash|idle 15|hes 51 (react 9 first 22 offScreen 25 tile 21)|det 3|phase onTheMove
+purchase,riviera,486.17,25,83,,c0.up2_porter,5150,staffUpgrade|Expert Porter|gap 90s
+minute,riviera,487.08,25,83,,state,54227,income 49.53/s|gems 441|miles 117|lvl 8|stars 7993|cars 9|open 5|requests 1|late 0|grumpy 0|reason tile|idle 16|hes 62 (react 12 first 22 offScreen 34 tile 74)|det 3|phase onTheMove
+purchase,riviera,487.58,25,83,,c0.refurb_4,8440,refurb|Tiki Suites|gap 85s
+purchase,riviera,487.58,25,83,,c0.comfort_radio,1365,comfort|Minibars|gap 0s
+minute,riviera,488.08,25,83,,state,45814,income 25.01/s|gems 453|miles 117|lvl 8|stars 8050|cars 9|open 3|requests 0|late 0|grumpy 0|reason cash|idle 16|hes 63 (react 14 first 22 offScreen 34 tile 127)|det 3|phase arriving
+session,riviera,488.83,25,83,2026-01-30T16:18:24.586Z,end,264,reading 4s|cash 45814|income 17.90/s|affordable now 3|next -|coupling -|level 8|phase stationStop
+break,riviera,,25,83,2026-01-30T21:17:36.976Z,gap,5.0,hours
+session,riviera,488.83,25,84,2026-01-30T21:17:36.976Z,start,328,
+card,riviera,488.92,25,84,,scrim.center.welcome-back,3.1,
+event,riviera,488.83,25,84,,offline_earnings,{"amount":2430;"minutes":180},
+session,riviera,488.92,25,84,2026-01-30T21:17:45.068Z,end,8,reading 3s|cash 51800|income 0.00/s|affordable now 3|next -|coupling -|level 8|phase onTheMove
+error,,,,,,warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.,85,

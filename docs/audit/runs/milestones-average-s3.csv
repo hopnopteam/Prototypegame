@@ -1,0 +1,320 @@
+route,milestone,active_min,day,session
+countryside,carriage 2,3.58,0,1
+countryside,level 2,5.67,0,1
+countryside,carriage 3,6.17,0,1
+countryside,level 3,17.83,0,2
+countryside,carriage 4,24.00,0,2
+countryside,carriage 5,28.42,0,3
+countryside,level 4,32.33,0,3
+countryside,level 5,53.67,1,5
+countryside,carriage 6,69.83,2,7
+countryside,level 6,78.33,2,8
+countryside,carriage 7,78.92,2,8
+countryside,carriage 8,92.17,2,9
+countryside,level 7,104.58,3,10
+countryside,level 8,145.58,4,14
+countryside,route complete,145.58,4,14
+countryside,everything bought,146.75,4,14
+countryside,grand departure,146.75,4,14
+riviera,riviera start,146.75,4,14
+riviera,carriage 2,150.42,4,14
+riviera,level 2,152.50,4,14
+riviera,carriage 3,156.17,4,15
+riviera,level 3,161.58,4,15
+riviera,carriage 4,167.00,4,16
+riviera,carriage 5,168.83,4,16
+riviera,level 4,170.50,4,16
+riviera,level 5,186.08,5,17
+riviera,carriage 6,201.83,5,19
+riviera,level 6,206.83,5,19
+riviera,carriage 7,212.75,6,20
+riviera,carriage 8,226.00,6,21
+riviera,level 7,237.67,6,22
+riviera,level 8,304.83,8,28
+riviera,carriage 9,315.00,8,28
+riviera,route complete,315.00,8,28
+riviera,everything bought,330.92,8,30
+countryside,purchase c0.open (open 13),0.33,0,1
+countryside,purchase c0.cabin_1 (cabin 13),0.33,0,1
+countryside,purchase c0.cabin_2 (cabin 21),2.58,0,1
+countryside,purchase c0.refurb_1 (refurb 100),2.83,0,1
+countryside,purchase couple_1 (couple 60),3.50,0,1
+countryside,purchase couple_2 (couple 320),6.17,0,1
+countryside,purchase c1.table_0 (seat 70),6.92,0,1
+countryside,purchase c2.cabin_0 (cabin 110),8.33,0,1
+countryside,purchase c1.table_1 (seat 120),11.08,0,1
+countryside,purchase c1.refurb_1 (refurb 190),14.67,0,1
+countryside,purchase c0.hire_attendant (hire 205),16.58,0,2
+countryside,purchase c0.comfort_lamp (comfort 145),17.50,0,2
+countryside,purchase st.posters (marketing 160),18.75,0,2
+countryside,purchase c0.shoes_1 (shoes 60),19.25,0,2
+countryside,purchase c1.hire_barista (hire 255),20.83,0,2
+countryside,purchase couple_3 (couple 380),23.92,0,2
+countryside,purchase c3.bath_1 (bathroom 85),24.25,0,2
+countryside,purchase c2.cabin_1 (cabin 160),25.92,0,3
+countryside,purchase st.benches (platform 180),26.92,0,3
+countryside,purchase couple_4 (couple 660),28.33,0,3
+countryside,purchase c3.refurb_1 (refurb 65),28.67,0,3
+countryside,purchase c3.comfort_soap (comfort 105),29.08,0,3
+countryside,purchase c3.bath_2 (bathroom 135),31.08,0,3
+countryside,purchase c3.bath_3 (bathroom 180),33.92,0,3
+countryside,purchase c2.refurb_1 (refurb 215),34.17,0,3
+countryside,purchase c3.bath_4 (bathroom 210),34.50,0,3
+countryside,purchase c3.comfort_rail (comfort 230),37.92,1,4
+countryside,purchase c1.menu_pastry (menu 220),38.25,1,4
+countryside,purchase st.windowboxes (exterior 220),39.25,1,4
+countryside,purchase st.booth (platform 300),39.33,1,4
+countryside,purchase c1.table_2 (seat 205),39.67,1,4
+countryside,purchase c0.refurb_2 (refurb 255),40.17,1,4
+countryside,purchase c3.refurb_2 (refurb 250),40.58,1,4
+countryside,purchase c1.table_3 (seat 290),42.67,1,4
+countryside,purchase st.billboard (marketing 380),45.92,1,4
+countryside,purchase c1.station_machine (station 375),47.58,1,5
+countryside,purchase c2.hire_attendant (hire 430),47.83,1,5
+countryside,purchase c1.refurb_2 (refurb 510),51.00,1,5
+countryside,purchase c2.comfort_lamp (comfort 235),51.17,1,5
+countryside,purchase c2.cabin_2 (cabin 200),51.58,1,5
+countryside,purchase c2.cabin_3 (cabin 270),52.33,1,5
+countryside,purchase st.kiosk (platform 520),53.67,1,5
+countryside,purchase c2.cabin_4 (cabin 325),55.50,1,5
+countryside,purchase st.lamps (exterior 320),56.67,1,5
+countryside,purchase st.helper (platform 600),56.75,1,5
+countryside,purchase c2.cabin_5 (cabin 395),57.25,1,5
+countryside,purchase st.lining (exterior 680),59.00,2,6
+countryside,purchase st.nameboards (exterior 1040),59.08,2,6
+countryside,purchase c4.stool_2 (seat 440),60.50,2,6
+countryside,purchase c0.hire_porter (hire 475),62.92,2,6
+countryside,purchase c1.table_4 (seat 440),63.75,2,6
+countryside,purchase c4.hire_bartender (hire 760),66.42,2,6
+countryside,purchase c3.refurb_3 (refurb 495),67.08,2,6
+countryside,purchase st.band (marketing 920),68.17,2,7
+countryside,purchase st.redcarpet (exterior 1400),68.25,2,7
+countryside,purchase couple_5 (couple 1650),69.75,2,7
+countryside,purchase c5.table_0 (seat 170),70.33,2,7
+countryside,purchase c5.table_1 (seat 250),72.00,2,7
+countryside,purchase c5.table_2 (seat 335),72.33,2,7
+countryside,purchase c5.table_3 (seat 420),72.42,2,7
+countryside,purchase c5.hire_waiter (hire 380),73.33,2,7
+countryside,purchase c5.hire_chef (hire 545),74.33,2,7
+countryside,purchase c1.table_5 (seat 545),75.50,2,7
+countryside,purchase c2.refurb_2 (refurb 540),75.75,2,7
+countryside,purchase couple_6 (couple 3100),78.83,2,8
+countryside,purchase c5.refurb_1 (refurb 380),78.92,2,8
+countryside,purchase c6.hire_porter (hire 705),79.25,2,8
+countryside,purchase c6.cabin_0 (cabin 130),81.67,2,8
+countryside,purchase c6.cabin_1 (cabin 200),83.00,2,8
+countryside,purchase st.gate2 (platform 1200),83.75,2,8
+countryside,purchase c6.hire_attendant (hire 530),83.92,2,8
+countryside,purchase c6.cabin_2 (cabin 240),85.17,2,8
+countryside,purchase c6.cabin_3 (cabin 330),85.25,2,8
+countryside,purchase c6.cabin_4 (cabin 395),85.33,2,8
+countryside,purchase c4.refurb_1 (refurb 520),85.50,2,8
+countryside,purchase c6.refurb_1 (refurb 265),86.33,2,8
+countryside,purchase c6.comfort_lamp (comfort 285),86.42,2,8
+countryside,purchase c4.stool_3 (seat 520),86.67,2,8
+countryside,purchase c5.table_4 (seat 545),87.33,2,8
+countryside,purchase c1.up_barista (staffUpgrade 580),88.58,2,8
+countryside,purchase c2.up_attendant (staffUpgrade 685),88.75,2,8
+countryside,purchase c0.shoes_2 (shoes 700),89.42,2,8
+countryside,purchase c2.comfort_radio (comfort 755),89.75,2,8
+countryside,purchase couple_7 (couple 6200),92.17,2,9
+countryside,purchase c6.refurb_2 (refurb 660),92.17,2,9
+countryside,purchase c7.seats_0 (seat 415),92.58,2,9
+countryside,purchase c7.seats_1 (seat 550),94.00,2,9
+countryside,purchase c7.seats_2 (seat 690),94.25,2,9
+countryside,purchase c7.refurb_1 (refurb 735),95.83,2,9
+countryside,purchase c5.station_range (station 800),96.00,2,9
+countryside,purchase c7.hire_projectionist (hire 965),97.25,2,9
+countryside,purchase c5.table_5 (seat 670),98.50,2,9
+countryside,purchase c5.table_6 (seat 800),101.42,3,10
+countryside,purchase c7.seats_3 (seat 875),102.67,3,10
+countryside,purchase c5.refurb_2 (refurb 880),103.75,3,10
+countryside,purchase c6.comfort_radio (comfort 925),104.42,3,10
+countryside,purchase c5.table_7 (seat 925),104.58,3,10
+countryside,purchase c5.up_waiter (staffUpgrade 880),106.08,3,10
+countryside,purchase c4.menu_cocktails (menu 1040),106.25,3,10
+countryside,purchase c4.stool_4 (seat 600),106.42,3,10
+countryside,purchase c4.chair_5 (seat 680),106.67,3,10
+countryside,purchase c4.chair_6 (seat 760),106.75,3,10
+countryside,purchase c5.up_chef (staffUpgrade 1090),106.92,3,10
+countryside,purchase c7.menu_snacks (menu 1105),110.33,3,11
+countryside,purchase c7.seats_4 (seat 1060),112.00,3,11
+countryside,purchase c2.comfort_tv (comfort 1115),112.67,3,11
+countryside,purchase c4.refurb_2 (refurb 1120),114.17,3,11
+countryside,purchase c4.station_piano (station 1280),114.25,3,11
+countryside,purchase c4.station_jukebox (station 920),114.33,3,11
+countryside,purchase c4.chair_7 (seat 880),115.42,3,11
+countryside,purchase c4.chair_8 (seat 960),115.50,3,11
+countryside,purchase c4.chair_9 (seat 1040),115.58,3,11
+countryside,purchase c1.refurb_3 (refurb 1190),115.83,3,11
+countryside,purchase c4.up_bartender (staffUpgrade 1320),116.17,3,11
+countryside,purchase c7.station_sound (station 1425),116.67,3,11
+countryside,purchase c7.seats_5 (seat 1240),116.75,3,11
+countryside,purchase c7.seats_6 (seat 1380),116.83,3,11
+countryside,purchase c7.refurb_2 (refurb 1470),117.58,3,11
+countryside,purchase c7.seats_7 (seat 1520),119.50,3,11
+countryside,purchase c5.menu_lobster (menu 1890),120.25,3,11
+countryside,purchase c5.refurb_3 (refurb 1995),123.08,3,12
+countryside,purchase c7.menu_premiere (menu 2070),123.25,3,12
+countryside,purchase c7.up_projectionist (staffUpgrade 1565),123.50,3,12
+countryside,purchase c4.refurb_3 (refurb 2200),124.58,3,12
+countryside,purchase c2.up2_attendant (staffUpgrade 2250),125.42,3,12
+countryside,purchase c7.refurb_3 (refurb 2875),127.25,3,12
+countryside,purchase c0.comfort_radio (comfort 545),128.25,3,12
+countryside,purchase c2.refurb_4 (refurb 4920),129.58,3,12
+countryside,purchase c0.comfort_tv (comfort 885),130.33,3,12
+countryside,purchase c6.refurb_3 (refurb 2970),131.17,3,12
+countryside,purchase c0.shoes_3 (shoes 3000),133.67,3,12
+countryside,purchase c0.rack_1 (rack 410),133.75,3,12
+countryside,purchase c0.rack_2 (rack 815),133.83,3,12
+countryside,purchase c0.up_attendant (staffUpgrade 410),133.92,3,12
+countryside,purchase c0.up_porter (staffUpgrade 715),134.00,3,12
+countryside,purchase c0.up2_attendant (staffUpgrade 1870),135.50,3,13
+countryside,purchase c0.up2_porter (staffUpgrade 2210),136.83,3,13
+countryside,purchase c0.refurb_4 (refurb 3380),136.92,3,13
+countryside,purchase c0.refurb_5 (refurb 4320),146.17,4,14
+countryside,purchase c2.refurb_5 (refurb 5680),146.75,4,14
+riviera,purchase c0.open (open 33),147.00,4,14
+riviera,purchase c0.cabin_1 (cabin 33),147.25,4,14
+riviera,purchase c0.cabin_2 (cabin 53),147.42,4,14
+riviera,purchase c0.refurb_1 (refurb 250),149.83,4,14
+riviera,purchase couple_1 (couple 150),150.33,4,14
+riviera,purchase c0.hire_attendant (hire 515),152.50,4,14
+riviera,purchase c1.table_0 (seat 175),153.25,4,14
+riviera,purchase c1.table_1 (seat 300),155.67,4,14
+riviera,purchase couple_2 (couple 725),156.17,4,15
+riviera,purchase st.posters (marketing 400),157.17,4,15
+riviera,purchase c0.comfort_lamp (comfort 365),158.67,4,15
+riviera,purchase c1.refurb_1 (refurb 475),161.00,4,15
+riviera,purchase c0.refurb_2 (refurb 640),162.17,4,15
+riviera,purchase c1.hire_barista (hire 640),164.42,4,15
+riviera,purchase couple_3 (couple 550),167.00,4,16
+riviera,purchase couple_4 (couple 2000),168.83,4,16
+riviera,purchase c0.cabin_3 (cabin 300),169.08,4,16
+riviera,purchase c4.cabin_0 (cabin 300),172.50,4,16
+riviera,purchase c2.lounger_0 (seat 1175),172.92,4,16
+riviera,purchase st.benches (platform 450),174.92,4,16
+riviera,purchase c4.cabin_1 (cabin 450),175.67,4,16
+riviera,purchase c1.menu_pastry (menu 550),176.17,4,16
+riviera,purchase c1.table_2 (seat 515),176.33,4,16
+riviera,purchase c1.table_3 (seat 725),176.92,4,16
+riviera,purchase st.windowboxes (exterior 550),178.67,4,16
+riviera,purchase st.booth (platform 750),178.83,4,16
+riviera,purchase c1.station_machine (station 940),180.92,4,16
+riviera,purchase c4.refurb_1 (refurb 600),183.58,5,17
+riviera,purchase c4.comfort_lamp (comfort 650),183.58,5,17
+riviera,purchase c1.table_4 (seat 1100),184.17,5,17
+riviera,purchase c0.hire_porter (hire 1190),186.33,5,17
+riviera,purchase st.billboard (marketing 950),189.42,5,17
+riviera,purchase st.kiosk (platform 1300),189.58,5,17
+riviera,purchase st.surfrack (platform 1400),189.92,5,17
+riviera,purchase c0.shoes_1 (shoes 150),190.42,5,17
+riviera,purchase c4.hire_attendant (hire 1200),192.50,5,18
+riviera,purchase c4.cabin_2 (cabin 550),192.83,5,18
+riviera,purchase c4.cabin_3 (cabin 750),193.08,5,18
+riviera,purchase c4.cabin_4 (cabin 900),193.25,5,18
+riviera,purchase c4.refurb_2 (refurb 1500),194.25,5,18
+riviera,purchase c4.cabin_5 (cabin 1100),195.67,5,18
+riviera,purchase st.lamps (exterior 800),201.00,5,19
+riviera,purchase st.lining (exterior 1690),201.00,5,19
+riviera,purchase couple_5 (couple 5250),201.75,5,19
+riviera,purchase c5.table_0 (seat 425),203.17,5,19
+riviera,purchase c5.table_1 (seat 625),203.33,5,19
+riviera,purchase st.helper (platform 1500),204.75,5,19
+riviera,purchase c5.table_2 (seat 840),205.50,5,19
+riviera,purchase c5.table_3 (seat 1050),205.75,5,19
+riviera,purchase c5.hire_waiter (hire 950),206.33,5,19
+riviera,purchase st.band (marketing 2250),207.50,5,19
+riviera,purchase c5.hire_chef (hire 1365),208.75,5,19
+riviera,purchase c1.refurb_2 (refurb 1275),209.00,5,19
+riviera,purchase couple_6 (couple 8750),212.67,6,20
+riviera,purchase c5.refurb_1 (refurb 950),214.33,6,20
+riviera,purchase c6.table_0 (seat 1150),215.33,6,20
+riviera,purchase c1.table_5 (seat 1365),215.92,6,20
+riviera,purchase c5.table_4 (seat 1365),217.92,6,20
+riviera,purchase c2.lounger_1 (seat 1440),218.33,6,20
+riviera,purchase c1.up_barista (staffUpgrade 1450),218.50,6,20
+riviera,purchase c3.row_1 (seat 1525),219.33,6,20
+riviera,purchase c6.table_1 (seat 1475),221.42,6,20
+riviera,purchase c2.lounger_2 (seat 1700),222.00,6,20
+riviera,purchase couple_7 (couple 11000),226.00,6,21
+riviera,purchase c7.corner_0 (seat 950),228.25,6,21
+riviera,purchase c7.corner_1 (seat 1265),228.42,6,21
+riviera,purchase c7.corner_2 (seat 1570),229.50,6,21
+riviera,purchase c0.shoes_2 (shoes 1750),232.17,6,21
+riviera,purchase c3.refurb_1 (refurb 1785),233.17,6,21
+riviera,purchase c7.refurb_1 (refurb 1665),236.17,6,22
+riviera,purchase c2.refurb_1 (refurb 1865),237.08,6,22
+riviera,purchase st.nameboards (exterior 2525),238.33,6,22
+riviera,purchase st.redcarpet (exterior 3345),238.33,6,22
+riviera,purchase c6.refurb_1 (refurb 1865),239.33,6,22
+riviera,purchase c4.up_attendant (staffUpgrade 1880),239.67,6,22
+riviera,purchase c5.station_range (station 1970),239.83,6,22
+riviera,purchase c5.table_5 (seat 1665),243.08,6,22
+riviera,purchase c5.table_6 (seat 1970),243.25,6,22
+riviera,purchase c3.hire_host (hire 2100),243.58,7,23
+riviera,purchase c3.row_2 (seat 1970),245.00,7,23
+riviera,purchase c7.hire_entertainer (hire 2155),245.50,7,23
+riviera,purchase c7.corner_3 (seat 1970),246.17,7,23
+riviera,purchase c2.hire_lifeguard (hire 2285),246.58,7,23
+riviera,purchase c4.comfort_radio (comfort 2065),248.58,7,23
+riviera,purchase c2.lounger_3 (seat 1950),248.83,7,23
+riviera,purchase c6.hire_masseur (hire 2355),249.50,7,23
+riviera,purchase c6.table_2 (seat 1770),250.00,7,23
+riviera,purchase c6.table_3 (seat 2065),252.08,7,23
+riviera,purchase c5.refurb_2 (refurb 2155),252.33,7,23
+riviera,purchase c5.table_7 (seat 2260),255.58,7,23
+riviera,purchase c5.up_waiter (staffUpgrade 2155),256.25,7,23
+riviera,purchase c3.row_3 (seat 2410),258.42,7,24
+riviera,purchase c7.menu_sundaes (menu 2460),259.00,7,24
+riviera,purchase c5.up_chef (staffUpgrade 2640),259.42,7,24
+riviera,purchase c2.menu_cabanas (menu 2700),260.00,7,24
+riviera,purchase c2.lounger_4 (seat 2285),261.00,7,24
+riviera,purchase c2.lounger_5 (seat 2620),262.00,7,24
+riviera,purchase c6.menu_stones (menu 2835),262.50,7,24
+riviera,purchase c6.table_4 (seat 2460),263.33,7,24
+riviera,purchase c6.table_5 (seat 2835),267.25,7,25
+riviera,purchase c3.row_4 (seat 2845),267.75,7,25
+riviera,purchase c1.refurb_3 (refurb 2870),267.92,7,25
+riviera,purchase c4.comfort_tv (comfort 2985),268.83,7,25
+riviera,purchase c2.up_lifeguard (staffUpgrade 3280),270.25,7,25
+riviera,purchase c3.row_5 (seat 3280),271.17,7,25
+riviera,purchase c3.refurb_2 (refurb 3450),273.75,7,25
+riviera,purchase c3.up_host (staffUpgrade 3190),274.67,7,25
+riviera,purchase c2.refurb_2 (refurb 3360),276.58,7,25
+riviera,purchase c6.refurb_2 (refurb 3505),277.00,7,25
+riviera,purchase c5.menu_lobster (menu 4445),280.83,7,26
+riviera,purchase c5.refurb_3 (refurb 4675),282.00,7,26
+riviera,purchase c4.up2_attendant (staffUpgrade 5785),284.08,7,26
+riviera,purchase c3.refurb_3 (refurb 6135),288.33,7,26
+riviera,purchase c0.shoes_3 (shoes 7500),292.25,7,27
+riviera,purchase c0.rack_1 (rack 1025),293.50,7,27
+riviera,purchase c0.rack_2 (rack 2005),293.58,7,27
+riviera,purchase c0.up_attendant (staffUpgrade 1025),293.58,7,27
+riviera,purchase c0.up_porter (staffUpgrade 1770),294.17,7,27
+riviera,purchase c0.up2_attendant (staffUpgrade 4400),295.58,7,27
+riviera,purchase c0.up2_porter (staffUpgrade 5150),297.42,7,27
+riviera,purchase c2.refurb_3 (refurb 6615),300.25,7,27
+riviera,purchase c0.refurb_4 (refurb 8440),303.42,7,27
+riviera,purchase c0.comfort_radio (comfort 1365),305.50,8,28
+riviera,purchase c0.comfort_tv (comfort 2170),305.58,8,28
+riviera,purchase c4.refurb_4 (refurb 13280),308.42,8,28
+riviera,purchase couple_8 (couple 22000),315.00,8,28
+riviera,purchase c8.cabin_0 (cabin 625),315.42,8,28
+riviera,purchase c8.cabin_1 (cabin 900),315.58,8,28
+riviera,purchase c8.hire_attendant (hire 2460),315.67,8,28
+riviera,purchase c7.corner_4 (seat 2355),317.83,8,29
+riviera,purchase c8.refurb_1 (refurb 1265),318.25,8,29
+riviera,purchase c8.comfort_flowers (comfort 1365),318.25,8,29
+riviera,purchase c8.cabin_2 (cabin 1150),318.33,8,29
+riviera,purchase c8.cabin_3 (cabin 1475),320.08,8,29
+riviera,purchase c8.comfort_lamp (comfort 2155),321.92,8,29
+riviera,purchase c7.corner_5 (seat 2745),322.08,8,29
+riviera,purchase c7.refurb_2 (refurb 3220),323.00,8,29
+riviera,purchase c8.refurb_2 (refurb 3030),323.17,8,29
+riviera,purchase c7.menu_puppets (menu 3505),323.33,8,29
+riviera,purchase c7.up_entertainer (staffUpgrade 3415),325.75,8,29
+riviera,purchase c6.up_masseur (staffUpgrade 3595),325.92,8,29
+riviera,purchase c7.refurb_3 (refurb 6060),326.75,8,29
+riviera,purchase c6.refurb_3 (refurb 6740),327.67,8,29
+riviera,purchase c8.refurb_3 (refurb 10325),330.92,8,30

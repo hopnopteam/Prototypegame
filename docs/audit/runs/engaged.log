@@ -1,0 +1,45 @@
+[engaged s2] session 1 done: day 0, 23.7 active min, level 3
+[engaged s1] session 1 done: day 0, 28.2 active min, level 4
+[engaged s3] session 1 done: day 0, 29.6 active min, level 4
+[engaged s1] session 2 done: day 1, 50.2 active min, level 5
+[engaged s2] session 2 done: day 0, 49.5 active min, level 5
+[engaged s3] session 2 done: day 0, 51.5 active min, level 5
+[engaged s2] session 3 done: day 1, 71.8 active min, level 6
+[engaged s1] session 3 done: day 1, 76.2 active min, level 6
+[engaged s3] session 3 done: day 1, 76.2 active min, level 6
+[engaged s2] session 4 done: day 1, 97.6 active min, level 7
+[engaged s3] session 4 done: day 1, 101.1 active min, level 7
+[engaged s1] session 4 done: day 2, 105.8 active min, level 7
+[engaged s2] session 5 done: day 2, 118.5 active min, level 7
+[engaged s3] session 5 done: day 2, 123.6 active min, level 7
+[engaged s1] session 5 done: day 2, 131.7 active min, level 7
+[engaged s3] Grand Departure at 135.8 min (day 2, session 6), 0 unbought
+[engaged s2] Grand Departure at 136.0 min (day 2, session 6), 0 unbought
+[engaged s1] Grand Departure at 138.5 min (day 2, session 6), 0 unbought
+[engaged s3] session 6 done: day 2, 142.4 active min, level 2
+[engaged s2] session 6 done: day 2, 140.7 active min, level 2
+[engaged s1] session 6 done: day 2, 157.7 active min, level 3
+[engaged s3] session 7 done: day 2, 166.7 active min, level 4
+[engaged s2] session 7 done: day 2, 166.7 active min, level 4
+[engaged s1] session 7 done: day 3, 180.2 active min, level 5
+[engaged s3] session 8 done: day 2, 189.2 active min, level 5
+[engaged s2] session 8 done: day 3, 189.7 active min, level 5
+[engaged s1] session 8 done: day 3, 200.8 active min, level 6
+[engaged s3] session 9 done: day 3, 219.2 active min, level 7
+[engaged s2] session 9 done: day 3, 216.7 active min, level 6
+[engaged s1] session 9 done: day 3, 221.7 active min, level 6
+[engaged s2] session 10 done: day 3, 241.8 active min, level 7
+[engaged s3] session 10 done: day 3, 244.2 active min, level 7
+[engaged s1] session 10 done: day 3, 245.3 active min, level 7
+[engaged s2] session 11 done: day 4, 262.2 active min, level 7
+[engaged s1] session 11 done: day 4, 269.3 active min, level 7
+[engaged s3] session 11 done: day 3, 270.5 active min, level 7
+[engaged s2] session 12 done: day 4, 283.1 active min, level 7
+[engaged s1] session 12 done: day 4, 294.2 active min, level 8
+[engaged s3] session 12 done: day 4, 297.1 active min, level 8
+[engaged s2] session 13 done: day 4, 310.7 active min, level 8
+[engaged s1] session 13 done: day 4, 318.3 active min, level 8
+[engaged s3] session 13 done: day 5, 325.8 active min, level 8
+[engaged s2] 14 sessions over 5 days; R1 complete 133.5, departure 136.0, Riviera complete 310.4, everything 327.2; gems +569/-0, miles +158/-35; 1 distinct errors/warnings
+[engaged s3] 14 sessions over 6 days; R1 complete 133.9, departure 135.8, Riviera complete 314.5, everything 328.2; gems +605/-0, miles +161/-38; 1 distinct errors/warnings
+[engaged s1] 14 sessions over 5 days; R1 complete 134.0, departure 138.5, Riviera complete 319.8, everything 334.7; gems +489/-0, miles +145/-38; 3 distinct errors/warnings

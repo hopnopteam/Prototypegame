@@ -1,0 +1,8 @@
+[stability] base: {"t":1200,"cash":166,"gems":12,"miles":0,"level":3,"unlocks":18,"card":null,"loginDay":0,"canClaim":true,"phase":"departing"}
+[stability] {"check":"background 10 min and resume","before":{"t":1200,"cash":166,"gems":12,"miles":0,"level":3,"unlocks":18,"card":null,"loginDay":0,"canClaim":true,"phase":"departing"},"after":{"t":1200,"cash":166,"gems":12,"miles":0,"level":3,"unlocks":18,"card":"wb-card","loginDay":0,"canClaim":true,"phase":"departing"},"playsOn":true,"errors":[]}
+[stability] {"check":"clock +30 days","after":{"t":1260,"cash":32,"gems":12,"miles":0,"level":3,"unlocks":20,"card":"wb-card","loginDay":0,"canClaim":true,"phase":"onTheMove"},"playsOnTo":1290,"errors":[]}
+[stability] {"check":"clock back 2 days","after":{"t":1290,"cash":639,"gems":12,"miles":0,"level":3,"unlocks":20,"card":null,"loginDay":0,"canClaim":true,"phase":"onTheMove"},"playsOnTo":1320,"errors":[]}
+[stability] {"check":"device date flipped between two days, the calendar claimed on each open","claims":[{"open":0,"day":"tomorrow","canClaim":true,"granted":{"cash":150}},{"open":1,"day":"today","canClaim":true,"granted":{"gems":10}},{"open":2,"day":"tomorrow","canClaim":true,"granted":{"railMiles":2}},{"open":3,"day":"today","canClaim":true,"granted":{"cash":375}}]}
+[stability] {"check":"no network","after":{"t":1350,"cash":841,"gems":12,"miles":0,"level":3,"unlocks":20,"card":null,"loginDay":0,"canClaim":true,"phase":"stationStop"},"errors":[]}
+[stability] {"check":"landscape and back","after":{"t":1360,"cash":841,"gems":12,"miles":0,"level":3,"unlocks":20,"card":null,"loginDay":0,"canClaim":true,"phase":"stationStop"},"errors":[]}
+STABDONE

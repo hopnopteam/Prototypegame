@@ -1,0 +1,161 @@
+type,name,minutes,target,within,kind,price
+milestone,carriage 2,2.92,3,,,
+milestone,carriage 3,5.17,9,,,
+milestone,carriage 4,13.08,18,,,
+milestone,carriage 5,22.42,47,,,
+milestone,carriage 6,42.92,80,,,
+milestone,carriage 7,76.33,110,,,
+milestone,carriage 8,118.92,145,,,
+milestone,carriage 9,236.33,180,,,
+milestone,level 2,3.00,,,,
+milestone,level 3,10.75,,,,
+milestone,level 4,20.42,,,,
+milestone,level 5,33.50,,,,
+milestone,level 6,65.67,,,,
+milestone,level 7,112.25,,,,
+milestone,level 8,185.42,,,,
+milestone,all refits,264.58,,,,
+milestone,route complete,264.58,210-240,,,
+milestone,everything bought,,,,,
+purchase,c0.open,0.17,,,open,33
+purchase,c0.cabin_1,0.33,,,cabin,33
+purchase,c0.cabin_2,1.00,,,cabin,53
+purchase,c0.refurb_1,2.08,,,refurb,250
+purchase,couple_1,2.92,,,couple,150
+purchase,couple_2,5.17,,,couple,725
+purchase,c1.table_0,5.83,,,seat,175
+purchase,c0.comfort_lamp,7.33,,,comfort,365
+purchase,c1.table_1,10.08,,,seat,300
+purchase,c0.hire_attendant,10.83,,,hire,515
+purchase,couple_3,13.08,,,couple,550
+purchase,c0.cabin_3,13.92,,,cabin,300
+purchase,st.posters,15.50,,,marketing,400
+purchase,c0.refurb_2,17.50,,,refurb,640
+purchase,st.benches,18.50,,,platform,450
+purchase,c1.refurb_1,19.58,,,refurb,475
+purchase,couple_4,22.42,,,couple,2000
+purchase,st.windowboxes,24.00,,,exterior,550
+purchase,c2.lounger_0,25.17,,,seat,1175
+purchase,c4.cabin_0,26.25,,,cabin,300
+purchase,c4.cabin_1,27.42,,,cabin,450
+purchase,c1.hire_barista,29.08,,,hire,640
+purchase,c1.menu_pastry,30.08,,,menu,550
+purchase,c1.table_2,31.08,,,seat,515
+purchase,st.booth,33.08,,,platform,750
+purchase,couple_5,42.83,,,couple,5250
+purchase,c5.table_0,43.75,,,seat,425
+purchase,st.billboard,45.42,,,marketing,950
+purchase,c5.table_1,48.83,,,seat,625
+purchase,c5.hire_waiter,51.67,,,hire,950
+purchase,c1.table_3,52.25,,,seat,725
+purchase,st.kiosk,54.25,,,platform,1300
+purchase,st.surfrack,57.33,,,platform,1400
+purchase,c1.refurb_2,59.00,,,refurb,1275
+purchase,c4.refurb_1,60.83,,,refurb,600
+purchase,c5.refurb_1,62.00,,,refurb,950
+purchase,st.lamps,63.50,,,exterior,800
+purchase,c4.comfort_lamp,64.08,,,comfort,650
+purchase,c5.hire_chef,67.00,,,hire,1365
+purchase,couple_6,76.25,,,couple,8750
+purchase,st.helper,78.58,,,platform,1500
+purchase,c6.table_0,79.58,,,seat,1150
+purchase,c5.table_2,82.58,,,seat,840
+purchase,c1.station_machine,82.92,,,station,940
+purchase,c5.table_3,85.75,,,seat,1050
+purchase,c1.table_4,86.42,,,seat,1100
+purchase,c0.hire_porter,88.58,,,hire,1190
+purchase,c0.shoes_1,88.67,,,shoes,150
+purchase,c4.hire_attendant,89.33,,,hire,1200
+purchase,c4.cabin_2,90.08,,,cabin,550
+purchase,c4.cabin_3,91.33,,,cabin,750
+purchase,c4.cabin_4,92.17,,,cabin,900
+purchase,c4.cabin_5,93.17,,,cabin,1100
+purchase,c1.table_5,94.25,,,seat,1365
+purchase,c5.table_4,95.25,,,seat,1365
+purchase,c2.lounger_1,96.25,,,seat,1440
+purchase,c1.up_barista,98.17,,,staffUpgrade,1450
+purchase,c6.table_1,99.92,,,seat,1475
+purchase,c3.row_1,102.17,,,seat,1525
+purchase,c2.lounger_2,105.00,,,seat,1700
+purchase,st.lining,107.83,,,exterior,1690
+purchase,c0.shoes_2,109.67,,,shoes,1750
+purchase,c3.refurb_1,111.58,,,refurb,1785
+purchase,c4.refurb_2,112.50,,,refurb,1500
+purchase,couple_7,118.83,,,couple,11000
+purchase,c7.corner_0,119.67,,,seat,950
+purchase,c7.corner_1,121.92,,,seat,1265
+purchase,c7.corner_2,123.00,,,seat,1570
+purchase,c2.refurb_1,124.92,,,refurb,1865
+purchase,c7.refurb_1,126.67,,,refurb,1665
+purchase,c6.refurb_1,128.58,,,refurb,1865
+purchase,c4.up_attendant,128.75,,,staffUpgrade,1880
+purchase,c2.lounger_3,131.58,,,seat,1950
+purchase,c5.station_range,133.42,,,station,1970
+purchase,c5.table_5,134.33,,,seat,1665
+purchase,c5.table_6,135.42,,,seat,1970
+purchase,c4.comfort_radio,137.67,,,comfort,2065
+purchase,c3.hire_host,140.75,,,hire,2100
+purchase,c7.hire_entertainer,141.92,,,hire,2155
+purchase,st.band,144.25,,,marketing,2250
+purchase,c3.row_2,145.83,,,seat,1970
+purchase,c7.corner_3,148.25,,,seat,1970
+purchase,c5.refurb_2,149.67,,,refurb,2155
+purchase,c6.hire_masseur,151.50,,,hire,2355
+purchase,c6.table_2,152.58,,,seat,1770
+purchase,c6.table_3,154.75,,,seat,2065
+purchase,c5.table_7,157.25,,,seat,2260
+purchase,c5.up_waiter,159.25,,,staffUpgrade,2155
+purchase,st.nameboards,160.92,,,exterior,2525
+purchase,c3.row_3,161.33,,,seat,2410
+purchase,c7.menu_sundaes,164.83,,,menu,2460
+purchase,c5.up_chef,167.08,,,staffUpgrade,2640
+purchase,c2.menu_cabanas,167.83,,,menu,2700
+purchase,c2.lounger_4,167.92,,,seat,2285
+purchase,c2.lounger_5,170.58,,,seat,2620
+purchase,c6.menu_stones,174.83,,,menu,2835
+purchase,c6.table_4,175.50,,,seat,2460
+purchase,c6.table_5,178.17,,,seat,2835
+purchase,st.redcarpet,180.92,,,exterior,3345
+purchase,c3.row_4,181.42,,,seat,2845
+purchase,c1.refurb_3,184.42,,,refurb,2870
+purchase,c4.comfort_tv,185.58,,,comfort,2985
+purchase,c3.row_5,185.75,,,seat,3280
+purchase,c3.up_host,186.42,,,staffUpgrade,3190
+purchase,c2.refurb_2,187.83,,,refurb,3360
+purchase,c3.refurb_2,190.50,,,refurb,3450
+purchase,c6.refurb_2,194.67,,,refurb,3505
+purchase,c5.menu_lobster,195.25,,,menu,4445
+purchase,c5.refurb_3,197.83,,,refurb,4675
+purchase,c4.up2_attendant,202.25,,,staffUpgrade,5785
+purchase,c3.refurb_3,204.33,,,refurb,6135
+purchase,c0.comfort_radio,204.58,,,comfort,1365
+purchase,c2.refurb_3,206.75,,,refurb,6615
+purchase,c0.comfort_tv,207.42,,,comfort,2170
+purchase,c0.shoes_3,212.00,,,shoes,7500
+purchase,c0.rack_1,212.67,,,rack,1025
+purchase,c0.rack_2,213.83,,,rack,2005
+purchase,c0.up_attendant,213.83,,,staffUpgrade,1025
+purchase,c0.up_porter,215.33,,,staffUpgrade,1770
+purchase,c0.up2_attendant,218.17,,,staffUpgrade,4400
+purchase,c0.up2_porter,220.08,,,staffUpgrade,5150
+purchase,c0.refurb_4,225.83,,,refurb,8440
+purchase,couple_8,236.25,,,couple,22000
+purchase,c8.cabin_0,236.58,,,cabin,625
+purchase,c8.cabin_1,236.67,,,cabin,900
+purchase,c8.hire_attendant,237.17,,,hire,2460
+purchase,c8.cabin_2,237.50,,,cabin,1150
+purchase,c8.cabin_3,239.83,,,cabin,1475
+purchase,c7.corner_4,239.92,,,seat,2355
+purchase,c7.corner_5,240.67,,,seat,2745
+purchase,c7.refurb_2,243.00,,,refurb,3220
+purchase,c8.refurb_1,243.17,,,refurb,1265
+purchase,c8.comfort_flowers,243.92,,,comfort,1365
+purchase,c7.menu_puppets,245.42,,,menu,3505
+purchase,c8.comfort_lamp,246.58,,,comfort,2155
+purchase,c7.up_entertainer,249.92,,,staffUpgrade,3415
+purchase,c6.up_masseur,250.58,,,staffUpgrade,3595
+purchase,c7.refurb_3,252.25,,,refurb,6060
+purchase,c8.refurb_2,253.42,,,refurb,3030
+purchase,c6.refurb_3,256.67,,,refurb,6740
+purchase,c8.refurb_3,260.25,,,refurb,10325
+purchase,c4.refurb_4,264.58,,,refurb,13280

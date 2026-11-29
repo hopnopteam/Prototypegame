@@ -1,0 +1,59 @@
+[
+ {
+  "label": "opening",
+  "state": "play",
+  "outside": []
+ },
+ {
+  "label": "opening",
+  "state": "menu",
+  "outside": [
+   "div.content 209–835",
+   "div.liveries.outfits 519–821",
+   "div.livery 673–821",
+   "button.buy.gem 783–813"
+  ]
+ },
+ {
+  "label": "mid-game",
+  "state": "play",
+  "outside": [
+   "canvas.ico -304–-272",
+   "canvas.ico -356–-324",
+   "canvas.ico 0–32",
+   "canvas.ico -305–-278"
+  ]
+ },
+ {
+  "label": "mid-game",
+  "state": "menu",
+  "outside": [
+   "div.content 209–835",
+   "div.liveries.outfits 519–821",
+   "div.livery 673–821",
+   "button.buy.gem 783–813"
+  ]
+ },
+ {
+  "label": "riviera",
+  "state": "play",
+  "outside": [
+   "canvas.ico.flyer -549–-524",
+   "canvas.ico.flyer -569–-544",
+   "canvas.ico -162–-130",
+   "canvas.ico -155–-129",
+   "canvas.ico -184–-152"
+  ]
+ },
+ {
+  "label": "riviera",
+  "state": "menu",
+  "outside": [
+   "div.content 209–835",
+   "div.liveries.outfits 519–821",
+   "div.livery 673–821",
+   "button.buy.gem 783–813"
+  ]
+ }
+]
+EXIT 0

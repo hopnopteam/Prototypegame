@@ -1,0 +1,8252 @@
+[
+ {
+  "run": "average-s1",
+  "sessions": 30,
+  "days": 9,
+  "active_min_total": 343.08,
+  "r1_complete": 155.83,
+  "r1_complete_day": 4,
+  "r1_everything": 156.67,
+  "departure": 156.67,
+  "departure_day": 4,
+  "riviera_complete": 329.58,
+  "riviera_complete_day": 8,
+  "riviera_everything": 343.83,
+  "purchases": 284,
+  "gaps_over_3": 21,
+  "gaps_over_5": 3,
+  "gaps_over_8": 0,
+  "longest_gaps": [
+   {
+    "from": 246.33,
+    "to": 252.33,
+    "gap": 6.0,
+    "next": "Play Corner (seat, 1265)",
+    "route": "riviera"
+   },
+   {
+    "from": 323.83,
+    "to": 329.5,
+    "gap": 5.670000000000016,
+    "next": "New Carriage (couple, 22000)",
+    "route": "riviera"
+   },
+   {
+    "from": 170.83,
+    "to": 175.92,
+    "gap": 5.089999999999975,
+    "next": "Lounger (seat, 1175)",
+    "route": "riviera"
+   },
+   {
+    "from": 141.0,
+    "to": 145.58,
+    "gap": 4.5800000000000125,
+    "next": "Faster Projectionist (staffUpgrade, 1565)",
+    "route": "countryside"
+   },
+   {
+    "from": 239.92,
+    "to": 244.5,
+    "gap": 4.5800000000000125,
+    "next": "Welcome Carpet (exterior, 3345)",
+    "route": "riviera"
+   },
+   {
+    "from": 288.75,
+    "to": 293.25,
+    "gap": 4.5,
+    "next": "Bamboo Makeover (refurb, 3450)",
+    "route": "riviera"
+   }
+  ],
+  "stops": 104,
+  "stop_median_s": 62.0,
+  "stop_p90_s": 100.0,
+  "stop_max_s": 164.0,
+  "stars": {
+   "0": 0,
+   "1": 0,
+   "2": 67,
+   "3": 37
+  },
+  "events": [
+   "beach_party",
+   "delayed",
+   "festival",
+   "heatwave",
+   "market",
+   "surf_contest",
+   "vip"
+  ],
+  "dead_minutes": 2,
+  "overwhelmed_minutes": 17,
+  "gems_end": 449.0,
+  "miles_end": 102.0,
+  "stuck": [
+   {
+    "min": 320.68,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":237;\"level\":7;\"carriages\":8}"
+   },
+   {
+    "min": 328.7,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":294;\"level\":8;\"carriages\":8}"
+   }
+  ],
+  "offline": [
+   {
+    "min": 13.83,
+    "day": 0,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 28.67,
+    "day": 1,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 40.83,
+    "day": 1,
+    "params": "{\"amount\":1012;\"minutes\":180}"
+   },
+   {
+    "min": 53.92,
+    "day": 2,
+    "params": "{\"amount\":1282;\"minutes\":180}"
+   },
+   {
+    "min": 65.0,
+    "day": 2,
+    "params": "{\"amount\":1552;\"minutes\":180}"
+   },
+   {
+    "min": 77.17,
+    "day": 2,
+    "params": "{\"amount\":1046;\"minutes\":103}"
+   },
+   {
+    "min": 88.75,
+    "day": 3,
+    "params": "{\"amount\":2632;\"minutes\":180}"
+   },
+   {
+    "min": 103.08,
+    "day": 3,
+    "params": "{\"amount\":2371;\"minutes\":151}"
+   },
+   {
+    "min": 113.0,
+    "day": 3,
+    "params": "{\"amount\":1869;\"minutes\":119}"
+   },
+   {
+    "min": 124.42,
+    "day": 3,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 134.33,
+    "day": 3,
+    "params": "{\"amount\":1630;\"minutes\":104}"
+   },
+   {
+    "min": 142.92,
+    "day": 3,
+    "params": "{\"amount\":2414;\"minutes\":153}"
+   },
+   {
+    "min": 152.08,
+    "day": 4,
+    "params": "{\"amount\":2767;\"minutes\":180}"
+   },
+   {
+    "min": 164.92,
+    "day": 4,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 176.33,
+    "day": 4,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 187.08,
+    "day": 4,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 201.75,
+    "day": 5,
+    "params": "{\"amount\":1687;\"minutes\":180}"
+   },
+   {
+    "min": 213.17,
+    "day": 5,
+    "params": "{\"amount\":1687;\"minutes\":180}"
+   },
+   {
+    "min": 225.92,
+    "day": 6,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 240.08,
+    "day": 6,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 249.58,
+    "day": 6,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 258.08,
+    "day": 7,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 267.83,
+    "day": 7,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 280.42,
+    "day": 7,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 291.75,
+    "day": 7,
+    "params": "{\"amount\":1675;\"minutes\":160}"
+   },
+   {
+    "min": 303.17,
+    "day": 7,
+    "params": "{\"amount\":1787;\"minutes\":170}"
+   },
+   {
+    "min": 315.83,
+    "day": 8,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 329.67,
+    "day": 8,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 338.58,
+    "day": 8,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "interview": 3,
+   "levelup-sheet": 14,
+   "center": 34
+  },
+  "errors": [
+   {
+    "what": "warning: [.WebGL-0x24cc003c5c00]GL Driver Message (OpenGL; Performance; GL_CLOSE_PATH_NV; High): GPU stall due to ReadPixels",
+    "count": "3"
+   },
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "31"
+   },
+   {
+    "what": "warning: [.WebGL-0x24cc003c5c00]GL Driver Message (OpenGL; Performance; GL_CLOSE_PATH_NV; High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "count": "1"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 4.25,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 5.92,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 13.33,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 15.25,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 15.83,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 19.58,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 30.58,
+    "day": 1,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 43.83,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 53.92,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 82.25,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 82.5,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 95.83,
+    "day": 3,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 113.0,
+    "day": 3,
+    "session": 9
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 155.83,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 155.83,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "countryside",
+    "name": "everything bought",
+    "min": 156.67,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 156.67,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 156.67,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 159.58,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 161.92,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 165.25,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 166.67,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 170.67,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 185.25,
+    "day": 4,
+    "session": 16
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 188.67,
+    "day": 4,
+    "session": 17
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 198.42,
+    "day": 4,
+    "session": 17
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 210.5,
+    "day": 5,
+    "session": 18
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 221.25,
+    "day": 5,
+    "session": 19
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 231.67,
+    "day": 6,
+    "session": 20
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 245.92,
+    "day": 6,
+    "session": 21
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 251.08,
+    "day": 6,
+    "session": 22
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 322.0,
+    "day": 8,
+    "session": 28
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 329.58,
+    "day": 8,
+    "session": 28
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 329.58,
+    "day": 8,
+    "session": 28
+   },
+   {
+    "route": "riviera",
+    "name": "everything bought",
+    "min": 343.83,
+    "day": 8,
+    "session": 30
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 13.83,
+    "wall_s": 844.0,
+    "end_state": "reading 14s|cash 0|income 4.45/s|affordable now 0|next New Carriage in 75|coupling 75|level 3|phase arriving"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 13.83,
+    "end_min": 28.67,
+    "wall_s": 892.0,
+    "end_state": "reading 2s|cash 23|income 1.73/s|affordable now 0|next Soaps in 82|coupling 1627|level 3|phase onTheMove"
+   },
+   {
+    "session": 3,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 28.67,
+    "end_min": 40.83,
+    "wall_s": 741.0,
+    "end_state": "reading 11s|cash 1086|income 1.19/s|affordable now 23|next Second Door in 114|coupling 564|level 4|phase onTheMove"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 40.83,
+    "end_min": 53.92,
+    "wall_s": 794.0,
+    "end_state": "reading 9s|cash 1006|income 3.97/s|affordable now 22|next Second Door in 194|coupling 2094|level 5|phase onTheMove"
+   },
+   {
+    "session": 5,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 53.92,
+    "end_min": 65.0,
+    "wall_s": 667.0,
+    "end_state": "reading 2s|cash 84|income 4.98/s|affordable now 0|next Cabin 6 in 116|coupling 3016|level 5|phase onTheMove"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 65.0,
+    "end_min": 77.17,
+    "wall_s": 733.0,
+    "end_state": "reading 3s|cash 456|income 5.29/s|affordable now 2|next Comfort in 12|coupling 2644|level 5|phase stationStop"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 77.17,
+    "end_min": 88.75,
+    "wall_s": 704.0,
+    "end_state": "reading 9s|cash 409|income 7.25/s|affordable now 2|next Bigger Rack in 1|coupling 5791|level 6|phase stationStop"
+   },
+   {
+    "session": 8,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 88.75,
+    "end_min": 103.08,
+    "wall_s": 863.0,
+    "end_state": "reading 3s|cash 599|income 4.86/s|affordable now 5|next Cosy in 56|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 9,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 103.08,
+    "end_min": 113.0,
+    "wall_s": 600.0,
+    "end_state": "reading 5s|cash 2255|income 5.86/s|affordable now 21|next Luxury in 715|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 113.0,
+    "end_min": 124.42,
+    "wall_s": 688.0,
+    "end_state": "reading 3s|cash 1239|income 13.00/s|affordable now 8|next Seats in 1|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 11,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 124.42,
+    "end_min": 134.33,
+    "wall_s": 598.0,
+    "end_state": "reading 3s|cash 572|income 14.36/s|affordable now 3|next Faster Porter in 143|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 12,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 134.33,
+    "end_min": 142.92,
+    "wall_s": 518.0,
+    "end_state": "reading 3s|cash 5184|income 18.08/s|affordable now 12|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 13,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 142.92,
+    "end_min": 152.08,
+    "wall_s": 553.0,
+    "end_state": "reading 3s|cash 1032|income 45.57/s|affordable now 0|next Expert Attendant in 838|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 14,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 152.08,
+    "end_min": 164.92,
+    "wall_s": 873.0,
+    "end_state": "reading 8s|cash 895|income 8.23/s|affordable now 10|next -|coupling -170|level 2|phase stationStop"
+   },
+   {
+    "session": 15,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 164.92,
+    "end_min": 176.33,
+    "wall_s": 691.0,
+    "end_state": "reading 6s|cash 276|income 3.62/s|affordable now 1|next Cabin 4 in 12|coupling 1724|level 3|phase onTheMove"
+   },
+   {
+    "session": 16,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 176.33,
+    "end_min": 187.08,
+    "wall_s": 653.0,
+    "end_state": "reading 8s|cash 217|income 13.50/s|affordable now 0|next Table in 508|coupling 1783|level 4|phase onTheMove"
+   },
+   {
+    "session": 17,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 187.08,
+    "end_min": 201.75,
+    "wall_s": 886.0,
+    "end_state": "reading 6s|cash 1645|income 12.65/s|affordable now 14|next Sport Shoes in 105|coupling 3605|level 5|phase onTheMove"
+   },
+   {
+    "session": 18,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 201.75,
+    "end_min": 213.17,
+    "wall_s": 688.0,
+    "end_state": "reading 3s|cash 1833|income 21.57/s|affordable now 17|next Faster Attendant in 47|coupling 6917|level 5|phase onTheMove"
+   },
+   {
+    "session": 19,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 213.17,
+    "end_min": 225.92,
+    "wall_s": 771.0,
+    "end_state": "reading 6s|cash 1715|income 24.03/s|affordable now 6|next Sport Shoes in 35|coupling 7035|level 6|phase onTheMove"
+   },
+   {
+    "session": 20,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 225.92,
+    "end_min": 240.08,
+    "wall_s": 852.0,
+    "end_state": "reading 2s|cash 110|income 12.71/s|affordable now 0|next Faster Attendant in 915|coupling 10890|level 6|phase stationStop"
+   },
+   {
+    "session": 21,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 240.08,
+    "end_min": 249.58,
+    "wall_s": 573.0,
+    "end_state": "reading 3s|cash 4743|income 31.52/s|affordable now 23|next Gold Shoes in 2757|coupling 17257|level 6|phase onTheMove"
+   },
+   {
+    "session": 22,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 249.58,
+    "end_min": 258.08,
+    "wall_s": 516.0,
+    "end_state": "reading 6s|cash 12127|income 45.86/s|affordable now 24|next Tiki Suites in 1153|coupling 9873|level 7|phase onTheMove"
+   },
+   {
+    "session": 23,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 258.08,
+    "end_min": 267.83,
+    "wall_s": 588.0,
+    "end_state": "reading 3s|cash 9956|income 45.37/s|affordable now 24|next Tiki Suites in 3324|coupling 12044|level 7|phase onTheMove"
+   },
+   {
+    "session": 24,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 267.83,
+    "end_min": 280.42,
+    "wall_s": 757.0,
+    "end_state": "reading 2s|cash 832|income 31.21/s|affordable now 0|next Faster Attendant in 193|coupling 21168|level 7|phase onTheMove"
+   },
+   {
+    "session": 25,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 280.42,
+    "end_min": 291.75,
+    "wall_s": 683.0,
+    "end_state": "reading 3s|cash 4933|income 17.97/s|affordable now 8|next Expert Attendant in 852|coupling 17067|level 7|phase departing"
+   },
+   {
+    "session": 26,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 291.75,
+    "end_min": 303.17,
+    "wall_s": 691.0,
+    "end_state": "reading 6s|cash 1547|income 29.87/s|affordable now 2|next Faster Porter in 223|coupling 20453|level 7|phase onTheMove"
+   },
+   {
+    "session": 27,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 303.17,
+    "end_min": 315.83,
+    "wall_s": 762.0,
+    "end_state": "reading 2s|cash 1764|income 34.08/s|affordable now 0|next Expert Porter in 3386|coupling 20236|level 7|phase onTheMove"
+   },
+   {
+    "session": 28,
+    "day": 8,
+    "route": "riviera",
+    "start_min": 315.83,
+    "end_min": 329.67,
+    "wall_s": 836.0,
+    "end_state": "reading 6s|cash 2431|income 49.35/s|affordable now 2|next Bamboo Makeover in 789|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 29,
+    "day": 8,
+    "route": "riviera",
+    "start_min": 329.67,
+    "end_min": 338.58,
+    "wall_s": 537.0,
+    "end_state": "reading 2s|cash 6403|income 93.77/s|affordable now 4|next Tiki Luxury in 337|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 30,
+    "day": 8,
+    "route": "riviera",
+    "start_min": 338.58,
+    "end_min": 343.83,
+    "wall_s": 318.0,
+    "end_state": "reading 3s|cash 5205|income 48.74/s|affordable now 0|next -|coupling -|level 8|phase onTheMove"
+   }
+  ]
+ },
+ {
+  "run": "average-s2",
+  "sessions": 29,
+  "days": 8,
+  "active_min_total": 328.08,
+  "r1_complete": 141.5,
+  "r1_complete_day": 4,
+  "r1_everything": 143.08,
+  "departure": 143.08,
+  "departure_day": 4,
+  "riviera_complete": 312.5,
+  "riviera_complete_day": 7,
+  "riviera_everything": 328.67,
+  "purchases": 284,
+  "gaps_over_3": 16,
+  "gaps_over_5": 2,
+  "gaps_over_8": 1,
+  "longest_gaps": [
+   {
+    "from": 132.58,
+    "to": 142.0,
+    "gap": 9.419999999999987,
+    "next": "Royal Suite (refurb, 4320)",
+    "route": "countryside"
+   },
+   {
+    "from": 233.83,
+    "to": 239.58,
+    "gap": 5.75,
+    "next": "New Carriage (couple, 11000)",
+    "route": "riviera"
+   },
+   {
+    "from": 307.5,
+    "to": 312.5,
+    "gap": 5.0,
+    "next": "New Carriage (couple, 22000)",
+    "route": "riviera"
+   },
+   {
+    "from": 284.83,
+    "to": 289.25,
+    "gap": 4.420000000000016,
+    "next": "Tiki Luxury (refurb, 6135)",
+    "route": "riviera"
+   },
+   {
+    "from": 303.17,
+    "to": 307.5,
+    "gap": 4.329999999999984,
+    "next": "Tiki Suites (refurb, 13280)",
+    "route": "riviera"
+   },
+   {
+    "from": 185.25,
+    "to": 189.5,
+    "gap": 4.25,
+    "next": "New Carriage (couple, 5250)",
+    "route": "riviera"
+   }
+  ],
+  "stops": 104,
+  "stop_median_s": 63.0,
+  "stop_p90_s": 92.0,
+  "stop_max_s": 135.0,
+  "stars": {
+   "0": 0,
+   "1": 1,
+   "2": 63,
+   "3": 40
+  },
+  "events": [
+   "beach_party",
+   "delayed",
+   "festival",
+   "harvest_fair",
+   "heatwave",
+   "lost_found",
+   "market",
+   "rush_hour",
+   "surf_contest",
+   "vip"
+  ],
+  "dead_minutes": 1,
+  "overwhelmed_minutes": 10,
+  "gems_end": 529.0,
+  "miles_end": 118.0,
+  "stuck": [
+   {
+    "min": 311.77,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":256;\"level\":8;\"carriages\":8}"
+   }
+  ],
+  "offline": [
+   {
+    "min": 20.5,
+    "day": 0,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 32.17,
+    "day": 1,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 44.33,
+    "day": 1,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 56.92,
+    "day": 2,
+    "params": "{\"amount\":1822;\"minutes\":180}"
+   },
+   {
+    "min": 65.58,
+    "day": 2,
+    "params": "{\"amount\":1012;\"minutes\":100}"
+   },
+   {
+    "min": 74.0,
+    "day": 2,
+    "params": "{\"amount\":937;\"minutes\":93}"
+   },
+   {
+    "min": 87.58,
+    "day": 2,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 98.42,
+    "day": 3,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 107.5,
+    "day": 3,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 116.92,
+    "day": 3,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 129.92,
+    "day": 4,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 151.42,
+    "day": 4,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 160.0,
+    "day": 4,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 172.08,
+    "day": 4,
+    "params": "{\"amount\":643;\"minutes\":114}"
+   },
+   {
+    "min": 186.33,
+    "day": 4,
+    "params": "{\"amount\":1620;\"minutes\":180}"
+   },
+   {
+    "min": 201.17,
+    "day": 5,
+    "params": "{\"amount\":1702;\"minutes\":168}"
+   },
+   {
+    "min": 214.92,
+    "day": 5,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 225.17,
+    "day": 5,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 234.33,
+    "day": 6,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 243.42,
+    "day": 6,
+    "params": "{\"amount\":1322;\"minutes\":126}"
+   },
+   {
+    "min": 258.0,
+    "day": 6,
+    "params": "{\"amount\":1674;\"minutes\":159}"
+   },
+   {
+    "min": 267.58,
+    "day": 6,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 281.17,
+    "day": 6,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 292.5,
+    "day": 7,
+    "params": "{\"amount\":1590;\"minutes\":152}"
+   },
+   {
+    "min": 306.17,
+    "day": 7,
+    "params": "{\"amount\":1841;\"minutes\":175}"
+   },
+   {
+    "min": 320.25,
+    "day": 7,
+    "params": "{\"amount\":2355;\"minutes\":174}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "interview": 3,
+   "levelup-sheet": 14,
+   "center": 32
+  },
+  "errors": [
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "30"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 4.17,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 7.25,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 18.17,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 20.92,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 21.92,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 34.75,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 35.25,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 52.83,
+    "day": 1,
+    "session": 5
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 68.58,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 72.83,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 74.0,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 89.83,
+    "day": 2,
+    "session": 9
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 101.08,
+    "day": 3,
+    "session": 10
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 141.5,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 141.5,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "countryside",
+    "name": "everything bought",
+    "min": 143.08,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 143.08,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 143.08,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 146.0,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 149.08,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 153.17,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 155.75,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 156.75,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 168.25,
+    "day": 4,
+    "session": 16
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 170.83,
+    "day": 4,
+    "session": 16
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 181.83,
+    "day": 4,
+    "session": 17
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 189.5,
+    "day": 4,
+    "session": 18
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 205.5,
+    "day": 5,
+    "session": 19
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 232.42,
+    "day": 5,
+    "session": 21
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 233.42,
+    "day": 5,
+    "session": 21
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 239.67,
+    "day": 6,
+    "session": 22
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 301.17,
+    "day": 7,
+    "session": 27
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 312.5,
+    "day": 7,
+    "session": 28
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 312.5,
+    "day": 7,
+    "session": 28
+   },
+   {
+    "route": "riviera",
+    "name": "everything bought",
+    "min": 328.67,
+    "day": 7,
+    "session": 29
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 10.58,
+    "wall_s": 645.0,
+    "end_state": "reading 10s|cash 65|income 1.04/s|affordable now 0|next Posters in 95|coupling 255|level 2|phase onTheMove"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 10.58,
+    "end_min": 20.5,
+    "wall_s": 597.0,
+    "end_state": "reading 2s|cash 0|income 1.93/s|affordable now 0|next Pastries in 98|coupling 171|level 3|phase onTheMove"
+   },
+   {
+    "session": 3,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 20.5,
+    "end_min": 32.17,
+    "wall_s": 703.0,
+    "end_state": "reading 3s|cash 264|income 2.15/s|affordable now 8|next Ticket Office in 1|coupling 396|level 3|phase onTheMove"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 32.17,
+    "end_min": 44.33,
+    "wall_s": 743.0,
+    "end_state": "reading 13s|cash 340|income 4.10/s|affordable now 4|next Attendant in 90|coupling 1310|level 4|phase stationStop"
+   },
+   {
+    "session": 5,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 44.33,
+    "end_min": 56.92,
+    "wall_s": 760.0,
+    "end_state": "reading 5s|cash 51|income 4.16/s|affordable now 0|next Lamps in 269|coupling 1599|level 5|phase onTheMove"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 56.92,
+    "end_min": 65.58,
+    "wall_s": 522.0,
+    "end_state": "reading 2s|cash 1225|income 14.92/s|affordable now 13|next New Carriage in 425|coupling 425|level 5|phase onTheMove"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 65.58,
+    "end_min": 74.0,
+    "wall_s": 513.0,
+    "end_state": "reading 8s|cash 548|income 31.67/s|affordable now 5|next Faster Barista in 32|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 8,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 74.0,
+    "end_min": 87.58,
+    "wall_s": 817.0,
+    "end_state": "reading 2s|cash 5431|income 21.22/s|affordable now 22|next New Carriage in 769|coupling 769|level 6|phase onTheMove"
+   },
+   {
+    "session": 9,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 87.58,
+    "end_min": 98.42,
+    "wall_s": 655.0,
+    "end_state": "reading 5s|cash 126|income 15.92/s|affordable now 0|next Bigger Rack in 284|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 98.42,
+    "end_min": 107.5,
+    "wall_s": 551.0,
+    "end_state": "reading 6s|cash 2402|income 20.45/s|affordable now 15|next Luxury in 568|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 11,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 107.5,
+    "end_min": 116.92,
+    "wall_s": 567.0,
+    "end_state": "reading 2s|cash 3830|income 49.44/s|affordable now 12|next First Class in 1090|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 12,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 116.92,
+    "end_min": 129.92,
+    "wall_s": 782.0,
+    "end_state": "reading 2s|cash 2334|income 18.85/s|affordable now 0|next First Class in 1046|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 13,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 129.92,
+    "end_min": 143.08,
+    "wall_s": 893.0,
+    "end_state": "reading 8s|cash 0|income 0.00/s|affordable now 0|next Open carriage in 33|coupling -|level 1|phase stationStop"
+   },
+   {
+    "session": 14,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 143.08,
+    "end_min": 151.42,
+    "wall_s": 503.0,
+    "end_state": "reading 3s|cash 620|income 10.00/s|affordable now 7|next Sea View Rooms in 20|coupling 105|level 2|phase onTheMove"
+   },
+   {
+    "session": 15,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 151.42,
+    "end_min": 160.0,
+    "wall_s": 519.0,
+    "end_state": "reading 4s|cash 138|income 7.31/s|affordable now 0|next Table in 162|coupling 1862|level 3|phase onTheMove"
+   },
+   {
+    "session": 16,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 160.0,
+    "end_min": 172.08,
+    "wall_s": 730.0,
+    "end_state": "reading 5s|cash 651|income 11.01/s|affordable now 3|next Carriage Lamps in 149|coupling 4599|level 4|phase onTheMove"
+   },
+   {
+    "session": 17,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 172.08,
+    "end_min": 186.33,
+    "wall_s": 860.0,
+    "end_state": "reading 5s|cash 947|income 7.64/s|affordable now 3|next Bigger Rack in 78|coupling 4303|level 5|phase stationStop"
+   },
+   {
+    "session": 18,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 186.33,
+    "end_min": 201.17,
+    "wall_s": 896.0,
+    "end_state": "reading 6s|cash 1265|income 18.82/s|affordable now 6|next Bamboo Makeover in 10|coupling 7485|level 5|phase onTheMove"
+   },
+   {
+    "session": 19,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 201.17,
+    "end_min": 214.92,
+    "wall_s": 830.0,
+    "end_state": "reading 5s|cash 832|income 15.03/s|affordable now 0|next Bigger Rack in 193|coupling 7918|level 6|phase stationStop"
+   },
+   {
+    "session": 20,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 214.92,
+    "end_min": 225.17,
+    "wall_s": 618.0,
+    "end_state": "reading 3s|cash 3601|income 42.72/s|affordable now 10|next Expert Attendant in 799|coupling 5149|level 6|phase stationStop"
+   },
+   {
+    "session": 21,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 225.17,
+    "end_min": 234.33,
+    "wall_s": 555.0,
+    "end_state": "reading 5s|cash 1716|income 48.44/s|affordable now 1|next Repair in 149|coupling 9284|level 7|phase arriving"
+   },
+   {
+    "session": 22,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 234.33,
+    "end_min": 243.42,
+    "wall_s": 547.0,
+    "end_state": "reading 2s|cash 1485|income 27.48/s|affordable now 0|next Play Corner in 85|coupling 20515|level 7|phase onTheMove"
+   },
+   {
+    "session": 23,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 243.42,
+    "end_min": 258.0,
+    "wall_s": 878.0,
+    "end_state": "reading 3s|cash 1403|income 23.42/s|affordable now 0|next Massage Table in 1057|coupling 20597|level 7|phase stationStop"
+   },
+   {
+    "session": 24,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 258.0,
+    "end_min": 267.58,
+    "wall_s": 578.0,
+    "end_state": "reading 3s|cash 2306|income 33.68/s|affordable now 0|next Faster Host in 884|coupling 19694|level 7|phase stationStop"
+   },
+   {
+    "session": 25,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 267.58,
+    "end_min": 281.17,
+    "wall_s": 818.0,
+    "end_state": "reading 3s|cash 2639|income 31.69/s|affordable now 0|next Expert Attendant in 1761|coupling 19361|level 7|phase departing"
+   },
+   {
+    "session": 26,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 281.17,
+    "end_min": 292.5,
+    "wall_s": 683.0,
+    "end_state": "reading 3s|cash 1129|income 29.02/s|affordable now 0|next Expert Attendant in 3271|coupling 20871|level 7|phase onTheMove"
+   },
+   {
+    "session": 27,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 292.5,
+    "end_min": 306.17,
+    "wall_s": 827.0,
+    "end_state": "reading 7s|cash 1887|income 21.35/s|affordable now 1|next New Carriage in 20113|coupling 20113|level 8|phase departing"
+   },
+   {
+    "session": 28,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 306.17,
+    "end_min": 320.25,
+    "wall_s": 847.0,
+    "end_state": "reading 2s|cash 21338|income 72.02/s|affordable now 7|next -|coupling -|level 8|phase stationStop"
+   },
+   {
+    "session": 29,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 320.25,
+    "end_min": 328.67,
+    "wall_s": 507.0,
+    "end_state": "reading 2s|cash 6055|income 57.73/s|affordable now 0|next -|coupling -|level 8|phase onTheMove"
+   }
+  ]
+ },
+ {
+  "run": "average-s3",
+  "sessions": 30,
+  "days": 9,
+  "active_min_total": 330.08,
+  "r1_complete": 145.58,
+  "r1_complete_day": 4,
+  "r1_everything": 146.75,
+  "departure": 146.75,
+  "departure_day": 4,
+  "riviera_complete": 315.0,
+  "riviera_complete_day": 8,
+  "riviera_everything": 330.92,
+  "purchases": 284,
+  "gaps_over_3": 22,
+  "gaps_over_5": 3,
+  "gaps_over_8": 1,
+  "longest_gaps": [
+   {
+    "from": 136.92,
+    "to": 146.17,
+    "gap": 9.25,
+    "next": "Royal Suite (refurb, 4320)",
+    "route": "countryside"
+   },
+   {
+    "from": 308.42,
+    "to": 315.0,
+    "gap": 6.579999999999984,
+    "next": "New Carriage (couple, 22000)",
+    "route": "riviera"
+   },
+   {
+    "from": 195.67,
+    "to": 201.0,
+    "gap": 5.3300000000000125,
+    "next": "Carriage Lamps (exterior, 800)",
+    "route": "riviera"
+   },
+   {
+    "from": 284.08,
+    "to": 288.33,
+    "gap": 4.25,
+    "next": "Tiki Luxury (refurb, 6135)",
+    "route": "riviera"
+   },
+   {
+    "from": 222.0,
+    "to": 226.0,
+    "gap": 4.0,
+    "next": "New Carriage (couple, 11000)",
+    "route": "riviera"
+   },
+   {
+    "from": 263.33,
+    "to": 267.25,
+    "gap": 3.920000000000016,
+    "next": "Massage Table (seat, 2835)",
+    "route": "riviera"
+   }
+  ],
+  "stops": 104,
+  "stop_median_s": 64.5,
+  "stop_p90_s": 91.0,
+  "stop_max_s": 128.0,
+  "stars": {
+   "0": 0,
+   "1": 2,
+   "2": 59,
+   "3": 43
+  },
+  "events": [
+   "beach_party",
+   "delayed",
+   "festival",
+   "lost_found",
+   "market",
+   "rush_hour",
+   "sheep",
+   "surf_contest"
+  ],
+  "dead_minutes": 2,
+  "overwhelmed_minutes": 9,
+  "gems_end": 529.0,
+  "miles_end": 118.0,
+  "stuck": [
+   {
+    "min": 314.02,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":337;\"level\":8;\"carriages\":8}"
+   }
+  ],
+  "offline": [
+   {
+    "min": 25.58,
+    "day": 0,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 34.92,
+    "day": 1,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 46.17,
+    "day": 1,
+    "params": "{\"amount\":381;\"minutes\":113}"
+   },
+   {
+    "min": 57.42,
+    "day": 2,
+    "params": "{\"amount\":1417;\"minutes\":180}"
+   },
+   {
+    "min": 67.17,
+    "day": 2,
+    "params": "{\"amount\":1822;\"minutes\":180}"
+   },
+   {
+    "min": 76.5,
+    "day": 2,
+    "params": "{\"amount\":1040;\"minutes\":103}"
+   },
+   {
+    "min": 89.83,
+    "day": 2,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 99.5,
+    "day": 3,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 109.33,
+    "day": 3,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 121.0,
+    "day": 3,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 135.33,
+    "day": 3,
+    "params": "{\"amount\":2313;\"minutes\":162}"
+   },
+   {
+    "min": 143.58,
+    "day": 4,
+    "params": "{\"amount\":2497;\"minutes\":180}"
+   },
+   {
+    "min": 155.83,
+    "day": 4,
+    "params": "{\"amount\":384;\"minutes\":146}"
+   },
+   {
+    "min": 166.67,
+    "day": 4,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 181.5,
+    "day": 5,
+    "params": "{\"amount\":675;\"minutes\":180}"
+   },
+   {
+    "min": 190.67,
+    "day": 5,
+    "params": "{\"amount\":1350;\"minutes\":180}"
+   },
+   {
+    "min": 199.83,
+    "day": 5,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 209.33,
+    "day": 6,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 223.08,
+    "day": 6,
+    "params": "{\"amount\":1878;\"minutes\":179}"
+   },
+   {
+    "min": 234.17,
+    "day": 6,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 243.33,
+    "day": 7,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 256.83,
+    "day": 7,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 265.58,
+    "day": 7,
+    "params": "{\"amount\":1879;\"minutes\":179}"
+   },
+   {
+    "min": 279.17,
+    "day": 7,
+    "params": "{\"amount\":1383;\"minutes\":132}"
+   },
+   {
+    "min": 291.25,
+    "day": 7,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 303.92,
+    "day": 8,
+    "params": "{\"amount\":1600;\"minutes\":152}"
+   },
+   {
+    "min": 316.08,
+    "day": 8,
+    "params": "{\"amount\":1570;\"minutes\":123}"
+   },
+   {
+    "min": 329.08,
+    "day": 8,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "interview": 3,
+   "levelup-sheet": 14,
+   "center": 34
+  },
+  "errors": [
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "31"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 3.58,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 5.67,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 6.17,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 17.83,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 24.0,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 28.42,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 32.33,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 53.67,
+    "day": 1,
+    "session": 5
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 69.83,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 78.33,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 78.92,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 92.17,
+    "day": 2,
+    "session": 9
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 104.58,
+    "day": 3,
+    "session": 10
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 145.58,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 145.58,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "countryside",
+    "name": "everything bought",
+    "min": 146.75,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 146.75,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 146.75,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 150.42,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 152.5,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 156.17,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 161.58,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 167.0,
+    "day": 4,
+    "session": 16
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 168.83,
+    "day": 4,
+    "session": 16
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 170.5,
+    "day": 4,
+    "session": 16
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 186.08,
+    "day": 5,
+    "session": 17
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 201.83,
+    "day": 5,
+    "session": 19
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 206.83,
+    "day": 5,
+    "session": 19
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 212.75,
+    "day": 6,
+    "session": 20
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 226.0,
+    "day": 6,
+    "session": 21
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 237.67,
+    "day": 6,
+    "session": 22
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 304.83,
+    "day": 8,
+    "session": 28
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 315.0,
+    "day": 8,
+    "session": 28
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 315.0,
+    "day": 8,
+    "session": 28
+   },
+   {
+    "route": "riviera",
+    "name": "everything bought",
+    "min": 330.92,
+    "day": 8,
+    "session": 30
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 14.75,
+    "wall_s": 895.0,
+    "end_state": "reading 10s|cash 60|income 2.34/s|affordable now 1|next Lamps in 85|coupling -|level 2|phase onTheMove"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 14.75,
+    "end_min": 25.58,
+    "wall_s": 656.0,
+    "end_state": "reading 6s|cash 182|income 1.63/s|affordable now 4|next Table in 23|coupling 478|level 3|phase stationStop"
+   },
+   {
+    "session": 3,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 25.58,
+    "end_min": 34.92,
+    "wall_s": 567.0,
+    "end_state": "reading 7s|cash 238|income 1.57/s|affordable now 6|next Makeover in 12|coupling 1412|level 4|phase onTheMove"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 34.92,
+    "end_min": 46.17,
+    "wall_s": 678.0,
+    "end_state": "reading 3s|cash 242|income 1.52/s|affordable now 2|next Lamps in 78|coupling 1408|level 4|phase onTheMove"
+   },
+   {
+    "session": 5,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 46.17,
+    "end_min": 57.42,
+    "wall_s": 683.0,
+    "end_state": "reading 8s|cash 147|income 4.29/s|affordable now 0|next Table in 293|coupling 1503|level 5|phase onTheMove"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 57.42,
+    "end_min": 67.17,
+    "wall_s": 588.0,
+    "end_state": "reading 3s|cash 153|income 7.68/s|affordable now 0|next Bigger Rack in 257|coupling 1497|level 5|phase onTheMove"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 67.17,
+    "end_min": 76.5,
+    "wall_s": 562.0,
+    "end_state": "reading 2s|cash 561|income 11.05/s|affordable now 7|next Faster Barista in 19|coupling 2539|level 5|phase onTheMove"
+   },
+   {
+    "session": 8,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 76.5,
+    "end_min": 89.83,
+    "wall_s": 808.0,
+    "end_state": "reading 8s|cash 1967|income 35.84/s|affordable now 19|next Expert Attendant in 283|coupling 4233|level 6|phase onTheMove"
+   },
+   {
+    "session": 9,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 89.83,
+    "end_min": 99.5,
+    "wall_s": 583.0,
+    "end_state": "reading 3s|cash 1027|income 8.04/s|affordable now 11|next Cocktails in 13|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 99.5,
+    "end_min": 109.33,
+    "wall_s": 598.0,
+    "end_state": "reading 8s|cash 4987|income 35.90/s|affordable now 23|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 11,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 109.33,
+    "end_min": 121.0,
+    "wall_s": 702.0,
+    "end_state": "reading 2s|cash 3571|income 23.92/s|affordable now 13|next First Class in 1349|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 12,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 121.0,
+    "end_min": 135.33,
+    "wall_s": 863.0,
+    "end_state": "reading 3s|cash 6159|income 64.20/s|affordable now 3|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 13,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 135.33,
+    "end_min": 143.58,
+    "wall_s": 498.0,
+    "end_state": "reading 3s|cash 25621|income 40.25/s|affordable now 0|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 14,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 143.58,
+    "end_min": 155.83,
+    "wall_s": 838.0,
+    "end_state": "reading 8s|cash 113|income 4.89/s|affordable now 0|next Comfy Shoes in 37|coupling 274|level 2|phase onTheMove"
+   },
+   {
+    "session": 15,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 155.83,
+    "end_min": 166.67,
+    "wall_s": 656.0,
+    "end_state": "reading 6s|cash 1134|income 13.45/s|affordable now 9|next Lounger in 41|coupling -584|level 3|phase onTheMove"
+   },
+   {
+    "session": 16,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 166.67,
+    "end_min": 181.5,
+    "wall_s": 896.0,
+    "end_state": "reading 6s|cash 475|income 9.56/s|affordable now 1|next Cabin 7 in 75|coupling 4775|level 4|phase stationStop"
+   },
+   {
+    "session": 17,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 181.5,
+    "end_min": 190.67,
+    "wall_s": 559.0,
+    "end_state": "reading 9s|cash 1329|income 24.37/s|affordable now 6|next Minibars in 36|coupling 3921|level 5|phase onTheMove"
+   },
+   {
+    "session": 18,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 190.67,
+    "end_min": 199.83,
+    "wall_s": 552.0,
+    "end_state": "reading 2s|cash 4984|income 17.39/s|affordable now 15|next New Carriage in 266|coupling 266|level 5|phase onTheMove"
+   },
+   {
+    "session": 19,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 199.83,
+    "end_min": 209.33,
+    "wall_s": 576.0,
+    "end_state": "reading 6s|cash 1138|income 18.77/s|affordable now 3|next Minibars in 227|coupling 7612|level 6|phase onTheMove"
+   },
+   {
+    "session": 20,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 209.33,
+    "end_min": 223.08,
+    "wall_s": 828.0,
+    "end_state": "reading 3s|cash 1337|income 17.41/s|affordable now 2|next Minibars in 28|coupling 9663|level 6|phase stationStop"
+   },
+   {
+    "session": 21,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 223.08,
+    "end_min": 234.17,
+    "wall_s": 668.0,
+    "end_state": "reading 3s|cash 3540|income 47.75/s|affordable now 25|next Lobster Menu in 905|coupling 18460|level 6|phase onTheMove"
+   },
+   {
+    "session": 22,
+    "day": 6,
+    "route": "riviera",
+    "start_min": 234.17,
+    "end_min": 243.33,
+    "wall_s": 555.0,
+    "end_state": "reading 5s|cash 5769|income 26.62/s|affordable now 22|next Expert Attendant in 16|coupling 16231|level 7|phase onTheMove"
+   },
+   {
+    "session": 23,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 243.33,
+    "end_min": 256.83,
+    "wall_s": 812.0,
+    "end_state": "reading 2s|cash 4373|income 28.46/s|affordable now 17|next Lobster Menu in 72|coupling 17627|level 7|phase onTheMove"
+   },
+   {
+    "session": 24,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 256.83,
+    "end_min": 265.58,
+    "wall_s": 528.0,
+    "end_state": "reading 3s|cash 4957|income 42.02/s|affordable now 15|next Expert Attendant in 828|coupling 17043|level 7|phase onTheMove"
+   },
+   {
+    "session": 25,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 265.58,
+    "end_min": 279.17,
+    "wall_s": 818.0,
+    "end_state": "reading 3s|cash 5045|income 26.44/s|affordable now 6|next Expert Attendant in 740|coupling 16955|level 7|phase stationStop"
+   },
+   {
+    "session": 26,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 279.17,
+    "end_min": 291.25,
+    "wall_s": 727.0,
+    "end_state": "reading 2s|cash 8730|income 38.60/s|affordable now 7|next Tiki Suites in 4550|coupling 13270|level 7|phase onTheMove"
+   },
+   {
+    "session": 27,
+    "day": 7,
+    "route": "riviera",
+    "start_min": 291.25,
+    "end_min": 303.92,
+    "wall_s": 766.0,
+    "end_state": "reading 6s|cash 823|income 32.02/s|affordable now 0|next Minibars in 542|coupling 21177|level 7|phase stationStop"
+   },
+   {
+    "session": 28,
+    "day": 8,
+    "route": "riviera",
+    "start_min": 303.92,
+    "end_min": 316.08,
+    "wall_s": 736.0,
+    "end_state": "reading 6s|cash 200|income 41.17/s|affordable now 0|next Play Corner in 611|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 29,
+    "day": 8,
+    "route": "riviera",
+    "start_min": 316.08,
+    "end_min": 329.08,
+    "wall_s": 782.0,
+    "end_state": "reading 2s|cash 6216|income 78.48/s|affordable now 0|next Ocean Suites in 4109|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 30,
+    "day": 8,
+    "route": "riviera",
+    "start_min": 329.08,
+    "end_min": 330.92,
+    "wall_s": 113.0,
+    "end_state": "reading 3s|cash 4878|income 85.62/s|affordable now 0|next -|coupling -|level 8|phase onTheMove"
+   }
+  ]
+ },
+ {
+  "run": "casual-s1",
+  "sessions": 84,
+  "days": 28,
+  "active_min_total": 487.08,
+  "r1_complete": 234.83,
+  "r1_complete_day": 14,
+  "r1_everything": null,
+  "departure": 239.92,
+  "departure_day": 14,
+  "riviera_complete": 457.17,
+  "riviera_complete_day": 26,
+  "riviera_everything": null,
+  "purchases": 242,
+  "gaps_over_3": 64,
+  "gaps_over_5": 9,
+  "gaps_over_8": 0,
+  "longest_gaps": [
+   {
+    "from": 101.58,
+    "to": 109.42,
+    "gap": 7.840000000000003,
+    "next": "Repair (refurb, 265)",
+    "route": "countryside"
+   },
+   {
+    "from": 194.33,
+    "to": 201.33,
+    "gap": 7.0,
+    "next": "Makeover (refurb, 880)",
+    "route": "countryside"
+   },
+   {
+    "from": 52.17,
+    "to": 58.5,
+    "gap": 6.329999999999998,
+    "next": "Billboards (marketing, 380)",
+    "route": "countryside"
+   },
+   {
+    "from": 172.58,
+    "to": 178.58,
+    "gap": 6.0,
+    "next": "Cabin 14 (cabin, 395)",
+    "route": "countryside"
+   },
+   {
+    "from": 369.25,
+    "to": 375.0,
+    "gap": 5.75,
+    "next": "Repair (refurb, 1265)",
+    "route": "riviera"
+   },
+   {
+    "from": 183.58,
+    "to": 189.17,
+    "gap": 5.589999999999975,
+    "next": "Second Stove (station, 800)",
+    "route": "countryside"
+   }
+  ],
+  "stops": 129,
+  "stop_median_s": 81.0,
+  "stop_p90_s": 127.0,
+  "stop_max_s": 199.0,
+  "stars": {
+   "0": 0,
+   "1": 4,
+   "2": 44,
+   "3": 81
+  },
+  "events": [
+   "beach_party",
+   "delayed",
+   "festival",
+   "harvest_fair",
+   "heatwave",
+   "lost_found",
+   "market",
+   "rush_hour",
+   "vip"
+  ],
+  "dead_minutes": 5,
+  "overwhelmed_minutes": 29,
+  "gems_end": 431.0,
+  "miles_end": 117.0,
+  "stuck": [],
+  "offline": [
+   {
+    "min": 32.92,
+    "day": 2,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 38.75,
+    "day": 2,
+    "params": "{\"amount\":250;\"minutes\":95}"
+   },
+   {
+    "min": 44.83,
+    "day": 3,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 49.58,
+    "day": 3,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 56.67,
+    "day": 4,
+    "params": "{\"amount\":472;\"minutes\":180}"
+   },
+   {
+    "min": 61.92,
+    "day": 4,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 66.25,
+    "day": 4,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 70.5,
+    "day": 5,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 75.67,
+    "day": 5,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 81.25,
+    "day": 5,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 88.42,
+    "day": 5,
+    "params": "{\"amount\":720;\"minutes\":137}"
+   },
+   {
+    "min": 93.17,
+    "day": 6,
+    "params": "{\"amount\":1012;\"minutes\":180}"
+   },
+   {
+    "min": 98.08,
+    "day": 6,
+    "params": "{\"amount\":968;\"minutes\":172}"
+   },
+   {
+    "min": 105.5,
+    "day": 6,
+    "params": "{\"amount\":1012;\"minutes\":180}"
+   },
+   {
+    "min": 111.92,
+    "day": 7,
+    "params": "{\"amount\":643;\"minutes\":114}"
+   },
+   {
+    "min": 118.83,
+    "day": 7,
+    "params": "{\"amount\":1012;\"minutes\":180}"
+   },
+   {
+    "min": 126.0,
+    "day": 7,
+    "params": "{\"amount\":1282;\"minutes\":180}"
+   },
+   {
+    "min": 132.25,
+    "day": 8,
+    "params": "{\"amount\":1417;\"minutes\":180}"
+   },
+   {
+    "min": 137.58,
+    "day": 8,
+    "params": "{\"amount\":1957;\"minutes\":180}"
+   },
+   {
+    "min": 141.67,
+    "day": 9,
+    "params": "{\"amount\":1957;\"minutes\":180}"
+   },
+   {
+    "min": 146.0,
+    "day": 9,
+    "params": "{\"amount\":2227;\"minutes\":180}"
+   },
+   {
+    "min": 151.83,
+    "day": 9,
+    "params": "{\"amount\":1218;\"minutes\":98}"
+   },
+   {
+    "min": 156.08,
+    "day": 9,
+    "params": "{\"amount\":2227;\"minutes\":180}"
+   },
+   {
+    "min": 163.58,
+    "day": 9,
+    "params": "{\"amount\":1741;\"minutes\":141}"
+   },
+   {
+    "min": 168.83,
+    "day": 10,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 175.5,
+    "day": 10,
+    "params": "{\"amount\":2463;\"minutes\":156}"
+   },
+   {
+    "min": 180.17,
+    "day": 10,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 186.92,
+    "day": 11,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 191.17,
+    "day": 11,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 196.92,
+    "day": 11,
+    "params": "{\"amount\":2110;\"minutes\":134}"
+   },
+   {
+    "min": 204.25,
+    "day": 12,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 211.5,
+    "day": 12,
+    "params": "{\"amount\":2484;\"minutes\":158}"
+   },
+   {
+    "min": 217.17,
+    "day": 12,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 222.0,
+    "day": 13,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 229.08,
+    "day": 13,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 233.25,
+    "day": 14,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 269.92,
+    "day": 15,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 275.92,
+    "day": 16,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 282.58,
+    "day": 16,
+    "params": "{\"amount\":877;\"minutes\":180}"
+   },
+   {
+    "min": 288.83,
+    "day": 17,
+    "params": "{\"amount\":877;\"minutes\":180}"
+   },
+   {
+    "min": 295.92,
+    "day": 17,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 300.42,
+    "day": 17,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 308.25,
+    "day": 17,
+    "params": "{\"amount\":1148;\"minutes\":153}"
+   },
+   {
+    "min": 313.92,
+    "day": 18,
+    "params": "{\"amount\":1350;\"minutes\":180}"
+   },
+   {
+    "min": 321.75,
+    "day": 18,
+    "params": "{\"amount\":1822;\"minutes\":180}"
+   },
+   {
+    "min": 326.58,
+    "day": 18,
+    "params": "{\"amount\":1771;\"minutes\":169}"
+   },
+   {
+    "min": 333.67,
+    "day": 19,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 338.5,
+    "day": 19,
+    "params": "{\"amount\":1271;\"minutes\":121}"
+   },
+   {
+    "min": 345.17,
+    "day": 19,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 352.58,
+    "day": 19,
+    "params": "{\"amount\":1782;\"minutes\":170}"
+   },
+   {
+    "min": 359.42,
+    "day": 20,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 366.08,
+    "day": 20,
+    "params": "{\"amount\":1957;\"minutes\":180}"
+   },
+   {
+    "min": 372.5,
+    "day": 20,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 377.5,
+    "day": 21,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 383.5,
+    "day": 21,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 390.08,
+    "day": 21,
+    "params": "{\"amount\":1134;\"minutes\":101}"
+   },
+   {
+    "min": 394.08,
+    "day": 22,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 398.33,
+    "day": 22,
+    "params": "{\"amount\":1355;\"minutes\":120}"
+   },
+   {
+    "min": 402.33,
+    "day": 23,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 409.25,
+    "day": 23,
+    "params": "{\"amount\":1333;\"minutes\":119}"
+   },
+   {
+    "min": 415.42,
+    "day": 23,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 420.25,
+    "day": 24,
+    "params": "{\"amount\":2362;\"minutes\":180}"
+   },
+   {
+    "min": 426.08,
+    "day": 24,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 433.42,
+    "day": 25,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 439.75,
+    "day": 25,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 443.83,
+    "day": 25,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 448.92,
+    "day": 25,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 453.42,
+    "day": 26,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 458.5,
+    "day": 26,
+    "params": "{\"amount\":1250;\"minutes\":93}"
+   },
+   {
+    "min": 465.67,
+    "day": 26,
+    "params": "{\"amount\":2276;\"minutes\":169}"
+   },
+   {
+    "min": 471.58,
+    "day": 26,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 477.58,
+    "day": 27,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 482.08,
+    "day": 27,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "interview": 3,
+   "center": 80,
+   "levelup-sheet": 14,
+   "nextline-sheet": 1
+  },
+  "errors": [
+   {
+    "what": "warning: [.WebGL-0x2b64003bfa00]GL Driver Message (OpenGL; Performance; GL_CLOSE_PATH_NV; High): GPU stall due to ReadPixels",
+    "count": "3"
+   },
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "85"
+   },
+   {
+    "what": "warning: [.WebGL-0x2b64003bfa00]GL Driver Message (OpenGL; Performance; GL_CLOSE_PATH_NV; High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "count": "1"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 6.67,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 12.25,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 28.58,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 35.5,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 36.17,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 41.5,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 41.58,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 47.33,
+    "day": 3,
+    "session": 9
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 64.75,
+    "day": 4,
+    "session": 12
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 69.83,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 96.25,
+    "day": 6,
+    "session": 18
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 140.92,
+    "day": 8,
+    "session": 25
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 177.92,
+    "day": 10,
+    "session": 32
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 234.83,
+    "day": 14,
+    "session": 42
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 234.83,
+    "day": 14,
+    "session": 42
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 239.92,
+    "day": 14,
+    "session": 42
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 239.92,
+    "day": 14,
+    "session": 42
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 245.92,
+    "day": 14,
+    "session": 43
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 247.42,
+    "day": 14,
+    "session": 44
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 252.42,
+    "day": 14,
+    "session": 44
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 267.67,
+    "day": 15,
+    "session": 47
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 268.42,
+    "day": 15,
+    "session": 47
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 272.33,
+    "day": 15,
+    "session": 48
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 279.42,
+    "day": 16,
+    "session": 49
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 304.25,
+    "day": 17,
+    "session": 53
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 324.42,
+    "day": 18,
+    "session": 56
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 329.0,
+    "day": 18,
+    "session": 57
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 330.0,
+    "day": 18,
+    "session": 57
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 335.5,
+    "day": 19,
+    "session": 58
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 362.25,
+    "day": 20,
+    "session": 62
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 370.17,
+    "day": 20,
+    "session": 63
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 457.17,
+    "day": 26,
+    "session": 79
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 457.17,
+    "day": 26,
+    "session": 79
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 4.58,
+    "wall_s": 279.0,
+    "end_state": "reading 4s|cash 144|income 0.51/s|affordable now 1|next -|coupling -|level 1|phase stationStop"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 4.58,
+    "end_min": 9.33,
+    "wall_s": 288.0,
+    "end_state": "reading 3s|cash 161|income 0.32/s|affordable now 4|next Waiting Benches in 19|coupling 159|level 1|phase stationStop"
+   },
+   {
+    "session": 3,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 9.33,
+    "end_min": 14.5,
+    "wall_s": 317.0,
+    "end_state": "reading 7s|cash 48|income 0.59/s|affordable now 1|next Posters in 112|coupling 272|level 2|phase stationStop"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 14.5,
+    "end_min": 21.5,
+    "wall_s": 420.0,
+    "end_state": "reading 0s|cash 53|income 0.52/s|affordable now 0|next Posters in 107|coupling 267|level 2|phase onTheMove"
+   },
+   {
+    "session": 5,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 21.5,
+    "end_min": 25.58,
+    "wall_s": 245.0,
+    "end_state": "reading 0s|cash 0|income 0.56/s|affordable now 0|next Posters in 160|coupling 320|level 2|phase onTheMove"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 25.58,
+    "end_min": 32.92,
+    "wall_s": 443.0,
+    "end_state": "reading 3s|cash 249|income 2.97/s|affordable now 4|next Table in 41|coupling 71|level 3|phase stationStop"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 32.92,
+    "end_min": 38.75,
+    "wall_s": 353.0,
+    "end_state": "reading 3s|cash 655|income 3.05/s|affordable now 13|next New Carriage in 5|coupling 5|level 3|phase stationStop"
+   },
+   {
+    "session": 8,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 38.75,
+    "end_min": 44.83,
+    "wall_s": 372.0,
+    "end_state": "reading 7s|cash 976|income 2.12/s|affordable now 17|next Second Door in 224|coupling 674|level 4|phase stationStop"
+   },
+   {
+    "session": 9,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 44.83,
+    "end_min": 49.58,
+    "wall_s": 293.0,
+    "end_state": "reading 8s|cash 644|income 3.06/s|affordable now 18|next Sport Shoes in 56|coupling 2456|level 4|phase stationStop"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 49.58,
+    "end_min": 56.67,
+    "wall_s": 432.0,
+    "end_state": "reading 7s|cash 1998|income 4.11/s|affordable now 20|next New Carriage in 1102|coupling 1102|level 4|phase onTheMove"
+   },
+   {
+    "session": 11,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 56.67,
+    "end_min": 61.92,
+    "wall_s": 319.0,
+    "end_state": "reading 4s|cash 2621|income 2.20/s|affordable now 21|next New Carriage in 479|coupling 479|level 4|phase stationStop"
+   },
+   {
+    "session": 12,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 61.92,
+    "end_min": 66.25,
+    "wall_s": 264.0,
+    "end_state": "reading 4s|cash 477|income 2.66/s|affordable now 13|next Makeover in 33|coupling 5723|level 4|phase stationStop"
+   },
+   {
+    "session": 13,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 66.25,
+    "end_min": 70.5,
+    "wall_s": 261.0,
+    "end_state": "reading 6s|cash 2073|income 10.48/s|affordable now 23|next First Class in 1307|coupling 4127|level 5|phase stationStop"
+   },
+   {
+    "session": 14,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 70.5,
+    "end_min": 75.67,
+    "wall_s": 317.0,
+    "end_state": "reading 7s|cash 2722|income 0.86/s|affordable now 23|next First Class in 658|coupling 3478|level 5|phase stationStop"
+   },
+   {
+    "session": 15,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 75.67,
+    "end_min": 81.25,
+    "wall_s": 338.0,
+    "end_state": "reading 3s|cash 2806|income 3.69/s|affordable now 23|next First Class in 574|coupling 3394|level 5|phase stationStop"
+   },
+   {
+    "session": 16,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 81.25,
+    "end_min": 88.42,
+    "wall_s": 434.0,
+    "end_state": "reading 4s|cash 3474|income 1.86/s|affordable now 22|next New Carriage in 2726|coupling 2726|level 5|phase onTheMove"
+   },
+   {
+    "session": 17,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 88.42,
+    "end_min": 93.17,
+    "wall_s": 289.0,
+    "end_state": "reading 4s|cash 4815|income 1.32/s|affordable now 23|next New Carriage in 1385|coupling 1385|level 5|phase stationStop"
+   },
+   {
+    "session": 18,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 93.17,
+    "end_min": 98.08,
+    "wall_s": 299.0,
+    "end_state": "reading 4s|cash 235|income 2.89/s|affordable now 2|next Cabin 12 in 5|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 19,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 98.08,
+    "end_min": 105.5,
+    "wall_s": 449.0,
+    "end_state": "reading 4s|cash 423|income 0.22/s|affordable now 10|next Attendant in 7|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 20,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 105.5,
+    "end_min": 111.92,
+    "wall_s": 389.0,
+    "end_state": "reading 4s|cash 2060|income 5.09/s|affordable now 25|next First Class in 1320|coupling -|level 5|phase departing"
+   },
+   {
+    "session": 21,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 111.92,
+    "end_min": 118.83,
+    "wall_s": 418.0,
+    "end_state": "reading 3s|cash 2127|income 1.14/s|affordable now 24|next First Class in 1253|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 22,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 118.83,
+    "end_min": 126.0,
+    "wall_s": 434.0,
+    "end_state": "reading 4s|cash 2630|income 5.28/s|affordable now 24|next First Class in 750|coupling -|level 5|phase onTheMove"
+   },
+   {
+    "session": 23,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 126.0,
+    "end_min": 132.25,
+    "wall_s": 379.0,
+    "end_state": "reading 4s|cash 5645|income 6.73/s|affordable now 25|next -|coupling -|level 5|phase onTheMove"
+   },
+   {
+    "session": 24,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 132.25,
+    "end_min": 137.58,
+    "wall_s": 323.0,
+    "end_state": "reading 3s|cash 6467|income 3.07/s|affordable now 27|next -|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 25,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 137.58,
+    "end_min": 141.67,
+    "wall_s": 252.0,
+    "end_state": "reading 7s|cash 10305|income 10.63/s|affordable now 27|next -|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 26,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 141.67,
+    "end_min": 146.0,
+    "wall_s": 267.0,
+    "end_state": "reading 7s|cash 12725|income 5.27/s|affordable now 25|next -|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 27,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 146.0,
+    "end_min": 151.83,
+    "wall_s": 353.0,
+    "end_state": "reading 3s|cash 16543|income 5.40/s|affordable now 27|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 28,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 151.83,
+    "end_min": 156.08,
+    "wall_s": 259.0,
+    "end_state": "reading 4s|cash 19656|income 7.17/s|affordable now 27|next -|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 29,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 156.08,
+    "end_min": 163.58,
+    "wall_s": 454.0,
+    "end_state": "reading 4s|cash 25999|income 27.73/s|affordable now 28|next -|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 30,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 163.58,
+    "end_min": 168.83,
+    "wall_s": 322.0,
+    "end_state": "reading 7s|cash 28124|income 2.26/s|affordable now 27|next -|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 31,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 168.83,
+    "end_min": 175.5,
+    "wall_s": 404.0,
+    "end_state": "reading 4s|cash 35174|income 12.49/s|affordable now 26|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 32,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 175.5,
+    "end_min": 180.17,
+    "wall_s": 287.0,
+    "end_state": "reading 7s|cash 40887|income 18.63/s|affordable now 26|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 33,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 180.17,
+    "end_min": 186.92,
+    "wall_s": 409.0,
+    "end_state": "reading 4s|cash 46819|income 13.66/s|affordable now 26|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 34,
+    "day": 11,
+    "route": "countryside",
+    "start_min": 186.92,
+    "end_min": 191.17,
+    "wall_s": 258.0,
+    "end_state": "reading 3s|cash 52348|income 14.78/s|affordable now 25|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 35,
+    "day": 11,
+    "route": "countryside",
+    "start_min": 191.17,
+    "end_min": 196.92,
+    "wall_s": 349.0,
+    "end_state": "reading 4s|cash 58318|income 6.10/s|affordable now 25|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 36,
+    "day": 11,
+    "route": "countryside",
+    "start_min": 196.92,
+    "end_min": 204.25,
+    "wall_s": 443.0,
+    "end_state": "reading 3s|cash 66212|income 12.61/s|affordable now 27|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 37,
+    "day": 12,
+    "route": "countryside",
+    "start_min": 204.25,
+    "end_min": 211.5,
+    "wall_s": 439.0,
+    "end_state": "reading 4s|cash 72238|income 11.07/s|affordable now 23|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 38,
+    "day": 12,
+    "route": "countryside",
+    "start_min": 211.5,
+    "end_min": 217.17,
+    "wall_s": 344.0,
+    "end_state": "reading 4s|cash 77558|income 4.20/s|affordable now 24|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 39,
+    "day": 12,
+    "route": "countryside",
+    "start_min": 217.17,
+    "end_min": 222.0,
+    "wall_s": 294.0,
+    "end_state": "reading 4s|cash 84638|income 12.75/s|affordable now 23|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 40,
+    "day": 13,
+    "route": "countryside",
+    "start_min": 222.0,
+    "end_min": 229.08,
+    "wall_s": 429.0,
+    "end_state": "reading 4s|cash 89534|income 15.52/s|affordable now 22|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 41,
+    "day": 13,
+    "route": "countryside",
+    "start_min": 229.08,
+    "end_min": 233.25,
+    "wall_s": 257.0,
+    "end_state": "reading 7s|cash 95886|income 37.59/s|affordable now 20|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 42,
+    "day": 14,
+    "route": "countryside",
+    "start_min": 233.25,
+    "end_min": 239.92,
+    "wall_s": 508.0,
+    "end_state": "reading 13s|cash 0|income 0.00/s|affordable now 0|next Open carriage in 33|coupling -|level 1|phase stationStop"
+   },
+   {
+    "session": 43,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 239.92,
+    "end_min": 247.08,
+    "wall_s": 430.0,
+    "end_state": "reading 0s|cash 545|income 1.62/s|affordable now 7|next Flower Boxes in 5|coupling 180|level 1|phase onTheMove"
+   },
+   {
+    "session": 44,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 247.08,
+    "end_min": 254.58,
+    "wall_s": 453.0,
+    "end_state": "reading 3s|cash 569|income 1.71/s|affordable now 7|next Sea View Rooms in 71|coupling -|level 2|phase stationStop"
+   },
+   {
+    "session": 45,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 254.58,
+    "end_min": 259.83,
+    "wall_s": 315.0,
+    "end_state": "reading 0s|cash 224|income 0.78/s|affordable now 1|next Cabin 4 in 76|coupling -|level 2|phase stationStop"
+   },
+   {
+    "session": 46,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 259.83,
+    "end_min": 264.5,
+    "wall_s": 280.0,
+    "end_state": "reading 0s|cash 361|income 0.64/s|affordable now 2|next Waiting Chairs in 89|coupling -|level 2|phase stationStop"
+   },
+   {
+    "session": 47,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 264.5,
+    "end_min": 269.92,
+    "wall_s": 328.0,
+    "end_state": "reading 3s|cash 587|income 3.19/s|affordable now 7|next Barista in 53|coupling 1413|level 3|phase stationStop"
+   },
+   {
+    "session": 48,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 269.92,
+    "end_min": 275.92,
+    "wall_s": 364.0,
+    "end_state": "reading 4s|cash 898|income 16.40/s|affordable now 9|next Billboards in 52|coupling 4352|level 3|phase onTheMove"
+   },
+   {
+    "session": 49,
+    "day": 16,
+    "route": "riviera",
+    "start_min": 275.92,
+    "end_min": 282.58,
+    "wall_s": 407.0,
+    "end_state": "reading 7s|cash 536|income 2.35/s|affordable now 5|next Gelato Menu in 14|coupling 4714|level 4|phase onTheMove"
+   },
+   {
+    "session": 50,
+    "day": 16,
+    "route": "riviera",
+    "start_min": 282.58,
+    "end_min": 288.83,
+    "wall_s": 378.0,
+    "end_state": "reading 3s|cash 637|income 2.87/s|affordable now 6|next Barista in 3|coupling 4613|level 4|phase stationStop"
+   },
+   {
+    "session": 51,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 288.83,
+    "end_min": 295.92,
+    "wall_s": 433.0,
+    "end_state": "reading 8s|cash 141|income 4.88/s|affordable now 0|next Comfy Shoes in 9|coupling 5109|level 4|phase onTheMove"
+   },
+   {
+    "session": 52,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 295.92,
+    "end_min": 300.42,
+    "wall_s": 273.0,
+    "end_state": "reading 3s|cash 191|income 6.34/s|affordable now 1|next Blue Paintwork in 101|coupling 5059|level 4|phase stationStop"
+   },
+   {
+    "session": 53,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 300.42,
+    "end_min": 308.25,
+    "wall_s": 478.0,
+    "end_state": "reading 8s|cash 1462|income 13.33/s|affordable now 11|next Sea View Rooms in 38|coupling 3788|level 5|phase onTheMove"
+   },
+   {
+    "session": 54,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 308.25,
+    "end_min": 313.92,
+    "wall_s": 344.0,
+    "end_state": "reading 4s|cash 3582|income 15.49/s|affordable now 16|next New Carriage in 1668|coupling 1668|level 5|phase onTheMove"
+   },
+   {
+    "session": 55,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 313.92,
+    "end_min": 321.75,
+    "wall_s": 474.0,
+    "end_state": "reading 4s|cash 3659|income 15.71/s|affordable now 13|next New Carriage in 1591|coupling 1591|level 5|phase stationStop"
+   },
+   {
+    "session": 56,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 321.75,
+    "end_min": 326.58,
+    "wall_s": 294.0,
+    "end_state": "reading 4s|cash 5987|income 32.19/s|affordable now 17|next Tiki Suites in 2453|coupling 2763|level 5|phase onTheMove"
+   },
+   {
+    "session": 57,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 326.58,
+    "end_min": 333.67,
+    "wall_s": 431.0,
+    "end_state": "reading 6s|cash 7113|income 14.00/s|affordable now 19|next Tiki Suites in 1327|coupling 3887|level 6|phase onTheMove"
+   },
+   {
+    "session": 58,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 333.67,
+    "end_min": 338.5,
+    "wall_s": 293.0,
+    "end_state": "reading 3s|cash 4967|income 68.40/s|affordable now 21|next Tiki Suites in 3473|coupling 17033|level 6|phase onTheMove"
+   },
+   {
+    "session": 59,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 338.5,
+    "end_min": 345.17,
+    "wall_s": 404.0,
+    "end_state": "reading 4s|cash 10181|income 21.04/s|affordable now 24|next New Carriage in 11819|coupling 11819|level 6|phase stationStop"
+   },
+   {
+    "session": 60,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 345.17,
+    "end_min": 352.58,
+    "wall_s": 449.0,
+    "end_state": "reading 4s|cash 14567|income 11.56/s|affordable now 26|next New Carriage in 7433|coupling 7433|level 6|phase stationStop"
+   },
+   {
+    "session": 61,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 352.58,
+    "end_min": 359.42,
+    "wall_s": 413.0,
+    "end_state": "reading 3s|cash 16697|income 23.32/s|affordable now 24|next New Carriage in 5303|coupling 5303|level 6|phase onTheMove"
+   },
+   {
+    "session": 62,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 359.42,
+    "end_min": 366.08,
+    "wall_s": 403.0,
+    "end_state": "reading 3s|cash 9400|income 16.35/s|affordable now 25|next Tiki Suites in 3880|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 63,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 366.08,
+    "end_min": 372.5,
+    "wall_s": 393.0,
+    "end_state": "reading 8s|cash 24962|income 49.24/s|affordable now 27|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 64,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 372.5,
+    "end_min": 377.5,
+    "wall_s": 304.0,
+    "end_state": "reading 4s|cash 30478|income 4.98/s|affordable now 29|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 65,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 377.5,
+    "end_min": 383.5,
+    "wall_s": 364.0,
+    "end_state": "reading 4s|cash 37032|income 22.95/s|affordable now 30|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 66,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 383.5,
+    "end_min": 390.08,
+    "wall_s": 398.0,
+    "end_state": "reading 3s|cash 35794|income 6.74/s|affordable now 31|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 67,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 390.08,
+    "end_min": 394.08,
+    "wall_s": 244.0,
+    "end_state": "reading 4s|cash 35736|income 8.23/s|affordable now 31|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 68,
+    "day": 22,
+    "route": "riviera",
+    "start_min": 394.08,
+    "end_min": 398.33,
+    "wall_s": 259.0,
+    "end_state": "reading 4s|cash 45269|income 14.00/s|affordable now 32|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 69,
+    "day": 22,
+    "route": "riviera",
+    "start_min": 398.33,
+    "end_min": 402.33,
+    "wall_s": 243.0,
+    "end_state": "reading 3s|cash 47989|income 20.49/s|affordable now 32|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 70,
+    "day": 23,
+    "route": "riviera",
+    "start_min": 402.33,
+    "end_min": 409.25,
+    "wall_s": 419.0,
+    "end_state": "reading 4s|cash 48067|income 15.69/s|affordable now 33|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 71,
+    "day": 23,
+    "route": "riviera",
+    "start_min": 409.25,
+    "end_min": 415.42,
+    "wall_s": 374.0,
+    "end_state": "reading 4s|cash 49067|income 27.77/s|affordable now 31|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 72,
+    "day": 23,
+    "route": "riviera",
+    "start_min": 415.42,
+    "end_min": 420.25,
+    "wall_s": 294.0,
+    "end_state": "reading 4s|cash 51748|income 5.16/s|affordable now 29|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 73,
+    "day": 24,
+    "route": "riviera",
+    "start_min": 420.25,
+    "end_min": 426.08,
+    "wall_s": 354.0,
+    "end_state": "reading 4s|cash 61744|income 102.58/s|affordable now 27|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 74,
+    "day": 24,
+    "route": "riviera",
+    "start_min": 426.08,
+    "end_min": 433.42,
+    "wall_s": 444.0,
+    "end_state": "reading 4s|cash 64053|income 32.36/s|affordable now 26|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 75,
+    "day": 25,
+    "route": "riviera",
+    "start_min": 433.42,
+    "end_min": 439.75,
+    "wall_s": 384.0,
+    "end_state": "reading 4s|cash 67672|income 26.10/s|affordable now 23|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 76,
+    "day": 25,
+    "route": "riviera",
+    "start_min": 439.75,
+    "end_min": 443.83,
+    "wall_s": 249.0,
+    "end_state": "reading 4s|cash 72464|income 10.80/s|affordable now 23|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 77,
+    "day": 25,
+    "route": "riviera",
+    "start_min": 443.83,
+    "end_min": 448.92,
+    "wall_s": 309.0,
+    "end_state": "reading 4s|cash 75664|income 25.69/s|affordable now 21|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 78,
+    "day": 25,
+    "route": "riviera",
+    "start_min": 448.92,
+    "end_min": 453.42,
+    "wall_s": 273.0,
+    "end_state": "reading 3s|cash 80970|income 22.08/s|affordable now 21|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 79,
+    "day": 26,
+    "route": "riviera",
+    "start_min": 453.42,
+    "end_min": 458.5,
+    "wall_s": 312.0,
+    "end_state": "reading 7s|cash 88059|income 44.81/s|affordable now 19|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 80,
+    "day": 26,
+    "route": "riviera",
+    "start_min": 458.5,
+    "end_min": 465.67,
+    "wall_s": 433.0,
+    "end_state": "reading 3s|cash 91177|income 24.47/s|affordable now 17|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 81,
+    "day": 26,
+    "route": "riviera",
+    "start_min": 465.67,
+    "end_min": 471.58,
+    "wall_s": 359.0,
+    "end_state": "reading 4s|cash 94750|income 21.86/s|affordable now 16|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 82,
+    "day": 26,
+    "route": "riviera",
+    "start_min": 471.58,
+    "end_min": 477.58,
+    "wall_s": 364.0,
+    "end_state": "reading 4s|cash 98666|income 29.66/s|affordable now 14|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 83,
+    "day": 27,
+    "route": "riviera",
+    "start_min": 477.58,
+    "end_min": 482.08,
+    "wall_s": 274.0,
+    "end_state": "reading 4s|cash 100702|income 22.17/s|affordable now 12|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 84,
+    "day": 27,
+    "route": "riviera",
+    "start_min": 482.08,
+    "end_min": 487.25,
+    "wall_s": 314.0,
+    "end_state": "reading 4s|cash 91608|income 10.00/s|affordable now 9|next -|coupling -|level 8|phase stationStop"
+   }
+  ]
+ },
+ {
+  "run": "casual-s2",
+  "sessions": 75,
+  "days": 23,
+  "active_min_total": 465.08,
+  "r1_complete": 222.33,
+  "r1_complete_day": 10,
+  "r1_everything": null,
+  "departure": 227.42,
+  "departure_day": 10,
+  "riviera_complete": 435.58,
+  "riviera_complete_day": 21,
+  "riviera_everything": null,
+  "purchases": 262,
+  "gaps_over_3": 53,
+  "gaps_over_5": 9,
+  "gaps_over_8": 0,
+  "longest_gaps": [
+   {
+    "from": 6.17,
+    "to": 13.5,
+    "gap": 7.33,
+    "next": "New Carriage (couple, 320)",
+    "route": "countryside"
+   },
+   {
+    "from": 334.5,
+    "to": 341.33,
+    "gap": 6.829999999999984,
+    "next": "New Carriage (couple, 22000)",
+    "route": "riviera"
+   },
+   {
+    "from": 375.67,
+    "to": 382.0,
+    "gap": 6.329999999999984,
+    "next": "Roses (comfort, 1365)",
+    "route": "riviera"
+   },
+   {
+    "from": 109.67,
+    "to": 115.42,
+    "gap": 5.75,
+    "next": "Second Door (platform, 1200)",
+    "route": "countryside"
+   },
+   {
+    "from": 301.42,
+    "to": 306.83,
+    "gap": 5.409999999999968,
+    "next": "New Carriage (couple, 8750)",
+    "route": "riviera"
+   },
+   {
+    "from": 156.08,
+    "to": 161.42,
+    "gap": 5.339999999999975,
+    "next": "Cabin 14 (cabin, 395)",
+    "route": "countryside"
+   }
+  ],
+  "stops": 135,
+  "stop_median_s": 79.0,
+  "stop_p90_s": 118.0,
+  "stop_max_s": 264.0,
+  "stars": {
+   "0": 0,
+   "1": 3,
+   "2": 59,
+   "3": 73
+  },
+  "events": [
+   "beach_party",
+   "delayed",
+   "festival",
+   "heatwave",
+   "lost_found",
+   "rush_hour",
+   "surf_contest",
+   "vip"
+  ],
+  "dead_minutes": 5,
+  "overwhelmed_minutes": 33,
+  "gems_end": 473.0,
+  "miles_end": 117.0,
+  "stuck": [
+   {
+    "min": 74.16,
+    "event": "station_watchdog",
+    "params": "{\"reason\":\"travellers\";\"stop\":21;\"seconds\":90}"
+   }
+  ],
+  "offline": [
+   {
+    "min": 25.25,
+    "day": 1,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 32.75,
+    "day": 2,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 37.33,
+    "day": 2,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 45.17,
+    "day": 2,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 51.17,
+    "day": 3,
+    "params": "{\"amount\":463;\"minutes\":137}"
+   },
+   {
+    "min": 58.17,
+    "day": 3,
+    "params": "{\"amount\":877;\"minutes\":180}"
+   },
+   {
+    "min": 64.58,
+    "day": 3,
+    "params": "{\"amount\":877;\"minutes\":180}"
+   },
+   {
+    "min": 72.25,
+    "day": 3,
+    "params": "{\"amount\":543;\"minutes\":112}"
+   },
+   {
+    "min": 78.67,
+    "day": 3,
+    "params": "{\"amount\":877;\"minutes\":180}"
+   },
+   {
+    "min": 85.25,
+    "day": 4,
+    "params": "{\"amount\":877;\"minutes\":180}"
+   },
+   {
+    "min": 92.83,
+    "day": 4,
+    "params": "{\"amount\":483;\"minutes\":99}"
+   },
+   {
+    "min": 99.58,
+    "day": 4,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 105.83,
+    "day": 5,
+    "params": "{\"amount\":1282;\"minutes\":180}"
+   },
+   {
+    "min": 111.83,
+    "day": 5,
+    "params": "{\"amount\":1069;\"minutes\":136}"
+   },
+   {
+    "min": 118.75,
+    "day": 5,
+    "params": "{\"amount\":1485;\"minutes\":180}"
+   },
+   {
+    "min": 125.67,
+    "day": 6,
+    "params": "{\"amount\":2227;\"minutes\":180}"
+   },
+   {
+    "min": 132.92,
+    "day": 6,
+    "params": "{\"amount\":2227;\"minutes\":180}"
+   },
+   {
+    "min": 138.92,
+    "day": 6,
+    "params": "{\"amount\":2227;\"minutes\":180}"
+   },
+   {
+    "min": 145.33,
+    "day": 7,
+    "params": "{\"amount\":2227;\"minutes\":180}"
+   },
+   {
+    "min": 152.92,
+    "day": 7,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 159.08,
+    "day": 7,
+    "params": "{\"amount\":2640;\"minutes\":168}"
+   },
+   {
+    "min": 165.5,
+    "day": 7,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 170.33,
+    "day": 8,
+    "params": "{\"amount\":2244;\"minutes\":142}"
+   },
+   {
+    "min": 177.5,
+    "day": 8,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 181.58,
+    "day": 8,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 187.0,
+    "day": 8,
+    "params": "{\"amount\":2597;\"minutes\":165}"
+   },
+   {
+    "min": 193.42,
+    "day": 9,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 197.58,
+    "day": 9,
+    "params": "{\"amount\":2659;\"minutes\":169}"
+   },
+   {
+    "min": 202.25,
+    "day": 9,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 210.17,
+    "day": 10,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 216.58,
+    "day": 10,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 223.0,
+    "day": 10,
+    "params": "{\"amount\":2565;\"minutes\":180}"
+   },
+   {
+    "min": 250.25,
+    "day": 12,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 255.0,
+    "day": 12,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 262.17,
+    "day": 13,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 269.58,
+    "day": 13,
+    "params": "{\"amount\":675;\"minutes\":180}"
+   },
+   {
+    "min": 274.42,
+    "day": 13,
+    "params": "{\"amount\":387;\"minutes\":103}"
+   },
+   {
+    "min": 281.83,
+    "day": 14,
+    "params": "{\"amount\":1350;\"minutes\":180}"
+   },
+   {
+    "min": 286.75,
+    "day": 14,
+    "params": "{\"amount\":1620;\"minutes\":180}"
+   },
+   {
+    "min": 293.67,
+    "day": 14,
+    "params": "{\"amount\":1404;\"minutes\":150}"
+   },
+   {
+    "min": 298.83,
+    "day": 15,
+    "params": "{\"amount\":1755;\"minutes\":180}"
+   },
+   {
+    "min": 304.33,
+    "day": 15,
+    "params": "{\"amount\":1755;\"minutes\":180}"
+   },
+   {
+    "min": 309.25,
+    "day": 15,
+    "params": "{\"amount\":1755;\"minutes\":180}"
+   },
+   {
+    "min": 317.0,
+    "day": 15,
+    "params": "{\"amount\":1755;\"minutes\":180}"
+   },
+   {
+    "min": 324.5,
+    "day": 16,
+    "params": "{\"amount\":1822;\"minutes\":180}"
+   },
+   {
+    "min": 331.75,
+    "day": 16,
+    "params": "{\"amount\":1083;\"minutes\":103}"
+   },
+   {
+    "min": 338.0,
+    "day": 16,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 344.08,
+    "day": 17,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 350.67,
+    "day": 17,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 357.58,
+    "day": 17,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 362.17,
+    "day": 18,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 369.83,
+    "day": 18,
+    "params": "{\"amount\":1881;\"minutes\":167}"
+   },
+   {
+    "min": 375.0,
+    "day": 18,
+    "params": "{\"amount\":1126;\"minutes\":100}"
+   },
+   {
+    "min": 379.83,
+    "day": 19,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 387.67,
+    "day": 19,
+    "params": "{\"amount\":1313;\"minutes\":117}"
+   },
+   {
+    "min": 394.33,
+    "day": 19,
+    "params": "{\"amount\":1962;\"minutes\":174}"
+   },
+   {
+    "min": 399.33,
+    "day": 19,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 405.17,
+    "day": 19,
+    "params": "{\"amount\":1649;\"minutes\":147}"
+   },
+   {
+    "min": 411.25,
+    "day": 19,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 415.25,
+    "day": 20,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 421.92,
+    "day": 20,
+    "params": "{\"amount\":2362;\"minutes\":180}"
+   },
+   {
+    "min": 426.58,
+    "day": 20,
+    "params": "{\"amount\":1262;\"minutes\":94}"
+   },
+   {
+    "min": 434.08,
+    "day": 21,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 441.83,
+    "day": 21,
+    "params": "{\"amount\":1697;\"minutes\":126}"
+   },
+   {
+    "min": 447.33,
+    "day": 21,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 452.75,
+    "day": 22,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 460.17,
+    "day": 22,
+    "params": "{\"amount\":2120;\"minutes\":157}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "interview": 3,
+   "center": 74,
+   "levelup-sheet": 14,
+   "nextline-sheet": 1
+  },
+  "errors": [
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "76"
+   },
+   {
+    "what": "warning: [Station] watchdog: stop 21 held 90 s with no progress; settled travellers",
+    "count": "1"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 6.17,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 13.5,
+    "day": 1,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 13.5,
+    "day": 1,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 28.67,
+    "day": 1,
+    "session": 5
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 31.58,
+    "day": 1,
+    "session": 5
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 35.92,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 47.75,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 52.92,
+    "day": 3,
+    "session": 9
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 84.42,
+    "day": 3,
+    "session": 13
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 95.33,
+    "day": 4,
+    "session": 15
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 128.33,
+    "day": 6,
+    "session": 20
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 134.33,
+    "day": 6,
+    "session": 21
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 167.67,
+    "day": 7,
+    "session": 26
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 222.33,
+    "day": 10,
+    "session": 35
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 222.33,
+    "day": 10,
+    "session": 35
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 227.42,
+    "day": 10,
+    "session": 36
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 227.42,
+    "day": 10,
+    "session": 36
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 233.25,
+    "day": 11,
+    "session": 38
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 237.58,
+    "day": 11,
+    "session": 38
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 239.58,
+    "day": 11,
+    "session": 38
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 254.25,
+    "day": 12,
+    "session": 41
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 255.33,
+    "day": 12,
+    "session": 42
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 260.67,
+    "day": 12,
+    "session": 42
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 266.25,
+    "day": 13,
+    "session": 43
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 284.08,
+    "day": 14,
+    "session": 46
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 288.67,
+    "day": 14,
+    "session": 47
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 306.92,
+    "day": 15,
+    "session": 50
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 308.67,
+    "day": 15,
+    "session": 50
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 315.5,
+    "day": 15,
+    "session": 51
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 341.42,
+    "day": 16,
+    "session": 55
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 346.75,
+    "day": 17,
+    "session": 56
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 435.58,
+    "day": 21,
+    "session": 71
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 435.58,
+    "day": 21,
+    "session": 71
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 6.0,
+    "wall_s": 364.0,
+    "end_state": "reading 4s|cash 99|income 0.90/s|affordable now 2|next -|coupling -39|level 1|phase departing"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 6.0,
+    "end_min": 10.92,
+    "wall_s": 298.0,
+    "end_state": "reading 3s|cash 65|income 0.17/s|affordable now 1|next Table in 5|coupling 81|level 1|phase stationStop"
+   },
+   {
+    "session": 3,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 10.92,
+    "end_min": 18.42,
+    "wall_s": 457.0,
+    "end_state": "reading 7s|cash 211|income 1.04/s|affordable now 5|next Repair in 4|coupling -|level 2|phase onTheMove"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 18.42,
+    "end_min": 25.25,
+    "wall_s": 413.0,
+    "end_state": "reading 3s|cash 58|income 0.98/s|affordable now 0|next Cabin 5 in 102|coupling 322|level 2|phase onTheMove"
+   },
+   {
+    "session": 5,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 25.25,
+    "end_min": 32.75,
+    "wall_s": 456.0,
+    "end_state": "reading 6s|cash 163|income 2.23/s|affordable now 2|next Repair in 27|coupling 497|level 3|phase onTheMove"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 32.75,
+    "end_min": 37.33,
+    "wall_s": 279.0,
+    "end_state": "reading 4s|cash 24|income 1.27/s|affordable now 0|next Soaps in 81|coupling 1626|level 3|phase stationStop"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 37.33,
+    "end_min": 45.17,
+    "wall_s": 474.0,
+    "end_state": "reading 4s|cash 985|income 0.57/s|affordable now 20|next Second Door in 215|coupling 665|level 3|phase stationStop"
+   },
+   {
+    "session": 8,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 45.17,
+    "end_min": 51.17,
+    "wall_s": 364.0,
+    "end_state": "reading 4s|cash 173|income 1.98/s|affordable now 2|next Cabin 6 in 27|coupling 2927|level 3|phase onTheMove"
+   },
+   {
+    "session": 9,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 51.17,
+    "end_min": 58.17,
+    "wall_s": 431.0,
+    "end_state": "reading 11s|cash 299|income 0.45/s|affordable now 9|next Repair in 81|coupling 2801|level 4|phase onTheMove"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 58.17,
+    "end_min": 64.58,
+    "wall_s": 389.0,
+    "end_state": "reading 4s|cash 136|income 0.95/s|affordable now 0|next Cabin 6 in 64|coupling 2964|level 4|phase onTheMove"
+   },
+   {
+    "session": 11,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 64.58,
+    "end_min": 72.25,
+    "wall_s": 467.0,
+    "end_state": "reading 7s|cash 333|income 2.17/s|affordable now 5|next Coffee Machine in 42|coupling 2767|level 4|phase stationStop"
+   },
+   {
+    "session": 12,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 72.25,
+    "end_min": 78.67,
+    "wall_s": 389.0,
+    "end_state": "reading 4s|cash 871|income 2.97/s|affordable now 17|next Band in 49|coupling 2229|level 4|phase onTheMove"
+   },
+   {
+    "session": 13,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 78.67,
+    "end_min": 85.25,
+    "wall_s": 402.0,
+    "end_state": "reading 7s|cash 2716|income 8.66/s|affordable now 18|next New Carriage in 384|coupling 384|level 5|phase onTheMove"
+   },
+   {
+    "session": 14,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 85.25,
+    "end_min": 92.83,
+    "wall_s": 459.0,
+    "end_state": "reading 4s|cash 2336|income 2.40/s|affordable now 17|next New Carriage in 764|coupling 764|level 5|phase stationStop"
+   },
+   {
+    "session": 15,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 92.83,
+    "end_min": 99.58,
+    "wall_s": 409.0,
+    "end_state": "reading 4s|cash 833|income 4.05/s|affordable now 16|next Faster Waiter in 47|coupling 5367|level 5|phase onTheMove"
+   },
+   {
+    "session": 16,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 99.58,
+    "end_min": 105.83,
+    "wall_s": 378.0,
+    "end_state": "reading 3s|cash 997|income 3.92/s|affordable now 20|next Faster Chef in 93|coupling 5203|level 5|phase onTheMove"
+   },
+   {
+    "session": 17,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 105.83,
+    "end_min": 111.83,
+    "wall_s": 363.0,
+    "end_state": "reading 3s|cash 3025|income 2.88/s|affordable now 23|next First Class in 355|coupling 3175|level 5|phase onTheMove"
+   },
+   {
+    "session": 18,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 111.83,
+    "end_min": 118.75,
+    "wall_s": 419.0,
+    "end_state": "reading 4s|cash 3690|income 4.67/s|affordable now 23|next New Carriage in 2510|coupling 2510|level 5|phase stationStop"
+   },
+   {
+    "session": 19,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 118.75,
+    "end_min": 125.67,
+    "wall_s": 419.0,
+    "end_state": "reading 4s|cash 4568|income 4.78/s|affordable now 24|next New Carriage in 1632|coupling 1632|level 5|phase onTheMove"
+   },
+   {
+    "session": 20,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 125.67,
+    "end_min": 132.92,
+    "wall_s": 438.0,
+    "end_state": "reading 3s|cash 1389|income 7.50/s|affordable now 27|next Lobster Menu in 501|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 21,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 132.92,
+    "end_min": 138.92,
+    "wall_s": 370.0,
+    "end_state": "reading 10s|cash 7296|income 12.92/s|affordable now 28|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 22,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 138.92,
+    "end_min": 145.33,
+    "wall_s": 388.0,
+    "end_state": "reading 3s|cash 13504|income 14.27/s|affordable now 27|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 23,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 145.33,
+    "end_min": 152.92,
+    "wall_s": 459.0,
+    "end_state": "reading 4s|cash 16208|income 7.65/s|affordable now 27|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 24,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 152.92,
+    "end_min": 159.08,
+    "wall_s": 374.0,
+    "end_state": "reading 4s|cash 23533|income 2.98/s|affordable now 27|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 25,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 159.08,
+    "end_min": 165.5,
+    "wall_s": 392.0,
+    "end_state": "reading 7s|cash 30124|income 18.41/s|affordable now 26|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 26,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 165.5,
+    "end_min": 170.33,
+    "wall_s": 297.0,
+    "end_state": "reading 7s|cash 37023|income 7.41/s|affordable now 25|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 27,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 170.33,
+    "end_min": 177.5,
+    "wall_s": 433.0,
+    "end_state": "reading 3s|cash 42474|income 15.21/s|affordable now 26|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 28,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 177.5,
+    "end_min": 181.58,
+    "wall_s": 249.0,
+    "end_state": "reading 4s|cash 47535|income 22.86/s|affordable now 24|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 29,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 181.58,
+    "end_min": 187.0,
+    "wall_s": 329.0,
+    "end_state": "reading 4s|cash 50868|income 10.04/s|affordable now 23|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 30,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 187.0,
+    "end_min": 193.42,
+    "wall_s": 388.0,
+    "end_state": "reading 3s|cash 56041|income 2.93/s|affordable now 23|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 31,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 193.42,
+    "end_min": 197.58,
+    "wall_s": 253.0,
+    "end_state": "reading 3s|cash 61624|income 24.55/s|affordable now 22|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 32,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 197.58,
+    "end_min": 202.25,
+    "wall_s": 283.0,
+    "end_state": "reading 3s|cash 63017|income 14.18/s|affordable now 18|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 33,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 202.25,
+    "end_min": 210.17,
+    "wall_s": 479.0,
+    "end_state": "reading 4s|cash 63460|income 30.62/s|affordable now 14|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 34,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 210.17,
+    "end_min": 216.58,
+    "wall_s": 388.0,
+    "end_state": "reading 3s|cash 70706|income 22.54/s|affordable now 11|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 35,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 216.58,
+    "end_min": 223.0,
+    "wall_s": 396.0,
+    "end_state": "reading 11s|cash 74093|income 95.14/s|affordable now 7|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 36,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 223.0,
+    "end_min": 227.42,
+    "wall_s": 370.0,
+    "end_state": "reading 10s|cash 0|income 0.00/s|affordable now 0|next Open carriage in 33|coupling -|level 1|phase stationStop"
+   },
+   {
+    "session": 37,
+    "day": 11,
+    "route": "riviera",
+    "start_min": 227.42,
+    "end_min": 233.08,
+    "wall_s": 340.0,
+    "end_state": "reading 0s|cash 502|income 6.40/s|affordable now 2|next -|coupling -352|level 1|phase departing"
+   },
+   {
+    "session": 38,
+    "day": 11,
+    "route": "riviera",
+    "start_min": 233.08,
+    "end_min": 239.75,
+    "wall_s": 404.0,
+    "end_state": "reading 4s|cash 180|income 3.06/s|affordable now 1|next Cabin 4 in 120|coupling -|level 2|phase onTheMove"
+   },
+   {
+    "session": 39,
+    "day": 11,
+    "route": "riviera",
+    "start_min": 239.75,
+    "end_min": 243.83,
+    "wall_s": 245.0,
+    "end_state": "reading 0s|cash 134|income 0.99/s|affordable now 0|next Comfy Shoes in 16|coupling -|level 2|phase stationStop"
+   },
+   {
+    "session": 40,
+    "day": 12,
+    "route": "riviera",
+    "start_min": 243.83,
+    "end_min": 250.25,
+    "wall_s": 385.0,
+    "end_state": "reading 0s|cash 194|income 3.05/s|affordable now 0|next Waiting Chairs in 256|coupling 356|level 2|phase onTheMove"
+   },
+   {
+    "session": 41,
+    "day": 12,
+    "route": "riviera",
+    "start_min": 250.25,
+    "end_min": 255.0,
+    "wall_s": 292.0,
+    "end_state": "reading 7s|cash 623|income 5.77/s|affordable now 6|next Ticket Kiosk in 77|coupling -73|level 3|phase stationStop"
+   },
+   {
+    "session": 42,
+    "day": 12,
+    "route": "riviera",
+    "start_min": 255.0,
+    "end_min": 262.17,
+    "wall_s": 433.0,
+    "end_state": "reading 3s|cash 1240|income 9.32/s|affordable now 8|next Bamboo Makeover in 35|coupling 4010|level 3|phase stationStop"
+   },
+   {
+    "session": 43,
+    "day": 13,
+    "route": "riviera",
+    "start_min": 262.17,
+    "end_min": 269.58,
+    "wall_s": 455.0,
+    "end_state": "reading 10s|cash 229|income 3.69/s|affordable now 0|next Table in 286|coupling 5021|level 4|phase onTheMove"
+   },
+   {
+    "session": 44,
+    "day": 13,
+    "route": "riviera",
+    "start_min": 269.58,
+    "end_min": 274.42,
+    "wall_s": 293.0,
+    "end_state": "reading 3s|cash 1963|income 1.30/s|affordable now 18|next Mandolin Band in 287|coupling 3287|level 4|phase stationStop"
+   },
+   {
+    "session": 45,
+    "day": 13,
+    "route": "riviera",
+    "start_min": 274.42,
+    "end_min": 281.83,
+    "wall_s": 449.0,
+    "end_state": "reading 4s|cash 99|income 7.86/s|affordable now 0|next Cabin 7 in 451|coupling 5151|level 4|phase onTheMove"
+   },
+   {
+    "session": 46,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 281.83,
+    "end_min": 286.75,
+    "wall_s": 302.0,
+    "end_state": "reading 7s|cash 4265|income 7.01/s|affordable now 17|next New Carriage in 985|coupling 985|level 5|phase onTheMove"
+   },
+   {
+    "session": 47,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 286.75,
+    "end_min": 293.67,
+    "wall_s": 418.0,
+    "end_state": "reading 3s|cash 1266|income 10.97/s|affordable now 6|next Minibars in 99|coupling 7484|level 5|phase arriving"
+   },
+   {
+    "session": 48,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 293.67,
+    "end_min": 298.83,
+    "wall_s": 313.0,
+    "end_state": "reading 3s|cash 2862|income 3.51/s|affordable now 19|next Tiki Suites in 5578|coupling 5888|level 5|phase stationStop"
+   },
+   {
+    "session": 49,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 298.83,
+    "end_min": 304.33,
+    "wall_s": 333.0,
+    "end_state": "reading 3s|cash 9680|income 25.26/s|affordable now 21|next -|coupling -930|level 5|phase onTheMove"
+   },
+   {
+    "session": 50,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 304.33,
+    "end_min": 309.25,
+    "wall_s": 301.0,
+    "end_state": "reading 6s|cash 10638|income 46.38/s|affordable now 24|next New Carriage in 362|coupling 362|level 6|phase departing"
+   },
+   {
+    "session": 51,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 309.25,
+    "end_min": 317.0,
+    "wall_s": 468.0,
+    "end_state": "reading 3s|cash 2235|income 15.72/s|affordable now 23|next Faster Chef in 405|coupling 19765|level 6|phase stationStop"
+   },
+   {
+    "session": 52,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 317.0,
+    "end_min": 324.5,
+    "wall_s": 453.0,
+    "end_state": "reading 3s|cash 10781|income 11.27/s|affordable now 27|next New Carriage in 11219|coupling 11219|level 6|phase stationStop"
+   },
+   {
+    "session": 53,
+    "day": 16,
+    "route": "riviera",
+    "start_min": 324.5,
+    "end_min": 331.75,
+    "wall_s": 438.0,
+    "end_state": "reading 3s|cash 15069|income 12.17/s|affordable now 26|next New Carriage in 6931|coupling 6931|level 6|phase stationStop"
+   },
+   {
+    "session": 54,
+    "day": 16,
+    "route": "riviera",
+    "start_min": 331.75,
+    "end_min": 338.0,
+    "wall_s": 378.0,
+    "end_state": "reading 3s|cash 24248|income 47.00/s|affordable now 27|next -|coupling -2248|level 6|phase onTheMove"
+   },
+   {
+    "session": 55,
+    "day": 16,
+    "route": "riviera",
+    "start_min": 338.0,
+    "end_min": 344.08,
+    "wall_s": 369.0,
+    "end_state": "reading 4s|cash 18211|income 28.29/s|affordable now 27|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 56,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 344.08,
+    "end_min": 350.67,
+    "wall_s": 403.0,
+    "end_state": "reading 8s|cash 25427|income 11.63/s|affordable now 29|next -|coupling -|level 7|phase arriving"
+   },
+   {
+    "session": 57,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 350.67,
+    "end_min": 357.58,
+    "wall_s": 419.0,
+    "end_state": "reading 4s|cash 34003|income 10.41/s|affordable now 31|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 58,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 357.58,
+    "end_min": 362.17,
+    "wall_s": 279.0,
+    "end_state": "reading 4s|cash 39312|income 34.38/s|affordable now 31|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 59,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 362.17,
+    "end_min": 369.83,
+    "wall_s": 463.0,
+    "end_state": "reading 3s|cash 42752|income 3.80/s|affordable now 32|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 60,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 369.83,
+    "end_min": 375.0,
+    "wall_s": 314.0,
+    "end_state": "reading 4s|cash 45481|income 31.96/s|affordable now 31|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 61,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 375.0,
+    "end_min": 379.83,
+    "wall_s": 294.0,
+    "end_state": "reading 4s|cash 52136|income 6.03/s|affordable now 30|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 62,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 379.83,
+    "end_min": 387.67,
+    "wall_s": 474.0,
+    "end_state": "reading 4s|cash 59756|income 23.88/s|affordable now 30|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 63,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 387.67,
+    "end_min": 394.33,
+    "wall_s": 403.0,
+    "end_state": "reading 3s|cash 68923|income 13.37/s|affordable now 31|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 64,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 394.33,
+    "end_min": 399.33,
+    "wall_s": 304.0,
+    "end_state": "reading 4s|cash 75500|income 3.40/s|affordable now 31|next -|coupling -|level 7|phase departing"
+   },
+   {
+    "session": 65,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 399.33,
+    "end_min": 405.17,
+    "wall_s": 354.0,
+    "end_state": "reading 4s|cash 80129|income 35.63/s|affordable now 30|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 66,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 405.17,
+    "end_min": 411.25,
+    "wall_s": 368.0,
+    "end_state": "reading 3s|cash 88939|income 49.22/s|affordable now 30|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 67,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 411.25,
+    "end_min": 415.25,
+    "wall_s": 243.0,
+    "end_state": "reading 3s|cash 94062|income 27.91/s|affordable now 29|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 68,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 415.25,
+    "end_min": 421.92,
+    "wall_s": 404.0,
+    "end_state": "reading 4s|cash 100360|income 24.82/s|affordable now 28|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 69,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 421.92,
+    "end_min": 426.58,
+    "wall_s": 283.0,
+    "end_state": "reading 3s|cash 112159|income 33.87/s|affordable now 27|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 70,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 426.58,
+    "end_min": 434.08,
+    "wall_s": 453.0,
+    "end_state": "reading 3s|cash 116116|income 15.62/s|affordable now 25|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 71,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 434.08,
+    "end_min": 441.83,
+    "wall_s": 472.0,
+    "end_state": "reading 7s|cash 116143|income 25.12/s|affordable now 20|next -|coupling -|level 8|phase stationStop"
+   },
+   {
+    "session": 72,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 441.83,
+    "end_min": 447.33,
+    "wall_s": 333.0,
+    "end_state": "reading 3s|cash 113131|income 19.91/s|affordable now 18|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 73,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 447.33,
+    "end_min": 452.75,
+    "wall_s": 328.0,
+    "end_state": "reading 3s|cash 116374|income 23.74/s|affordable now 17|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 74,
+    "day": 22,
+    "route": "riviera",
+    "start_min": 452.75,
+    "end_min": 460.17,
+    "wall_s": 449.0,
+    "end_state": "reading 4s|cash 111659|income 43.78/s|affordable now 12|next -|coupling -|level 8|phase stationStop"
+   },
+   {
+    "session": 75,
+    "day": 22,
+    "route": "riviera",
+    "start_min": 460.17,
+    "end_min": 465.67,
+    "wall_s": 334.0,
+    "end_state": "reading 4s|cash 102616|income 20.63/s|affordable now 9|next -|coupling -|level 8|phase onTheMove"
+   }
+  ]
+ },
+ {
+  "run": "casual-s3",
+  "sessions": 84,
+  "days": 26,
+  "active_min_total": 488.08,
+  "r1_complete": 229.0,
+  "r1_complete_day": 12,
+  "r1_everything": null,
+  "departure": 234.08,
+  "departure_day": 12,
+  "riviera_complete": 458.83,
+  "riviera_complete_day": 24,
+  "riviera_everything": null,
+  "purchases": 264,
+  "gaps_over_3": 62,
+  "gaps_over_5": 9,
+  "gaps_over_8": 0,
+  "longest_gaps": [
+   {
+    "from": 279.08,
+    "to": 285.67,
+    "gap": 6.590000000000032,
+    "next": "Table (seat, 515)",
+    "route": "riviera"
+   },
+   {
+    "from": 316.75,
+    "to": 323.08,
+    "gap": 6.329999999999984,
+    "next": "Carriage Lamps (exterior, 800)",
+    "route": "riviera"
+   },
+   {
+    "from": 104.58,
+    "to": 110.83,
+    "gap": 6.25,
+    "next": "Table (seat, 250)",
+    "route": "countryside"
+   },
+   {
+    "from": 246.33,
+    "to": 252.08,
+    "gap": 5.75,
+    "next": "Cabin 4 (cabin, 300)",
+    "route": "riviera"
+   },
+   {
+    "from": 92.58,
+    "to": 98.25,
+    "gap": 5.670000000000002,
+    "next": "Repair (refurb, 265)",
+    "route": "countryside"
+   },
+   {
+    "from": 20.58,
+    "to": 26.17,
+    "gap": 5.590000000000003,
+    "next": "Waiting Benches (platform, 180)",
+    "route": "countryside"
+   }
+  ],
+  "stops": 130,
+  "stop_median_s": 80.0,
+  "stop_p90_s": 125.0,
+  "stop_max_s": 192.0,
+  "stars": {
+   "0": 0,
+   "1": 2,
+   "2": 51,
+   "3": 77
+  },
+  "events": [
+   "festival",
+   "heatwave",
+   "lost_found",
+   "market",
+   "rush_hour",
+   "vip"
+  ],
+  "dead_minutes": 3,
+  "overwhelmed_minutes": 24,
+  "gems_end": 453.0,
+  "miles_end": 117.0,
+  "stuck": [],
+  "offline": [
+   {
+    "min": 36.42,
+    "day": 2,
+    "params": "{\"amount\":607;\"minutes\":180}"
+   },
+   {
+    "min": 44.33,
+    "day": 3,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 51.08,
+    "day": 3,
+    "params": "{\"amount\":1282;\"minutes\":180}"
+   },
+   {
+    "min": 58.75,
+    "day": 3,
+    "params": "{\"amount\":1282;\"minutes\":180}"
+   },
+   {
+    "min": 66.58,
+    "day": 3,
+    "params": "{\"amount\":1204;\"minutes\":169}"
+   },
+   {
+    "min": 71.08,
+    "day": 3,
+    "params": "{\"amount\":1002;\"minutes\":141}"
+   },
+   {
+    "min": 77.58,
+    "day": 4,
+    "params": "{\"amount\":1282;\"minutes\":180}"
+   },
+   {
+    "min": 84.58,
+    "day": 4,
+    "params": "{\"amount\":1350;\"minutes\":180}"
+   },
+   {
+    "min": 89.5,
+    "day": 5,
+    "params": "{\"amount\":1417;\"minutes\":180}"
+   },
+   {
+    "min": 94.08,
+    "day": 5,
+    "params": "{\"amount\":1300;\"minutes\":165}"
+   },
+   {
+    "min": 100.0,
+    "day": 6,
+    "params": "{\"amount\":1417;\"minutes\":180}"
+   },
+   {
+    "min": 107.5,
+    "day": 6,
+    "params": "{\"amount\":1163;\"minutes\":148}"
+   },
+   {
+    "min": 114.0,
+    "day": 6,
+    "params": "{\"amount\":1149;\"minutes\":146}"
+   },
+   {
+    "min": 120.0,
+    "day": 7,
+    "params": "{\"amount\":1485;\"minutes\":180}"
+   },
+   {
+    "min": 127.17,
+    "day": 7,
+    "params": "{\"amount\":1399;\"minutes\":162}"
+   },
+   {
+    "min": 133.58,
+    "day": 7,
+    "params": "{\"amount\":1552;\"minutes\":180}"
+   },
+   {
+    "min": 137.83,
+    "day": 7,
+    "params": "{\"amount\":2227;\"minutes\":180}"
+   },
+   {
+    "min": 143.67,
+    "day": 8,
+    "params": "{\"amount\":2227;\"minutes\":180}"
+   },
+   {
+    "min": 149.25,
+    "day": 8,
+    "params": "{\"amount\":1273;\"minutes\":103}"
+   },
+   {
+    "min": 156.25,
+    "day": 8,
+    "params": "{\"amount\":1715;\"minutes\":127}"
+   },
+   {
+    "min": 160.83,
+    "day": 9,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 166.25,
+    "day": 9,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 173.58,
+    "day": 9,
+    "params": "{\"amount\":2212;\"minutes\":140}"
+   },
+   {
+    "min": 178.42,
+    "day": 9,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 185.17,
+    "day": 10,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 193.0,
+    "day": 10,
+    "params": "{\"amount\":2152;\"minutes\":137}"
+   },
+   {
+    "min": 197.25,
+    "day": 10,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 202.08,
+    "day": 10,
+    "params": "{\"amount\":2440;\"minutes\":155}"
+   },
+   {
+    "min": 206.5,
+    "day": 11,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 211.0,
+    "day": 11,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 216.67,
+    "day": 11,
+    "params": "{\"amount\":1893;\"minutes\":120}"
+   },
+   {
+    "min": 220.92,
+    "day": 12,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 225.42,
+    "day": 12,
+    "params": "{\"amount\":2218;\"minutes\":141}"
+   },
+   {
+    "min": 232.83,
+    "day": 12,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 258.33,
+    "day": 14,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 263.42,
+    "day": 14,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 271.17,
+    "day": 14,
+    "params": "{\"amount\":540;\"minutes\":180}"
+   },
+   {
+    "min": 277.08,
+    "day": 14,
+    "params": "{\"amount\":594;\"minutes\":176}"
+   },
+   {
+    "min": 282.58,
+    "day": 14,
+    "params": "{\"amount\":675;\"minutes\":180}"
+   },
+   {
+    "min": 287.75,
+    "day": 15,
+    "params": "{\"amount\":675;\"minutes\":180}"
+   },
+   {
+    "min": 295.25,
+    "day": 15,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 302.83,
+    "day": 16,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 310.08,
+    "day": 16,
+    "params": "{\"amount\":760;\"minutes\":145}"
+   },
+   {
+    "min": 314.75,
+    "day": 16,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 320.92,
+    "day": 17,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 325.08,
+    "day": 17,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 329.17,
+    "day": 17,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 333.58,
+    "day": 17,
+    "params": "{\"amount\":937;\"minutes\":179}"
+   },
+   {
+    "min": 338.83,
+    "day": 18,
+    "params": "{\"amount\":1167;\"minutes\":130}"
+   },
+   {
+    "min": 344.83,
+    "day": 18,
+    "params": "{\"amount\":1687;\"minutes\":180}"
+   },
+   {
+    "min": 351.83,
+    "day": 18,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 356.42,
+    "day": 19,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 362.75,
+    "day": 19,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 368.42,
+    "day": 20,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 372.83,
+    "day": 20,
+    "params": "{\"amount\":1504;\"minutes\":143}"
+   },
+   {
+    "min": 379.17,
+    "day": 20,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 386.67,
+    "day": 20,
+    "params": "{\"amount\":1065;\"minutes\":95}"
+   },
+   {
+    "min": 392.5,
+    "day": 21,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 398.5,
+    "day": 21,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 404.75,
+    "day": 21,
+    "params": "{\"amount\":2025;\"minutes\":180}"
+   },
+   {
+    "min": 412.75,
+    "day": 22,
+    "params": "{\"amount\":2362;\"minutes\":180}"
+   },
+   {
+    "min": 417.17,
+    "day": 22,
+    "params": "{\"amount\":1261;\"minutes\":96}"
+   },
+   {
+    "min": 423.42,
+    "day": 22,
+    "params": "{\"amount\":1342;\"minutes\":99}"
+   },
+   {
+    "min": 428.5,
+    "day": 23,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 436.0,
+    "day": 23,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 441.25,
+    "day": 23,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 448.83,
+    "day": 24,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 455.17,
+    "day": 24,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 461.0,
+    "day": 24,
+    "params": "{\"amount\":1354;\"minutes\":100}"
+   },
+   {
+    "min": 465.75,
+    "day": 24,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 472.5,
+    "day": 25,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 477.0,
+    "day": 25,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 484.5,
+    "day": 25,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   },
+   {
+    "min": 488.83,
+    "day": 25,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "interview": 3,
+   "center": 81,
+   "levelup-sheet": 14,
+   "nextline-sheet": 1
+  },
+  "errors": [
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "85"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 6.08,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 12.33,
+    "day": 1,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 16.42,
+    "day": 1,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 32.58,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 47.0,
+    "day": 3,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 47.08,
+    "day": 3,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 47.58,
+    "day": 3,
+    "session": 8
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 61.92,
+    "day": 3,
+    "session": 10
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 73.67,
+    "day": 3,
+    "session": 12
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 79.67,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 92.67,
+    "day": 5,
+    "session": 15
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 137.25,
+    "day": 7,
+    "session": 22
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 172.83,
+    "day": 9,
+    "session": 28
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 229.0,
+    "day": 12,
+    "session": 39
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 229.0,
+    "day": 12,
+    "session": 39
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 234.08,
+    "day": 12,
+    "session": 40
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 234.08,
+    "day": 12,
+    "session": 40
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 240.25,
+    "day": 13,
+    "session": 41
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 244.92,
+    "day": 13,
+    "session": 42
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 262.67,
+    "day": 14,
+    "session": 45
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 263.75,
+    "day": 14,
+    "session": 46
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 265.92,
+    "day": 14,
+    "session": 46
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 273.25,
+    "day": 14,
+    "session": 47
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 273.83,
+    "day": 14,
+    "session": 47
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 290.58,
+    "day": 15,
+    "session": 50
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 295.17,
+    "day": 15,
+    "session": 50
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 313.42,
+    "day": 16,
+    "session": 53
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 336.42,
+    "day": 17,
+    "session": 58
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 341.0,
+    "day": 18,
+    "session": 59
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 375.25,
+    "day": 20,
+    "session": 65
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 375.92,
+    "day": 20,
+    "session": 65
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 458.83,
+    "day": 24,
+    "session": 78
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 458.83,
+    "day": 24,
+    "session": 78
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 4.5,
+    "wall_s": 274.0,
+    "end_state": "reading 4s|cash 41|income 0.90/s|affordable now 0|next Comfy Shoes in 19|coupling 19|level 1|phase onTheMove"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 4.5,
+    "end_min": 10.42,
+    "wall_s": 363.0,
+    "end_state": "reading 8s|cash 223|income 1.04/s|affordable now 6|next Ticket Office in 77|coupling 97|level 1|phase onTheMove"
+   },
+   {
+    "session": 3,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 10.42,
+    "end_min": 17.83,
+    "wall_s": 449.0,
+    "end_state": "reading 4s|cash 48|income 1.75/s|affordable now 0|next Comfy Shoes in 4|coupling -|level 2|phase onTheMove"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 17.83,
+    "end_min": 24.17,
+    "wall_s": 380.0,
+    "end_state": "reading 0s|cash 107|income 1.11/s|affordable now 0|next Table in 13|coupling -|level 2|phase onTheMove"
+   },
+   {
+    "session": 5,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 24.17,
+    "end_min": 29.75,
+    "wall_s": 335.0,
+    "end_state": "reading 0s|cash 93|income 2.43/s|affordable now 0|next Table in 27|coupling -|level 2|phase stationStop"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 29.75,
+    "end_min": 36.42,
+    "wall_s": 404.0,
+    "end_state": "reading 4s|cash 13|income 1.07/s|affordable now 0|next Comfort in 101|coupling 367|level 3|phase onTheMove"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 36.42,
+    "end_min": 44.33,
+    "wall_s": 482.0,
+    "end_state": "reading 7s|cash 71|income 3.56/s|affordable now 0|next Table in 134|coupling 309|level 3|phase arriving"
+   },
+   {
+    "session": 8,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 44.33,
+    "end_min": 51.08,
+    "wall_s": 416.0,
+    "end_state": "reading 11s|cash 884|income 3.52/s|affordable now 16|next Band in 36|coupling 766|level 4|phase onTheMove"
+   },
+   {
+    "session": 9,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 51.08,
+    "end_min": 58.75,
+    "wall_s": 463.0,
+    "end_state": "reading 3s|cash 836|income 3.71/s|affordable now 14|next Name Signs in 204|coupling 814|level 4|phase onTheMove"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 58.75,
+    "end_min": 66.58,
+    "wall_s": 474.0,
+    "end_state": "reading 4s|cash 652|income 0.57/s|affordable now 15|next Faster Attendant in 33|coupling 2448|level 4|phase stationStop"
+   },
+   {
+    "session": 11,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 66.58,
+    "end_min": 71.08,
+    "wall_s": 273.0,
+    "end_state": "reading 3s|cash 915|income 1.91/s|affordable now 16|next Red Carpet in 171|coupling 2185|level 4|phase stationStop"
+   },
+   {
+    "session": 12,
+    "day": 3,
+    "route": "countryside",
+    "start_min": 71.08,
+    "end_min": 77.58,
+    "wall_s": 401.0,
+    "end_state": "reading 11s|cash 2160|income 9.50/s|affordable now 17|next New Carriage in 940|coupling 940|level 5|phase onTheMove"
+   },
+   {
+    "session": 13,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 77.58,
+    "end_min": 84.58,
+    "wall_s": 424.0,
+    "end_state": "reading 4s|cash 1645|income 2.46/s|affordable now 18|next First Class in 1735|coupling 4555|level 5|phase arriving"
+   },
+   {
+    "session": 14,
+    "day": 4,
+    "route": "countryside",
+    "start_min": 84.58,
+    "end_min": 89.5,
+    "wall_s": 299.0,
+    "end_state": "reading 4s|cash 4105|income 1.58/s|affordable now 20|next New Carriage in 2095|coupling 2095|level 5|phase stationStop"
+   },
+   {
+    "session": 15,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 89.5,
+    "end_min": 94.08,
+    "wall_s": 279.0,
+    "end_state": "reading 4s|cash 938|income 3.42/s|affordable now 20|next Second Door in 262|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 16,
+    "day": 5,
+    "route": "countryside",
+    "start_min": 94.08,
+    "end_min": 100.0,
+    "wall_s": 358.0,
+    "end_state": "reading 3s|cash 1824|income 2.41/s|affordable now 24|next First Class in 1556|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 17,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 100.0,
+    "end_min": 107.5,
+    "wall_s": 454.0,
+    "end_state": "reading 4s|cash 3282|income 0.36/s|affordable now 23|next First Class in 98|coupling -|level 5|phase onTheMove"
+   },
+   {
+    "session": 18,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 107.5,
+    "end_min": 114.0,
+    "wall_s": 394.0,
+    "end_state": "reading 4s|cash 5834|income 2.32/s|affordable now 24|next -|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 19,
+    "day": 6,
+    "route": "countryside",
+    "start_min": 114.0,
+    "end_min": 120.0,
+    "wall_s": 364.0,
+    "end_state": "reading 4s|cash 8339|income 4.82/s|affordable now 24|next -|coupling -|level 5|phase stationStop"
+   },
+   {
+    "session": 20,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 120.0,
+    "end_min": 127.17,
+    "wall_s": 434.0,
+    "end_state": "reading 4s|cash 9813|income 4.40/s|affordable now 22|next -|coupling -|level 5|phase onTheMove"
+   },
+   {
+    "session": 21,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 127.17,
+    "end_min": 133.58,
+    "wall_s": 389.0,
+    "end_state": "reading 4s|cash 12100|income 4.56/s|affordable now 25|next -|coupling -|level 5|phase onTheMove"
+   },
+   {
+    "session": 22,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 133.58,
+    "end_min": 137.83,
+    "wall_s": 262.0,
+    "end_state": "reading 7s|cash 14377|income 19.95/s|affordable now 27|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 23,
+    "day": 7,
+    "route": "countryside",
+    "start_min": 137.83,
+    "end_min": 143.67,
+    "wall_s": 357.0,
+    "end_state": "reading 7s|cash 18047|income 14.71/s|affordable now 27|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 24,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 143.67,
+    "end_min": 149.25,
+    "wall_s": 339.0,
+    "end_state": "reading 4s|cash 22331|income 5.32/s|affordable now 26|next -|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 25,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 149.25,
+    "end_min": 156.25,
+    "wall_s": 424.0,
+    "end_state": "reading 4s|cash 26631|income 12.29/s|affordable now 25|next -|coupling -|level 6|phase onTheMove"
+   },
+   {
+    "session": 26,
+    "day": 8,
+    "route": "countryside",
+    "start_min": 156.25,
+    "end_min": 160.83,
+    "wall_s": 278.0,
+    "end_state": "reading 3s|cash 28660|income 3.62/s|affordable now 24|next -|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 27,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 160.83,
+    "end_min": 166.25,
+    "wall_s": 328.0,
+    "end_state": "reading 3s|cash 33545|income 4.58/s|affordable now 23|next -|coupling -|level 6|phase stationStop"
+   },
+   {
+    "session": 28,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 166.25,
+    "end_min": 173.58,
+    "wall_s": 446.0,
+    "end_state": "reading 6s|cash 41656|income 37.52/s|affordable now 25|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 29,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 173.58,
+    "end_min": 178.42,
+    "wall_s": 293.0,
+    "end_state": "reading 3s|cash 44704|income 8.35/s|affordable now 26|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 30,
+    "day": 9,
+    "route": "countryside",
+    "start_min": 178.42,
+    "end_min": 185.17,
+    "wall_s": 408.0,
+    "end_state": "reading 3s|cash 48386|income 20.68/s|affordable now 26|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 31,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 185.17,
+    "end_min": 193.0,
+    "wall_s": 474.0,
+    "end_state": "reading 4s|cash 55627|income 24.60/s|affordable now 23|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 32,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 193.0,
+    "end_min": 197.25,
+    "wall_s": 258.0,
+    "end_state": "reading 3s|cash 60248|income 17.48/s|affordable now 24|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 33,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 197.25,
+    "end_min": 202.08,
+    "wall_s": 293.0,
+    "end_state": "reading 3s|cash 64208|income 14.39/s|affordable now 22|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 34,
+    "day": 10,
+    "route": "countryside",
+    "start_min": 202.08,
+    "end_min": 206.5,
+    "wall_s": 268.0,
+    "end_state": "reading 3s|cash 68114|income 21.27/s|affordable now 21|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 35,
+    "day": 11,
+    "route": "countryside",
+    "start_min": 206.5,
+    "end_min": 211.0,
+    "wall_s": 273.0,
+    "end_state": "reading 3s|cash 72962|income 16.40/s|affordable now 19|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 36,
+    "day": 11,
+    "route": "countryside",
+    "start_min": 211.0,
+    "end_min": 216.67,
+    "wall_s": 344.0,
+    "end_state": "reading 4s|cash 79065|income 7.41/s|affordable now 18|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 37,
+    "day": 11,
+    "route": "countryside",
+    "start_min": 216.67,
+    "end_min": 220.92,
+    "wall_s": 263.0,
+    "end_state": "reading 8s|cash 84630|income 15.12/s|affordable now 16|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 38,
+    "day": 12,
+    "route": "countryside",
+    "start_min": 220.92,
+    "end_min": 225.42,
+    "wall_s": 273.0,
+    "end_state": "reading 3s|cash 88180|income 29.95/s|affordable now 15|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 39,
+    "day": 12,
+    "route": "countryside",
+    "start_min": 225.42,
+    "end_min": 232.83,
+    "wall_s": 459.0,
+    "end_state": "reading 14s|cash 95043|income 30.34/s|affordable now 11|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 40,
+    "day": 12,
+    "route": "countryside",
+    "start_min": 232.83,
+    "end_min": 235.33,
+    "wall_s": 249.0,
+    "end_state": "reading 4s|cash 106|income 2.87/s|affordable now 1|next -|coupling -|level 1|phase onTheMove"
+   },
+   {
+    "session": 41,
+    "day": 13,
+    "route": "riviera",
+    "start_min": 235.33,
+    "end_min": 241.0,
+    "wall_s": 340.0,
+    "end_state": "reading 0s|cash 257|income 2.57/s|affordable now 1|next Cabin 4 in 43|coupling 468|level 1|phase onTheMove"
+   },
+   {
+    "session": 42,
+    "day": 13,
+    "route": "riviera",
+    "start_min": 241.0,
+    "end_min": 248.58,
+    "wall_s": 459.0,
+    "end_state": "reading 4s|cash 100|income 1.19/s|affordable now 0|next Comfy Shoes in 50|coupling 625|level 2|phase onTheMove"
+   },
+   {
+    "session": 43,
+    "day": 13,
+    "route": "riviera",
+    "start_min": 248.58,
+    "end_min": 252.75,
+    "wall_s": 250.0,
+    "end_state": "reading 0s|cash 64|income 0.62/s|affordable now 0|next Comfy Shoes in 86|coupling 661|level 2|phase stationStop"
+   },
+   {
+    "session": 44,
+    "day": 13,
+    "route": "riviera",
+    "start_min": 252.75,
+    "end_min": 258.33,
+    "wall_s": 335.0,
+    "end_state": "reading 0s|cash 125|income 4.31/s|affordable now 0|next Sea View Rooms in 86|coupling 600|level 2|phase onTheMove"
+   },
+   {
+    "session": 45,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 258.33,
+    "end_min": 263.42,
+    "wall_s": 312.0,
+    "end_state": "reading 7s|cash 1440|income 15.74/s|affordable now 6|next Tiki Suites in 6915|coupling -715|level 3|phase stationStop"
+   },
+   {
+    "session": 46,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 263.42,
+    "end_min": 271.17,
+    "wall_s": 468.0,
+    "end_state": "reading 3s|cash 1636|income 4.38/s|affordable now 12|next Sport Shoes in 114|coupling 364|level 3|phase stationStop"
+   },
+   {
+    "session": 47,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 271.17,
+    "end_min": 277.08,
+    "wall_s": 362.0,
+    "end_state": "reading 7s|cash 350|income 6.54/s|affordable now 1|next Cabin 6 in 97|coupling 4900|level 4|phase onTheMove"
+   },
+   {
+    "session": 48,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 277.08,
+    "end_min": 282.58,
+    "wall_s": 334.0,
+    "end_state": "reading 4s|cash 2815|income 3.58/s|affordable now 19|next New Carriage in 2435|coupling 2435|level 4|phase onTheMove"
+   },
+   {
+    "session": 49,
+    "day": 14,
+    "route": "riviera",
+    "start_min": 282.58,
+    "end_min": 287.75,
+    "wall_s": 314.0,
+    "end_state": "reading 4s|cash 4691|income 2.55/s|affordable now 19|next New Carriage in 559|coupling 559|level 4|phase stationStop"
+   },
+   {
+    "session": 50,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 287.75,
+    "end_min": 295.25,
+    "wall_s": 457.0,
+    "end_state": "reading 7s|cash 2062|income 6.44/s|affordable now 20|next Mandolin Band in 188|coupling 6688|level 5|phase onTheMove"
+   },
+   {
+    "session": 51,
+    "day": 15,
+    "route": "riviera",
+    "start_min": 295.25,
+    "end_min": 302.83,
+    "wall_s": 459.0,
+    "end_state": "reading 4s|cash 2409|income 5.61/s|affordable now 21|next Tiki Suites in 5946|coupling 6341|level 5|phase arriving"
+   },
+   {
+    "session": 52,
+    "day": 16,
+    "route": "riviera",
+    "start_min": 302.83,
+    "end_min": 310.08,
+    "wall_s": 442.0,
+    "end_state": "reading 7s|cash 5760|income 9.05/s|affordable now 20|next Tiki Suites in 2595|coupling 2772|level 5|phase onTheMove"
+   },
+   {
+    "session": 53,
+    "day": 16,
+    "route": "riviera",
+    "start_min": 310.08,
+    "end_min": 314.75,
+    "wall_s": 284.0,
+    "end_state": "reading 4s|cash 1970|income 25.47/s|affordable now 19|next Minibars in 95|coupling 9030|level 5|phase stationStop"
+   },
+   {
+    "session": 54,
+    "day": 16,
+    "route": "riviera",
+    "start_min": 314.75,
+    "end_min": 320.92,
+    "wall_s": 374.0,
+    "end_state": "reading 4s|cash 4696|income 4.06/s|affordable now 23|next Tiki Suites in 3659|coupling 6304|level 5|phase stationStop"
+   },
+   {
+    "session": 55,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 320.92,
+    "end_min": 325.08,
+    "wall_s": 254.0,
+    "end_state": "reading 4s|cash 1078|income 12.40/s|affordable now 2|next Table in 22|coupling 9922|level 5|phase onTheMove"
+   },
+   {
+    "session": 56,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 325.08,
+    "end_min": 329.17,
+    "wall_s": 249.0,
+    "end_state": "reading 4s|cash 2257|income 3.47/s|affordable now 19|next Faster Chef in 383|coupling 8743|level 5|phase stationStop"
+   },
+   {
+    "session": 57,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 329.17,
+    "end_min": 333.58,
+    "wall_s": 269.0,
+    "end_state": "reading 4s|cash 4974|income 10.52/s|affordable now 24|next Tiki Suites in 3381|coupling 6026|level 5|phase onTheMove"
+   },
+   {
+    "session": 58,
+    "day": 17,
+    "route": "riviera",
+    "start_min": 333.58,
+    "end_min": 338.83,
+    "wall_s": 323.0,
+    "end_state": "reading 8s|cash 10179|income 14.97/s|affordable now 27|next New Carriage in 821|coupling 821|level 6|phase stationStop"
+   },
+   {
+    "session": 59,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 338.83,
+    "end_min": 344.83,
+    "wall_s": 363.0,
+    "end_state": "reading 3s|cash 5054|income 16.78/s|affordable now 28|next Tiki Suites in 3301|coupling 16946|level 6|phase onTheMove"
+   },
+   {
+    "session": 60,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 344.83,
+    "end_min": 351.83,
+    "wall_s": 423.0,
+    "end_state": "reading 3s|cash 3624|income 17.24/s|affordable now 23|next Lobster Menu in 821|coupling 18376|level 6|phase stationStop"
+   },
+   {
+    "session": 61,
+    "day": 18,
+    "route": "riviera",
+    "start_min": 351.83,
+    "end_min": 356.42,
+    "wall_s": 278.0,
+    "end_state": "reading 3s|cash 9363|income 36.21/s|affordable now 26|next New Carriage in 12637|coupling 12637|level 6|phase stationStop"
+   },
+   {
+    "session": 62,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 356.42,
+    "end_min": 362.75,
+    "wall_s": 384.0,
+    "end_state": "reading 4s|cash 8614|income 10.05/s|affordable now 24|next Tiki Suites in 4666|coupling 13386|level 6|phase arriving"
+   },
+   {
+    "session": 63,
+    "day": 19,
+    "route": "riviera",
+    "start_min": 362.75,
+    "end_min": 368.42,
+    "wall_s": 343.0,
+    "end_state": "reading 3s|cash 13487|income 19.58/s|affordable now 25|next New Carriage in 8513|coupling 8513|level 6|phase onTheMove"
+   },
+   {
+    "session": 64,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 368.42,
+    "end_min": 372.83,
+    "wall_s": 268.0,
+    "end_state": "reading 3s|cash 18771|income 9.47/s|affordable now 24|next New Carriage in 3229|coupling 3229|level 6|phase stationStop"
+   },
+   {
+    "session": 65,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 372.83,
+    "end_min": 379.17,
+    "wall_s": 386.0,
+    "end_state": "reading 6s|cash 11871|income 19.04/s|affordable now 29|next Tiki Suites in 1409|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 66,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 379.17,
+    "end_min": 386.67,
+    "wall_s": 453.0,
+    "end_state": "reading 3s|cash 11492|income 23.82/s|affordable now 30|next Tiki Suites in 1788|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 67,
+    "day": 20,
+    "route": "riviera",
+    "start_min": 386.67,
+    "end_min": 392.5,
+    "wall_s": 353.0,
+    "end_state": "reading 3s|cash 17252|income 20.59/s|affordable now 30|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 68,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 392.5,
+    "end_min": 398.5,
+    "wall_s": 363.0,
+    "end_state": "reading 3s|cash 22614|income 20.48/s|affordable now 31|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 69,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 398.5,
+    "end_min": 404.75,
+    "wall_s": 378.0,
+    "end_state": "reading 3s|cash 26656|income 25.08/s|affordable now 33|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 70,
+    "day": 21,
+    "route": "riviera",
+    "start_min": 404.75,
+    "end_min": 412.75,
+    "wall_s": 483.0,
+    "end_state": "reading 3s|cash 23813|income 9.43/s|affordable now 30|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 71,
+    "day": 22,
+    "route": "riviera",
+    "start_min": 412.75,
+    "end_min": 417.17,
+    "wall_s": 268.0,
+    "end_state": "reading 3s|cash 32074|income 70.70/s|affordable now 29|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 72,
+    "day": 22,
+    "route": "riviera",
+    "start_min": 417.17,
+    "end_min": 423.42,
+    "wall_s": 378.0,
+    "end_state": "reading 3s|cash 41281|income 31.59/s|affordable now 27|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 73,
+    "day": 22,
+    "route": "riviera",
+    "start_min": 423.42,
+    "end_min": 428.5,
+    "wall_s": 308.0,
+    "end_state": "reading 3s|cash 46997|income 21.85/s|affordable now 27|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 74,
+    "day": 23,
+    "route": "riviera",
+    "start_min": 428.5,
+    "end_min": 436.0,
+    "wall_s": 454.0,
+    "end_state": "reading 4s|cash 52714|income 19.45/s|affordable now 26|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 75,
+    "day": 23,
+    "route": "riviera",
+    "start_min": 436.0,
+    "end_min": 441.25,
+    "wall_s": 319.0,
+    "end_state": "reading 4s|cash 49094|income 4.99/s|affordable now 23|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 76,
+    "day": 23,
+    "route": "riviera",
+    "start_min": 441.25,
+    "end_min": 448.83,
+    "wall_s": 459.0,
+    "end_state": "reading 4s|cash 57154|income 10.58/s|affordable now 21|next -|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 77,
+    "day": 24,
+    "route": "riviera",
+    "start_min": 448.83,
+    "end_min": 455.17,
+    "wall_s": 383.0,
+    "end_state": "reading 3s|cash 55856|income 45.52/s|affordable now 19|next -|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 78,
+    "day": 24,
+    "route": "riviera",
+    "start_min": 455.17,
+    "end_min": 461.0,
+    "wall_s": 358.0,
+    "end_state": "reading 8s|cash 64551|income 30.06/s|affordable now 18|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 79,
+    "day": 24,
+    "route": "riviera",
+    "start_min": 461.0,
+    "end_min": 465.75,
+    "wall_s": 289.0,
+    "end_state": "reading 4s|cash 70338|income 13.76/s|affordable now 18|next -|coupling -|level 8|phase stationStop"
+   },
+   {
+    "session": 80,
+    "day": 24,
+    "route": "riviera",
+    "start_min": 465.75,
+    "end_min": 472.5,
+    "wall_s": 413.0,
+    "end_state": "reading 8s|cash 71241|income 63.22/s|affordable now 13|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 81,
+    "day": 25,
+    "route": "riviera",
+    "start_min": 472.5,
+    "end_min": 477.0,
+    "wall_s": 273.0,
+    "end_state": "reading 3s|cash 68731|income 21.11/s|affordable now 11|next -|coupling -|level 8|phase stationStop"
+   },
+   {
+    "session": 82,
+    "day": 25,
+    "route": "riviera",
+    "start_min": 477.0,
+    "end_min": 484.5,
+    "wall_s": 454.0,
+    "end_state": "reading 4s|cash 54229|income 16.11/s|affordable now 6|next -|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 83,
+    "day": 25,
+    "route": "riviera",
+    "start_min": 484.5,
+    "end_min": 488.83,
+    "wall_s": 264.0,
+    "end_state": "reading 4s|cash 45814|income 17.90/s|affordable now 3|next -|coupling -|level 8|phase stationStop"
+   },
+   {
+    "session": 84,
+    "day": 25,
+    "route": "riviera",
+    "start_min": 488.83,
+    "end_min": 488.92,
+    "wall_s": 8.0,
+    "end_state": "reading 3s|cash 51800|income 0.00/s|affordable now 3|next -|coupling -|level 8|phase onTheMove"
+   }
+  ]
+ },
+ {
+  "run": "engaged-s1",
+  "sessions": 14,
+  "days": 5,
+  "active_min_total": 334.08,
+  "r1_complete": 134.0,
+  "r1_complete_day": 2,
+  "r1_everything": 138.5,
+  "departure": 138.5,
+  "departure_day": 2,
+  "riviera_complete": 319.83,
+  "riviera_complete_day": 4,
+  "riviera_everything": 334.75,
+  "purchases": 284,
+  "gaps_over_3": 12,
+  "gaps_over_5": 4,
+  "gaps_over_8": 0,
+  "longest_gaps": [
+   {
+    "from": 178.92,
+    "to": 184.83,
+    "gap": 5.910000000000025,
+    "next": "New Carriage (couple, 5250)",
+    "route": "riviera"
+   },
+   {
+    "from": 75.75,
+    "to": 81.33,
+    "gap": 5.579999999999998,
+    "next": "Band (marketing, 920)",
+    "route": "countryside"
+   },
+   {
+    "from": 308.75,
+    "to": 314.33,
+    "gap": 5.579999999999984,
+    "next": "Tiki Suites (refurb, 13280)",
+    "route": "riviera"
+   },
+   {
+    "from": 314.33,
+    "to": 319.75,
+    "gap": 5.420000000000016,
+    "next": "New Carriage (couple, 22000)",
+    "route": "riviera"
+   },
+   {
+    "from": 146.83,
+    "to": 151.83,
+    "gap": 5.0,
+    "next": "Beach Posters (marketing, 400)",
+    "route": "riviera"
+   },
+   {
+    "from": 91.83,
+    "to": 96.67,
+    "gap": 4.840000000000003,
+    "next": "New Carriage (couple, 6200)",
+    "route": "countryside"
+   }
+  ],
+  "stops": 102,
+  "stop_median_s": 57.0,
+  "stop_p90_s": 85.0,
+  "stop_max_s": 162.0,
+  "stars": {
+   "0": 0,
+   "1": 1,
+   "2": 69,
+   "3": 32
+  },
+  "events": [
+   "beach_party",
+   "delayed",
+   "festival",
+   "harvest_fair",
+   "heatwave",
+   "lost_found",
+   "market",
+   "rush_hour",
+   "surf_contest",
+   "vip"
+  ],
+  "dead_minutes": 0,
+  "overwhelmed_minutes": 7,
+  "gems_end": 479.0,
+  "miles_end": 107.0,
+  "stuck": [
+   {
+    "min": 308.42,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":232;\"level\":8;\"carriages\":8}"
+   },
+   {
+    "min": 313.9,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":313;\"level\":8;\"carriages\":8}"
+   }
+  ],
+  "offline": [
+   {
+    "min": 28.25,
+    "day": 0,
+    "params": "{\"amount\":737;\"minutes\":131}"
+   },
+   {
+    "min": 50.17,
+    "day": 1,
+    "params": "{\"amount\":1552;\"minutes\":180}"
+   },
+   {
+    "min": 76.17,
+    "day": 1,
+    "params": "{\"amount\":1875;\"minutes\":119}"
+   },
+   {
+    "min": 105.83,
+    "day": 2,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 131.75,
+    "day": 2,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 157.67,
+    "day": 2,
+    "params": "{\"amount\":454;\"minutes\":152}"
+   },
+   {
+    "min": 180.25,
+    "day": 3,
+    "params": "{\"amount\":1620;\"minutes\":180}"
+   },
+   {
+    "min": 200.83,
+    "day": 3,
+    "params": "{\"amount\":1087;\"minutes\":104}"
+   },
+   {
+    "min": 221.75,
+    "day": 3,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 245.33,
+    "day": 3,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 269.33,
+    "day": 4,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 294.25,
+    "day": 4,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 318.33,
+    "day": 4,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "interview": 3,
+   "levelup-sheet": 14,
+   "center": 19,
+   "nextline-sheet": 1
+  },
+  "errors": [
+   {
+    "what": "warning: [.WebGL-0x11e40037a800]GL Driver Message (OpenGL; Performance; GL_CLOSE_PATH_NV; High): GPU stall due to ReadPixels",
+    "count": "3"
+   },
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "15"
+   },
+   {
+    "what": "warning: [.WebGL-0x11e40037a800]GL Driver Message (OpenGL; Performance; GL_CLOSE_PATH_NV; High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "count": "1"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 2.67,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 5.0,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 12.0,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 13.58,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 20.58,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 23.5,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 23.75,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 33.67,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 38.83,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 55.83,
+    "day": 1,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 66.0,
+    "day": 1,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 94.0,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 96.75,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 134.0,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 134.0,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "everything bought",
+    "min": 138.5,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 138.5,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 138.5,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 141.0,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 142.75,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 145.25,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 146.58,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 148.92,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 161.25,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 168.5,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 172.08,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 184.92,
+    "day": 3,
+    "session": 8
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 193.25,
+    "day": 3,
+    "session": 8
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 223.5,
+    "day": 3,
+    "session": 10
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 223.92,
+    "day": 3,
+    "session": 10
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 250.08,
+    "day": 3,
+    "session": 11
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 289.42,
+    "day": 4,
+    "session": 12
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 319.83,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 319.83,
+    "day": 4,
+    "session": 14
+   },
+   {
+    "route": "riviera",
+    "name": "everything bought",
+    "min": 334.75,
+    "day": 4,
+    "session": 14
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 28.25,
+    "wall_s": 1713.0,
+    "end_state": "reading 18s|cash 20|income 2.00/s|affordable now 0|next Waiting Benches in 160|coupling 1630|level 4|phase stationStop"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 28.25,
+    "end_min": 50.17,
+    "wall_s": 1325.0,
+    "end_state": "reading 10s|cash 443|income 5.31/s|affordable now 9|next Makeover in 67|coupling 2657|level 5|phase onTheMove"
+   },
+   {
+    "session": 3,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 50.17,
+    "end_min": 76.17,
+    "wall_s": 1569.0,
+    "end_state": "reading 9s|cash 586|income 9.37/s|affordable now 6|next Cosy in 74|coupling 5614|level 6|phase stationStop"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 76.17,
+    "end_min": 105.83,
+    "wall_s": 1784.0,
+    "end_state": "reading 4s|cash 486|income 20.25/s|affordable now 2|next Minibars in 59|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 5,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 105.83,
+    "end_min": 131.75,
+    "wall_s": 1560.0,
+    "end_state": "reading 5s|cash 520|income 20.07/s|affordable now 1|next Faster Porter in 195|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 131.75,
+    "end_min": 157.67,
+    "wall_s": 1666.0,
+    "end_state": "reading 16s|cash 147|income 6.13/s|affordable now 0|next Waiting Chairs in 303|coupling 1853|level 3|phase stationStop"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "riviera",
+    "start_min": 157.67,
+    "end_min": 180.25,
+    "wall_s": 1364.0,
+    "end_state": "reading 9s|cash 957|income 12.83/s|affordable now 3|next Bigger Rack in 68|coupling 4293|level 5|phase onTheMove"
+   },
+   {
+    "session": 8,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 180.25,
+    "end_min": 200.83,
+    "wall_s": 1240.0,
+    "end_state": "reading 5s|cash 940|income 20.78/s|affordable now 0|next Bigger Rack in 85|coupling 7810|level 6|phase onTheMove"
+   },
+   {
+    "session": 9,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 200.83,
+    "end_min": 221.75,
+    "wall_s": 1258.0,
+    "end_state": "reading 3s|cash 2102|income 31.32/s|affordable now 2|next Bamboo Makeover in 53|coupling 6648|level 6|phase onTheMove"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 221.75,
+    "end_min": 245.33,
+    "wall_s": 1420.0,
+    "end_state": "reading 5s|cash 138|income 23.56/s|affordable now 0|next Faster Porter in 1632|coupling 10862|level 7|phase stationStop"
+   },
+   {
+    "session": 11,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 245.33,
+    "end_min": 269.33,
+    "wall_s": 1443.0,
+    "end_state": "reading 3s|cash 440|income 29.92/s|affordable now 0|next Faster Porter in 1330|coupling 21560|level 7|phase stationStop"
+   },
+   {
+    "session": 12,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 269.33,
+    "end_min": 294.25,
+    "wall_s": 1500.0,
+    "end_state": "reading 5s|cash 4081|income 45.96/s|affordable now 1|next Expert Attendant in 319|coupling 17919|level 8|phase onTheMove"
+   },
+   {
+    "session": 13,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 294.25,
+    "end_min": 318.33,
+    "wall_s": 1447.0,
+    "end_state": "reading 2s|cash 16922|income 64.11/s|affordable now 0|next New Carriage in 5078|coupling 5078|level 8|phase onTheMove"
+   },
+   {
+    "session": 14,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 318.33,
+    "end_min": 334.75,
+    "wall_s": 988.0,
+    "end_state": "reading 3s|cash 1512|income 97.48/s|affordable now 0|next -|coupling -|level 8|phase onTheMove"
+   }
+  ]
+ },
+ {
+  "run": "engaged-s2",
+  "sessions": 14,
+  "days": 5,
+  "active_min_total": 327.08,
+  "r1_complete": 133.5,
+  "r1_complete_day": 2,
+  "r1_everything": 136.0,
+  "departure": 136.0,
+  "departure_day": 2,
+  "riviera_complete": 310.42,
+  "riviera_complete_day": 4,
+  "riviera_everything": 327.25,
+  "purchases": 284,
+  "gaps_over_3": 13,
+  "gaps_over_5": 2,
+  "gaps_over_8": 0,
+  "longest_gaps": [
+   {
+    "from": 270.25,
+    "to": 275.83,
+    "gap": 5.579999999999984,
+    "next": "New Carriage (couple, 11000)",
+    "route": "riviera"
+   },
+   {
+    "from": 304.75,
+    "to": 310.33,
+    "gap": 5.579999999999984,
+    "next": "New Carriage (couple, 22000)",
+    "route": "riviera"
+   },
+   {
+    "from": 300.17,
+    "to": 304.75,
+    "gap": 4.579999999999984,
+    "next": "Tiki Suites (refurb, 13280)",
+    "route": "riviera"
+   },
+   {
+    "from": 167.75,
+    "to": 171.92,
+    "gap": 4.1699999999999875,
+    "next": "New Carriage (couple, 5250)",
+    "route": "riviera"
+   },
+   {
+    "from": 152.42,
+    "to": 156.33,
+    "gap": 3.910000000000025,
+    "next": "Flower Boxes (exterior, 550)",
+    "route": "riviera"
+   },
+   {
+    "from": 91.92,
+    "to": 95.75,
+    "gap": 3.8299999999999983,
+    "next": "New Carriage (couple, 6200)",
+    "route": "countryside"
+   }
+  ],
+  "stops": 101,
+  "stop_median_s": 58.0,
+  "stop_p90_s": 88.0,
+  "stop_max_s": 141.0,
+  "stars": {
+   "0": 0,
+   "1": 0,
+   "2": 71,
+   "3": 30
+  },
+  "events": [
+   "beach_party",
+   "delayed",
+   "festival",
+   "harvest_fair",
+   "heatwave",
+   "lost_found",
+   "market",
+   "rush_hour",
+   "vip"
+  ],
+  "dead_minutes": 6,
+  "overwhelmed_minutes": 7,
+  "gems_end": 559.0,
+  "miles_end": 123.0,
+  "stuck": [
+   {
+    "min": 300.06,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":212;\"level\":8;\"carriages\":8}"
+   },
+   {
+    "min": 304.48,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":260;\"level\":8;\"carriages\":8}"
+   },
+   {
+    "min": 310.1,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":324;\"level\":8;\"carriages\":8}"
+   }
+  ],
+  "offline": [
+   {
+    "min": 23.67,
+    "day": 0,
+    "params": "{\"amount\":406;\"minutes\":120}"
+   },
+   {
+    "min": 49.5,
+    "day": 0,
+    "params": "{\"amount\":1552;\"minutes\":180}"
+   },
+   {
+    "min": 71.83,
+    "day": 1,
+    "params": "{\"amount\":2700;\"minutes\":180}"
+   },
+   {
+    "min": 97.58,
+    "day": 1,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 118.5,
+    "day": 2,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 166.75,
+    "day": 2,
+    "params": "{\"amount\":1080;\"minutes\":180}"
+   },
+   {
+    "min": 189.67,
+    "day": 3,
+    "params": "{\"amount\":1195;\"minutes\":127}"
+   },
+   {
+    "min": 216.75,
+    "day": 3,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 241.83,
+    "day": 3,
+    "params": "{\"amount\":1006;\"minutes\":96}"
+   },
+   {
+    "min": 262.25,
+    "day": 4,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 283.08,
+    "day": 4,
+    "params": "{\"amount\":1171;\"minutes\":112}"
+   },
+   {
+    "min": 310.67,
+    "day": 4,
+    "params": "{\"amount\":1957;\"minutes\":180}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "levelup-sheet": 14,
+   "interview": 3,
+   "center": 19,
+   "nextline-sheet": 1
+  },
+  "errors": [
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "15"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 2.5,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 4.5,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 11.5,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 12.5,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 14.5,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 25.67,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 26.08,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 40.5,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 51.17,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 64.58,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 68.08,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 92.08,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 95.83,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 133.5,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 133.5,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "everything bought",
+    "min": 136.0,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 136.0,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 136.0,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 138.42,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 139.67,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 146.42,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 146.58,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 148.0,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 156.0,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 158.83,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 167.92,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 171.92,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 192.33,
+    "day": 3,
+    "session": 9
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 218.25,
+    "day": 3,
+    "session": 10
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 222.5,
+    "day": 3,
+    "session": 10
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 275.92,
+    "day": 4,
+    "session": 12
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 290.83,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 310.42,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 310.42,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "riviera",
+    "name": "everything bought",
+    "min": 327.25,
+    "day": 4,
+    "session": 14
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 23.67,
+    "wall_s": 1434.0,
+    "end_state": "reading 14s|cash 145|income 1.91/s|affordable now 1|next Shower 2 in 35|coupling 515|level 3|phase onTheMove"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 23.67,
+    "end_min": 49.5,
+    "wall_s": 1563.0,
+    "end_state": "reading 13s|cash 1192|income 7.13/s|affordable now 19|next Second Door in 8|coupling 458|level 5|phase onTheMove"
+   },
+   {
+    "session": 3,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 49.5,
+    "end_min": 71.83,
+    "wall_s": 1348.0,
+    "end_state": "reading 8s|cash 295|income 8.80/s|affordable now 1|next Cabin 13 in 35|coupling 5905|level 6|phase onTheMove"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 71.83,
+    "end_min": 97.58,
+    "wall_s": 1550.0,
+    "end_state": "reading 5s|cash 994|income 11.39/s|affordable now 8|next Faster Chef in 96|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 5,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 97.58,
+    "end_min": 118.5,
+    "wall_s": 1257.0,
+    "end_state": "reading 2s|cash 1472|income 41.02/s|affordable now 4|next Faster Projectionist in 93|coupling -|level 7|phase onTheMove"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 118.5,
+    "end_min": 140.67,
+    "wall_s": 1440.0,
+    "end_state": "reading 15s|cash 546|income 6.24/s|affordable now 7|next Flower Boxes in 4|coupling 179|level 2|phase stationStop"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "riviera",
+    "start_min": 140.67,
+    "end_min": 166.75,
+    "wall_s": 1570.0,
+    "end_state": "reading 5s|cash 728|income 9.45/s|affordable now 2|next Carriage Lamps in 72|coupling 4522|level 4|phase onTheMove"
+   },
+   {
+    "session": 8,
+    "day": 2,
+    "route": "riviera",
+    "start_min": 166.75,
+    "end_min": 189.67,
+    "wall_s": 1383.0,
+    "end_state": "reading 8s|cash 1420|income 14.79/s|affordable now 9|next Lounger in 20|coupling 7330|level 5|phase onTheMove"
+   },
+   {
+    "session": 9,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 189.67,
+    "end_min": 216.75,
+    "wall_s": 1630.0,
+    "end_state": "reading 5s|cash 1689|income 9.39/s|affordable now 2|next Faster Porter in 81|coupling 7061|level 6|phase stationStop"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 216.75,
+    "end_min": 241.83,
+    "wall_s": 1510.0,
+    "end_state": "reading 5s|cash 472|income 28.84/s|affordable now 0|next Faster Attendant in 553|coupling 10528|level 7|phase onTheMove"
+   },
+   {
+    "session": 11,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 241.83,
+    "end_min": 262.25,
+    "wall_s": 1227.0,
+    "end_state": "reading 2s|cash 3172|income 14.79/s|affordable now 3|next Expert Attendant in 2613|coupling 7828|level 7|phase onTheMove"
+   },
+   {
+    "session": 12,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 262.25,
+    "end_min": 283.08,
+    "wall_s": 1254.0,
+    "end_state": "reading 4s|cash 1710|income 33.86/s|affordable now 2|next Faster Porter in 60|coupling 20290|level 7|phase onTheMove"
+   },
+   {
+    "session": 13,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 283.08,
+    "end_min": 310.67,
+    "wall_s": 1660.0,
+    "end_state": "reading 5s|cash 1414|income 67.03/s|affordable now 2|next Play Corner in 941|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 14,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 310.67,
+    "end_min": 327.25,
+    "wall_s": 997.0,
+    "end_state": "reading 2s|cash 3477|income 81.17/s|affordable now 0|next -|coupling -|level 8|phase onTheMove"
+   }
+  ]
+ },
+ {
+  "run": "engaged-s3",
+  "sessions": 14,
+  "days": 6,
+  "active_min_total": 328.08,
+  "r1_complete": 133.92,
+  "r1_complete_day": 2,
+  "r1_everything": 135.83,
+  "departure": 135.83,
+  "departure_day": 2,
+  "riviera_complete": 314.5,
+  "riviera_complete_day": 4,
+  "riviera_everything": 328.25,
+  "purchases": 284,
+  "gaps_over_3": 11,
+  "gaps_over_5": 3,
+  "gaps_over_8": 0,
+  "longest_gaps": [
+   {
+    "from": 307.92,
+    "to": 314.5,
+    "gap": 6.579999999999984,
+    "next": "New Carriage (couple, 22000)",
+    "route": "riviera"
+   },
+   {
+    "from": 272.5,
+    "to": 278.25,
+    "gap": 5.75,
+    "next": "New Carriage (couple, 11000)",
+    "route": "riviera"
+   },
+   {
+    "from": 302.42,
+    "to": 307.92,
+    "gap": 5.5,
+    "next": "Tiki Suites (refurb, 13280)",
+    "route": "riviera"
+   },
+   {
+    "from": 294.0,
+    "to": 298.5,
+    "gap": 4.5,
+    "next": "Repair (refurb, 1665)",
+    "route": "riviera"
+   },
+   {
+    "from": 73.25,
+    "to": 77.5,
+    "gap": 4.25,
+    "next": "Band (marketing, 920)",
+    "route": "countryside"
+   },
+   {
+    "from": 260.92,
+    "to": 265.0,
+    "gap": 4.079999999999984,
+    "next": "Lobster Menu (menu, 4445)",
+    "route": "riviera"
+   }
+  ],
+  "stops": 104,
+  "stop_median_s": 56.0,
+  "stop_p90_s": 82.0,
+  "stop_max_s": 135.0,
+  "stars": {
+   "0": 0,
+   "1": 1,
+   "2": 70,
+   "3": 33
+  },
+  "events": [
+   "beach_party",
+   "delayed",
+   "festival",
+   "harvest_fair",
+   "heatwave",
+   "lost_found",
+   "market",
+   "rush_hour",
+   "surf_contest",
+   "vip"
+  ],
+  "dead_minutes": 2,
+  "overwhelmed_minutes": 5,
+  "gems_end": 595.0,
+  "miles_end": 123.0,
+  "stuck": [
+   {
+    "min": 307.47,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":305;\"level\":8;\"carriages\":8}"
+   },
+   {
+    "min": 313.8,
+    "event": "economy_stuck",
+    "params": "{\"seconds\":354;\"level\":8;\"carriages\":8}"
+   }
+  ],
+  "offline": [
+   {
+    "min": 29.58,
+    "day": 0,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 51.5,
+    "day": 0,
+    "params": "{\"amount\":1552;\"minutes\":180}"
+   },
+   {
+    "min": 76.17,
+    "day": 1,
+    "params": "{\"amount\":1822;\"minutes\":180}"
+   },
+   {
+    "min": 101.08,
+    "day": 1,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 123.58,
+    "day": 2,
+    "params": "{\"amount\":2835;\"minutes\":180}"
+   },
+   {
+    "min": 166.75,
+    "day": 2,
+    "params": "{\"amount\":945;\"minutes\":180}"
+   },
+   {
+    "min": 189.25,
+    "day": 2,
+    "params": "{\"amount\":1069;\"minutes\":102}"
+   },
+   {
+    "min": 219.17,
+    "day": 3,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 244.25,
+    "day": 3,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 270.5,
+    "day": 3,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 297.08,
+    "day": 4,
+    "params": "{\"amount\":1890;\"minutes\":180}"
+   },
+   {
+    "min": 325.83,
+    "day": 5,
+    "params": "{\"amount\":2430;\"minutes\":180}"
+   }
+  ],
+  "cards": {
+   "naming": 1,
+   "levelup-sheet": 14,
+   "interview": 3,
+   "center": 19,
+   "nextline-sheet": 1
+  },
+  "errors": [
+   {
+    "what": "warning: THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported.",
+    "count": "15"
+   }
+  ],
+  "milestones": [
+   {
+    "route": "countryside",
+    "name": "carriage 2",
+    "min": 2.67,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 2",
+    "min": 3.83,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 3",
+    "min": 10.17,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 3",
+    "min": 10.67,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 4",
+    "min": 12.33,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "level 4",
+    "min": 25.75,
+    "day": 0,
+    "session": 1
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 5",
+    "min": 31.17,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "level 5",
+    "min": 44.58,
+    "day": 0,
+    "session": 2
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 6",
+    "min": 53.0,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "level 6",
+    "min": 67.58,
+    "day": 0,
+    "session": 3
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 7",
+    "min": 78.42,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "level 7",
+    "min": 94.25,
+    "day": 1,
+    "session": 4
+   },
+   {
+    "route": "countryside",
+    "name": "carriage 8",
+    "min": 103.83,
+    "day": 1,
+    "session": 5
+   },
+   {
+    "route": "countryside",
+    "name": "level 8",
+    "min": 133.92,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "route complete",
+    "min": 133.92,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "everything bought",
+    "min": 135.83,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "countryside",
+    "name": "grand departure",
+    "min": 135.83,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "riviera start",
+    "min": 135.83,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "level 2",
+    "min": 140.33,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 2",
+    "min": 140.42,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 3",
+    "min": 141.92,
+    "day": 2,
+    "session": 6
+   },
+   {
+    "route": "riviera",
+    "name": "level 3",
+    "min": 147.5,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 4",
+    "min": 149.08,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "level 4",
+    "min": 157.5,
+    "day": 2,
+    "session": 7
+   },
+   {
+    "route": "riviera",
+    "name": "level 5",
+    "min": 169.25,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 5",
+    "min": 169.58,
+    "day": 2,
+    "session": 8
+   },
+   {
+    "route": "riviera",
+    "name": "level 6",
+    "min": 190.17,
+    "day": 2,
+    "session": 9
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 6",
+    "min": 191.92,
+    "day": 2,
+    "session": 9
+   },
+   {
+    "route": "riviera",
+    "name": "level 7",
+    "min": 216.42,
+    "day": 2,
+    "session": 9
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 7",
+    "min": 222.25,
+    "day": 3,
+    "session": 10
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 8",
+    "min": 278.25,
+    "day": 3,
+    "session": 12
+   },
+   {
+    "route": "riviera",
+    "name": "level 8",
+    "min": 283.5,
+    "day": 3,
+    "session": 12
+   },
+   {
+    "route": "riviera",
+    "name": "carriage 9",
+    "min": 314.5,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "riviera",
+    "name": "route complete",
+    "min": 314.5,
+    "day": 4,
+    "session": 13
+   },
+   {
+    "route": "riviera",
+    "name": "everything bought",
+    "min": 328.25,
+    "day": 5,
+    "session": 14
+   }
+  ],
+  "sessions_detail": [
+   {
+    "session": 1,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 0.0,
+    "end_min": 29.58,
+    "wall_s": 1795.0,
+    "end_state": "reading 20s|cash 573|income 1.21/s|affordable now 17|next Supply Porter in 27|coupling 87|level 4|phase stationStop"
+   },
+   {
+    "session": 2,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 29.58,
+    "end_min": 51.5,
+    "wall_s": 1322.0,
+    "end_state": "reading 7s|cash 367|income 3.74/s|affordable now 1|next Bigger Rack in 43|coupling 1283|level 5|phase onTheMove"
+   },
+   {
+    "session": 3,
+    "day": 0,
+    "route": "countryside",
+    "start_min": 51.5,
+    "end_min": 76.17,
+    "wall_s": 1487.0,
+    "end_state": "reading 7s|cash 3371|income 18.45/s|affordable now 21|next First Class in 9|coupling -271|level 6|phase onTheMove"
+   },
+   {
+    "session": 4,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 76.17,
+    "end_min": 101.08,
+    "wall_s": 1500.0,
+    "end_state": "reading 5s|cash 978|income 15.95/s|affordable now 5|next Faster Bartender in 342|coupling 5222|level 7|phase stationStop"
+   },
+   {
+    "session": 5,
+    "day": 1,
+    "route": "countryside",
+    "start_min": 101.08,
+    "end_min": 123.58,
+    "wall_s": 1356.0,
+    "end_state": "reading 6s|cash 3110|income 72.48/s|affordable now 7|next First Class in 270|coupling -|level 7|phase stationStop"
+   },
+   {
+    "session": 6,
+    "day": 2,
+    "route": "countryside",
+    "start_min": 123.58,
+    "end_min": 142.42,
+    "wall_s": 1237.0,
+    "end_state": "reading 12s|cash 159|income 3.44/s|affordable now 1|next Table in 16|coupling -|level 2|phase arriving"
+   },
+   {
+    "session": 7,
+    "day": 2,
+    "route": "riviera",
+    "start_min": 142.42,
+    "end_min": 166.75,
+    "wall_s": 1467.0,
+    "end_state": "reading 7s|cash 923|income 10.99/s|affordable now 2|next Second Blender in 17|coupling 1077|level 4|phase onTheMove"
+   },
+   {
+    "session": 8,
+    "day": 2,
+    "route": "riviera",
+    "start_min": 166.75,
+    "end_min": 189.25,
+    "wall_s": 1355.0,
+    "end_state": "reading 5s|cash 1584|income 14.73/s|affordable now 7|next Lounger in 116|coupling 3666|level 5|phase onTheMove"
+   },
+   {
+    "session": 9,
+    "day": 2,
+    "route": "riviera",
+    "start_min": 189.25,
+    "end_min": 219.17,
+    "wall_s": 1803.0,
+    "end_state": "reading 8s|cash 2388|income 33.10/s|affordable now 4|next Sun Loungers in 22|coupling 6362|level 7|phase onTheMove"
+   },
+   {
+    "session": 10,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 219.17,
+    "end_min": 244.25,
+    "wall_s": 1507.0,
+    "end_state": "reading 2s|cash 911|income 27.33/s|affordable now 0|next Faster Porter in 859|coupling 10089|level 7|phase onTheMove"
+   },
+   {
+    "session": 11,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 244.25,
+    "end_min": 270.5,
+    "wall_s": 1580.0,
+    "end_state": "reading 5s|cash 1394|income 28.86/s|affordable now 0|next Faster Porter in 376|coupling 9606|level 7|phase stationStop"
+   },
+   {
+    "session": 12,
+    "day": 3,
+    "route": "riviera",
+    "start_min": 270.5,
+    "end_min": 297.08,
+    "wall_s": 1600.0,
+    "end_state": "reading 5s|cash 1885|income 29.67/s|affordable now 1|next Bamboo Makeover in 1620|coupling 20115|level 8|phase onTheMove"
+   },
+   {
+    "session": 13,
+    "day": 4,
+    "route": "riviera",
+    "start_min": 297.08,
+    "end_min": 325.83,
+    "wall_s": 1728.0,
+    "end_state": "reading 3s|cash 4211|income 75.30/s|affordable now 0|next Tiki Luxury in 2529|coupling -|level 8|phase onTheMove"
+   },
+   {
+    "session": 14,
+    "day": 5,
+    "route": "riviera",
+    "start_min": 325.83,
+    "end_min": 328.25,
+    "wall_s": 148.0,
+    "end_state": "reading 3s|cash 2537|income 100.60/s|affordable now 0|next -|coupling -|level 8|phase onTheMove"
+   }
+  ]
+ }
+]

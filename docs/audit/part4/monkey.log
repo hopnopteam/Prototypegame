@@ -1,0 +1,21 @@
+[
+ {
+  "q": "quality=low&jump=5:2",
+  "errors": [],
+  "sheetSamples": 0,
+  "played": 91
+ },
+ {
+  "q": "quality=low&route=riviera&jump=6:2",
+  "errors": [],
+  "sheetSamples": 0,
+  "played": 91
+ },
+ {
+  "q": "quality=low&jump=end",
+  "errors": [],
+  "sheetSamples": 1,
+  "played": 93
+ }
+]
+EXIT 0

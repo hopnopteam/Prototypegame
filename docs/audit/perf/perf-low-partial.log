@@ -1,0 +1,16 @@
+{"tier":"low","scene":"opening","throttle":1,"fpsAvg":2.7,"fps1Low":2.1,"worstMs":483,"over50":149,"medianMs":383.2,"drawCalls":52,"triangles":271265,"heapMB":159,"pixelRatio":2}
+{"tier":"low","scene":"opening","throttle":4,"fpsAvg":2.1,"fps1Low":1.8,"worstMs":550,"over50":149,"medianMs":483.4,"drawCalls":52,"triangles":271265,"heapMB":190,"pixelRatio":2}
+{"tier":"low","scene":"opening","throttle":6,"fpsAvg":1.9,"fps1Low":1.6,"worstMs":633,"over50":149,"medianMs":516.7,"drawCalls":52,"triangles":271265,"heapMB":150,"pixelRatio":2}
+{"tier":"low","scene":"route1-full","throttle":1,"fpsAvg":2.1,"fps1Low":1.7,"worstMs":617,"over50":149,"medianMs":466.7,"drawCalls":56,"triangles":179582,"heapMB":307,"pixelRatio":2}
+{"tier":"low","scene":"route1-full","throttle":4,"fpsAvg":1.6,"fps1Low":1.3,"worstMs":783,"over50":149,"medianMs":616.6,"drawCalls":56,"triangles":179582,"heapMB":273,"pixelRatio":2}
+{"tier":"low","scene":"route1-full","throttle":6,"fpsAvg":1.1,"fps1Low":0.6,"worstMs":1600,"over50":149,"medianMs":799.9,"drawCalls":56,"triangles":179582,"heapMB":273,"pixelRatio":2}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at /home/user/Prototypegame/scripts/art-perf.mjs:39:16 {
+  log: []
+}
+
+Node.js v22.23.5

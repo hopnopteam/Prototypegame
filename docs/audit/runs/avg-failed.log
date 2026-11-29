@@ -1,0 +1,102 @@
+[average s1] session 1 done: day 0, 13.8 active min, level 3
+[average s2] session 1 done: day 0, 10.6 active min, level 2
+[average s3] session 1 done: day 0, 14.7 active min, level 2
+[average s2] session 2 done: day 0, 20.5 active min, level 3
+[average s1] session 2 done: day 1, 28.7 active min, level 3
+[average s3] session 2 done: day 0, 25.6 active min, level 3
+[average s2] session 3 done: day 1, 32.2 active min, level 3
+[average s1] session 3 done: day 1, 40.8 active min, level 4
+[average s3] session 3 done: day 1, 34.9 active min, level 4
+[average s2] session 4 done: day 1, 44.3 active min, level 4
+[average s3] session 4 done: day 1, 46.2 active min, level 4
+[average s1] session 4 done: day 2, 53.9 active min, level 5
+[average s2] session 5 done: day 2, 56.9 active min, level 5
+[average s3] session 5 done: day 2, 57.4 active min, level 5
+[average s1] session 5 done: day 2, 65.0 active min, level 5
+[average s2] session 6 done: day 2, 65.6 active min, level 5
+[average s3] session 6 done: day 2, 67.2 active min, level 5
+[average s1] session 6 done: day 2, 77.2 active min, level 5
+[average s2] session 7 done: day 2, 74.0 active min, level 6
+[average s3] session 7 done: day 2, 76.5 active min, level 5
+[average s1] session 7 done: day 3, 88.8 active min, level 6
+[average s2] session 8 done: day 2, 87.6 active min, level 6
+[average s3] session 8 done: day 2, 89.8 active min, level 6
+[average s1] session 8 done: day 3, 103.1 active min, level 6
+[average s2] session 9 done: day 3, 98.4 active min, level 6
+[average s3] session 9 done: day 3, 99.5 active min, level 6
+[average s1] session 9 done: day 3, 113.0 active min, level 7
+[average s2] session 10 done: day 3, 107.5 active min, level 7
+[average s3] session 10 done: day 3, 109.3 active min, level 7
+[average s1] session 10 done: day 3, 124.4 active min, level 7
+[average s2] session 11 done: day 3, 116.9 active min, level 7
+[average s3] session 11 done: day 3, 121.0 active min, level 7
+[average s1] session 11 done: day 3, 134.3 active min, level 7
+[average s2] session 12 done: day 4, 129.9 active min, level 7
+[average s3] session 12 done: day 3, 135.3 active min, level 7
+[average s1] session 12 done: day 3, 142.9 active min, level 7
+[average s2] Grand Departure at 143.1 min (day 4, session 13), 0 unbought
+[average s3] session 13 done: day 4, 143.6 active min, level 7
+[average s2] boot waiting: none
+[average s1] session 13 done: day 4, 152.1 active min, level 7
+[average s3] Grand Departure at 146.7 min (day 4, session 14), 0 unbought
+[average s2] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] Grand Departure at 156.7 min (day 4, session 14), 0 unbought
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s3] boot waiting: none
+[average s2] boot waiting: none
+[average s1] boot waiting: none
+[average s2] FAILED: Error: boot stuck: none
+    at boot (file:///home/user/Prototypegame/scripts/pacing-human.mjs:136:28)
+    at async person (file:///home/user/Prototypegame/scripts/pacing-human.mjs:267:16)
+    at async file:///home/user/Prototypegame/scripts/pacing-human.mjs:58:26
+    at async Promise.all (index 1)
+    at async Module.runHuman (file:///home/user/Prototypegame/scripts/pacing-human.mjs:54:3)
+    at async file:///home/user/Prototypegame/scripts/pacing.mjs:31:3
+[average s3] boot waiting: none
+[average s1] boot waiting: none
+[average s3] FAILED: page.waitForTimeout: Target page, context or browser has been closed
+    at boot (/home/user/Prototypegame/scripts/pacing-human.mjs:138:20)
+    at async person (/home/user/Prototypegame/scripts/pacing-human.mjs:267:16)
+    at async file:///home/user/Prototypegame/scripts/pacing-human.mjs:58:26
+    at async Module.runHuman (/home/user/Prototypegame/scripts/pacing-human.mjs:54:3)
+    at async file:///home/user/Prototypegame/scripts/pacing.mjs:31:3
+[average s1] FAILED: page.waitForTimeout: Target page, context or browser has been closed
+    at boot (/home/user/Prototypegame/scripts/pacing-human.mjs:138:20)
+    at async person (/home/user/Prototypegame/scripts/pacing-human.mjs:267:16)
+    at async file:///home/user/Prototypegame/scripts/pacing-human.mjs:58:26
+    at async Module.runHuman (/home/user/Prototypegame/scripts/pacing-human.mjs:54:3)
+    at async file:///home/user/Prototypegame/scripts/pacing.mjs:31:3

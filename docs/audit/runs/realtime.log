@@ -1,0 +1,29 @@
+[realtime] 1.1 real min, 0.1 active min, 1 carriages, level 1, 2 fps
+[realtime] 2.1 real min, 0.3 active min, 1 carriages, level 1, 2 fps
+[realtime] 3.2 real min, 0.4 active min, 1 carriages, level 1, 2 fps
+[realtime] 4.3 real min, 0.6 active min, 1 carriages, level 1, 2 fps
+[realtime] 5.4 real min, 0.7 active min, 1 carriages, level 1, 2 fps
+[realtime] 6.4 real min, 0.9 active min, 1 carriages, level 1, 2 fps
+[realtime] 7.5 real min, 1.0 active min, 1 carriages, level 1, 2 fps
+[realtime] 8.6 real min, 1.2 active min, 1 carriages, level 1, 1 fps
+[realtime] 9.7 real min, 1.3 active min, 1 carriages, level 1, 1 fps
+[realtime] 10.8 real min, 1.4 active min, 1 carriages, level 1, 1 fps
+[realtime] 11.9 real min, 1.5 active min, 1 carriages, level 1, 1 fps
+[realtime] 13.0 real min, 1.6 active min, 1 carriages, level 1, 1 fps
+[realtime] 14.1 real min, 1.7 active min, 1 carriages, level 1, 1 fps
+[realtime] 15.2 real min, 1.8 active min, 1 carriages, level 1, 1 fps
+[realtime] 16.2 real min, 2.0 active min, 1 carriages, level 1, 2 fps
+[realtime] 17.3 real min, 2.1 active min, 1 carriages, level 1, 2 fps
+[realtime] 18.4 real min, 2.2 active min, 1 carriages, level 1, 2 fps
+[realtime] 19.4 real min, 2.4 active min, 1 carriages, level 1, 2 fps
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForTimeout: Target page, context or browser has been closed
+    at Module.runRealtime (/home/user/Prototypegame/scripts/pacing-human.mjs:505:16)
+    at async file:///home/user/Prototypegame/scripts/pacing.mjs:35:3 {
+  log: []
+}
+
+Node.js v22.23.5

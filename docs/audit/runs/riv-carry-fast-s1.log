@@ -1,0 +1,182 @@
+=== Pacing: fast player (idle +0%), seed 1, 279:59 played ===
+End: level 8 (12482★), 9 carriages, 2 tiles left, cash 45490
+
+Milestones (minutes of active play):
+  carriage 2          2.9   target 3  
+  carriage 3          5.2   target 9  
+  carriage 4         13.1   target 18  
+  carriage 5         22.4   target 47  
+  carriage 6         42.9   target 80  
+  carriage 7         76.3   target 110  
+  carriage 8        118.9   target 145  
+  carriage 9        236.3   target 180  
+  level 2             3.0  
+  level 3            10.7  
+  level 4            20.4  
+  level 5            33.5  
+  level 6            65.7  
+  level 7           112.2  
+  level 8           185.4  
+  all refits        264.6  
+  route complete    264.6   target 210–240  
+  everything bought      -  
+No soft-lock (a stop at least every 8 min).
+Hired: Attendant 10:49, Barista 29:04, Waiter 51:40, Chef 67:00, Porter 88:35, Attendant 89:20, Host 140:44, Entertainer 141:54, Masseur 151:29, Attendant 237:09; not hired: c2.hire_lifeguard
+Watchdog never fired.
+Stops: 88, median 63 s, mean 59 s, 90th percentile 73 s, max 79 s
+Stops with surfboards: 17 (49 boards), median 57 s, 90th percentile 73 s, max 73 s, 0 over 3 min
+No stop over 3 min.
+FLAT-CASH STALL: no purchase for 10+ min with cash holding from 225:49 (cash 21807), 264:34 (cash 29903)
+
+Dry spells (nothing new affordable for 3+ min): 7.4 min from 218:09; 3.8 min from 225:49; 4.2 min from 260:14; 15.4 min from 264:34
+DEAD STRETCHES over 15 min: 15.4 min from 264:34
+Something new: 112 times; never more than 12 min apart
+
+Purchases (time, gap, id, kind, price):
+  0:10  +  10s  c0.open                open         33
+  0:20  +  10s  c0.cabin_1             cabin        33
+  0:59  +  40s  c0.cabin_2             cabin        53
+  2:04  +  65s  c0.refurb_1            refurb       250
+  2:55  +  50s  couple_1               couple       150
+  5:10  + 135s  couple_2               couple       725
+  5:50  +  40s  c1.table_0             seat         175
+  7:19  +  90s  c0.comfort_lamp        comfort      365
+  10:04  + 165s  c1.table_1             seat         300
+  10:49  +  45s  c0.hire_attendant      hire         515
+  13:04  + 135s  couple_3               couple       550
+  13:54  +  50s  c0.cabin_3             cabin        300
+  15:29  +  95s  st.posters             marketing    400
+  17:29  + 120s  c0.refurb_2            refurb       640
+  18:29  +  60s  st.benches             platform     450
+  19:34  +  65s  c1.refurb_1            refurb       475
+  22:24  + 170s  couple_4               couple       2000
+  23:59  +  95s  st.windowboxes         exterior     550
+  25:09  +  70s  c2.lounger_0           seat         1175
+  26:14  +  65s  c4.cabin_0             cabin        300
+  27:24  +  70s  c4.cabin_1             cabin        450
+  29:04  + 100s  c1.hire_barista        hire         640
+  30:04  +  60s  c1.menu_pastry         menu         550
+  31:04  +  60s  c1.table_2             seat         515
+  33:04  + 120s  st.booth               platform     750
+  42:50  + 585s  couple_5               couple       5250
+  43:45  +  55s  c5.table_0             seat         425
+  45:25  + 100s  st.billboard           marketing    950
+  48:50  + 205s  c5.table_1             seat         625
+  51:40  + 170s  c5.hire_waiter         hire         950
+  52:15  +  35s  c1.table_3             seat         725
+  54:15  + 120s  st.kiosk               platform     1300
+  57:20  + 185s  st.surfrack            platform     1400
+  59:00  + 100s  c1.refurb_2            refurb       1275
+  60:50  + 110s  c4.refurb_1            refurb       600
+  62:00  +  70s  c5.refurb_1            refurb       950
+  63:30  +  90s  st.lamps               exterior     800
+  64:05  +  35s  c4.comfort_lamp        comfort      650
+  67:00  + 175s  c5.hire_chef           hire         1365
+  76:15  + 555s  couple_6               couple       8750
+  78:35  + 140s  st.helper              platform     1500
+  79:35  +  60s  c6.table_0             seat         1150
+  82:35  + 180s  c5.table_2             seat         840
+  82:55  +  20s  c1.station_machine     station      940
+  85:45  + 170s  c5.table_3             seat         1050
+  86:25  +  40s  c1.table_4             seat         1100
+  88:35  + 130s  c0.hire_porter         hire         1190
+  88:40  +   5s  c0.shoes_1             shoes        150
+  89:20  +  40s  c4.hire_attendant      hire         1200
+  90:05  +  45s  c4.cabin_2             cabin        550
+  91:20  +  75s  c4.cabin_3             cabin        750
+  92:10  +  50s  c4.cabin_4             cabin        900
+  93:10  +  60s  c4.cabin_5             cabin        1100
+  94:15  +  65s  c1.table_5             seat         1365
+  95:15  +  60s  c5.table_4             seat         1365
+  96:15  +  60s  c2.lounger_1           seat         1440
+  98:09  + 115s  c1.up_barista          staffUpgrade 1450
+  99:54  + 105s  c6.table_1             seat         1475
+  102:09  + 135s  c3.row_1               seat         1525
+  104:59  + 170s  c2.lounger_2           seat         1700
+  107:49  + 170s  st.lining              exterior     1690
+  109:39  + 110s  c0.shoes_2             shoes        1750
+  111:34  + 115s  c3.refurb_1            refurb       1785
+  112:29  +  55s  c4.refurb_2            refurb       1500
+  118:49  + 380s  couple_7               couple       11000
+  119:39  +  50s  c7.corner_0            seat         950
+  121:54  + 135s  c7.corner_1            seat         1265
+  122:59  +  65s  c7.corner_2            seat         1570
+  124:54  + 115s  c2.refurb_1            refurb       1865
+  126:39  + 105s  c7.refurb_1            refurb       1665
+  128:34  + 115s  c6.refurb_1            refurb       1865
+  128:44  +  10s  c4.up_attendant        staffUpgrade 1880
+  131:34  + 170s  c2.lounger_3           seat         1950
+  133:24  + 110s  c5.station_range       station      1970
+  134:19  +  55s  c5.table_5             seat         1665
+  135:24  +  65s  c5.table_6             seat         1970
+  137:39  + 135s  c4.comfort_radio       comfort      2065
+  140:44  + 185s  c3.hire_host           hire         2100
+  141:54  +  70s  c7.hire_entertainer    hire         2155
+  144:14  + 140s  st.band                marketing    2250
+  145:49  +  95s  c3.row_2               seat         1970
+  148:14  + 145s  c7.corner_3            seat         1970
+  149:39  +  85s  c5.refurb_2            refurb       2155
+  151:29  + 110s  c6.hire_masseur        hire         2355
+  152:34  +  65s  c6.table_2             seat         1770
+  154:44  + 130s  c6.table_3             seat         2065
+  157:14  + 150s  c5.table_7             seat         2260
+  159:14  + 120s  c5.up_waiter           staffUpgrade 2155
+  160:54  + 100s  st.nameboards          exterior     2525
+  161:19  +  25s  c3.row_3               seat         2410
+  164:49  + 210s  c7.menu_sundaes        menu         2460
+  167:04  + 135s  c5.up_chef             staffUpgrade 2640
+  167:49  +  45s  c2.menu_cabanas        menu         2700
+  167:54  +   5s  c2.lounger_4           seat         2285
+  170:34  + 160s  c2.lounger_5           seat         2620
+  174:49  + 255s  c6.menu_stones         menu         2835
+  175:29  +  40s  c6.table_4             seat         2460
+  178:09  + 160s  c6.table_5             seat         2835
+  180:54  + 165s  st.redcarpet           exterior     3345
+  181:24  +  30s  c3.row_4               seat         2845
+  184:24  + 180s  c1.refurb_3            refurb       2870
+  185:34  +  70s  c4.comfort_tv          comfort      2985
+  185:44  +  10s  c3.row_5               seat         3280
+  186:24  +  40s  c3.up_host             staffUpgrade 3190
+  187:49  +  85s  c2.refurb_2            refurb       3360
+  190:29  + 160s  c3.refurb_2            refurb       3450
+  194:39  + 250s  c6.refurb_2            refurb       3505
+  195:14  +  35s  c5.menu_lobster        menu         4445
+  197:49  + 155s  c5.refurb_3            refurb       4675
+  202:14  + 265s  c4.up2_attendant       staffUpgrade 5785
+  204:19  + 125s  c3.refurb_3            refurb       6135
+  204:34  +  15s  c0.comfort_radio       comfort      1365
+  206:44  + 130s  c2.refurb_3            refurb       6615
+  207:24  +  40s  c0.comfort_tv          comfort      2170
+  211:59  + 275s  c0.shoes_3             shoes        7500
+  212:39  +  40s  c0.rack_1              rack         1025
+  213:49  +  70s  c0.rack_2              rack         2005
+  213:49  +   0s  c0.up_attendant        staffUpgrade 1025
+  215:19  +  90s  c0.up_porter           staffUpgrade 1770
+  218:09  + 170s  c0.up2_attendant       staffUpgrade 4400
+  220:04  + 115s  c0.up2_porter          staffUpgrade 5150
+  225:49  + 345s  c0.refurb_4            refurb       8440
+  236:14  + 625s  couple_8               couple       22000
+  236:34  +  20s  c8.cabin_0             cabin        625
+  236:39  +   5s  c8.cabin_1             cabin        900
+  237:09  +  30s  c8.hire_attendant      hire         2460
+  237:29  +  20s  c8.cabin_2             cabin        1150
+  239:49  + 140s  c8.cabin_3             cabin        1475
+  239:54  +   5s  c7.corner_4            seat         2355
+  240:39  +  45s  c7.corner_5            seat         2745
+  242:59  + 140s  c7.refurb_2            refurb       3220
+  243:09  +  10s  c8.refurb_1            refurb       1265
+  243:54  +  45s  c8.comfort_flowers     comfort      1365
+  245:24  +  90s  c7.menu_puppets        menu         3505
+  246:34  +  70s  c8.comfort_lamp        comfort      2155
+  249:54  + 200s  c7.up_entertainer      staffUpgrade 3415
+  250:34  +  40s  c6.up_masseur          staffUpgrade 3595
+  252:14  + 100s  c7.refurb_3            refurb       6060
+  253:24  +  70s  c8.refurb_2            refurb       3030
+  256:39  + 195s  c6.refurb_3            refurb       6740
+  260:14  + 215s  c8.refurb_3            refurb       10325
+  264:34  + 260s  c4.refurb_4            refurb       13280
+Longest gaps between purchases: 625s before couple_8 at 236:14; 585s before couple_5 at 42:50; 555s before couple_6 at 76:15; 380s before couple_7 at 118:49; 345s before c0.refurb_4 at 225:49; 275s before c0.shoes_3 at 211:59
+
+Tiles left (2):
+  c2.hire_lifeguard (hire, 2285): hand work pool 0/5
+  c2.up_lifeguard (staffUpgrade, 3280): needs c2.hire_lifeguard
