@@ -30,18 +30,19 @@ if (process.env.AUDIT) {
   ];
   const throttles = (process.env.THROTTLE ?? '1,4,6').split(',').map(Number);
   const tiers = (process.env.TIERS ?? 'low,medium,high,ultra').split(',');
+  const FRAMES = Number(process.env.FRAMES ?? 300);
   for (const tier of tiers) for (const s of AUDIT_SCENES) for (const rate of throttles) {
     const page = await openGame(browser, page0, `quality=${tier}${s.query ? '&' + s.query : ''}`);
     const cdp = await page.context().newCDPSession(page);
     await page.evaluate((js) => { const g = window.nightExpress; window.__s.closeAll(); g.paused = false; new Function('g', js)(g); }, s.js);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate });
     await page.waitForTimeout(2500);
-    const r = await page.evaluate(async () => {
+    const r = await page.evaluate(async (FRAMES) => {
       const g = window.nightExpress;
       const times = [];
       let last = performance.now();
       await new Promise((done) => {
-        const tick = (now) => { times.push(now - last); last = now; if (times.length < 300) requestAnimationFrame(tick); else done(); };
+        const tick = (now) => { times.push(now - last); last = now; if (times.length < FRAMES) requestAnimationFrame(tick); else done(); };
         requestAnimationFrame(tick);
       });
       const sorted = [...times].sort((a, b) => a - b);
@@ -50,10 +51,10 @@ if (process.env.AUDIT) {
       const p = g.perfReport();
       return {
         fpsAvg: +(1000 / avg).toFixed(1), fps1Low: +(1000 / low1).toFixed(1), worstMs: +sorted[sorted.length - 1].toFixed(0),
-        over50: times.filter((t) => t > 50).length, medianMs: +sorted[150].toFixed(1),
+        over50: times.filter((t) => t > 50).length, medianMs: +sorted[Math.floor(sorted.length / 2)].toFixed(1),
         drawCalls: p.calls, triangles: p.triangles, heapMB: p.heapMB ? +p.heapMB.toFixed(0) : null, pixelRatio: g.stage.renderer.getPixelRatio(),
       };
-    });
+    }, FRAMES);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     const row = { tier, scene: s.name, throttle: rate, ...r };
     console.log(JSON.stringify(row));
