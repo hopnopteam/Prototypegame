@@ -456,3 +456,69 @@ export async function runKills(args) {
   }
   await browser.close();
 }
+
+/**
+ * The final audit (Part 1): the real-time check. One person (default Average, seed 1) plays one continuous session in
+ * real time (no `?sim=1`, no fake clock: the page's own frame loop at a phone-sized viewport), sampled every 5 s; the
+ * same person in lockstep (`--human=average --sessionSeconds=…`) gives the comparison. The game steps at a fixed 1/60 s
+ * either way, so the milestones should match in game time.
+ * node scripts/pacing.mjs --realtime=60 [--profile=average] [--seed=1] [--out=docs/audit/runs/realtime]
+ */
+export async function runRealtime(args) {
+  const minutes = Number(args.realtime);
+  const seed = Number(args.seed ?? 1);
+  const name = args.profile ?? 'average';
+  const prof = PROFILES[name];
+  const out = args.out ?? 'docs/audit/runs/realtime';
+  const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript((s0) => {
+    let st = s0 >>> 0;
+    window.__nxReseed = () => { st = s0 >>> 0; };
+    Math.random = () => {
+      st = (st + 0x6d2b79f5) >>> 0;
+      let t = st;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }, seed * 7919 + 13 + 1);
+  await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&quality=${QUALITY}`, { timeout: 300000 });
+  await page.waitForTimeout(500);
+  await page.mouse.click(195, 700);
+  await page.waitForFunction(() => window.nightExpress?.booted, null, { timeout: 600000, polling: 1000 });
+  await page.evaluate(({ human, idle, auto }) => {
+    const g = window.nightExpress;
+    window.__nxReseed();
+    g.skipIntro?.();
+    g.setAutopilot(true);
+    g.autopilot.idleShare = idle;
+    g.autopilot.human = human;
+    g.autopilot.seedWith(auto);
+  }, { human: prof.human, idle: prof.idle, auto: seed * 1000 + 1 });
+  const rows = ['real_s,active_min,carriages,level,unlocks,cash,fps,avg_ms,worst_ms,phase'];
+  const t0 = Date.now();
+  for (;;) {
+    await page.waitForTimeout(5000);
+    const s = await page.evaluate(() => {
+      const g = window.nightExpress;
+      const scrim = document.querySelector('.scrim');
+      if (scrim && !scrim.querySelector('.golden-ticket')) {
+        const c = scrim.querySelector('[data-default]') ?? [...scrim.querySelectorAll('.btn')].find((b) => /^(Collect|Maybe later|Claim|Continue|Nice!|OK|Great|Thanks)/i.test(b.textContent.trim()));
+        c?.click();
+      }
+      const p = g.perfReport();
+      return { t: g.lifetimeSeconds(), cars: g.train.count, level: g.progression.level, unlocks: g.data.route.unlocked.length, cash: Math.floor(g.wallet.get('cash')), fps: p.fps, avg: p.avgMs, worst: p.worstMs, phase: g.journey.phase };
+    });
+    rows.push([((Date.now() - t0) / 1000).toFixed(0), (s.t / 60).toFixed(2), s.cars, s.level, s.unlocks, s.cash, s.fps.toFixed(1), s.avg.toFixed(1), s.worst.toFixed(1), s.phase].join(','));
+    if (rows.length % 12 === 1) process.stderr.write(`[realtime] ${((Date.now() - t0) / 60000).toFixed(1)} real min, ${(s.t / 60).toFixed(1)} active min, ${s.cars} carriages, level ${s.level}, ${s.fps.toFixed(0)} fps\n`);
+    if (s.t >= minutes * 60) break;
+  }
+  mkdirSync(dirname(resolve(out)), { recursive: true });
+  writeFileSync(`${out}-${name}-s${seed}.csv`, rows.join('\n') + '\n');
+  process.stderr.write(`[realtime] done; ${errors.length} page errors\n`);
+  await browser.close();
+}
