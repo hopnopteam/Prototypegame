@@ -165,7 +165,7 @@ Average: 12–13 purchases, the first in 12 seconds, the second carriage at 2.9�
 
 ### 2.8 Gems and Rail Miles (measured sources, sinks read from the code)
 - Gems in: 431–605 over the whole game (front pages, objectives, quests, the login calendar, the line chest's 120). Gem sinks while monetization is off: 4 liveries and 3 outfits, 1,090 in all, cosmetic. The shop's gem → cash exchange is hidden while monetization is off.
-- Rail Miles in: 140–161 (levels 3–12 each, 48 a route; the calendar; quests; the chest's 10). Sink: the conductor, 57 in all. **A player has every conductor upgrade by mid-Route 1 and 80–100 Rail Miles left with nothing to buy for the rest of the game.**
+- Rail Miles in: 140–161 (levels 3–12 each, 48 a route; the calendar; quests; the chest's 10). Sink: the conductor, 57 in all. **The Average player has every conductor upgrade the bot buys by about 2 hours (near the end of Route 1); from then Rail Miles only pile up: 38 on arriving at the Riviera, 102–123 at the end, with nothing to buy.** (The bot skips the speed track; buying it too would take 19 of them.)
 - Both currencies need a sink before Phase 5 (2.9).
 
 ### 2.9 My Perfect Hotel, where it matters (estimated, from the published MPH design and its store reviews)
