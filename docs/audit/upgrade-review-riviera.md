@@ -1,0 +1,41 @@
+# Upgrade review, Riviera (working notes; observed from docs/audit/tiles/riviera, fast bot seed 1, the after shot framed on the tile)
+Columns: n, tile, price, visible (yes / small / no from the normal camera), note.
+- 001 Open carriage 33: yes (tarp reveal).
+- 002 Cabin 2 33, 003 Cabin 3 53: yes (lid lifts; the room opens ahead of the tile).
+- 004 Repair lobby 250: yes (floor and walls).
+- 005 couple 150 (Smoothie Bar), 007 couple 725 (Pool), 013 couple 550 (Beach Lounge), 021 2000 (Sleeper), 030 5250 (Diner), 043 8750 (Spa): yes. **Bug: the Gazette strip for the Beach Lounge reads "Observation Dome Now Open!" (013 after).**
+- 006 Table 175, 009 Table 300, 026 515, 028 725, 031 425, 032 625, 035 840, 041 1050, 042 1100: yes (a table and chairs drop in); one-seat tables (031, 032, 035, 041) small.
+- 008 Lamps 365 (Tips +20%), 038 Lamps 650: **no** (nothing readable changes at phone size).
+- 010 Attendant 515, 024 Barista 640, 033 Waiter 950, 039 Chef 1365: yes (the helper walks on).
+- 011 Beach Posters 400, 040 Billboards 950: no at the tile (posters in the bay, billboards in the countryside later: seen in 041's after shot).
+- 012 Cabin 4 300, 022 Cabin 5 300, 023 Cabin 6 450: yes.
+- 014 Sea View Rooms 640: yes (teal, the class chip). 015 Repair 475, 019 Repair 1865 (Pool), 036 Repair 600, 037 Repair 950: yes. 017 Bamboo Makeover 1275: yes.
+- 016 Waiting Chairs 450 (wait 2× longer): no difference in frame.
+- 018 Lounger 1175 (+1 swimmer): small.
+- 020 Sun Loungers 1525: yes.
+- 025 Gelato Menu 550: no (nothing readable on the counter).
+- 027 Flower Boxes 550 (Tips +5%): not at the tile; the game's dress-up glide shows it on the train (not in this shot).
+- 029 Second Blender 940: no.
+- 034 Ticket Kiosk 750 (tickets 2× faster): no (the kiosk looks the same).
+- 044 Lemonade Stall 1300: yes (a stall appears).
+- 045 Massage Table 1150, 060 Massage Table 1475: yes.
+- 046 Porter 1190, 048 Attendant 1200: small (the helper is out of the frame 3.5 s later; it shows up at work).
+- 047 Comfy Shoes 150: no (a speed you feel, not see).
+- 049–052 Cabins 7–10 (550–1100): yes.
+- 053 Surfboard Rack 1400: yes (a rack of boards on the platform).
+- 054 Table 1365, 056 Table 1365: yes.
+- 055 Carriage Lamps 800 (Tips +5%): not at the tile (on the train, dress-up glide).
+- 057 Lounger 1440: small.
+- 058 Faster Barista 1450: no (staff speed).
+- 059 Supply Porter 1500: yes (a porter appears by the cart).
+- 061 Lounger 1700, 063 Lounger 1950: small (a lounger by the pool edge; the swimmers show the effect).
+- 062 Sport Shoes 1750: no (speed).
+- 064 Repair Beach Lounge 1785 (Views +25%): yes (sand comes in).
+- 065 Sea View Rooms 1500: yes.
+- 066 couple 11,000 (Kids' Play Car): yes.
+- 067, 068, 069 Play Corner 950 / 1265 / 1570 (+1 family): small (a mat and a stool; the corners read empty until a child plays).
+- 070 Blue Paintwork 1690 (Fares +5%): not at the tile (on the train).
+- 071 Repair 1665, 072 Repair 1865: yes.
+- 073 Faster Attendant 1880: no (staff speed).
+- 075 Second Grill 1970: no (the second grill is hard to tell from the first).
+- 076 Table 1665, 077 Table 1970 (one seat each): small.
