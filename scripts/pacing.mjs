@@ -172,7 +172,9 @@ async function run(profile, seed) {
     g.setAutopilot(true);
     g.autopilot.idleShare = idle.share;
     g.autopilot.stickySave = idle.sticky;
-  }, { share: IDLE[profile] ?? 0, sticky: SAVE_RULE !== 'old' });
+    // The final audit: CONDUCTOR=speed,capacity,fareBonus starts with the conductor's upgrades a player carries over.
+    if (idle.conductor) { const [speed, capacity, fareBonus] = idle.conductor.split(',').map(Number); Object.assign(g.data.conductor, { speed, capacity, fareBonus }); }
+  }, { share: IDLE[profile] ?? 0, sticky: SAVE_RULE !== 'old', conductor: process.env.CONDUCTOR ?? '' });
 
   const lines = [];
   const log = (s) => { lines.push(s); };
