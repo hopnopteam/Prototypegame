@@ -18,3 +18,12 @@
 - Gaps between purchases: none over 8 min; 9 and 9 over 5 min; 53 and 62 over 3 min.
 - Watchdog: once (s2, 74 min, stop 21: travellers). `Economy:Stuck`: never.
 - Gems +473 / +453, spent 0 (the bot never buys cosmetics); Rail Miles +155 / +155, spent 38 (the bot buys two of the three conductor tracks), 117 left.
+
+## Part 1, Engaged profile (measured: docs/audit/runs/h-engaged-s{1,2,3}.csv)
+- 14 sessions over 5 / 5 / 6 days. Route 1 complete 134.0 / 133.5 / 133.9 active min (day 2); Grand Departure 138.5 / 136.0 / 135.8 (0 unbought); Riviera complete 319.8 / 310.4 / 314.5 (day 4); everything bought 334.7 / 327.2 / 328.2.
+- Level 7 → 8: Route 1 40 / 41 / 40 min; the Riviera 66 / 68 / 67 min.
+- **The Lifeguard: hired 75 / 72 / 74 min after the Pool Car coupled** (every other helper within minutes of its venue's opening in these runs).
+- Gaps: none over 8 min; 4 / 2 / 3 over 5 min; the longest are the last couplings (5250, 11,000, 22,000) and the Tiki Suites (13,280).
+- **`Economy:Stuck` fired 2 / 3 / 2 times, all in the Riviera's last 15 minutes (232–354 s with nothing affordable)**: saving for the 22,000 last coupling and the 13,280 Tiki Suites with every cheaper tile bought. The watchdog never fired.
+- Stops: median 57 / 58 / 56 s, max 162 / 141 / 135 s.
+- Gems +489 / +569 / +605, spent 0; Rail Miles +145 / +158 / +161, spent 35–38.
