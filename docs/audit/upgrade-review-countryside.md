@@ -14,3 +14,41 @@
 - 024 Flower Boxes 220 (Tips +5%): not at the tile (on the train; the game glides there).
 - 031 Comfort 255 (Fares ×1.8): yes (teal rooms). 032 Makeover (Washroom) 250 (Tips +50%): yes (green tiles).
 - 034 Coffee Machine 375 (brews faster): no (the second machine is hard to tell apart).
+- 038 Cabin 7 270, 045 Cabin 8 325, 048 Cabin 9 395: yes.
+- 039 Makeover (Café) 510: yes (the terracotta carpet). 053 Luxury (Washroom) 495: yes. 054 Repair (Dining) 380: yes (the claret carpet).
+- 040 Stool 440 (Bar, +1 seat): small.
+- 041 couple 1650 (Dining Car): yes.
+- 042 Ticket Office 300 (tickets 2× faster): small (the booking office walls go up round the stand; it reads at a second look).
+- 043 Table 170, 046 Table 335 (Dining, +1 seat): yes. 044 Table 250, 050 Table 420: small.
+- 047 Waiter 380, 049 Chef 545: small.
+- 051 Table 440 (Café, +2 seats): yes.
+- 052 Billboards 380: no at the tile (a board out in the countryside later).
+- 055 Fruit Kiosk 520: yes (the greengrocer's barrow).
+- 056 Comfort (Sleeper) 540: yes. 057 Repair (Bar) 520: yes.
+- 058 Table 545 (Dining, +1): small. 059 Table 545 (Café, +2): yes.
+- 060 Lamps (exterior) 320 (Tips +5%): not at the tile.
+- 061 couple 3100 (Family Sleeper): yes.
+- 062 Faster Barista 580, 071 Faster Attendant 685: no (staff speed).
+- 063 Porter (second desk) 705, 067 Attendant (Family) 530: small.
+- 064, 065, 068, 069, 070 Family cabins 130–395: yes.
+- 066 Supply Porter 600: small (a porter by the cart).
+- 072 Sport Shoes 700: no.
+- 073 Gold Trim 680, 088 Name Signs 1040 (Fares +5% each): not at the tile.
+- 074 Bartender 760: small.
+- 075 Stool 520 (Bar): small. 078 Table 670, 079 Table 800 (Dining, +1): small. 081 Table 925: yes.
+- 076 Minibars 755 (snack sales): no. 084 Lamps (Family) 285: no.
+- 077 Second Stove 800 (cooks faster): small (a second range behind the first).
+- 080 Band 920: yes (the band appears).
+- 082 Makeover (Dining) 880: yes. 083 Repair (Family) 265: yes.
+- 086 Cocktails 1040 (Drinks ×1.5): no.
+- 087 Faster Waiter 880: no.
+- 089 couple 6200 (Cinema): yes.
+- 090 Seats 415, 091 Seats 550 (Cinema, +2): small (a pair of seats in the dark room).
+- 092 Seats 690, 093 Seats 875, 103 Seats 1060 (Cinema): small. 096 Stool 600, 097 Armchair 680, 098 Armchair 760 (Bar): small.
+- 094 Minibars 925, 101 Small TVs 1115 (Tips +20%): no.
+- 095 Projectionist 965: small.
+- 099 Second Door 1200 ("a second ticket office"): **no at the tile** (the second gate stands at the train's second entrance).
+- 100 Faster Chef 1090: no.
+- 102 Candy Bar 1105 (Popcorn ×1.5): small (a candy cart appears by the counter).
+- 104 Makeover (Bar) 1120: small/yes. 105 Cosy (Family) 660: yes.
+- **Observed: from about 100 min of play the night is deep and the Cinema and Bar (dark rooms) read poorly on a phone-sized shot; their upgrades are the hardest to see.**
