@@ -52,3 +52,17 @@
 - 102 Candy Bar 1105 (Popcorn ×1.5): small (a candy cart appears by the counter).
 - 104 Makeover (Bar) 1120: small/yes. 105 Cosy (Family) 660: yes.
 - **Observed: from about 100 min of play the night is deep and the Cinema and Bar (dark rooms) read poorly on a phone-sized shot; their upgrades are the hardest to see.**
+- 106 Repair (Cinema) 735: yes (the floor; still dark).
+- 107 Piano 1280 (Parties ×1.5): yes (a grand piano). 108 Jukebox 920 (Happy Hour ×1.5): yes (a jukebox by the wall).
+- 109 Armchair 880, 110 Armchair 960, 111 Armchair 1040 (Bar): small.
+- 112 Faster Bartender 1320, 122 Faster Projectionist 1565, 124 Expert Attendant 2250, 132 Faster Attendant 410, 133 Faster Porter 715, 134 Expert Attendant 1870, 135 Expert Porter 2210: no (staff speed).
+- 113 Red Carpet 1400 (stop bonus +50%): not at the tile (it rolls out of the lobby door).
+- 114 Speakers 1425 (Tickets ×1.3): small.
+- 115 Seats 1240, 116 Seats 1380, 118 Seats 1520 (Cinema): small.
+- 117 Lobster Menu 1890 (Dishes ×1.5): small (a lobster tank on the counter).
+- 119 Makeover (Cinema) 1470: yes (the home cinema). 120 Luxury (Dining) 1995: yes. 123 Luxury (Bar) 2200: yes (ochre velvet). 125 Luxury (Family) 2970: yes. 126 Luxury (Cinema) 2875: yes (red velvet, the palace).
+- 121 Premieres 2070 (Tickets ×1.6): yes (a red carpet up the aisle).
+- 127 Minibars 545, 128 Small TVs 885: no.
+- 129 Gold Shoes 3000: no.
+- 130 Bigger Rack 410, 131 Grand Rack 815: small.
+- 136 First Class 3380, 137 Royal Suite 4320, 138 First Class 4920: yes (the biggest visual steps in the game).
