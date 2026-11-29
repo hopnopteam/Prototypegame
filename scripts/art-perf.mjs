@@ -19,6 +19,39 @@ const browser = await launch();
 const rows = [];
 // The final audit (Part 3): the audit's scenes on every tier, at phone size, with Chrome's CPU throttling (AUDIT=1;
 // THROTTLE=1,4,6). The GPU here is SwiftShader (software): these are throttled-desktop numbers, never a phone's.
+// The final audit (Part 3): the game's own CPU work per frame (SIMCOST=1), apart from the software GPU here: the time
+// of one 1/60 s simulation step, sampled over STEPS steps with the page's own drawing stopped, under CPU throttling.
+if (process.env.SIMCOST) {
+  const SCENES2 = [
+    { name: 'opening', query: '', js: 'g.simulate(2)' },
+    { name: 'route1-full', query: 'jump=end', js: 'g.simulate(40)' },
+    { name: 'busy-station', query: 'jump=end', js: "for (let i = 0; i < 400 && g.journey.phase !== 'stationStop'; i++) g.simulate(1); g.simulate(6)" },
+    { name: 'riviera-full', query: 'route=riviera&jump=9:3:s', js: 'g.simulate(40)' },
+  ];
+  const throttles = (process.env.THROTTLE ?? '1,4,6').split(',').map(Number);
+  const STEPS = Number(process.env.STEPS ?? 240);
+  for (const s of SCENES2) for (const rate of throttles) {
+    const page = await openGame(browser, page0, `quality=low${s.query ? '&' + s.query : ''}`);
+    const cdp = await page.context().newCDPSession(page);
+    await page.evaluate((js) => { const g = window.nightExpress; window.__s.closeAll(); g.paused = false; new Function('g', js)(g); g.paused = true; }, s.js);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    const r = await page.evaluate((STEPS) => {
+      const g = window.nightExpress;
+      const times = [];
+      for (let i = 0; i < STEPS; i++) { const t = performance.now(); g.simulate(1 / 60); times.push(performance.now() - t); }
+      const sorted = [...times].sort((a, b) => a - b);
+      return { stepAvgMs: +(times.reduce((a, b) => a + b, 0) / times.length).toFixed(2), stepP99Ms: +sorted[Math.floor(sorted.length * 0.99)].toFixed(2), stepMaxMs: +sorted[sorted.length - 1].toFixed(1), guests: g.guests.list.length, staff: g.staff.members.length };
+    }, STEPS);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const row = { scene: s.name, throttle: rate, ...r };
+    console.log(JSON.stringify(row));
+    rows.push(row);
+    await page.close();
+  }
+  await browser.close();
+  writeFileSync(out, JSON.stringify(rows, null, 1));
+  process.exit(0);
+}
 if (process.env.AUDIT) {
   const AUDIT_SCENES = [
     { name: 'opening', query: '', js: 'g.simulate(2)' },
