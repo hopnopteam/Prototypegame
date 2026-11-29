@@ -64,3 +64,14 @@ Columns: n, tile, price, visible (yes / small / no from the normal camera), note
 - 112 Minibars 1365 (snack sales), 114 Small TVs 2170: no.
 - 115 Gold Shoes 7500: no (the shoes' colour, tiny at phone size).
 - 116 Bigger Rack 1025, 117 Grand Rack 2005: small (the rack lengthens along the wall).
+- 123 Tiki Suites 13,280, 140 Sea View Suites 3030, 142 Ocean Suites 10,325: yes (teal, the class chip).
+- 124 couple 22,000 (Honeymoon Suites) at 234.4 min: yes.
+- 125, 126, 128, 129 Suites 11–14 (625–1475): yes (lids lift). Cheap next to the 22,000 coupling, so four purchases land in 2 minutes.
+- 127 Attendant (Honeymoon) 2460: yes.
+- 130 Play Corner 2355, 131 Play Corner 2745: small.
+- 132 Bamboo Makeover (Kids) 3220, 139 Tiki Luxury (Kids) 6060, 141 Tiki Luxury (Spa) 6740: yes.
+- 133 Repair (Honeymoon) 1265: yes.
+- 134 Roses 1365 (Tips +20%), 136 Lamps 2155 (Tips +20%): no.
+- 135 Puppet Show 3505 (Shows ×1.4): no.
+- 137 Faster Entertainer 3415, 138 Faster Masseur 3595: no.
+- **This run (with screenshots, so not the repeatable path) never hired the Lifeguard (c2.hire_lifeguard) by 281 min, and logged 1 dead stretch and 1 flat-cash stall; route complete 253.7 (target 210–240).**
