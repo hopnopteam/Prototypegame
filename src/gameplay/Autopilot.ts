@@ -37,6 +37,8 @@ export interface HumanProfile {
 }
 /** A new target seen again within this many seconds is not new (guidance can flick between two jobs). */
 const SEEN_WITHIN = 12;
+/** A target that moves less than this (metres) is still the same thing to do. */
+const TARGET_JUMP = 2.5;
 
 /**
  * Plays the game like an attentive player: asks the guidance system for the most useful target and walks
@@ -82,6 +84,7 @@ export class Autopilot {
   private detourLeft = 0;
   private readonly seenAt = new Map<string, number>();
   private readonly seenReasons = new Set<string>();
+  private lastTarget: { reason: string; x: number; z: number } | null = null;
   private saveRollAt = -1;
   private saveRoll = true;
   /** Seconds spent waiting before acting (reaction and noticing) and walking detours: for the audit's report. */
@@ -222,7 +225,13 @@ export class Autopilot {
     }
     if (!target) return false;
     const reason = w.guidance.reason;
-    const key = `${reason}:${Math.round(target.x * 2)},${Math.round(target.z * 2)}`;
+    // Something new to do: another kind of job, or the same kind somewhere else (a target that walks, like a guest,
+    // or a pile that grows, is the same thing); one seen moments ago is not new.
+    const prev = this.lastTarget;
+    const moved = !prev || prev.reason !== reason || Math.hypot(prev.x - target.x, prev.z - target.z) > TARGET_JUMP;
+    this.lastTarget = { reason, x: target.x, z: target.z };
+    if (!moved) return false;
+    const key = `${reason}:${Math.round(target.x / TARGET_JUMP)},${Math.round(target.z / TARGET_JUMP)}`;
     const last = this.seenAt.get(key);
     this.seenAt.set(key, this.clock);
     if (last != null && this.clock - last < SEEN_WITHIN) return false;

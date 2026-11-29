@@ -55,7 +55,7 @@ export async function runHuman(args) {
     await new Promise((r) => setTimeout(r, lane * 25000));
     while (next < jobs.length) {
       const j = jobs[next++];
-      try { results.push(await person(browser, j.p, j.s, out, maxDays)); } catch (e) { console.log(`[${j.p} s${j.s}] FAILED: ${e.stack ?? e}`); }
+      try { results.push(await person(browser, j.p, j.s, out, maxDays, args)); } catch (e) { console.log(`[${j.p} s${j.s}] FAILED: ${e.stack ?? e}`); }
     }
   }));
   await browser.close();
@@ -74,7 +74,7 @@ function rng(seed) {
   };
 }
 
-async function person(browser, name, seed, out, maxDays) {
+async function person(browser, name, seed, out, maxDays, args) {
   const prof = PROFILES[name];
   const rand = rng(seed * 101 + name.length);
   const span = (r) => r[0] + rand() * (r[1] - r[0]);
@@ -105,11 +105,17 @@ async function person(browser, name, seed, out, maxDays) {
   while (!done && day < maxDays) {
     sessionNo++;
     sessionsToday++;
-    const length = span(prof.session) * 60; // wall seconds
+    const length = (args.sessionSeconds ? Number(args.sessionSeconds) : span(prof.session) * 60); // wall seconds
     const page = await ctx.newPage();
+    page.on('pageerror', (e) => say(`pageerror ${e.message}`));
     page.on('pageerror', (e) => errors.set(`pageerror: ${e.message}`, (errors.get(`pageerror: ${e.message}`) ?? 0) + 1));
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') { const k = `${m.type()}: ${m.text().slice(0, 160)}`; errors.set(k, (errors.get(k) ?? 0) + 1); } });
-    await page.clock.install({ time: clock });
+    // Playwright's clock belongs to the context: installed once, then moved on to each session's start and let run.
+    if (sessionNo === 1) await page.clock.install({ time: clock });
+    else {
+      await page.clock.pauseAt(clock);
+      await page.clock.resume();
+    }
     await page.addInitScript((s0) => {
       let st = s0 >>> 0;
       window.__nxReseed = () => { st = s0 >>> 0; };
@@ -124,7 +130,13 @@ async function person(browser, name, seed, out, maxDays) {
     const boot = async () => {
       await page.waitForTimeout(500);
       await page.mouse.click(195, 700);
-      await page.waitForFunction(() => window.nightExpress?.booted, null, { timeout: 900000 });
+      for (let i = 0; ; i++) {
+        const st = await page.evaluate(() => { const g = window.nightExpress; return g ? (g.booted ? 'booted' : `loading ${g.loading}`) : 'none'; }).catch((e) => `eval ${e.message}`);
+        if (st === 'booted') break;
+        if (i > 300) throw new Error(`boot stuck: ${st}`);
+        if (i % 20 === 19) say(`boot waiting: ${st}`);
+        await page.waitForTimeout(2000);
+      }
       const loaded = await page.evaluate(() => Date.now());
       await page.clock.pauseAt(loaded + 1000);
       return page.evaluate(({ human, idle, auto }) => {
