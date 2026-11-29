@@ -192,6 +192,8 @@ const CLOCK_X = -1.03;
 const PICTURE_Y = INTERIOR_WALL_HEIGHT - 0.14;
 /** De-Slop B4: the skirting board's height, and the run-down tier's grimy board. */
 const SKIRT_H = 0.07;
+/** The lobby's key cabinet behind the desk (session 72): on the floor against the lake wall, under the window sill. */
+const KEY_CABINET = { wallGap: 0.016, depth: 0.16, z0: 2.6, z1: 3.5, height: 0.38, cols: 5 };
 const SKIRT_WORN_H = 0.12;
 const SKIRT_WORN = '#43392F';
 const RADIO_SHELF_Y = INTERIOR_WALL_HEIGHT - 0.32;
@@ -2237,6 +2239,43 @@ export class CarriageView {
     liv.slab(rect(r.x0, r.z0 - (front ? 0.05 : 0), r.x1, r.z1 + (front ? 0 : 0.05)), FLOOR_Y + h, FLOOR_Y + h + 0.05, white, 0, 0, { shade: 0.92 });
   }
 
+  /**
+   * Session 72 (owner: "what is this… weirdly placed"): the key rack behind the desk. It hung on the lake-side wall in
+   * the window band, so from the camera it floated over the glass and the curtains. Now it is a low pigeon-hole cabinet
+   * standing on the floor against that wall, wholly under the window sill, clear of the skirting and the dado rail, and
+   * shallow enough to leave the staff lane behind the desk open: a plinth, a carcass, a top board, two rows of
+   * pigeon-holes facing the desk with a key on a brass tag in some of them (gilt edging at the Luxury tier).
+   */
+  private keyCabinet(s: GeoBuilder): void {
+    const back = -INNER + KEY_CABINET.wallGap;
+    const front = back + KEY_CABINET.depth;
+    const cx = (back + front) / 2;
+    const { z0, z1, height, cols } = KEY_CABINET;
+    const len = z1 - z0;
+    const cz = (z0 + z1) / 2;
+    const wood = this.tier >= 3 ? PALETTE.walnutDark : PALETTE.walnut;
+    const edge = this.tier >= 3 ? PALETTE.gold : PALETTE.walnutDark;
+    s.object('decor:keyrack');
+    // Plinth, carcass and a top board with a lip.
+    s.box(cx + 0.004, FLOOR_Y + 0.03, cz, KEY_CABINET.depth - 0.012, 0.06, len - 0.03, PALETTE.walnutDark, 0, FLAT);
+    s.box(cx, FLOOR_Y + 0.06 + (height - 0.08) / 2, cz, KEY_CABINET.depth, height - 0.08, len, wood, 0, { shade: 0.92, surface: 'varnish' });
+    s.box(cx + 0.006, FLOOR_Y + height - 0.01, cz, KEY_CABINET.depth + 0.012, 0.02, len + 0.03, edge, 0, { shade: 1, surface: 'varnish' });
+    // Two rows of pigeon-holes on the face toward the desk: dark recesses with a key on a brass tag in some.
+    const holeW = (len - 0.06) / cols;
+    for (let row = 0; row < 2; row++) {
+      const y = FLOOR_Y + 0.11 + row * 0.12;
+      for (let col = 0; col < cols; col++) {
+        const z = z0 + 0.03 + holeW * (col + 0.5);
+        s.box(front + 0.001, y + 0.04, z, 0.004, 0.09, holeW - 0.03, PALETTE.ink, 0, { shade: 0.6 });
+        if ((row * 3 + col) % 3 !== 1) {
+          s.box(front + 0.005, y + 0.03, z, 0.006, 0.035, 0.022, PALETTE.brass, 0, { shade: 1, surface: 'brass' });
+          s.box(front + 0.006, y + 0.06, z, 0.004, 0.025, 0.006, PALETTE.gold, 0, FLAT);
+        }
+      }
+    }
+    s.endObject();
+  }
+
   /** A few touches that grow with the tier: a clock and key rack in the lobby, frames and rugs later. */
   private buildDecor(s: GeoBuilder, lamps: GeoBuilder): void {
     const type = this.layout.type;
@@ -2257,16 +2296,7 @@ export class CarriageView {
       s.box(CLOCK_X, FLOOR_Y + 0.78, frontWallZ + 0.034, 0.012, 0.08, 0.004, PALETTE.ink, 0, FLAT);
       s.box(CLOCK_X + 0.035, FLOOR_Y + 0.74, frontWallZ + 0.034, 0.07, 0.012, 0.004, PALETTE.ink, 0, FLAT);
       s.endObject();
-      if (this.tier >= 2) {
-        const kx = -INNER + 0.05;
-        s.object('decor:keyrack');
-        s.box(kx, FLOOR_Y + 0.62, 2.8, 0.08, 0.4, 1.0, PALETTE.walnut, 0, { shade: 0.9 });
-        for (let row = 0; row < 2; row++) for (let col = 0; col < 5; col++) {
-          s.box(kx + 0.042, FLOOR_Y + 0.52 + row * 0.18, 2.4 + col * 0.2, 0.008, 0.12, 0.16, PALETTE.walnutDark, 0, FLAT);
-          if ((row + col) % 2 === 0) s.box(kx + 0.05, FLOOR_Y + 0.5 + row * 0.18, 2.4 + col * 0.2, 0.01, 0.04, 0.02, PALETTE.brass, 0, FLAT);
-        }
-        s.endObject();
-      }
+      if (this.tier >= 2) this.keyCabinet(s);
     }
     // Session 17: no painted queue places. Flat discs over the old boards read as stains, not as a line; the
     // guests waiting in it are the line (and from the Cosy refit the waiting rug frames it).
