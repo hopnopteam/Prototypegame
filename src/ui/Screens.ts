@@ -296,30 +296,30 @@ export class Screens {
    * button brings the offer back.
    */
   nextLine(info: NextLineInfo, onBoard: () => void): void {
-    const keep = (iconName: IconName, text: string): HTMLElement => h('li', {}, icon(iconName, 22), text);
+    // Session 71 (owner: "too crowded and confusing, make it simpler, bigger… buttons that are clickable more easily"):
+    // the ticket says where you are going in big type, what you keep as three big chips, what stays in one line, the
+    // upgrades left as one short pill, and two full-width buttons.
     const c = info.conductor;
+    const level = c.speed + c.capacity + c.fareBonus;
     let close = (): void => undefined;
-    const board = h('button.btn.primary.big', { onclick: () => { close(); onBoard(); } }, icon('ticket', 24), info.ticket?.button ?? `Open the ${info.to}`);
-    // The Grand Departure, step 3: the offer is a big golden ticket (the same content: what comes along, what stays).
+    const keepChip = (iconName: IconName, value: string, label: string): HTMLElement => h('div.gt-keep', {}, icon(iconName, 34), h('b', { text: value }), h('span', { text: label }));
+    const board = h('button.btn.primary.big.gt-board', { onclick: () => { close(); onBoard(); } }, icon('ticket', 28), info.ticket?.button ?? `Open the ${info.to}`);
     close = this.sheet(info.ticket?.title ?? info.to, 'ticket', [
-      h('div.gt-stub', {}, h('span.gt-from', { text: info.from }), h('span.gt-arrow', { text: '→' }), h('span.gt-to', { text: info.to })),
-      h('p.lead', { text: `The ${info.from} is complete. A new line is waiting: a new train, new stations, new guests.` }),
-      info.preview ? h('div.nl-warn', {}, icon('lock', 24), h('span', { text: 'Preview: nothing is carried over.' })) : null,
-      h('div.nl-cols', {},
-        h('div.nl-col.keep', {}, h('div.section-title', { text: 'Comes along' }), h('ul', {},
-          keep('gem', `${formatNumber(info.gems)} gems`),
-          keep('miles', `${formatNumber(info.railMiles)} Rail Miles`),
-          keep('conductor', `Conductor upgrades (speed ${c.speed}, carry ${c.capacity}, fares ${c.fareBonus})`),
-        )),
-        h('div.nl-col.stay', {}, h('div.section-title', { text: 'Stays behind' }), h('ul', {},
-          keep('cash', 'Your Fares'),
-          keep('carriage', 'The train, its staff and its upgrades'),
-          keep('star', 'The route level'),
-          keep('shoe', 'Your walking shoes'),
-        )),
+      h('div.gt-route', {},
+        h('div.gt-from', { text: info.from }),
+        h('div.gt-arrow', {}, icon('carriage', 26)),
+        h('div.gt-to', { text: info.to }),
       ),
-      info.unbought > 0 ? h('div.nl-warn', { role: 'alert' }, icon('lock', 24), h('span', { text: `${info.unbought} upgrade${info.unbought === 1 ? '' : 's'} on the ${info.from} still unbought. They will be left behind.` })) : h('div.nl-done', {}, icon('check', 24), h('span', { text: 'Every upgrade bought. A perfect run!' })),
-      h('div.btn-row.col', {}, board, h('button.btn', { 'data-default': '', onclick: () => close() }, info.unbought > 0 ? 'Not yet, finish here first' : 'Not yet')),
+      info.preview ? h('div.gt-left.preview', {}, icon('lock', 22), h('span', { text: 'Preview: nothing is carried over' })) : null,
+      h('div.gt-keep-title', { text: 'You keep' }),
+      h('div.gt-keeps', {},
+        keepChip('gem', formatNumber(info.gems), 'Gems'),
+        keepChip('miles', formatNumber(info.railMiles), 'Rail Miles'),
+        keepChip('conductor', level > 0 ? `+${level}` : '0', 'Conductor'),
+      ),
+      h('div.gt-stays', {}, icon('carriage', 22), h('span', { text: 'Your train, Fares and shoes stay here' })),
+      info.unbought > 0 ? h('div.gt-left', { role: 'alert' }, icon('lock', 22), h('span', { text: `${info.unbought} upgrade${info.unbought === 1 ? '' : 's'} left unbought` })) : h('div.gt-left.done', {}, icon('check', 22), h('span', { text: 'Every upgrade bought' })),
+      h('div.gt-buttons', {}, board, h('button.btn.big.gt-stay', { 'data-default': '', onclick: () => close() }, info.unbought > 0 ? 'Not yet' : 'Stay a while')),
     ], { className: 'nextline-sheet.golden-ticket', center: true });
   }
 

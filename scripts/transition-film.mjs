@@ -171,7 +171,7 @@ await page.evaluate(() => { window.__cues.length = 0; window.nightExpress.routeL
 
 // ─── The film ────────────────────────────────────────────────────────────────
 await play(20, (st) => st.sheet);                // the hero shot, up to the front page
-await play(2.2);                                  // read it
+await play(3.2);                                  // read it (the stamp lands at 1.25 s)
 await click('.scrim .btn', /Collect|Continue|Read/);
 await click('.scrim [data-default]');
 await play(4, async () => page.evaluate(() => !!document.querySelector('.nextline-sheet')));
@@ -207,7 +207,7 @@ await page.clock.resume();
 await page.waitForFunction(() => window.nightExpress?.booted, null, { timeout: 300000 });
 await page.clock.pauseAt(await page.evaluate(() => Date.now() + 500));
 await setUp();
-await play(40, (st) => st.beat === 'chest' && st.bt > 2.4);
+await play(40, (st) => st.beat === 'chest' && st.bt > 3.6);
 await click('.gd-collect');
 await play(4.5);
 await play(3);

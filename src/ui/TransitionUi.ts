@@ -2,6 +2,11 @@ import type { LineTransitionDef } from '../config/lineTransition';
 import type { RouteArchive } from '../save/SaveData';
 import { routeById } from '../config/routes';
 import { drawLinePostcard } from './linePostcard';
+import { icon } from './dom';
+
+/** The chest's confetti: how many bits and their colours (the game's palette). */
+const CONFETTI = 28;
+const CONFETTI_COLORS = ['#FFD266', '#FF7A8A', '#7FD8FF', '#9CE08A', '#FFFFFF', '#F2A93B'];
 
 /** The corner label (beat and seconds) shows only for the walkthrough recordings (`?gdlabel=1`). */
 const LABEL = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gdlabel') === '1';
@@ -32,17 +37,24 @@ export class TransitionUi {
   private readonly cornerEl = el('div', 'gd-corner');
   private readonly leverZone = el('div', 'gd-lever');
   private readonly hand = el('div', 'gd-hand');
+  private readonly leverFill = el('div', 'gd-lever-fill');
+  private readonly leverKnob = el('div', 'gd-lever-knob');
   private readonly dawnEl = el('div', 'gd-dawn');
   private readonly darkEl = el('div', 'gd-dark');
   private readonly flashEl = el('div', 'gd-flash');
+  private readonly dipEl = el('div', 'gd-dip');
   private dragFrom: number | null = null;
 
   constructor(onSkip: (beat?: string) => void, onDrag: (dy: number) => void, onRelease: () => void) {
     if (typeof document === 'undefined') return;
     this.darkEl.appendChild(el('div', 'tunnel-lamps'));
-    this.leverZone.appendChild(el('div', 'gd-lever-word', 'Drag down'));
-    this.leverZone.appendChild(this.hand);
-    this.root.append(this.dawnEl, this.darkEl, this.flashEl, this.top, this.bottom, this.captionEl, this.leverZone, this.skipBtn, this.cornerEl);
+    // Session 71 (owner: "the drag to pull down lever is very poorly constructed… looks cheap"): a brass lever in an
+    // iron slot on the right of the screen, its knob following the finger down; the whole screen still takes the drag.
+    const slot = el('div', 'gd-lever-slot');
+    slot.append(this.leverFill, this.leverKnob);
+    this.leverKnob.appendChild(this.hand);
+    this.leverZone.append(slot);
+    this.root.append(this.dawnEl, this.darkEl, this.flashEl, this.dipEl, this.top, this.bottom, this.captionEl, this.leverZone, this.skipBtn, this.cornerEl);
     document.body.appendChild(this.root);
     this.skipBtn.addEventListener('click', () => onSkip());
     this.cornerEl.hidden = !LABEL;
@@ -86,6 +98,12 @@ export class TransitionUi {
     this.leverZone.classList.toggle('shown', show);
   }
 
+  /** The on-screen lever's knob down its slot (0 up, 1 thrown); `done` turns it green as the points switch. */
+  leverProgress(p: number, done: boolean): void {
+    this.leverZone.style.setProperty('--pull', p.toFixed(3));
+    this.leverZone.classList.toggle('done', done);
+  }
+
   leverHint(show: boolean): void {
     this.hand.classList.toggle('shown', show);
   }
@@ -107,31 +125,65 @@ export class TransitionUi {
     this.darkEl.style.setProperty('--hole', `${(u * u * 140).toFixed(1)}%`);
   }
 
+  /** A short dip to black and back (time passing between two moments of one shot). */
+  dip(): void {
+    this.dipEl.classList.remove('go');
+    void this.dipEl.offsetWidth;
+    this.dipEl.classList.add('go');
+  }
+
   flash(): void {
     this.flashEl.classList.remove('go');
     void this.flashEl.offsetWidth;
     this.flashEl.classList.add('go');
   }
 
-  /** The line-complete chest: what it holds and what came along. */
+  /**
+   * The line-complete chest (session 71, owner: "so unceremonious… no celebratory or anything special"): a dark stage
+   * with turning gold rays, the "Line complete!" ribbon, the chest dropping in, shaking and bursting open in a ring of
+   * light and confetti, the two rewards popping out of it one after the other, then the Collect button. What came
+   * along stays as one quiet line. The timings are CSS delays (`CHEST_*`), so the capture steps them frame by frame.
+   */
   chest(def: LineTransitionDef, brought: { gems: number; railMiles: number; conductor: string }, preview: boolean, onCollect: () => void): void {
-    const card = el('div', 'gd-chest');
-    card.append(el('div', 'gd-chest-lid'), el('div', 'gd-chest-title', def.captions.chest ?? 'Line complete'));
+    const stage = el('div', 'gd-chest-stage');
+    stage.append(el('div', 'gd-chest-rays'), el('div', 'gd-chest-glow'));
+    const ribbon = el('div', 'gd-chest-ribbon', def.captions.chest ?? 'Line complete');
+    const box = el('div', 'gd-chest-box');
+    box.append(el('div', 'gd-chest-burst'), icon('chest', 132, 'gd-chest-icon'));
+    const confetti = el('div', 'gd-chest-confetti');
+    for (let i = 0; i < CONFETTI; i++) {
+      const bit = el('i', '');
+      // A fixed spread (no randomness): an angle round the chest, a distance, a spin and a colour from the palette.
+      const angle = (i / CONFETTI) * Math.PI * 2 + (i % 3) * 0.21;
+      const dist = 110 + ((i * 37) % 90);
+      bit.style.setProperty('--x', `${Math.round(Math.cos(angle) * dist)}px`);
+      bit.style.setProperty('--y', `${Math.round(Math.sin(angle) * dist * 0.8 - 40)}px`);
+      bit.style.setProperty('--r', `${(i * 47) % 360}deg`);
+      bit.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      confetti.appendChild(bit);
+    }
+    box.appendChild(confetti);
     const gains = el('div', 'gd-chest-gains');
-    gains.append(el('span', 'gem', `+${def.chest.gems} gems`), el('span', 'miles', `+${def.chest.railMiles} Rail Miles`));
-    card.append(gains, el('div', 'gd-chest-hint', 'Enough for a new livery and a conductor upgrade'));
-    const list = el('ul', 'gd-brought');
-    list.append(el('li', '', `Gems: ${brought.gems}`), el('li', '', `Rail Miles: ${brought.railMiles}`), el('li', '', `Conductor upgrades: ${brought.conductor}`));
-    card.append(el('div', 'gd-brought-title', 'What you brought along'), list);
+    const gain = (iconName: 'gem' | 'miles', value: number, label: string, cls: string): HTMLElement => {
+      const chip = el('div', `gd-gain ${cls}`);
+      chip.append(icon(iconName, 44), el('b', '', `+${value}`), el('span', '', label));
+      return chip;
+    };
+    gains.append(gain('gem', def.chest.gems, 'Gems', 'gem'), gain('miles', def.chest.railMiles, 'Rail Miles', 'miles'));
+    const hint = el('div', 'gd-chest-hint', 'Enough for a new livery and a conductor upgrade');
+    const carried = el('div', 'gd-chest-carried', `Carried over: ${brought.gems} gems · ${brought.railMiles} Rail Miles`);
+    const card = el('div', 'gd-chest');
+    card.append(ribbon, box, gains, hint, carried);
     if (preview) card.append(el('div', 'gd-preview', 'Preview: nothing is paid'));
     const btn = el('button', 'btn primary big gd-collect', 'Collect');
     btn.addEventListener('click', () => {
-      card.classList.add('gone');
-      window.setTimeout(() => card.remove(), 400);
+      stage.classList.add('gone');
+      window.setTimeout(() => stage.remove(), 420);
       onCollect();
     }, { once: true });
     card.append(btn);
-    this.root.appendChild(card);
+    stage.appendChild(card);
+    this.root.appendChild(stage);
   }
 
   /** The finished train's postcard slides in, stamped, and goes into the album. */

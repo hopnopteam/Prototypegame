@@ -598,6 +598,30 @@ ul.perks li::before { content: ''; width: 10px; height: 10px; border-radius: 50%
 .frontpage h3 { margin: 0; font-weight: 800; font-size: clamp(20px, 6.2vw, 25px); line-height: 1.08; text-transform: uppercase; letter-spacing: 0.03em; text-wrap: balance; }
 .frontpage p { margin: 0; font-size: 14px; line-height: 1.35; }
 .frontpage .reward { font-size: 22px; padding: 8px; }
+/* Session 71: the special edition (the line complete): newsprint grain, a fuller masthead and dateline, the stamp, the
+   story's deck and columns of print. */
+.frontpage.special { width: min(370px, calc(100% - 8px)); gap: 9px; font-family: var(--font);
+  background: radial-gradient(circle at 20% 15%, #00000008 0 1px, transparent 1.5px) 0 0 / 7px 7px, radial-gradient(circle at 70% 60%, #0000000A 0 1px, transparent 1.5px) 0 0 / 11px 11px,
+    linear-gradient(180deg, #F7F0DF, #EFE3C8); }
+.frontpage.special .masthead { padding-bottom: 4px; border-bottom: 0; }
+.frontpage.special .paper-name { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: clamp(26px, 8vw, 32px); letter-spacing: 0.04em; text-transform: none; }
+.fp-ears { display: flex; justify-content: space-between; font: 800 10px var(--font); letter-spacing: 0.16em; text-transform: uppercase; color: #6B5A44; padding: 0 2px 2px; }
+.fp-ears span { border: 1.5px solid #6B5A44; padding: 2px 6px; border-radius: 2px; }
+.fp-dateline { display: flex; justify-content: center; gap: 10px; margin-top: 4px; padding: 3px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  font: 800 11px var(--font); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); }
+.fp-dateline span:first-child { color: #B42A23; }
+.fp-photo { position: relative; }
+.fp-photo .photo { filter: sepia(0.25) contrast(1.05); }
+.fp-stamp { position: absolute; right: -14px; bottom: -30px; width: 158px; height: 158px; opacity: 0; mix-blend-mode: multiply; transform: rotate(-14deg);
+  animation: fpStamp 380ms cubic-bezier(.5,0,.6,1.4) 1.25s both; }
+@keyframes fpStamp { 0% { opacity: 0; transform: rotate(-24deg) scale(2.6); } 70% { opacity: 0.95; transform: rotate(-12deg) scale(0.94); } 100% { opacity: 0.92; transform: rotate(-14deg) scale(1); } }
+.frontpage.special { animation: paperIn 900ms cubic-bezier(.2,1.1,.3,1), fpJolt 260ms ease-out 1.6s; }
+@keyframes fpJolt { 0%, 100% { translate: 0 0; } 30% { translate: 0 4px; } 60% { translate: 0 -1px; } }
+.frontpage.special h3 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: clamp(24px, 7.4vw, 30px); text-transform: none; letter-spacing: 0; line-height: 1.05; text-align: center; }
+.fp-deck { margin: 0; text-align: center; font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 14px; line-height: 1.32; color: #3A3026; text-wrap: balance; }
+.fp-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: 44px; padding-top: 6px; border-top: 1.5px solid #6B5A4488; }
+.fp-columns i { display: block; background: repeating-linear-gradient(180deg, #6B5A4455 0 2px, transparent 2px 7px); }
+.fp-columns i + i { border-left: 1px solid #6B5A4433; }
 .masthead { text-align: center; padding-bottom: 6px; border-bottom: 3px double var(--ink); }
 .portrait { display: block; flex: none; }
 /* The Gazette's reporter (the debut interview) on newsprint rather than the TV studio. */
@@ -1099,7 +1123,13 @@ ul.perks li::before { content: ''; width: 10px; height: 10px; border-radius: 50%
 @keyframes tunnelFade { 0%, 78% { opacity: 1; } 100% { opacity: 0; } }
 .loader.tunnel { background: radial-gradient(ellipse 60% 45% at 50% 50%, #1b1410 0%, #070505 70%); }
 .loader.tunnel .loader-moon { display: none; }
-.loader.tunnel .loader-word { font-size: 34px; color: #FFE7B0; text-shadow: 0 0 18px #f6c66a99; }
+/* Session 71 (owner: "the colours are completely off and not visible"): the next line's name was pale gold on the
+   cream card. Now the card is the title cards' language in the coast's sea blue, the name in white capitals outlined
+   in ink, a gold rim and a soft glow so it reads against the tunnel's dark. */
+.loader.tunnel .loader-card { width: min(340px, 100%); padding: 30px 20px 22px; border-radius: 24px;
+  background: radial-gradient(ellipse 90% 70% at 50% 0%, #4FC3E0 0%, transparent 70%), linear-gradient(180deg, #2A9BC4 0%, #1478A3 55%, #0E5A80 100%);
+  box-shadow: var(--gloss), inset 0 0 0 3px #FFD26699, 0 6px 0 var(--ink), 0 0 46px #4FC3E066; }
+.loader.tunnel .loader-word { font-size: min(11vw, 44px); line-height: 1.02; letter-spacing: 0.05em; color: #FFFFFF; text-shadow: var(--outline-num); }
 
 /* The rail's button for the next line, once the route is complete. */
 .side button.nextline { background: linear-gradient(180deg, #FFE08A, #F2A93B); }
@@ -1182,14 +1212,33 @@ body.look-new .sheet h2, body.look-new .celebrate .card .name, body.look-new .ba
   background: #FFFFFF22; border: 1px solid #FFFFFF55; border-radius: 18px; padding: 7px 14px; opacity: 0; visibility: hidden; transition: opacity 300ms; }
 .gd-skip.shown { opacity: 1; visibility: visible; }
 .gd-corner { position: absolute; left: 10px; top: calc(11vh - 30px); font: 700 12px var(--font); color: #F2E6C9; background: #0007; padding: 4px 8px; border-radius: 8px; }
-.gd-lever { position: absolute; left: 0; right: 0; top: 11vh; bottom: 11vh; pointer-events: none; opacity: 0; transition: opacity 300ms; touch-action: none; }
+.gd-lever { position: absolute; left: 0; right: 0; top: 11vh; bottom: 11vh; pointer-events: none; opacity: 0; transition: opacity 300ms; touch-action: none; --pull: 0; }
 .gd-lever.shown { pointer-events: auto; opacity: 1; }
-.gd-lever-word { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font: 800 20px var(--font); color: #FFF4D8; text-shadow: 0 2px 0 #0008; }
-.gd-hand { position: absolute; left: 58%; top: 34%; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #FFFFFF, #E9DDC2);
-  box-shadow: 0 0 0 6px #FFFFFF44, 0 4px 10px #0006; opacity: 0; }
-.gd-hand::after { content: ''; position: absolute; left: 22px; top: 60px; width: 10px; height: 70px; border-radius: 5px; background: linear-gradient(#FFFFFFAA, #FFFFFF00); }
-.gd-hand.shown { animation: gdHand 1.4s ease-in-out infinite; }
-@keyframes gdHand { 0% { opacity: 0; transform: translateY(-10px) scale(1.1); } 15% { opacity: 1; transform: translateY(0) scale(1); } 70% { opacity: 1; transform: translateY(130px); } 100% { opacity: 0; transform: translateY(150px); } }
+.gd-lever.done { transition: opacity 500ms 450ms; }
+/* Session 71: "Pull the lever" in the HUD's own lettering, over a brass lever in an iron slot down the right side. */
+.gd-lever-word { position: absolute; right: 12px; top: 14px; width: 132px; text-align: center; font: 800 19px/1.05 var(--font); color: #FFFFFF;
+  text-shadow: var(--outline-num, 0 2px 0 #0009); letter-spacing: 0.02em; }
+.gd-lever-slot { position: absolute; right: 36px; top: 40px; width: 66px; height: calc(34vh + 66px); border-radius: 33px;
+  background: linear-gradient(90deg, #15181E 0%, #2B3038 45%, #15181E 100%); border: 3px solid var(--ink, #1E2A3A);
+  box-shadow: inset 0 0 0 4px #3D434D, inset 0 6px 12px #000A, 0 4px 0 var(--ink, #1E2A3A), 0 0 24px #FFC86733; }
+.gd-lever-slot::before { content: ''; position: absolute; left: 50%; top: 18px; bottom: 18px; width: 8px; margin-left: -4px; border-radius: 4px;
+  background: #07080B; box-shadow: inset 0 2px 3px #000; }
+.gd-lever-fill { position: absolute; left: 50%; top: 18px; width: 8px; margin-left: -4px; border-radius: 4px; height: calc(var(--pull) * (100% - 66px));
+  background: linear-gradient(#FFE59A, #F2A93B); box-shadow: 0 0 10px #FFC867; }
+.gd-lever-knob { position: absolute; left: 50%; top: calc(var(--pull) * (100% - 66px)); width: 66px; height: 66px; margin-left: -33px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #FFF4C8 0%, #F6C95A 30%, #C7862C 70%, #7A4E12 100%); border: 3px solid var(--ink, #1E2A3A);
+  box-shadow: 0 5px 0 #5A360A, 0 8px 14px #0008, 0 0 0 6px #FFC86733, 0 0 26px #FFC86799; animation: gdKnob 1.6s ease-in-out infinite; }
+.gd-lever-knob::before, .gd-lever-knob::after { content: ''; position: absolute; left: 14px; right: 14px; height: 5px; border-radius: 3px; background: #7A4E1288;
+  box-shadow: 0 1px 0 #FFF4C866; }
+.gd-lever-knob::before { top: 24px; }
+.gd-lever-knob::after { top: 34px; }
+.gd-lever.done .gd-lever-knob { background: radial-gradient(circle at 36% 30%, #E9FFD8 0%, #7FD86A 35%, #2F8F3A 100%); box-shadow: 0 5px 0 #1E5E26, 0 0 30px #7FD86AAA; animation: none; }
+.gd-lever.done .gd-lever-fill { background: linear-gradient(#C9FFB0, #4FBF52); box-shadow: 0 0 12px #7FD86A; }
+@keyframes gdKnob { 0%, 100% { box-shadow: 0 5px 0 #5A360A, 0 8px 14px #0008, 0 0 0 6px #FFC86733, 0 0 18px #FFC86766; } 50% { box-shadow: 0 5px 0 #5A360A, 0 8px 14px #0008, 0 0 0 10px #FFC86744, 0 0 34px #FFC867CC; } }
+.gd-hand { position: absolute; left: 30px; top: 30px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #FFFFFF, #E9DDC2);
+  box-shadow: 0 0 0 6px #FFFFFF44, 0 4px 10px #0006; opacity: 0; pointer-events: none; }
+.gd-hand.shown { animation: gdHand 1.6s ease-in-out infinite; }
+@keyframes gdHand { 0% { opacity: 0; transform: translateY(-8px) scale(1.1); } 15% { opacity: 1; transform: translateY(0) scale(1); } 75% { opacity: 1; transform: translateY(28vh); } 100% { opacity: 0; transform: translateY(31vh); } }
 .gd-dawn { position: absolute; inset: 0; opacity: 0; background: linear-gradient(180deg, #FFB98A 0%, #F2B78C55 35%, transparent 70%); mix-blend-mode: screen; }
 .gd-dark { position: absolute; inset: 0; background: #050404; opacity: 0; transition: opacity 380ms ease-in; overflow: hidden; --hole: 0%;
   -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent var(--hole), #000 calc(var(--hole) + 6%));
@@ -1199,22 +1248,59 @@ body.look-new .sheet h2, body.look-new .celebrate .card .name, body.look-new .ba
 .gd-dark.lamps .tunnel-lamps { opacity: 1; }
 .gd-flash { position: absolute; inset: 0; background: #FFF6DE; opacity: 0; }
 .gd-flash.go { animation: gdFlash 900ms ease-out both; }
+/* Session 71: a dip to black and back, time passing within one shot (the train backing into the shed). */
+.gd-dip { position: absolute; inset: 0; background: #07090D; opacity: 0; pointer-events: none; }
+.gd-dip.go { animation: gdDip 900ms ease-in-out both; }
+@keyframes gdDip { 0% { opacity: 0; } 38% { opacity: 1; } 52% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes gdFlash { 0% { opacity: 0.92; } 100% { opacity: 0; } }
-.gd-chest { position: absolute; left: 50%; top: 50%; width: min(320px, calc(100vw - 32px)); transform: translate(-50%, -50%); pointer-events: auto;
-  background: linear-gradient(#FFF7E2, #F3E2BA); border: 3px solid #1E2A3A; border-radius: 18px; padding: 18px 16px 14px; text-align: center;
-  box-shadow: 0 6px 0 #1E2A3A, 0 14px 30px #0007; animation: gdPop 420ms cubic-bezier(.3,1.6,.5,1) both; }
-.gd-chest.gone { opacity: 0; transform: translate(-50%, -46%) scale(0.96); transition: opacity 300ms, transform 300ms; }
-@keyframes gdPop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-.gd-chest-lid { width: 76px; height: 54px; margin: -46px auto 8px; border-radius: 12px 12px 6px 6px; background: linear-gradient(#C8873A, #8A5424);
-  border: 3px solid #1E2A3A; box-shadow: inset 0 -12px 0 #6A3E1A, 0 0 26px #FFD27A; }
-.gd-chest-title { font: 800 24px var(--font); color: #1E2A3A; }
-.gd-chest-gains { display: flex; justify-content: center; gap: 12px; margin: 10px 0; font: 800 18px var(--font); }
-.gd-chest-gains .gem { color: #2E7DB8; }
-.gd-chest-gains .miles { color: #3F6E53; }
-.gd-chest-hint { margin: -4px 0 8px; font: 600 12px var(--font); color: #6B5A44; }
-.gd-brought-title { font: 700 13px var(--font); color: #6B5A3A; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; }
-.gd-brought { list-style: none; margin: 6px 0 12px; padding: 0; font: 600 14px/1.5 var(--font); color: #2A2A2E; }
-.gd-preview { font: 700 12px var(--font); color: #B8322B; margin-bottom: 8px; }
+/* Session 71: the line-complete chest as a ceremony: a dark stage, turning gold rays, the ribbon, the chest's drop, shake
+   and burst, the rewards popping out one after the other, then Collect. Delays in seconds from the card's arrival. */
+.gd-chest-stage { position: absolute; inset: 0; pointer-events: auto; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(ellipse 70% 55% at 50% 42%, #2A3A5ACC 0%, #0A0E18F2 70%); animation: gdStageIn 350ms ease-out both; }
+.gd-chest-stage.gone { opacity: 0; transition: opacity 380ms ease-in; }
+@keyframes gdStageIn { from { opacity: 0; } }
+.gd-chest-rays { position: absolute; left: 50%; top: 40%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #FFD26633 0deg 9deg, transparent 9deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, #000 18%, transparent 52%); mask: radial-gradient(circle, #000 0%, #000 18%, transparent 52%);
+  animation: gdRays 14s linear infinite, gdStageIn 900ms 0.3s ease-out both; }
+@keyframes gdRays { to { transform: rotate(360deg); } }
+.gd-chest-glow { position: absolute; left: 50%; top: 40%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%;
+  background: radial-gradient(circle, #FFE9A8AA 0%, #FFC86744 35%, transparent 70%); animation: gdGlow 2.4s ease-in-out 1.35s infinite both; }
+@keyframes gdGlow { 0%, 100% { transform: scale(0.9); opacity: 0.8; } 50% { transform: scale(1.06); opacity: 1; } }
+.gd-chest { position: relative; width: min(330px, calc(100vw - 32px)); text-align: center; pointer-events: auto; }
+.gd-chest-ribbon { position: relative; margin: 0 auto 4px; width: fit-content; padding: 10px 26px 12px; border: 4px solid var(--ink); border-radius: 16px;
+  font: 800 28px/1 var(--font); letter-spacing: 0.04em; color: #FFFFFF; text-shadow: var(--outline-num); text-transform: uppercase;
+  background: linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 42%), linear-gradient(#86D8FF, #45ADF0 50%, #2B80D0);
+  box-shadow: 0 5px 0 #1C4E86, 0 9px 0 var(--ink), inset 0 4px 0 rgba(255, 255, 255, 0.55);
+  animation: gdRibbon 600ms cubic-bezier(.3,1.5,.5,1) 0.15s both; }
+@keyframes gdRibbon { from { opacity: 0; transform: translateY(-40px) scale(0.6); } }
+.gd-chest-box { position: relative; width: 170px; height: 170px; margin: 6px auto 0; display: grid; place-items: center; }
+.gd-chest-icon { width: 132px; height: 132px; filter: drop-shadow(0 10px 14px #0009); animation: gdChestDrop 520ms cubic-bezier(.3,1.6,.5,1) 0.3s both, gdChestShake 420ms ease-in-out 0.9s, gdChestPop 400ms cubic-bezier(.3,1.8,.5,1) 1.35s; }
+@keyframes gdChestDrop { from { opacity: 0; transform: translateY(-160px) scale(0.7); } }
+@keyframes gdChestShake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg) scale(1.04); } 45% { transform: rotate(8deg) scale(1.06); } 70% { transform: rotate(-5deg) scale(1.08); } }
+@keyframes gdChestPop { 0% { transform: scale(1.08); } 40% { transform: scale(1.28) translateY(-6px); } 100% { transform: scale(1); } }
+.gd-chest-burst { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #FFFFFF 0%, #FFF2B8 30%, #FFD26688 55%, transparent 72%); animation: gdBurst 700ms ease-out 1.35s both; }
+@keyframes gdBurst { 0% { opacity: 1; transform: scale(0.2); } 60% { opacity: 0.9; } 100% { opacity: 0; transform: scale(3.2); } }
+.gd-chest-confetti { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.gd-chest-confetti i { position: absolute; left: -5px; top: -3px; width: 10px; height: 6px; border-radius: 2px; opacity: 0;
+  animation: gdBit 1.3s cubic-bezier(.15,.7,.4,1) 1.38s both; }
+.gd-chest-confetti i:nth-child(3n) { width: 7px; height: 7px; border-radius: 50%; }
+@keyframes gdBit { 0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.6); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 70px)) rotate(var(--r)) scale(1); } }
+.gd-chest-gains { display: flex; justify-content: center; gap: 12px; margin: 4px 0 8px; }
+.gd-gain { display: grid; justify-items: center; gap: 0; width: 118px; padding: 8px 6px 9px; border-radius: 16px; background: linear-gradient(#FFFDF5, #F3E4C6);
+  border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink), 0 0 22px #FFD26666; animation: gdGain 480ms cubic-bezier(.3,1.7,.5,1) 1.6s both; }
+.gd-gain.miles { animation-delay: 1.85s; }
+.gd-gain b { font: 800 28px/1.05 var(--font); color: #FFFFFF; text-shadow: var(--outline-num); }
+.gd-gain.gem b { color: #8FE3FF; }
+.gd-gain.miles b { color: #B9FF9E; }
+.gd-gain span { font: 800 12px var(--font); color: #5A4A34; letter-spacing: 0.04em; text-transform: uppercase; }
+@keyframes gdGain { from { opacity: 0; transform: translateY(-70px) scale(0.3); } }
+.gd-chest-hint { font: 700 14px var(--font); color: #FFF2D6; text-shadow: 0 2px 0 #0009; animation: gdFadeUp 400ms ease-out 2.15s both; }
+.gd-chest-carried { margin-top: 4px; font: 600 12px var(--font); color: #FFF2D6AA; animation: gdFadeUp 400ms ease-out 2.3s both; }
+@keyframes gdFadeUp { from { opacity: 0; transform: translateY(8px); } }
+.gd-chest .gd-collect { margin-top: 14px; min-width: 200px; min-height: 58px; font-size: 21px; animation: gdGain 460ms cubic-bezier(.3,1.7,.5,1) 2.45s both; }
+.gd-preview { font: 700 12px var(--font); color: #FF9E94; margin-top: 6px; }
 .gd-postcard { position: fixed; left: 50%; bottom: 96px; z-index: 185; transform: translateX(-50%) rotate(-3deg); pointer-events: auto;
   animation: gdSlide 700ms cubic-bezier(.2,1.3,.4,1) both; filter: drop-shadow(0 8px 14px #0006); text-align: center; }
 .gd-postcard canvas { display: block; }
@@ -1223,7 +1309,25 @@ body.look-new .sheet h2, body.look-new .celebrate .card .name, body.look-new .ba
 @keyframes gdSlide { 0% { opacity: 0; transform: translate(-50%, 160px) rotate(8deg); } 100% { opacity: 1; transform: translateX(-50%) rotate(-3deg); } }
 /* Step 3: the offer as a big golden ticket. */
 .sheet.golden-ticket { position: relative; background: linear-gradient(160deg, #FFE9A8 0%, #F6C95A 45%, #E9AE3A 100%); border-color: #7A4E12; }
-.sheet.golden-ticket::before { content: ''; position: absolute; left: -12px; right: -12px; top: 92px; height: 0; border-top: 3px dashed #7A4E1288; }
+/* Session 71: the ticket, simpler and bigger. */
+.golden-ticket .gt-route { display: grid; justify-items: center; gap: 2px; margin: 4px 0 12px; padding: 12px 10px; border-radius: 16px;
+  background: #FFF6DA; border: 2.5px dashed #7A4E1299; }
+.gt-route .gt-from { font: 700 15px var(--font); color: #7A5A2A; }
+.gt-route .gt-arrow { line-height: 0; opacity: 0.85; margin: 2px 0; }
+.gt-route .gt-to { font: 800 24px/1.05 var(--font); color: #1E2A3A; text-align: center; }
+.gt-keep-title { font: 800 13px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: #5A360A; text-align: center; margin-bottom: 6px; }
+.gt-keeps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gt-keep { display: grid; justify-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: 14px; background: #FFFDF5; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.gt-keep b { font: 800 20px var(--font); color: #1E2A3A; }
+.gt-keep span { font: 700 12px var(--font); color: #6B5A44; }
+.gt-stays { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font: 700 14px var(--font); color: #5A360A; }
+.gt-left { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px auto 0; padding: 8px 14px; width: fit-content; border-radius: 999px;
+  font: 800 15px var(--font); background: #FCE3D6; color: #8A2E1C; border: 2.5px solid #E9A487; }
+.gt-left.done { background: #E2F2D8; color: #2E6A1E; border-color: #A9D08F; }
+.gt-left.preview { margin: 0 auto 10px; }
+.gt-buttons { display: grid; gap: 10px; margin-top: 14px; }
+.gt-buttons .btn { width: 100%; min-height: 56px; font-size: 17px; line-height: 1.15; white-space: normal; text-align: center; padding: 8px 14px; justify-content: center; }
+.gt-buttons .gt-stay { min-height: 50px; font-size: 17px; }
 .gt-stub { display: flex; justify-content: center; align-items: center; gap: 10px; font: 800 16px var(--font); color: #5A360A; margin: 2px 0 8px; }
 .gt-arrow { font-size: 22px; }
 /* Step 1: the route map's next line glows while the tease is up. */

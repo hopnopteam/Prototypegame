@@ -53,9 +53,13 @@ const RIVET_STEP = 0.36;
 const RIVET_TONE = '#2E4A3A';
 /** The coal: how high the heap rises over the rim, how far it keeps from the sides and ends, and its tones. */
 const COAL_HEAP = 0.34;
-const COAL_MARGIN = 0.26;
 const COAL_END = 0.35;
-const COAL_TONES = ['#26262A', '#2F2F34', '#1D1D21', '#36363B'];
+const COAL_TONES = ['#2E2E33', '#38383E', '#26262B', '#414147'];
+/** The heap's bed: its colour, how far in from the bunker's walls it stops, how far above the kit's blocks its edge sits, how lumpy it is. */
+const COAL_BED = '#1E1E22';
+const COAL_WALL = 0.05;
+const COAL_EDGE = 0.012;
+const COAL_BUMP = 0.035;
 
 /** A cone of light 10 m long along -z from its apex, fading toward the far end. */
 const BEAM_GEOMETRY = (() => {
@@ -321,22 +325,43 @@ export class LocomotiveView {
     // The kit's coal blocks stand this high; the heap is piled over them.
     const coal = TENDER_COAL_Y * s * 0.82;
     const len = z1 - z0;
-    // The heap: lumps on a fixed lattice (no randomness), highest along the middle, tapering to the rim.
+    // Session 71 (owner: "the coal looks a little glitched"): the lumps alone left the kit's hexagon blocks showing
+    // between them, a mat of dark hexagons. Now a smooth heap fills the bunker wall to wall over the blocks, highest
+    // along the middle and gently lumpy (a fixed pattern, no randomness), with fewer, half-buried lumps on top.
+    const inner = halfX - COAL_WALL;
+    const bedZ0 = z0 + COAL_END * 0.6;
+    const bedZ1 = z1 - COAL_END * 0.6;
+    const nx = 10;
+    const nz = Math.max(8, Math.round((bedZ1 - bedZ0) / 0.18));
+    const bed = new THREE.PlaneGeometry(inner * 2, bedZ1 - bedZ0, nx, nz);
+    bed.rotateX(-Math.PI / 2);
+    const pos = bed.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const u = pos.getX(i) / inner;
+      const v = pos.getZ(i) / ((bedZ1 - bedZ0) / 2);
+      const dome = (1 - u * u * 0.85) * (1 - v * v * 0.6);
+      const bumps = Math.sin(pos.getX(i) * 17.3 + pos.getZ(i) * 5.1) * Math.sin(pos.getZ(i) * 13.7 - pos.getX(i) * 3.3);
+      pos.setY(i, COAL_EDGE + dome * COAL_HEAP + bumps * COAL_BUMP * dome);
+    }
+    bed.computeVertexNormals();
+    b.add(bed, COAL_BED, 0, coal, (bedZ0 + bedZ1) / 2, 0, 0, 0, { surface: 'stone', shade: 0.9 });
+    bed.dispose();
     const lump = new THREE.DodecahedronGeometry(1, 0);
-    const lx = 6;
-    const lz = Math.max(6, Math.round(len / 0.3));
+    const lx = 4;
+    const lz = Math.max(4, Math.round(len / 0.45));
     for (let i = 0; i < lx; i++) {
       for (let k = 0; k < lz; k++) {
         const u = (i + 0.5) / lx * 2 - 1;
         const v = (k + 0.5) / lz * 2 - 1;
-        const h = (1 - u * u * 0.7) * (1 - v * v * 0.55);
+        const h = (1 - u * u * 0.85) * (1 - v * v * 0.6);
         const j = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
         const f = j - Math.floor(j);
-        const r = (0.15 + f * 0.07) * (0.8 + h * 0.35);
-        const x = u * (halfX - COAL_MARGIN) + (f - 0.5) * 0.08;
-        const z = z0 + COAL_END + (k + 0.5) / lz * (len - COAL_END * 2);
-        const y = coal + h * COAL_HEAP;
-        b.add(lump.clone().scale(r * 1.25, r * 0.8, r * 1.15), COAL_TONES[(i + k * 2) % COAL_TONES.length], x, y, z, f * 3, f * 5, f * 2, { surface: 'stone', shade: 0.85 });
+        const r = 0.08 + f * 0.06;
+        const x = u * (inner - 0.12) + (f - 0.5) * 0.1;
+        const z = z0 + COAL_END + (k + 0.5 + (i % 2) * 0.5) / (lz + 0.5) * (len - COAL_END * 2);
+        // Half buried in the heap's surface there.
+        const y = coal + COAL_EDGE + h * COAL_HEAP + r * 0.25;
+        b.add(lump.clone().scale(r * 1.3, r * 0.75, r * 1.1), COAL_TONES[(i + k * 2) % COAL_TONES.length], x, y, z, f * 3, f * 5, f * 2, { surface: 'stone', shade: 1 });
       }
     }
     lump.dispose();

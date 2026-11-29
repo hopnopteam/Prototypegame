@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import type { LineTransitionDef, TunnelStyle } from '../config/lineTransition';
 import { GeoBuilder } from './geo';
-import { MATERIALS } from './materials';
+import { ADD_GLOW, glowTexture, MATERIALS } from './materials';
+import { buildLampPost } from './LampPost';
 import { modelEntry, type ModelId, type Recolor } from './models/library';
 import { CharacterView, type CharacterLook } from './CharacterView';
 import { signTexture } from './sprites';
+import { FLOOR_Y } from './CarriageView';
 
 /**
  * The Grand Departure's set pieces (CLAUDE.md §8c). Stage B: each is a Blender piece from art/blender/transition_kit.py
@@ -162,15 +164,56 @@ export function buildLever(): THREE.Group {
   pivot.name = 'lever';
   pivot.position.set(0, 0.42, 0);
   pivot.add(modelMesh('gd_lever_handle'));
+  // Session 71 (owner: "better lit"): a soft gold halo round the grip, breathing until it is pulled (`setLeverGlow`).
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO_TEXTURE, color: HALO_COLOR.clone(), ...ADD_GLOW, depthTest: true }));
+  halo.name = 'halo';
+  halo.position.set(0, LEVER_GRIP_Y, 0);
+  halo.scale.setScalar(HALO_SIZE);
+  halo.renderOrder = 2;
+  pivot.add(halo);
   g.add(pivot);
   return g;
 }
+
+/** Where the handle's grip is on its pivot (the model's handle is 1.9 m tall; the grip is its top quarter). */
+const LEVER_GRIP_Y = 1.62;
+const HALO_SIZE = 0.26;
+const HALO_COLOR = new THREE.Color('#FFC867');
+const HALO_TEXTURE = glowTexture(64, 64, 32, 32, 0, 32, [[0, 1], [0.3, 0.55], [1, 0]]);
 
 /** Sets the lever's pull (0 up, 1 thrown): it swings along the track in its quadrant. */
 export function setLever(leverGroup: THREE.Object3D, pull: number): void {
   const pivot = leverGroup.getObjectByName('lever');
   if (pivot) pivot.rotation.x = THREE.MathUtils.lerp(-0.42, 0.46, pull);
 }
+
+/** The grip's halo: `amount` 0 (off) to 1 (bright), breathing slowly with `time`. */
+export function setLeverGlow(leverGroup: THREE.Object3D, amount: number, time: number): void {
+  const halo = leverGroup.getObjectByName('halo') as THREE.Sprite | undefined;
+  if (!halo) return;
+  const breathe = 0.78 + 0.22 * Math.sin(time * 3.2);
+  (halo.material as THREE.SpriteMaterial).color.copy(HALO_COLOR).multiplyScalar(amount * breathe * 0.45);
+  halo.scale.setScalar(HALO_SIZE * (0.9 + 0.18 * breathe));
+  halo.visible = amount > 0.01;
+}
+
+/** The lamp that lights the lever: a short iron lantern behind it and its warm pool on the ground round the frame. */
+function leverLamp(group: THREE.Group, x: number, z: number): void {
+  const b = new GeoBuilder();
+  const glow = new GeoBuilder();
+  // Beside and a step behind the lever, out of the camera's picture (which looks past the lever to the signal).
+  buildLampPost(b, glow, x - 0.2, 0, z + 1.4, 'tall', 'gd:leverLamp');
+  group.add(sceneryMesh(b));
+  const lit = new THREE.Mesh(glow.build(), MATERIALS.lamps);
+  group.add(lit);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(LEVER_POOL * 2, LEVER_POOL * 2), new THREE.MeshBasicMaterial({ map: POOL_TEXTURE, color: '#FFB56E', ...ADD_GLOW, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(x - 0.1, 0.04, z + 0.5);
+  pool.renderOrder = 1;
+  group.add(pool);
+}
+const LEVER_POOL = 2.6;
+const POOL_TEXTURE = glowTexture(64, 64, 32, 32, 0, 32, [[0, 0.75], [0.45, 0.32], [1, 0]]);
 
 /** The points: the switch blades on a pivot (`blades`, 0 straight on, 1 to the branch), and the point motor. */
 export function buildPoints(): THREE.Group {
@@ -220,6 +263,7 @@ export function buildYard(def: LineTransitionDef, locoFrontZ: number): Yard {
   const lever = buildLever();
   // On the lake side, clear of the platform (whose deck would bury it).
   lever.position.set(-2.5, 0, pointsZ + 1.5);
+  leverLamp(group, lever.position.x, lever.position.z);
   const sig = signal();
   sig.position.set(2.0, 0, pointsZ - 2.6);
   setSignal(sig, false);
@@ -325,19 +369,36 @@ export interface Welcome {
   plate: THREE.Group;
 }
 
-/** The welcome crowd's looks: islanders in bright shirts, garlanded (the band in matching shirts and white trousers). */
-const BAND_LOOK: CharacterLook = { body: '#F2F0E8', accent: '#E2304F', skin: '#9A6440', hair: '#2A1E16', pants: '#F2F0E8', outfit: 'shirt', hairStyle: 'curly', accessory: 'lei', arms: true };
-const LOCAL_LOOKS: CharacterLook[] = [
-  { body: '#FF7A59', accent: '#F7C443', skin: '#C98E6A', hair: '#3A2418', pants: '#F4EDE0', outfit: 'shirt', hairStyle: 'side', accessory: 'lei', arms: true },
-  { body: '#3EB8C9', accent: '#E2304F', skin: '#8E5A3C', hair: '#1E1410', outfit: 'dress', hairStyle: 'long', accessory: 'lei', arms: true },
-  { body: '#FFD15C', accent: '#F27BAA', skin: '#E0B090', hair: '#7A4A2A', pants: '#2E6F9A', outfit: 'tee', hairStyle: 'short', hat: 'boater', accessory: 'lei', arms: true },
-  { body: '#8E6CC9', accent: '#F7C443', skin: '#B0764E', hair: '#2A1E16', outfit: 'dress', hairStyle: 'bun', accessory: 'lei', arms: true },
-  { body: '#5CC97A', accent: '#E2304F', skin: '#D4A076', hair: '#4A2E1A', pants: '#F2F0E8', outfit: 'shirt', hairStyle: 'quiff', accessory: 'lei', arms: true },
-  { body: '#FF8FB8', accent: '#FBF5EE', skin: '#9A6440', hair: '#1E1410', outfit: 'dress', hairStyle: 'bob', accessory: 'lei', arms: true },
+/**
+ * The welcome crowd's looks (session 71, owner: "badly made"): islanders in bright, patterned summer clothes, every one
+ * garlanded, each a little different (hairdo, hat, stripes, sleeves); the band in matching striped shirts and white
+ * trousers. Two children stand at the front.
+ */
+const BAND_LOOK: CharacterLook = { body: '#F2F0E8', accent: '#E2304F', skin: '#9A6440', hair: '#2A1E16', pants: '#F2F0E8', outfit: 'shirt', trim: '#E2304F', stripes: true, sleeves: 'short', hairStyle: 'curly', hat: 'boater', hatColor: '#F4E6C2', bandColor: '#E2304F', accessory: 'lei', arms: true };
+const LOCAL_LOOKS: { look: CharacterLook; scale: number }[] = [
+  { look: { body: '#FF7A59', accent: '#F7C443', skin: '#C98E6A', hair: '#3A2418', pants: '#F4EDE0', outfit: 'shirt', trim: '#FFD15C', stripes: true, sleeves: 'short', hairStyle: 'side', hat: 'boater', hatColor: '#F4E6C2', bandColor: '#FF7A59', accessory: 'lei', arms: true }, scale: 1.02 },
+  { look: { body: '#3EB8C9', accent: '#E2304F', skin: '#8E5A3C', hair: '#1E1410', outfit: 'dress', trim: '#FFFFFF', sleeves: 'short', hairStyle: 'long', accessory: 'lei', arms: true }, scale: 0.97 },
+  { look: { body: '#FFD15C', accent: '#F27BAA', skin: '#E0B090', hair: '#7A4A2A', pants: '#2E6F9A', outfit: 'tee', trim: '#F27BAA', stripes: true, sleeves: 'short', hairStyle: 'short', accessory: 'lei', arms: true }, scale: 0.72 },
+  { look: { body: '#8E6CC9', accent: '#F7C443', skin: '#B0764E', hair: '#2A1E16', outfit: 'dress', trim: '#F7C443', sleeves: 'short', hairStyle: 'bun', accessory: 'lei', arms: true }, scale: 0.95 },
+  { look: { body: '#5CC97A', accent: '#E2304F', skin: '#D4A076', hair: '#4A2E1A', pants: '#F2F0E8', outfit: 'shirt', sleeves: 'short', hairStyle: 'quiff', hat: 'boater', hatColor: '#F4E6C2', bandColor: '#2E6F9A', accessory: 'lei', arms: true }, scale: 1.04 },
+  { look: { body: '#FF8FB8', accent: '#FBF5EE', skin: '#9A6440', hair: '#1E1410', outfit: 'dress', trim: '#FBF5EE', stripes: true, sleeves: 'short', hairStyle: 'bob', accessory: 'lei', arms: true }, scale: 0.7 },
+  { look: { body: '#F2F0E8', accent: '#3EB8C9', skin: '#C98E6A', hair: '#B9B4AA', pants: '#C9B48A', outfit: 'shirt', trim: '#3EB8C9', stripes: true, sleeves: 'short', hairStyle: 'side', hat: 'boater', hatColor: '#F4E6C2', bandColor: '#3EB8C9', accessory: 'lei', arms: true, glasses: true }, scale: 0.98 },
+  { look: { body: '#FFB347', accent: '#E2304F', skin: '#8E5A3C', hair: '#2A1E16', outfit: 'dress', trim: '#E2304F', sleeves: 'short', hairStyle: 'curly', accessory: 'lei', arms: true }, scale: 0.96 },
+];
+
+/** Where the welcome stands (x from the platform's edge, z along it): between the arch and the ticket queue, in two rows. */
+const WELCOME_SPOTS: [number, number][] = [
+  [1.55, -10.0], [1.6, -11.5], [1.35, -9.0], [1.6, -13.0],
+  [2.55, -10.7], [1.4, -12.3], [2.6, -12.2], [2.5, -13.7],
 ];
 
 export function buildWelcome(def: LineTransitionDef, platformX0: number, plateAt: THREE.Vector3): Welcome {
   const group = new THREE.Group();
+  // Session 71 (owner: "clipping under the floor"): everything here stands on the platform's deck (it was all built
+  // at the ground under it, half a metre down).
+  const deck = new THREE.Group();
+  deck.position.y = FLOOR_Y;
+  group.add(deck);
   const b = new GeoBuilder();
   // The arch stands across the platform just beyond the engine's nose, its opening facing back down the platform
   // (the camera looks along the platform at it, past the crowd, with the engine pulling in beside it), palms behind it
@@ -345,22 +406,22 @@ export function buildWelcome(def: LineTransitionDef, platformX0: number, plateAt
   const archX = platformX0 + 3.8;
   const archZ = -16.5;
   modelAt(b, 'gd_arch', archX, 0, archZ, -Math.PI / 2, 0.9);
-  for (const [x, z, rot, s] of [[platformX0 + 6.8, -19.5, Math.PI - 0.3, 1.0], [platformX0 + 1.4, -20.5, Math.PI + 0.5, 0.92], [platformX0 + 7.4, -25, Math.PI - 0.15, 0.95]] as [number, number, number, number][]) {
-    modelAt(b, 'gd_palm', x, 0, z, rot, s);
+  for (const [x, z, rot, sc] of [[platformX0 + 6.8, -19.5, Math.PI - 0.3, 1.0], [platformX0 + 1.4, -20.5, Math.PI + 0.5, 0.92], [platformX0 + 7.4, -25, Math.PI - 0.15, 0.95]] as [number, number, number, number][]) {
+    modelAt(b, 'gd_palm', x, 0, z, rot, sc);
   }
   // Tiki torches along the platform edge.
-  const torchAt: [number, number][] = [-12, -8, 0, 4, 8].map((z) => [platformX0 + 0.8, z]);
+  const torchAt: [number, number][] = [-14.5, -8, 0, 4, 8].map((z) => [platformX0 + 0.8, z]);
   const torchScale = 1.9 / modelEntry('tiki_torch').max[1];
   for (const [x, z] of torchAt) modelAt(b, 'tiki_torch', x, 0, z, 0, torchScale);
   // The band's steel pans, in front of where they stand.
   for (let i = 0; i < 3; i++) modelAt(b, 'gd_steel_drum', platformX0 + 4.65, 0, -11 + i * 1.25, 0, 1);
-  group.add(sceneryMesh(b));
+  deck.add(sceneryMesh(b));
   const sign = board(def.arrival.arch, 3.4, 0.66, '#F4E6C2', '#1E5E7A');
   // On the lintel, facing back down the platform.
   sign.scale.setScalar(0.9);
   sign.rotation.y = -Math.PI / 2;
   sign.position.set(archX, 3.25 * 0.9, archZ + 0.07 * 0.9);
-  group.add(sign);
+  deck.add(sign);
   // The flames on the torches (unlit, flickering).
   const torches: THREE.Mesh[] = [];
   const flame = basic(def.arrival.colors.torch);
@@ -368,23 +429,22 @@ export function buildWelcome(def: LineTransitionDef, platformX0: number, plateAt
     const f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 8), flame);
     f.position.set(x, 1.9 + 0.12, z);
     torches.push(f);
-    group.add(f);
+    deck.add(f);
   }
   // The band and the locals: the game's own people.
   const people: CharacterView[] = [];
-  const n = def.arrival.crowd + 3;
+  const n = Math.min(def.arrival.crowd, WELCOME_SPOTS.length) + 3;
   for (let i = 0; i < n; i++) {
     const band = i < 3;
-    const look = band ? BAND_LOOK : LOCAL_LOOKS[(i - 3) % LOCAL_LOOKS.length];
-    const view = new CharacterView(look, band ? 1 : 0.94 + ((i * 7) % 5) * 0.03);
+    const local = LOCAL_LOOKS[(i - 3 + LOCAL_LOOKS.length) % LOCAL_LOOKS.length];
+    const view = new CharacterView(band ? BAND_LOOK : local.look, band ? 1 : local.scale);
     view.leans = false;
-    const x = band ? platformX0 + 5.25 : platformX0 + 1.7 + (i % 3) * 0.85;
-    const z = band ? -11 + i * 1.25 : -8 + Math.floor((i - 3) / 3) * 1.4 + (i % 2) * 0.45;
-    view.root.position.set(x, 0, z);
-    // Facing the train (toward -x), the band facing their pans.
-    view.setFacing(-Math.PI / 2);
+    const [dx, z] = band ? [5.25, -11 + i * 1.25] : WELCOME_SPOTS[i - 3];
+    view.root.position.set(platformX0 + dx, 0, z);
+    // Facing the train (toward -x), turned a little toward the arriving engine; the band facing their pans.
+    view.setFacing(band ? -Math.PI / 2 : -Math.PI / 2 + 0.25);
     people.push(view);
-    group.add(view.root);
+    deck.add(view.root);
   }
   // The new name plate, dropped onto the engine: the brass plate with its words on its face.
   const plate = new THREE.Group();

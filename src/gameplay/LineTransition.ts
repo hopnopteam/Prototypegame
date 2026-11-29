@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { ACTIVE_ROUTE } from '../config/routes';
 import { TRANSITIONS, type LineTransitionDef, type TransitionBeat } from '../config/lineTransition';
-import { CameraPath, type CameraKey } from '../world/CameraPath';
+import { CameraPath } from '../world/CameraPath';
 import { FLOOR_Y } from '../world/CarriageView';
 import { CARRIAGE_LENGTH, GANGWAY_LENGTH, LOCOMOTIVE_LENGTH, PLATFORM_X0 } from '../world/layout';
 import {
-  branchX, buildGull, buildPortal, buildShed, buildTarpCarriage, buildWelcome, buildYard, disposeSet, setLever, setPoints, setShedDoors, setSignal,
+  branchX, buildGull, buildPortal, buildShed, buildTarpCarriage, buildWelcome, buildYard, disposeSet, setLever, setLeverGlow, setPoints, setShedDoors, setSignal,
   type Shed, type Welcome, type Yard,
 } from '../world/TransitionSet';
 import { canSkip, filePostcard, finishArrival } from '../sim/lineTransition';
@@ -25,6 +25,10 @@ type Phase = 'idle' | 'hero' | 'lever' | 'depot' | 'tunnel' | 'dark' | 'burst' |
  */
 const LEVER_IN = 1.3;
 const LEVER_HOLD = 1.1;
+/** How far down the screen (a share of its height) a full pull of the on-screen lever is. */
+const LEVER_TRAVEL = 0.34;
+/** The 3D lever's pull at the moment it gives (`dragLever`): the on-screen knob shows the pull as a share of it. */
+const LEVER_GIVE = 0.72;
 const TUNNEL_DARK = 0.8;
 const BURST_LIGHT = 1.0;
 const BURST_SLOW = [1.0, 1.7] as const;
@@ -33,7 +37,6 @@ const APPROACH = 6.0;
 /** How fast the engine and its new carriage pull away into the tunnel (metres = rate × seconds²). */
 const TUNNEL_PULL = 3.0;
 /** How fast the old carriages roll back into the shed (metres = rate × seconds²). */
-const ROLL_BACK = 1.6;
 /** How long the light takes to ease to the farewell's dusk. */
 const DUSK_EASE = 1.4;
 /** The welcome band's tempo (beats a second) and how many gulls wheel over the coast. */
@@ -43,9 +46,37 @@ const GULLS = 6;
 const EXIT_OFFSET = 58;
 const EXIT_MOUTH = 40;
 /** The depot's shots: the uncoupling, the shed's doors shutting, the new carriage coupling on. */
-const DEPOT_A = 2.0;
-const DEPOT_B = 5.3;
-const DEPOT_END = 8.0;
+/** The hero shot's cut from the last carriage to the engine, as a share of its length. */
+const HERO_CUT = 0.56;
+/** Where in a dip to black (its 0.9 s) the screen is fully black: the cut happens there. */
+const HERO_DIP_IN = 0.36;
+/**
+ * The depot (session 71, owner: "way too quick and abrupt… the door closes and clips through"): the gap opens slowly at
+ * the coupling (to `DEPOT_A`), the train backs into the shed at a walking pace, a dip to black (`DEPOT_DIP`) passes the
+ * time it takes, the last carriage eases in and stops well inside (`DEPOT_STOP`), and only then the doors swing shut
+ * (`DEPOT_SHUT`); the next line's carriage rolls up from `DEPOT_B`.
+ */
+const DEPOT_A = 2.6;
+const DEPOT_DIP = 6.6;
+const DEPOT_STOP = 10.2;
+const DEPOT_SHUT = 10.6;
+const DEPOT_SHUT_SECONDS = 1.6;
+const DEPOT_B = 13.8;
+const DEPOT_END = 17.2;
+/** How the train backs away from the engine: it starts after `ROLL_START`, gathers speed, then holds `ROLL_SPEED`. */
+const ROLL_START = 0.8;
+const ROLL_SPEED = 4.2;
+const ROLL_ACCEL = 1.6;
+/** After the dip the front of the last carriage is this far out of the mouth, and it stops this far inside. */
+const LAST_OUT = 10;
+const LAST_IN = 3;
+/** The next line's coach rolls up over this long. */
+const COACH_ROLL = 2.0;
+/** The chest card's moments (seconds after it appears; the same as its CSS delays in styles.css). */
+const CHEST_DROP = 0.72;
+const CHEST_SHAKE = 0.9;
+const CHEST_BURST = 1.35;
+const CHEST_GAINS = [1.6, 1.85] as const;
 
 const v = (x: number, y: number, z: number): [number, number, number] => [x, y, z];
 const smooth = (u: number): number => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c); };
@@ -146,16 +177,26 @@ export class LineTransition {
     this.beatsLogged.clear();
     this.onDone = done;
     this.begin();
-    const rig = this.w.stage.rig;
     const rear = this.w.map.rearZ;
-    const start: CameraKey = { t: 0, pos: [rig.camera.position.x, rig.camera.position.y, rig.camera.position.z], look: [rig.target.x, 0.6, rig.target.z], fov: rig.camera.fov };
     const s = def.farewell.seconds;
-    this.path = new CameraPath([
-      start,
-      { t: s * 0.3, pos: v(17, 19, rear * 0.72 + 10), look: v(-7, 2, rear * 0.62), fov: 42 },
-      { t: s * 0.68, pos: v(19, 17, rear * 0.34 + 6), look: v(-7, 2, rear * 0.24), fov: 42 },
-      { t: s, pos: v(13, 10, 4), look: v(-4, 2.4, -8), fov: 40 },
-    ]);
+    // Session 71 (owner: "too fast… pans weirdly… should focus on the carriages, zoom out reasonably"; 15 s). Two calm
+    // shots joined by dips to black, never a fast flight along the train (the player can be anywhere on it): first the
+    // last carriage close, its rooms seen from above, craning slowly up and back until the whole train stretches away
+    // up the screen toward the engine; then the engine at the front, pulling slowly back with the train behind it.
+    const cut = s * HERO_CUT;
+    this.heroShots = [
+      new CameraPath([
+        { t: 0, pos: v(6, 6.2, rear + 8), look: v(-0.5, 0.8, rear - 8), fov: 40 },
+        { t: cut * 0.4, pos: v(7, 8.6, rear + 9), look: v(-0.8, 0.6, rear - 14), fov: 40 },
+        { t: cut - HERO_DIP_IN, pos: v(8.5, 14.5, rear + 13), look: v(-1.6, 0, rear * 0.55), fov: 40 },
+      ]),
+      new CameraPath([
+        { t: 0, pos: v(9, 5.2, -21), look: v(0.6, 1.6, -4), fov: 40 },
+        { t: s - cut, pos: v(10.5, 9.5, -27), look: v(0.8, 1.2, 10), fov: 40 },
+      ]),
+    ];
+    this.path = null;
+    this.ui.dip();
     this.duskFrom = this.w.stage.lighting.time;
     this.enter('hero');
     this.sound(def.farewell.sting as Sfx);
@@ -188,8 +229,10 @@ export class LineTransition {
     const rig = this.w.stage.rig;
     this.path = new CameraPath([
       { t: 0, pos: [rig.camera.position.x, rig.camera.position.y, rig.camera.position.z], look: [rig.target.x, 0.6, rig.target.z], fov: rig.camera.fov },
-      // Over the lever's shoulder from the lake side, the points and the signal beyond it.
-      { t: LEVER_IN, pos: v(lx - 3.4, 2.7, lz + 5.0), look: v(lx + 1.6, 1.2, lz - 3.4), fov: 42 },
+      // Session 71 (owner: "better camera angle"): close behind the lever on the line from it to the signal (a portrait
+      // view is only about 21 degrees wide), so the lit handle fills the middle with the red signal right behind it,
+      // turning green as the points switch; the lantern lighting it stands just out of the picture.
+      { t: LEVER_IN, pos: v(lx - 3.4, 2.05, lz + 3.1), look: v(lx + 1.2, 1.45, lz - 1.1), fov: 40 },
     ]);
     this.pull = 0;
     this.thrown = false;
@@ -202,7 +245,8 @@ export class LineTransition {
   private dragLever(dy: number): void {
     if (this.phase !== 'lever' || this.thrown || this.t < LEVER_IN * 0.6) return;
     const resist = this.def?.lever.resist ?? 0.6;
-    const d = clamp01(dy / (window.innerHeight * 0.3));
+    // The on-screen lever's slot runs about a third of the screen: the finger's travel down it.
+    const d = clamp01(dy / (window.innerHeight * LEVER_TRAVEL));
     this.pull = d < resist ? (d / resist) * 0.42 : 0.42 + ((d - resist) / (1 - resist)) * 0.3;
     if (d >= Math.min(0.98, resist + 0.16)) this.throwLever();
   }
@@ -268,6 +312,7 @@ export class LineTransition {
       case 'dark': this.updateDark(); break;
       case 'burst': this.updateBurst(dt); break;
       case 'arrival': this.updateArrival(dt); break;
+      case 'chest': this.updateChest(); break;
       default: break;
     }
     if (this.path) {
@@ -288,8 +333,21 @@ export class LineTransition {
     this.w.setTimeOfDay(this.duskFrom + (target - this.duskFrom) * k);
   }
 
+  /** The hero shot's two shots (`hero`): the first starts under the opening dip, the second under the dip at the cut. */
+  private heroShots: CameraPath[] = [];
+
   private updateHero(dt: number): void {
     const def = this.def!;
+    const cut = def.farewell.seconds * HERO_CUT;
+    if (this.t >= HERO_DIP_IN && this.once('heroA')) {
+      this.path = this.heroShots[0];
+      this.pathT = this.t - HERO_DIP_IN;
+    }
+    if (this.t >= cut - HERO_DIP_IN && this.once('heroDip')) this.ui.dip();
+    if (this.t >= cut && this.once('heroB')) {
+      this.path = this.heroShots[1];
+      this.pathT = this.t - cut;
+    }
     this.holdDusk(true);
     this.fireworkTimer -= dt;
     if (this.fireworkTimer <= 0 && this.t > 0.6) {
@@ -331,6 +389,10 @@ export class LineTransition {
       if (this.t - this.thrownAt > LEVER_HOLD) this.startDepot();
     }
     setLever(y.lever, shown);
+    // The grip glows while it waits for the player, flares as it is thrown, then fades.
+    const glow = !this.thrown ? clamp01((this.t - LEVER_IN * 0.6) / 0.6) : clamp01(1.6 - (this.t - this.thrownAt) * 1.4);
+    setLeverGlow(y.lever, glow, this.clock);
+    this.ui.leverProgress(this.thrown ? 1 : clamp01(this.pull / LEVER_GIVE), this.thrown);
   }
 
   private startDepot(): void {
@@ -353,16 +415,37 @@ export class LineTransition {
     ]);
   }
 
+  /** How far the train has backed away from the engine at depot time `t` before the dip: eased in, then steady. */
+  private rollBack(t: number): number {
+    const u = t - ROLL_START;
+    if (u <= 0) return 0;
+    const ramp = ROLL_SPEED / ROLL_ACCEL;
+    if (u < ramp) return 0.5 * ROLL_ACCEL * u * u;
+    return 0.5 * ROLL_SPEED * ramp + ROLL_SPEED * (u - ramp);
+  }
+
   private updateDepot(): void {
     const t = this.t;
     const train = this.w.train;
     const shed = this.shed!;
-    // The carriages uncouple and roll back into the shed; the engine stays where it is.
-    if (t > 0.7 && this.once('uncouple')) {
+    // The carriages uncouple and back into the shed; the engine stays where it is.
+    if (t > ROLL_START - 0.1 && this.once('uncouple')) {
       this.sound('clunk');
-      this.w.stage.rig.shake(0.12, 0.3);
+      this.w.stage.rig.shake(0.1, 0.3);
     }
-    const offset = t < 0.8 ? 0 : ROLL_BACK * (t - 0.8) * (t - 0.8);
+    let offset: number;
+    if (t < DEPOT_DIP + 0.35) {
+      offset = this.rollBack(t);
+    } else {
+      // After the dip: the last carriage (whose front is the train's z = 0) a little way out, easing to a stop inside.
+      const from = shed.mouthZ - LAST_OUT;
+      const to = shed.mouthZ + LAST_IN;
+      const u = clamp01((t - DEPOT_DIP - 0.35) / (DEPOT_STOP - DEPOT_DIP - 0.35));
+      // Arrives at the steady speed and slows to a stop (a Hermite ease with the start slope set by the speed).
+      const s0 = Math.min(2.4, (ROLL_SPEED * (DEPOT_STOP - DEPOT_DIP - 0.35)) / (to - from));
+      const f = s0 * u + (3 - 2 * s0) * u * u + (s0 - 2) * u * u * u;
+      offset = from + (to - from) * f;
+    }
     if (t < DEPOT_B) {
       train.group.position.z = offset;
       train.loco.group.position.z = this.locoBase - offset;
@@ -370,19 +453,24 @@ export class LineTransition {
     if (t >= DEPOT_A && this.pathAt('depotB')) {
       const m = shed.mouthZ;
       this.path = new CameraPath([
-        // The whole front of the shed, the train backing in, then holding as the doors close and the plaque shows.
-        { t: 0, pos: v(10.5, 3.6, m - 20), look: v(0, 2.4, m + 1), fov: 40 },
-        { t: DEPOT_B - DEPOT_A, pos: v(9.0, 3.0, m - 16.5), look: v(0, 2.8, m), fov: 38 },
+        // The whole front of the shed, the train backing in, held as it disappears inside and the doors close.
+        { t: 0, pos: v(10.5, 5.8, m - 22), look: v(0, 2.4, m + 2), fov: 40 },
+        { t: DEPOT_B - DEPOT_A, pos: v(8.6, 5.0, m - 17.5), look: v(0, 2.6, m), fov: 38 },
       ], false);
     }
-    if (t >= 4.0 && this.once('dust')) for (let i = 0; i < 5; i++) this.w.particles.emit('dust', -2 + i, 1.2, shed.mouthZ - 1, 18, 0.8);
-    setShedDoors(shed, smooth((t - 4.1) / 0.9));
-    if (t >= 4.5 && this.once('hideOld')) this.hideOldTrain();
-    if (t >= 5.0 && this.once('shut')) {
+    if (t >= DEPOT_DIP && this.once('dip')) this.ui.dip();
+    // The doors swing shut only once the last carriage is inside and still.
+    const shut = smooth((t - DEPOT_SHUT) / DEPOT_SHUT_SECONDS);
+    setShedDoors(shed, shut);
+    if (t >= DEPOT_SHUT && this.once('doorsGo')) this.sound('door');
+    const shutAt = DEPOT_SHUT + DEPOT_SHUT_SECONDS;
+    if (t >= shutAt && this.once('shut')) {
       this.sound('clunk');
       this.w.stage.rig.shake(0.1, 0.25);
+      for (let i = 0; i < 5; i++) this.w.particles.emit('dust', -2 + i, 1.2, shed.mouthZ - 1, 18, 0.8);
+      this.hideOldTrain();
     }
-    (shed.plaque.material as THREE.MeshBasicMaterial).opacity = clamp01((t - 5.0) / 0.4);
+    (shed.plaque.material as THREE.MeshBasicMaterial).opacity = clamp01((t - shutAt - 0.2) / 0.6);
     // The next line's first carriage rolls up behind the engine, couples, and its tarp blows off.
     if (t >= DEPOT_B && this.pathAt('depotC')) {
       train.group.position.z = 0;
@@ -395,7 +483,7 @@ export class LineTransition {
       ], false);
     }
     if (t >= DEPOT_B) {
-      const u = clamp01((t - DEPOT_B) / 1.4);
+      const u = clamp01((t - DEPOT_B) / COACH_ROLL);
       this.tarp!.position.z = 40 * (1 - (1 - (1 - u) * (1 - u)));
       if (u >= 1 && this.once('coupled')) {
         this.sound('clunk');
@@ -405,7 +493,7 @@ export class LineTransition {
       }
       // The tarp lifts off the coach, billows and is carried away over the lake side.
       const cover = this.tarp!.getObjectByName('tarp')!;
-      const k = clamp01((t - DEPOT_B - 1.5) / 1.1);
+      const k = clamp01((t - DEPOT_B - COACH_ROLL - 0.15) / 1.1);
       const e = k * k;
       cover.position.y = e * 5.5 + Math.sin(k * Math.PI) * 0.6;
       cover.position.x = -e * 9;
@@ -536,7 +624,8 @@ export class LineTransition {
       { t: 0, pos: [this.camPos.x, this.camPos.y, this.camPos.z], look: [this.camLook.x, this.camLook.y, this.camLook.z], fov: this.fov },
       // Along the platform behind the welcome as the engine pulls in beside it, toward the arch, then up and wider.
       { t: 2.2, pos: v(PLATFORM_X0 + 6.0, 4.6, 6), look: v(PLATFORM_X0 + 0.2, 1.6, -10), fov: 42 },
-      { t: def.arrival.seconds, pos: v(PLATFORM_X0 + 5.6, 7.8, 11), look: v(PLATFORM_X0 - 0.2, 1.3, -9.5), fov: 44 },
+      // Session 71: closer to the welcome (the crowd between the ticket stand and the arch, the band beside them).
+      { t: def.arrival.seconds, pos: v(PLATFORM_X0 + 5.6, 5.8, 3), look: v(PLATFORM_X0 + 1.4, 1.4, -12), fov: 42 },
     ]);
   }
 
@@ -598,9 +687,24 @@ export class LineTransition {
     this.w.train.group.position.z = 0;
     this.enter('chest');
     this.path = null;
-    this.sound('chest');
+    // The chest's stage carries its own title: the letterbox's caption goes.
+    this.ui.caption(null);
+    this.sound('whoosh');
     const c = w.data.conductor;
     this.ui.chest(def, { gems: w.wallet.get('gems'), railMiles: w.wallet.get('railMiles'), conductor: `speed ${c.speed}, carry ${c.capacity}, fares ${c.fareBonus}` }, this.preview, () => this.collectChest());
+  }
+
+  /** The chest's sounds, in time with its card (TransitionUi.chest's CSS delays): the drop, the shake, the burst, the rewards. */
+  private updateChest(): void {
+    const t = this.t;
+    if (t >= CHEST_DROP && this.once('chestDrop')) this.sound('clunk');
+    if (t >= CHEST_SHAKE && this.once('chestShake')) this.sound('tick');
+    if (t >= CHEST_BURST && this.once('chestBurst')) {
+      this.sound('levelup');
+      this.w.haptics.success();
+    }
+    if (t >= CHEST_GAINS[0] && this.once('chestGain0')) this.sound('clink');
+    if (t >= CHEST_GAINS[1] && this.once('chestGain1')) this.sound('clink');
   }
 
   private collectChest(): void {
@@ -723,6 +827,8 @@ export class LineTransition {
 
   private enter(phase: Phase): void {
     this.phase = phase;
+    // A beat entered again (a preview replayed, a skip back into it) plays its one-off moments again.
+    for (const k of [...this.onceDone]) if (k.startsWith(`${phase}:`)) this.onceDone.delete(k);
     this.t = 0;
     this.pathT = 0;
     this.ui.skip(this.skippable());
