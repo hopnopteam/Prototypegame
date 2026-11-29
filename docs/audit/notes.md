@@ -64,3 +64,7 @@
 - No network: boots and plays; no errors. Fine (the build is one self-contained file; GameAnalytics queues).
 - Landscape and back: the HUD lays itself out in a portrait column and comes back; the 3D view was not drawn in this check (lockstep does not draw), so rotation of the scene itself is unverified here. The apps are portrait-locked.
 - Low memory: not testable without a device.
+
+## Part 3, console errors and warnings (measured: every console error and warning in the nine profile runs and the fresh-Riviera run, ~3,400 active minutes in all)
+- **No page error and no console error in any run.** Warnings: `KHR_parallel_shader_compile extension not supported` (400, once per page load: this machine's software GPU), `GPU stall due to ReadPixels` (16: SwiftShader, the screenshot path), and one `[Station] watchdog: stop 21 held 90 s with no progress; settled travellers` (Casual seed 2, 74 min). The first two are this environment, not the game.
+- Watchdog firings: 1 in ~3,400 active minutes (travellers). `Economy:Stuck`: 11 in the nine runs (Average 4, Engaged 7, Casual 0) and 2 in the fresh-Riviera run, every one saving for the Riviera's 22,000 last coupling.
