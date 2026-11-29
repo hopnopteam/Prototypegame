@@ -1,0 +1,46 @@
+ok    boots straight into the game (no title screen)
+ok    no NaN positions or negative cash
+ok    first_checkin at 0:01 (deadline 0:15)
+ok    first_cash at 0:02 (deadline 0:20)
+ok    first_unlock at 0:05 (deadline 0:30)
+ok    first_station at 1:06 (deadline 2:05)
+ok    first_hire at 12:15 (deadline 17:00)
+ok    first_carriage at 2:14 (deadline 6:30)
+ok    second_carriage at 4:41 (deadline 17:00)
+ok    route_level_2 at 3:27 (deadline 13:00)
+ok    4 carriages after 17:59 (want 2+)
+ok    1 staff after 17:59 (want the earned attendant)
+ok    the four-step walkthrough completed
+ok    the train was named ("The Night Owl") and made the paper 3 times
+ok    the Gazette interviewed the conductor after the first stop
+ok    the rivals are switched off (taunts 0, Rival Watch bar gone)
+ok    no Luggage Car joins the train (lobby, cafe, sleeper, bathroom)
+ok    carriages join in the designed order (lobby, cafe, sleeper, bathroom)
+ok    no carriage chooser ever opened
+ok    the attendant was earned by hand (9/4 rooms, 23/10 requests)
+ok    the lobby rack holds the bags (level 0, 4 bags)
+ok    no joystick is drawn
+ok    at least one carriage refurbished (tiers 1,0,0,0)
+ok    station upgrades bought at stops (st.posters, st.benches)
+ok    the objective chain kept moving (16 goals done)
+ok    comforts bought (1)
+ok    guests made whole trips (23 boarded, 20 lights out, 41 requests)
+ok    no guest slept twice (0)
+ok    every request fits its part of the night and class, none repeated (0 repeated, 0 out of place)
+ok    rooms tidied between guests (19 rooms)
+ok    every guest got off at their stop, whatever they were doing (0 still aboard, 11 left short of something)
+ok    no shoes left by a door after their guest had gone (0)
+ok    a debug line on every guest phase change (settling in 23, lights out 20, wake-up 18, arrival 19)
+ok    every pickup was needed (55 picked, 0 unneeded, 0 returned)
+ok    every interstitial in the Departing phase (0 shown)
+ok    no forced ads without a real ad network
+ok    no interstitial before minute 10 of lifetime play
+ok    interstitials at least 3 minutes apart
+ok    a doorway shutting never traps the conductor (walked 3.52 m after)
+ok    save survives a reload (17/17 unlocks)
+ok    cabins bought are still open after a reload (5/5)
+ok    49 draw calls (budget 200)
+ok    no console errors
+
+All smoke checks passed.
+EXIT 0

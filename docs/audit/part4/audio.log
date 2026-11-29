@@ -1,0 +1,34 @@
+ok    no theme in this build (music off)
+ok    every cue is pre-rendered (played as a buffer, not synthesised live)
+ok    the reveal cue rings out to silence (1.80 s, last 50 ms at -63 dB)
+ok    the levelup cue rings out to silence (1.56 s, last 50 ms at -60 dB)
+ok    the perfect cue rings out to silence (1.59 s, last 50 ms at -61 dB)
+ok    the chest cue rings out to silence (1.18 s, last 50 ms at -62 dB)
+ok    the unlock cue rings out to silence (1.22 s, last 50 ms at -64 dB)
+ok    the staff cue rings out to silence (1.36 s, last 50 ms at -60 dB)
+ok    the ceremony cue rings out to silence (3.12 s, last 50 ms at -61 dB)
+ok    the cash cue rings out to silence (1.03 s, last 50 ms at -65 dB)
+ok    no cue is startling (loudest as played: steelband at -12 dBFS)
+ok    the frequent cues are very quiet (loudest: tock at -28 dBFS)
+ok    the gameplay cues are short (longest: coin, 0.17 s)
+ok    audio context runs after the first touch
+ok    no music is queued in play
+ok    sound fades away in the background and back on return (away 0.00, back 0.60 running)
+ok    a refused resume is revived by the next tap (running, level 0.60)
+ok    a second big reward waits for the first (reveal rings out at +0.47 s, the level-up after it to +1.70 s)
+FAIL  a second purchase chime while the first rings is dropped (2 played)
+ok    a reveal waits for the purchase chime to ring out (chime to +0.52 s, reveal from +1.65 s)
+FAIL  30 coins in a third of a second play as a soft run, not a pile-up (30 sounded)
+ok    without autoplay the loading screen gives way on its own (no "Tap to play")
+ok    and nothing asks for a tap
+ok    the first touch starts the sound
+FAIL  it starts quietly and fades in (0.60 → 0.60)
+      recorded 72.4 s at 44100 Hz; peak -29.5 dBFS
+      loudness per second (dBFS RMS): -120 -120 -120 -120 -120 -120 -54 -45 -42 -41 -41 -41 -40 -40 -40 -41 -40 -40 -40 -40 -41 -41 -40 -41 -40 -41 -40 -41 -40 -40 -40 -40 -40 -40 -41 -40 -41 -41 -40 -40 -40 -40 -40 -40 -40 -41 -40 -40 -40 -41 -41 -41 -40 -41 -41 -40 -40 -41 -41 -41 -41 -41 -40 -41 -40 -40 -40 -40 -40 -40 -40 -40
+ok    the output never clips
+ok    the effects play on their own (loudest second -40 dBFS RMS, no music passes)
+ok    no audio errors
+      wrote dist/audio-check.wav
+
+3 audio check(s) failed.
+EXIT 1
