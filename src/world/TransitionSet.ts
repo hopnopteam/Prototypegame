@@ -201,19 +201,19 @@ export function setLeverGlow(leverGroup: THREE.Object3D, amount: number, time: n
 function leverLamp(group: THREE.Group, x: number, z: number): void {
   const b = new GeoBuilder();
   const glow = new GeoBuilder();
-  // Beside and a step behind the lever, out of the camera's picture (which looks past the lever to the signal).
-  buildLampPost(b, glow, x - 0.2, 0, z + 1.4, 'tall', 'gd:leverLamp');
+  // Session 71: beside the lever and a step ahead of it, in the picture on the lake side, so the light reads as the lamp's.
+  buildLampPost(b, glow, x - 1.15, 0, z - 0.55, 'tall', 'gd:leverLamp');
   group.add(sceneryMesh(b));
   const lit = new THREE.Mesh(glow.build(), MATERIALS.lamps);
   group.add(lit);
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(LEVER_POOL * 2, LEVER_POOL * 2), new THREE.MeshBasicMaterial({ map: POOL_TEXTURE, color: '#FFB56E', ...ADD_GLOW, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   pool.rotation.x = -Math.PI / 2;
-  pool.position.set(x - 0.1, 0.04, z + 0.5);
+  pool.position.set(x - 0.45, 0.04, z - 0.1);
   pool.renderOrder = 1;
   group.add(pool);
 }
 const LEVER_POOL = 2.6;
-const POOL_TEXTURE = glowTexture(64, 64, 32, 32, 0, 32, [[0, 0.75], [0.45, 0.32], [1, 0]]);
+const POOL_TEXTURE = glowTexture(64, 64, 32, 32, 0, 32, [[0, 1], [0.45, 0.45], [1, 0]]);
 
 /** The points: the switch blades on a pivot (`blades`, 0 straight on, 1 to the branch), and the point motor. */
 export function buildPoints(): THREE.Group {
@@ -266,6 +266,8 @@ export function buildYard(def: LineTransitionDef, locoFrontZ: number): Yard {
   leverLamp(group, lever.position.x, lever.position.z);
   const sig = signal();
   sig.position.set(2.0, 0, pointsZ - 2.6);
+  // Session 71: the lenses face down the line toward the train (and the lever's camera), not sideways.
+  sig.rotation.y = -Math.PI / 2;
   setSignal(sig, false);
   const path: [number, number][] = [];
   for (let z = pointsZ; z >= portalZ - 6; z -= 3) path.push([branchX(z, pointsZ, shift, length), z]);
