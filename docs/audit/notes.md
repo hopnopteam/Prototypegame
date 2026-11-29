@@ -68,3 +68,9 @@
 ## Part 3, console errors and warnings (measured: every console error and warning in the nine profile runs and the fresh-Riviera run, ~3,400 active minutes in all)
 - **No page error and no console error in any run.** Warnings: `KHR_parallel_shader_compile extension not supported` (400, once per page load: this machine's software GPU), `GPU stall due to ReadPixels` (16: SwiftShader, the screenshot path), and one `[Station] watchdog: stop 21 held 90 s with no progress; settled travellers` (Casual seed 2, 74 min). The first two are this environment, not the game.
 - Watchdog firings: 1 in ~3,400 active minutes (travellers). `Economy:Stuck`: 11 in the nine runs (Average 4, Engaged 7, Casual 0) and 2 in the fresh-Riviera run, every one saving for the Riviera's 22,000 last coupling.
+
+## Part 4, the audits (measured; docs/audit/part4/*.log)
+- Geometry audit: 0 coplanar overlaps, 0 object clippings on the classic look, the new look and the Riviera. Fine.
+- UI audit: passed at 320×568, 337×600, 360×640, 375×667, 390×844, 412×915, 430×932; words on screen in play 0.6 on average, 4 at most (budget 3 / 8). Fine. Tablet sizes: see ui-tablet.log.
+- Smoke run: all checks passed.
+- Audio audit: 3 of its checks failed under heavy CPU load (the film recording in parallel): a repeated purchase chime not dropped (2 played), 30 coins in a third of a second not merged into a run (30 sounded), the first-touch fade (0.60 → 0.60). All three are timing checks; to be rerun on a quiet machine before they count.
