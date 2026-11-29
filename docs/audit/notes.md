@@ -10,3 +10,11 @@
 
 ## Part 1/2, the Pool's Lifeguard (to verify)
 - **Observed in the Riviera tile run (fast seed 1, with screenshots):** the Lifeguard's hand work ("Look after swimmers 0/5") stayed at 0 for 280 minutes; the bot (`Guidance.earningVenues` → `Venues.playerJob`, which does offer the pool's towels and skimmer) never did one. Swimmers were in the pool in the shots. Session 69's pass had every seed hire all eleven helpers, so this may be one run's path; checking the profile runs' purchase lists for `hire_lifeguard`.
+
+## Part 1, Casual profile (measured: docs/audit/runs/h-casual-s{2,3}.csv; seed 1 lost to a harness timeout at 68 min, to be rerun)
+- Route 1 complete 222.3 / 229.0 active min (day 10 / day 12); Grand Departure 227.4 / 234.1 (10 / 17 unbought, left 5 min after completing); Riviera complete 435.6 / 458.8 (day 21 / 24); 75 / 84 sessions over 23 / 26 days.
+- The level 7 → 8 climb is the longest stretch: Route 1 55 / 56 min, the Riviera 89 / 83 min.
+- **The Lifeguard (measured): hired at 444.4 / 401.4 active min, 205 / 138 minutes after the Pool Car coupled (239.6 / 263.8).** Its hand work ("look after swimmers", 5) barely happens by hand. In the screenshot run it never did (280 min).
+- Gaps between purchases: none over 8 min; 9 and 9 over 5 min; 53 and 62 over 3 min.
+- Watchdog: once (s2, 74 min, stop 21: travellers). `Economy:Stuck`: never.
+- Gems +473 / +453, spent 0 (the bot never buys cosmetics); Rail Miles +155 / +155, spent 38 (the bot buys two of the three conductor tracks), 117 left.
