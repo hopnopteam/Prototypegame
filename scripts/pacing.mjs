@@ -27,6 +27,10 @@ const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith
 }));
 const positional = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 // The final audit: human player profiles in sessions over real days (scripts/pacing-human.mjs).
+if (args.stability) {
+  await (await import('./pacing-human.mjs')).runStability(args);
+  process.exit(0);
+}
 if (args.film) {
   await (await import('./pacing-human.mjs')).runFilm(args);
   process.exit(0);

@@ -611,3 +611,113 @@ export async function runFilm(args) {
   writeFileSync(`${out}/timeline.json`, JSON.stringify({ fps, profile: name, seed, errors, timeline }, null, 1));
   await browser.close();
 }
+
+/**
+ * The final audit (Part 3): stability checks a phone goes through. Each opens the game from a played save (seed 1,
+ * Average, 20 active minutes, route level 2 or more so the calendar and quests are on) and reports what happened:
+ * background and resume (a call), the clock moved forward 30 days and back 2 days, the device date flipped between two
+ * days (claiming the calendar each time), no network, a landscape rotation and back. node scripts/pacing.mjs --stability
+ */
+export async function runStability(args) {
+  const out = args.out ?? 'docs/audit/stability';
+  mkdirSync(out, { recursive: true });
+  const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const results = [];
+  const url = `file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=1&sim=1&quality=${QUALITY}`;
+  let storage = null;
+  const say = (s) => process.stderr.write(`[stability] ${s}\n`);
+  const open = async (time, opts = {}) => {
+    const ctx = await browser.newContext({ viewport: opts.viewport ?? { width: 390, height: 844 }, offline: !!opts.offline });
+    if (storage) await ctx.addInitScript((d) => { if (!sessionStorage.getItem('__nxR')) { localStorage.clear(); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); sessionStorage.setItem('__nxR', '1'); } }, storage);
+    const page = await ctx.newPage();
+    page.__errors = [];
+    page.on('pageerror', (e) => page.__errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') page.__errors.push(m.text().slice(0, 200)); });
+    await page.clock.install({ time });
+    await page.goto(url, { timeout: 300000 });
+    await page.waitForTimeout(500);
+    await page.mouse.click(195, 700);
+    await page.waitForFunction(() => window.nightExpress?.booted, null, { timeout: 600000, polling: 1000 });
+    const loaded = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(loaded + 1000);
+    return { ctx, page };
+  };
+  const snap = (page) => page.evaluate(() => {
+    const g = window.nightExpress;
+    const scrim = document.querySelector('.scrim');
+    return { t: Math.round(g.lifetimeSeconds()), cash: Math.floor(g.wallet.get('cash')), gems: g.wallet.get('gems'), miles: g.wallet.get('railMiles'), level: g.progression.level, unlocks: g.data.route.unlocked.length, card: scrim ? (scrim.querySelector('.sheet')?.className ?? scrim.querySelector('.wb-card')?.className ?? scrim.className) : null, loginDay: g.data.meta.login?.day ?? null, canClaim: g.meta.canClaimLogin(), phase: g.journey.phase };
+  });
+  const closeCards = (page) => page.evaluate(() => { for (let i = 0; i < 5; i++) { const s = document.querySelector('.scrim'); if (!s) break; (s.querySelector('[data-default]') ?? [...s.querySelectorAll('.btn')].find((b) => /^(Collect|Maybe later|Claim|Continue|Nice!|OK|Great|Thanks)/i.test(b.textContent.trim())) ?? s.querySelector('.close'))?.click(); } });
+  const play = async (page, sec) => { for (let s = 0; s < sec; s += 5) { await page.evaluate(() => window.nightExpress.simulate(5)); await page.clock.runFor(5000); await closeCards(page); } };
+  // A played save to start from.
+  let clock = START;
+  let { ctx, page } = await open(clock);
+  await page.evaluate(() => { const g = window.nightExpress; g.skipIntro?.(); g.paused = true; g.setAutopilot(true); });
+  await play(page, 20 * 60);
+  const base = await snap(page);
+  say(`base: ${JSON.stringify(base)}`);
+  storage = await page.evaluate(() => { window.nightExpress.save.saveNow(); return { ...localStorage }; });
+  clock = await page.evaluate(() => Date.now());
+  // 1. Background and resume (a phone call): hidden 10 minutes, then back.
+  await page.evaluate(() => window.nightExpress.toBackground());
+  await page.clock.runFor(10 * 60 * 1000);
+  await page.evaluate(() => window.nightExpress.toForeground());
+  await page.waitForTimeout(300);
+  const afterCall = await snap(page);
+  await closeCards(page);
+  await play(page, 60);
+  const afterCallPlay = await snap(page);
+  results.push({ check: 'background 10 min and resume', before: base, after: afterCall, playsOn: afterCallPlay.t > afterCall.t, errors: page.__errors.slice() });
+  storage = await page.evaluate(() => { window.nightExpress.save.saveNow(); return { ...localStorage }; });
+  clock = await page.evaluate(() => Date.now());
+  await ctx.close();
+  // 2. The clock moved forward 30 days.
+  ({ ctx, page } = await open(clock + 30 * 86400 * 1000));
+  const fwd = await snap(page);
+  await closeCards(page);
+  await play(page, 30);
+  results.push({ check: 'clock +30 days', after: fwd, playsOnTo: (await snap(page)).t, errors: page.__errors.slice() });
+  const fwdStorage = await page.evaluate(() => { window.nightExpress.save.saveNow(); return { ...localStorage }; });
+  const fwdClock = await page.evaluate(() => Date.now());
+  await ctx.close();
+  // 3. Then back 2 days (before the last save).
+  storage = fwdStorage;
+  ({ ctx, page } = await open(fwdClock - 2 * 86400 * 1000));
+  const back = await snap(page);
+  await closeCards(page);
+  await play(page, 30);
+  results.push({ check: 'clock back 2 days', after: back, playsOnTo: (await snap(page)).t, errors: page.__errors.slice() });
+  await ctx.close();
+  // 4. The device date flipped between two days, claiming the login calendar each time (four opens).
+  storage = fwdStorage;
+  const claims = [];
+  let st = fwdStorage;
+  for (let i = 0; i < 4; i++) {
+    storage = st;
+    ({ ctx, page } = await open(fwdClock + (i % 2 === 0 ? 1 : 0) * 86400 * 1000 + i * 60000));
+    const before = await snap(page);
+    const got = await page.evaluate(() => window.nightExpress.meta.claimLogin(false));
+    claims.push({ open: i, day: i % 2 === 0 ? 'tomorrow' : 'today', canClaim: before.canClaim, granted: got });
+    st = await page.evaluate(() => { window.nightExpress.save.saveNow(); return { ...localStorage }; });
+    await ctx.close();
+  }
+  results.push({ check: 'device date flipped between two days, the calendar claimed on each open', claims });
+  // 5. No network.
+  storage = fwdStorage;
+  ({ ctx, page } = await open(fwdClock + 3600 * 1000, { offline: true }));
+  await closeCards(page);
+  await play(page, 60);
+  results.push({ check: 'no network', after: await snap(page), errors: page.__errors.slice() });
+  // 6. Rotation to landscape and back (the app is portrait-locked; a browser can still turn).
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.evaluate(() => window.nightExpress.captureFrame?.(1 / 60));
+  await page.screenshot({ path: `${out}/landscape.jpg`, type: 'jpeg', quality: 80 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await play(page, 10);
+  await page.screenshot({ path: `${out}/portrait-again.jpg`, type: 'jpeg', quality: 80 });
+  results.push({ check: 'landscape and back', after: await snap(page), errors: page.__errors.slice() });
+  await ctx.close();
+  writeFileSync(`${out}/stability.json`, JSON.stringify(results, null, 1));
+  for (const r of results) say(JSON.stringify(r).slice(0, 400));
+  await browser.close();
+}
