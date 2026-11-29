@@ -351,10 +351,12 @@ export async function runKills(args) {
     page.__errors = [];
     page.on('pageerror', (e) => page.__errors.push(e.message));
     if (first) { await page.clock.install({ time: clock }); first = false; } else { await page.clock.pauseAt(clock); await page.clock.resume(); }
+    say('opening the game');
     await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}`, { timeout: 300000 });
     await page.waitForTimeout(500);
     await page.mouse.click(195, 700);
     for (let i = 0; ; i++) {
+      if (i % 20 === 19) say(`boot waiting ${i}`);
       const st = await page.evaluate(() => window.nightExpress?.booted ?? false).catch(() => false);
       if (st) break;
       if (i > 300) throw new Error('boot stuck');
