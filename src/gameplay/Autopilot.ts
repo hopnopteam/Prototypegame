@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { Vec2 } from '../core/types';
 import { planPath } from './PathPlanner';
 import type { World } from './World';
@@ -22,16 +23,18 @@ export interface HumanProfile {
   react: [number, number];
   /** Extra seconds the first time a kind of job comes up (hesitating at a new mechanic). */
   hesitate: [number, number];
-  /** Extra seconds before reacting to something off screen (farther than `offScreen` metres). */
+  /** Extra seconds before reacting to something outside the camera's picture. */
   notice: [number, number];
-  offScreen: number;
-  /** Extra seconds before noticing an upgrade it can now afford. */
+  /** Extra seconds before noticing an upgrade it can now afford, and the chance it is noticed late at all. */
   noticeTile: [number, number];
+  missTile: number;
   /** Chance a walk starts with a short detour, and chance it heads the wrong way first. */
   detour: number;
   wrong: number;
   /** How far the stick wanders off the line (radians). */
   wobble: number;
+  /** Seconds after one reaction pause before another can come (a person keeps going through a run of jobs). */
+  reactGap: number;
   /** Chance it saves for a coupling within reach rather than buying the cheap thing in view (rolled every 90 s). */
   saveChance: number;
 }
@@ -39,6 +42,8 @@ export interface HumanProfile {
 const SEEN_WITHIN = 12;
 /** A target that moves less than this (metres) is still the same thing to do. */
 const TARGET_JUMP = 2.5;
+/** The next step of what is already in hand: no pause to react (a delivery, putting a spare back, scooping cash). */
+const CONTINUING = new Set(['deliver', 'return', 'cash']);
 
 /**
  * Plays the game like an attentive player: asks the guidance system for the most useful target and walks
@@ -84,11 +89,16 @@ export class Autopilot {
   private detourLeft = 0;
   private readonly seenAt = new Map<string, number>();
   private readonly seenReasons = new Set<string>();
+  private readonly noticedTiles = new Set<string>();
+  private lastPause = -1e9;
+  private skipTilesUntil = -1;
   private lastTarget: { reason: string; x: number; z: number } | null = null;
   private saveRollAt = -1;
   private saveRoll = true;
   /** Seconds spent waiting before acting (reaction and noticing) and walking detours: for the audit's report. */
   hesitated = 0;
+  /** Where the pauses went (seconds): reacting, a first time, off screen, an upgrade noticed late. */
+  readonly pauseBy = { react: 0, first: 0, offScreen: 0, tile: 0 };
   detoured = 0;
 
   /** A seed of its own for each run (the audit's seeds), so profiles differ between seeds but replay exactly. */
@@ -181,7 +191,7 @@ export class Autopilot {
         this.saveRollAt = this.clock + 90;
         this.saveRoll = this.rand() < this.human.saveChance;
       }
-      w.guidance.botSaving = within && this.saveRoll;
+      w.guidance.botSaving = (within && this.saveRoll) || this.clock < this.skipTilesUntil;
       return;
     }
     if (!this.stickySave) {
@@ -230,7 +240,9 @@ export class Autopilot {
     const prev = this.lastTarget;
     const moved = !prev || prev.reason !== reason || Math.hypot(prev.x - target.x, prev.z - target.z) > TARGET_JUMP;
     this.lastTarget = { reason, x: target.x, z: target.z };
-    if (!moved) return false;
+    if (!moved || CONTINUING.has(reason)) return false;
+    const firstTime = !this.seenReasons.has(reason);
+    if (!firstTime && reason !== 'tile' && this.clock - this.lastPause < h.reactGap) return false;
     const key = `${reason}:${Math.round(target.x / TARGET_JUMP)},${Math.round(target.z / TARGET_JUMP)}`;
     const last = this.seenAt.get(key);
     this.seenAt.set(key, this.clock);
@@ -238,13 +250,34 @@ export class Autopilot {
     if (this.seenAt.size > 400) for (const [k, t] of this.seenAt) if (this.clock - t > SEEN_WITHIN) this.seenAt.delete(k);
     const span = (r: [number, number]): number => r[0] + this.rand() * (r[1] - r[0]);
     let wait = span(h.react);
+    this.pauseBy.react += wait;
     if (!this.seenReasons.has(reason)) {
       this.seenReasons.add(reason);
-      wait += span(h.hesitate);
+      const x = span(h.hesitate);
+      wait += x;
+      this.pauseBy.first += x;
     }
-    if (reason === 'tile') wait += span(h.noticeTile);
-    if (Math.hypot(target.x - p.x, target.z - p.z) > h.offScreen) wait += span(h.notice);
+    // An upgrade is noticed once: now and then only after a while (the first time it becomes the thing to do).
+    if (reason === 'tile') {
+      const tileKey = `${Math.round(target.x * 2)},${Math.round(target.z * 2)}`;
+      if (!this.noticedTiles.has(tileKey)) {
+        this.noticedTiles.add(tileKey);
+        if (this.rand() < h.missTile) {
+          // Not spotted yet: it carries on with other jobs and buys nothing cheap meanwhile (it is not standing still).
+          const x = span(h.noticeTile);
+          this.skipTilesUntil = this.clock + x;
+          this.pauseBy.tile += x;
+          return false;
+        }
+      }
+    }
+    if (this.offScreen(target)) {
+      const x = span(h.notice);
+      wait += x;
+      this.pauseBy.offScreen += x;
+    }
     this.waitLeft = wait;
+    this.lastPause = this.clock;
     // Then, now and then, a few steps somewhere else first (a detour, or the wrong way).
     const roll = this.rand();
     if (roll < h.wrong + h.detour) {
@@ -260,6 +293,13 @@ export class Autopilot {
     this.setStick(0, 0);
     return true;
   }
+
+  /** Whether a floor point is outside the camera's picture (the HUD's bands at the top and bottom count as off). */
+  private offScreen(at: Vec2): boolean {
+    const v = this.probe.set(at.x, 0.6, at.z).project(this.w.stage.rig.camera);
+    return v.z >= 1 || Math.abs(v.x) > 0.95 || v.y > 0.82 || v.y < -0.85;
+  }
+  private readonly probe = new THREE.Vector3();
 
   /** True while the average player is taking a breather (looking around, wandering); the stick is set here. */
   private idle(dt: number): boolean {

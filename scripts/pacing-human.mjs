@@ -17,15 +17,15 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 /** The three people (owner's brief). Session lengths are minutes on the clock (play plus reading cards). */
 export const PROFILES = {
   casual: {
-    human: { react: [0.8, 1.5], hesitate: [3, 6], notice: [4, 15], offScreen: 6, noticeTile: [20, 120], detour: 0.22, wrong: 0.15, wobble: 0.28, saveChance: 0.35 },
+    human: { react: [0.8, 1.5], hesitate: [3, 6], notice: [2, 6], noticeTile: [20, 120], missTile: 0.5, reactGap: 4, detour: 0.22, wrong: 0.15, wobble: 0.28, saveChance: 0.35 },
     idle: 0.45, session: [4, 8], perDay: [2, 3], read: [3, 4], acceptAfter: 5,
   },
   average: {
-    human: { react: [0.5, 1.1], hesitate: [2, 4], notice: [2, 8], offScreen: 6, noticeTile: [8, 60], detour: 0.12, wrong: 0.08, wobble: 0.16, saveChance: 0.6 },
+    human: { react: [0.5, 1.1], hesitate: [2, 4], notice: [1, 3], noticeTile: [8, 60], missTile: 0.35, reactGap: 6, detour: 0.12, wrong: 0.08, wobble: 0.16, saveChance: 0.6 },
     idle: 0.3, session: [8, 15], perDay: [3, 4], read: [2, 3.5], acceptAfter: 10,
   },
   engaged: {
-    human: { react: [0.4, 0.7], hesitate: [1, 2], notice: [1, 3], offScreen: 7, noticeTile: [2, 12], detour: 0.05, wrong: 0.03, wobble: 0.08, saveChance: 0.85 },
+    human: { react: [0.4, 0.7], hesitate: [1, 2], notice: [0.5, 1.5], noticeTile: [2, 12], missTile: 0.15, reactGap: 9, detour: 0.05, wrong: 0.03, wobble: 0.08, saveChance: 0.85 },
     idle: 0.12, session: [20, 30], perDay: [2, 3], read: [2, 3], acceptAfter: 15,
   },
 };
@@ -206,7 +206,7 @@ async function person(browser, name, seed, out, maxDays, args) {
           complete: !!g.routeLine?.complete, route: g.route?.id ?? 'countryside',
           late: reqs.filter((x) => now - x.requestAt >= 18).length, requests: reqs.length,
           grumpy: g.guests.list.filter((x) => x.grumpy).length,
-          reason: g.guidance.reason, idle: Math.round(g.idleSeconds), hes: Math.round(g.autopilot.hesitated), det: Math.round(g.autopilot.detoured),
+          reason: g.guidance.reason, idle: Math.round(g.idleSeconds), hes: Math.round(g.autopilot.hesitated), by: Object.entries(g.autopilot.pauseBy).map(([k, v]) => `${k} ${Math.round(v)}`).join(' '), det: Math.round(g.autopilot.detoured),
           phase: g.journey.phase, stops: g.station.stopLog.slice(-6), event: g.stationEvents?.active?.id ?? null, ev,
         };
       }, CHUNK);
@@ -249,7 +249,7 @@ async function person(browser, name, seed, out, maxDays, args) {
       const minute = Math.floor(a / 60);
       if (minute > lastMinute) {
         lastMinute = minute;
-        row('minute', snap.route, (a / 60).toFixed(2), day, sessionNo, '', 'state', snap.cash, `income ${snap.income.toFixed(2)}/s|gems ${snap.gems}|miles ${snap.miles}|lvl ${snap.level}|stars ${snap.stars}|cars ${snap.carriages}|open ${snap.open}|requests ${snap.requests}|late ${snap.late}|grumpy ${snap.grumpy}|reason ${snap.reason}|idle ${snap.idle}|hes ${snap.hes}|det ${snap.det}|phase ${snap.phase}`);
+        row('minute', snap.route, (a / 60).toFixed(2), day, sessionNo, '', 'state', snap.cash, `income ${snap.income.toFixed(2)}/s|gems ${snap.gems}|miles ${snap.miles}|lvl ${snap.level}|stars ${snap.stars}|cars ${snap.carriages}|open ${snap.open}|requests ${snap.requests}|late ${snap.late}|grumpy ${snap.grumpy}|reason ${snap.reason}|idle ${snap.idle}|hes ${snap.hes} (${snap.by})|det ${snap.det}|phase ${snap.phase}`);
       }
       // Route complete, the Grand Departure and the end.
       const allBought = snap.open === 0;
