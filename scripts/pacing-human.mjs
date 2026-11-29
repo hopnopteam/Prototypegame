@@ -429,7 +429,9 @@ export async function runKills(args) {
     // relaunch is a fresh context given exactly that storage before any of the game's code runs.
     const disk = await page.evaluate(() => ({ ...localStorage }));
     const cdp = await ctx.newCDPSession(page);
-    await cdp.send('Page.crash').catch(() => {});
+    // Page.crash never answers (the page is gone): fire it and give the renderer a moment to die.
+    cdp.send('Page.crash').catch(() => {});
+    await new Promise((r) => setTimeout(r, 1500));
     // The crash can take the whole headless browser down with it: start a new one (as the OS relaunching the app).
     await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
     browser = await playwright.chromium.launch(launchArgs);
