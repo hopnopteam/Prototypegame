@@ -192,7 +192,7 @@ export class LineTransition {
       ]),
       new CameraPath([
         { t: 0, pos: v(9, 5.2, -21), look: v(0.6, 1.6, -4), fov: 40 },
-        { t: s - cut, pos: v(10.5, 9.5, -27), look: v(0.8, 1.2, 10), fov: 40 },
+        { t: s - cut, pos: v(9.5, 11.5, -29), look: v(0.4, 1.0, 3), fov: 40 },
       ]),
     ];
     this.path = null;
