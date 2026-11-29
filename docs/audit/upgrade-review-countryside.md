@@ -1,0 +1,16 @@
+# Upgrade review, Countryside (working notes; observed from docs/audit/tiles/countryside, fast bot seed 1, the after shot framed on the tile)
+- 001 Open carriage 13, 002 Cabin 3 21, 007 Cabin 4 110, 010 Cabin 5 160, 037 Cabin 6 200: yes (the lid comes off the room beside the tile; a Basic berth reads plain once open).
+- 003 Repair (Lobby) 100, 015 Repair (Café) 215, 021 Repair 190, 022 Repair (Washroom) 65: yes (floors and walls).
+- 004 couple 60 (Café), 006 couple 320 (Sleeper; the Gazette interview card lands on top of the roll-in), 016 couple 380 (Washroom Car), 028 couple 660 (Bar): yes.
+- 005 Table 70, 008 Table 120, 027 Table 205, 033 Table 290: yes.
+- 009 Lamps 145: the after shot is under the Gazette's "A new sleeper" card (two cards land within 3 s of a purchase). 036 Lamps 235: no.
+- 011 Posters 160: no at the tile.
+- 012 Attendant 205, 025 Porter 475, 026 Barista 255, 035 Attendant (Sleeper) 430: small (the helper is in frame a moment).
+- 013 Comfy Shoes 60: no (speed).
+- 014 Pastries 220 (sells pastries): small (croissants on the cake stand, easy to miss).
+- 017 Toilet 2 85, 018 Shower 135, 019 Shower 2 180, 029 Toilet 3 210: yes.
+- 020 Waiting Benches 180 (wait 2× longer): small.
+- 023 Soaps 105 (Tips +25%), 030 Towel Rails 230 (Tips +25%): no / small (a mat and a soap tray; a rail on the front wall).
+- 024 Flower Boxes 220 (Tips +5%): not at the tile (on the train; the game glides there).
+- 031 Comfort 255 (Fares ×1.8): yes (teal rooms). 032 Makeover (Washroom) 250 (Tips +50%): yes (green tiles).
+- 034 Coffee Machine 375 (brews faster): no (the second machine is hard to tell apart).
