@@ -1,0 +1,145 @@
+id,kind,label,price,type,effect,visible,worth,verdict,how
+c0.open,open,Open carriage,33,lobby,Let guests in,yes,yes,Keep,
+c0.cabin_1,cabin,Cabin 2,33,lobby,+1 guest,yes,yes,Keep,
+c0.cabin_3,cabin,Cabin 4,300,lobby,+1 guest,yes,yes,Keep,
+c0.hire_attendant,hire,Attendant,515,lobby,"Tidies, serves",yes (the helper at work),yes,Keep,
+c0.refurb_1,refurb,Repair,250,lobby,Fares +25%,yes,yes,Keep,
+c0.cabin_2,cabin,Cabin 3,53,lobby,+1 guest,yes,yes,Keep,
+c0.refurb_2,refurb,Sea View Rooms,640,lobby,Comfier rooms · Fares ×1.8,yes,yes,Keep,
+c0.comfort_lamp,comfort,Lamps,365,lobby,Tips +20%,no,yes (tips),Improve,"Make them read: a glow and a pop on every room's lamp, TV, minibar or roses when bought (kept as tiles: on the Riviera they fill the last hour's gaps)."
+c0.shoes_1,shoes,Comfy Shoes,150,lobby,Walk faster,no (felt),yes,Keep,"Felt, not seen; the shoes on the conductor are too small to read: a short speed trail on the first steps after buying."
+c0.shoes_2,shoes,Sport Shoes,1750,lobby,Walk faster,no (felt),yes,Keep,"Felt, not seen; the shoes on the conductor are too small to read: a short speed trail on the first steps after buying."
+c0.shoes_3,shoes,Gold Shoes,7500,lobby,Walk faster,no (felt),yes,Keep,"Felt, not seen; the shoes on the conductor are too small to read: a short speed trail on the first steps after buying."
+c0.rack_1,rack,Bigger Rack,1025,lobby,+3 bags,small,yes,Keep,
+c0.rack_2,rack,Grand Rack,2005,lobby,+3 bags,small,yes,Keep,
+c0.hire_porter,hire,Porter,1190,lobby,Check-in & bags,yes (the helper at work),yes,Keep,
+c0.up_attendant,staffUpgrade,Faster Attendant,1025,lobby,"Faster, +1 carry",no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c0.comfort_radio,comfort,Minibars,1365,lobby,Snack sales,no,yes (tips),Improve,"Make them read: a glow and a pop on every room's lamp, TV, minibar or roses when bought (kept as tiles: on the Riviera they fill the last hour's gaps)."
+c0.comfort_tv,comfort,Small TVs,2170,lobby,Tips +20%,no,yes (tips),Improve,"Make them read: a glow and a pop on every room's lamp, TV, minibar or roses when bought (kept as tiles: on the Riviera they fill the last hour's gaps)."
+c0.up_porter,staffUpgrade,Faster Porter,1770,lobby,"Faster, +1 carry",no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c0.refurb_4,refurb,Tiki Suites,8440,lobby,Fares ×4.2,yes,yes,Keep,
+c0.up2_attendant,staffUpgrade,Expert Attendant,4400,lobby,"Faster, +1 carry",no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c0.up2_porter,staffUpgrade,Expert Porter,5150,lobby,"Faster, +1 carry",no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c1.table_0,seat,Table,175,cafe,+2 seats,yes,yes,Keep,
+c1.table_1,seat,Table,300,cafe,+2 seats,yes,yes,Keep,
+c1.hire_barista,hire,Barista,640,cafe,Brews & serves,yes (the helper at work),yes,Keep,
+c1.refurb_1,refurb,Repair,475,cafe,Prices +25%,yes,yes,Keep,
+c1.menu_pastry,menu,Gelato Menu,550,cafe,Sells gelato,no,yes (prices),Merge,Fold into the venue's Makeover or Luxury refit.
+c1.table_2,seat,Table,515,cafe,+2 seats,yes,yes,Keep,
+c1.table_3,seat,Table,725,cafe,+2 seats,yes,yes,Keep,
+c1.station_machine,station,Second Blender,940,cafe,Blends faster,no,yes (speed),Merge,Fold the second machine into the venue's Luxury refit.
+c1.refurb_2,refurb,Bamboo Makeover,1275,cafe,Prices +60%,yes,yes,Keep,
+c1.table_4,seat,Table,1100,cafe,+2 seats,yes,yes,Keep,
+c1.table_5,seat,Table,1365,cafe,+2 seats,yes,yes,Keep,
+c1.up_barista,staffUpgrade,Faster Barista,1450,cafe,Faster,no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c1.refurb_3,refurb,Tiki Luxury,2870,cafe,Prices ×2.1,yes,yes,Keep,
+c2.lounger_0,seat,Lounger,1175,pool,+1 swimmer,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c2.lounger_1,seat,Lounger,1440,pool,+1 swimmer,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c2.refurb_1,refurb,Repair,1865,pool,Prices +25%,yes,yes,Keep,
+c2.lounger_2,seat,Lounger,1700,pool,+1 swimmer,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c2.hire_lifeguard,hire,Lifeguard,2285,pool,"Skims, towels",yes (the helper at work),yes,Keep,The Lifeguard: fix its hand work (see Part 1.9).
+c2.lounger_3,seat,Lounger,1950,pool,+1 swimmer,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c2.menu_cabanas,menu,Cabanas,2700,pool,Swims ×1.5,no,yes (prices),Merge,Fold into the venue's Makeover or Luxury refit.
+c2.refurb_2,refurb,Bamboo Makeover,3360,pool,Prices +60%,yes,yes,Keep,
+c2.lounger_4,seat,Lounger,2285,pool,+1 swimmer,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c2.lounger_5,seat,Lounger,2620,pool,+1 swimmer,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c2.up_lifeguard,staffUpgrade,Faster Lifeguard,3280,pool,Faster,no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c2.refurb_3,refurb,Tiki Luxury,6615,pool,Prices ×2.1,yes,yes,Keep,
+c3.row_1,seat,Sun Loungers,1525,dome,+2 loungers,small,yes,Keep,
+c3.refurb_1,refurb,Repair,1785,dome,Views +25%,yes,yes,Keep,
+c3.hire_host,hire,Host,2100,dome,Shows guests in,yes (the helper at work),yes,Keep,
+c3.row_2,seat,Sun Loungers,1970,dome,+2 loungers,small,yes,Keep,
+c3.row_3,seat,Sun Loungers,2410,dome,+2 loungers,small,yes,Keep,
+c3.refurb_2,refurb,Bamboo Makeover,3450,dome,Views +60%,small,yes,Improve,The Beach Lounge barely changes: give each tier a new floor or furniture set that reads at phone size.
+c3.row_4,seat,Sun Loungers,2845,dome,+2 loungers,small,yes,Keep,
+c3.row_5,seat,Sun Loungers,3280,dome,+2 loungers,small,yes,Keep,
+c3.up_host,staffUpgrade,Faster Host,3190,dome,Faster,no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c3.refurb_3,refurb,Tiki Luxury,6135,dome,Views ×2.1,small,yes,Improve,The Beach Lounge barely changes: give each tier a new floor or furniture set that reads at phone size.
+c4.cabin_0,cabin,Cabin 5,300,sleeper,+1 guest,yes,yes,Keep,
+c4.cabin_1,cabin,Cabin 6,450,sleeper,+1 guest,yes,yes,Keep,
+c4.refurb_1,refurb,Repair,600,sleeper,Fares +25%,yes,yes,Keep,
+c4.comfort_lamp,comfort,Lamps,650,sleeper,Tips +20%,no,yes (tips),Improve,"Make them read: a glow and a pop on every room's lamp, TV, minibar or roses when bought (kept as tiles: on the Riviera they fill the last hour's gaps)."
+c4.cabin_2,cabin,Cabin 7,550,sleeper,+1 guest,yes,yes,Keep,
+c4.refurb_2,refurb,Sea View Rooms,1500,sleeper,Comfier rooms · Fares ×1.8,yes,yes,Keep,
+c4.cabin_3,cabin,Cabin 8,750,sleeper,+1 guest,yes,yes,Keep,
+c4.cabin_4,cabin,Cabin 9,900,sleeper,+1 guest,yes,yes,Keep,
+c4.cabin_5,cabin,Cabin 10,1100,sleeper,+1 guest,yes,yes,Keep,
+c4.hire_attendant,hire,Attendant,1200,sleeper,"Tidies, serves",yes (the helper at work),yes,Keep,
+c4.up_attendant,staffUpgrade,Faster Attendant,1880,sleeper,"Faster, +1 carry",no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c4.comfort_radio,comfort,Minibars,2065,sleeper,Snack sales,no,yes (tips),Improve,"Make them read: a glow and a pop on every room's lamp, TV, minibar or roses when bought (kept as tiles: on the Riviera they fill the last hour's gaps)."
+c4.comfort_tv,comfort,Small TVs,2985,sleeper,Tips +20%,no,yes (tips),Improve,"Make them read: a glow and a pop on every room's lamp, TV, minibar or roses when bought (kept as tiles: on the Riviera they fill the last hour's gaps)."
+c4.refurb_4,refurb,Tiki Suites,13280,sleeper,Fares ×4.2,yes,yes,Keep,
+c4.up2_attendant,staffUpgrade,Expert Attendant,5785,sleeper,"Faster, +1 carry",no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c5.refurb_1,refurb,Repair,950,dining,Prices +25%,yes,yes,Keep,
+c5.table_0,seat,Table,425,dining,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c5.table_1,seat,Table,625,dining,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c5.table_2,seat,Table,840,dining,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c5.hire_waiter,hire,Waiter,950,dining,Serves & clears,yes (the helper at work),yes,Keep,
+c5.hire_chef,hire,Chef,1365,dining,Cooks the orders,yes (the helper at work),yes,Keep,
+c5.table_3,seat,Table,1050,dining,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c5.table_4,seat,Table,1365,dining,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c5.refurb_2,refurb,Bamboo Makeover,2155,dining,Prices +60%,yes,yes,Keep,
+c5.station_range,station,Second Grill,1970,dining,Grills faster,no,yes (speed),Merge,Fold the second machine into the venue's Luxury refit.
+c5.table_5,seat,Table,1665,dining,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c5.table_6,seat,Table,1970,dining,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c5.table_7,seat,Table,2260,dining,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c5.up_waiter,staffUpgrade,Faster Waiter,2155,dining,"Faster, +1 carry",no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c5.up_chef,staffUpgrade,Faster Chef,2640,dining,Faster,no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c5.menu_lobster,menu,Lobster Menu,4445,dining,Dishes ×1.5,small,yes,Improve,Show the dish: the new item in the guests' order bubbles and on the tables.
+c5.refurb_3,refurb,Tiki Luxury,4675,dining,Prices ×2.1,yes,yes,Keep,
+c6.table_0,seat,Massage Table,1150,spa,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c6.table_1,seat,Massage Table,1475,spa,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c6.refurb_1,refurb,Repair,1865,spa,Prices +25%,yes,yes,Keep,
+c6.hire_masseur,hire,Masseur,2355,spa,Massages,yes (the helper at work),yes,Keep,
+c6.table_2,seat,Massage Table,1770,spa,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c6.table_3,seat,Massage Table,2065,spa,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c6.menu_stones,menu,Hot Stones,2835,spa,Massages ×1.5,no,yes (prices),Merge,Fold into the venue's Makeover or Luxury refit.
+c6.refurb_2,refurb,Bamboo Makeover,3505,spa,Prices +60%,yes,yes,Keep,
+c6.table_4,seat,Massage Table,2460,spa,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c6.table_5,seat,Massage Table,2835,spa,+1 seat,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c6.up_masseur,staffUpgrade,Faster Masseur,3595,spa,Faster,no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c6.refurb_3,refurb,Tiki Luxury,6740,spa,Prices ×2.1,yes,yes,Keep,
+c7.corner_0,seat,Play Corner,950,kids,+1 family,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c7.corner_1,seat,Play Corner,1265,kids,+1 family,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c7.refurb_1,refurb,Repair,1665,kids,Prices +25%,yes,yes,Keep,
+c7.corner_2,seat,Play Corner,1570,kids,+1 family,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c7.hire_entertainer,hire,Entertainer,2155,kids,Runs the shows,yes (the helper at work),yes,Keep,
+c7.corner_3,seat,Play Corner,1970,kids,+1 family,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c7.menu_sundaes,menu,Sundaes,2460,kids,Gelato ×1.5,no,yes (prices),Merge,Fold into the venue's Makeover or Luxury refit.
+c7.corner_4,seat,Play Corner,2355,kids,+1 family,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c7.refurb_2,refurb,Bamboo Makeover,3220,kids,Prices +60%,yes,yes,Keep,
+c7.corner_5,seat,Play Corner,2745,kids,+1 family,small,yes,Merge,"Sell one-seat furniture in pairs (two stools, two armchairs, two loungers, two massage tables, two play corners): half the tiles, each a visible change."
+c7.menu_puppets,menu,Puppet Show,3505,kids,Shows ×1.4,no,yes (prices),Merge,Fold into the venue's Makeover or Luxury refit.
+c7.up_entertainer,staffUpgrade,Faster Entertainer,3415,kids,Faster,no,yes (speed),Improve,Show it: each training level changes the helper's uniform (the Expert Attendant already does) and a short speed puff; or fold Faster into the hire for helpers with one level.
+c7.refurb_3,refurb,Tiki Luxury,6060,kids,Prices ×2.1,yes,yes,Keep,
+c8.cabin_0,cabin,Suite 11,625,honeymoon,+1 couple,yes,yes,Keep,
+c8.cabin_1,cabin,Suite 12,900,honeymoon,+1 couple,yes,yes,Keep,
+c8.refurb_1,refurb,Repair,1265,honeymoon,Fares +25%,yes,yes,Keep,
+c8.cabin_2,cabin,Suite 13,1150,honeymoon,+1 couple,yes,yes,Keep,
+c8.comfort_flowers,comfort,Roses,1365,honeymoon,Tips +20%,no,yes (tips),Improve,"Make them read: a glow and a pop on every room's lamp, TV, minibar or roses when bought (kept as tiles: on the Riviera they fill the last hour's gaps)."
+c8.cabin_3,cabin,Suite 14,1475,honeymoon,+1 couple,yes,yes,Keep,
+c8.refurb_2,refurb,Sea View Suites,3030,honeymoon,Fares ×1.8,yes,yes,Keep,
+c8.hire_attendant,hire,Attendant,2460,honeymoon,"Tidies, serves",yes (the helper at work),yes,Keep,
+c8.comfort_lamp,comfort,Lamps,2155,honeymoon,Tips +20%,no,yes (tips),Improve,"Make them read: a glow and a pop on every room's lamp, TV, minibar or roses when bought (kept as tiles: on the Riviera they fill the last hour's gaps)."
+c8.refurb_3,refurb,Ocean Suites,10325,honeymoon,Fares ×2.6,yes,yes,Keep,
+st.posters,marketing,Beach Posters,400,station,Bigger crowds,no (elsewhere),yes (crowds),Improve,"Glide the camera to the posters or the billboard after buying, as the Train Works does for the train."
+st.booth,platform,Ticket Kiosk,750,station,Tickets 2× faster,no,yes,Improve,Make the speed visible: a second clerk at the window.
+st.benches,platform,Waiting Chairs,450,station,Travellers wait 2× longer,small,low,Keep,"Two more benches you can see; low value (patience ×2), but it fills a gap at 30–39 min that merging would open."
+st.windowboxes,exterior,Flower Boxes,550,station,Tips +5%,"yes (on the train, the game glides there)",small (+5% each),Keep,
+st.kiosk,platform,Lemonade Stall,1300,station,Earns while stopped,yes,yes,Keep,
+st.billboard,marketing,Billboards,950,station,"Bigger crowds, VIPs",no (elsewhere),yes (crowds),Improve,"Glide the camera to the posters or the billboard after buying, as the Train Works does for the train."
+st.helper,platform,Supply Porter,1500,station,Restocks for you,yes,yes,Keep,
+st.surfrack,platform,Surfboard Rack,1400,station,Room for 2 more boards,yes,yes,Keep,
+st.lamps,exterior,Carriage Lamps,800,station,Tips +5%,"yes (on the train, the game glides there)",small (+5% each),Keep,
+st.lining,exterior,Blue Paintwork,1690,station,Fares +5%,"yes (on the train, the game glides there)",small (+5% each),Keep,
+st.band,marketing,Mandolin Band,2250,station,"Bigger crowds, bonus",yes,yes,Keep,
+st.nameboards,exterior,Name Signs,2525,station,Fares +5%,"yes (on the train, the game glides there)",small (+5% each),Keep,
+st.redcarpet,exterior,Welcome Carpet,3345,station,Stop bonus +50%,"yes (on the train, the game glides there)",small (+5% each),Keep,
+couple_1,couple,New Carriage,150,cafe,A surprise joins the train,yes,yes,Keep,
+couple_2,couple,New Carriage,725,pool,A surprise joins the train,yes,yes,Keep,
+couple_3,couple,New Carriage,550,dome,A surprise joins the train,yes,yes,Keep,
+couple_4,couple,New Carriage,2000,sleeper,A surprise joins the train,yes,yes,Keep,
+couple_5,couple,New Carriage,5250,dining,A surprise joins the train,yes,yes,Keep,
+couple_6,couple,New Carriage,8750,spa,A surprise joins the train,yes,yes,Keep,
+couple_7,couple,New Carriage,11000,kids,A surprise joins the train,yes,yes,Keep,
+couple_8,couple,New Carriage,22000,honeymoon,A surprise joins the train,yes,yes,Keep,

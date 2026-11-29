@@ -1,0 +1,22 @@
+tile,label,price,action,new_price_of_target
+c0.comfort_lamp,Lamps,145,fold into Repair (c0.refurb_1),c0.refurb_1 100 → 179
+c0.comfort_radio,Minibars,545,fold into First Class (c0.refurb_4),c0.refurb_4 3380 → 4266
+c0.comfort_tv,Small TVs,885,fold into First Class (c0.refurb_4),c0.refurb_4 3380 → 4266
+c1.menu_pastry,Pastries,220,fold into Makeover (c1.refurb_2),c1.refurb_2 510 → 841
+c1.station_machine,Coffee Machine,375,fold into Makeover (c1.refurb_2),c1.refurb_2 510 → 841
+c2.comfort_lamp,Lamps,235,fold into Comfort (c2.refurb_2),c2.refurb_2 540 → 1078
+c2.comfort_radio,Minibars,755,fold into Comfort (c2.refurb_2),c2.refurb_2 540 → 1078
+c2.comfort_tv,Small TVs,1115,fold into First Class (c2.refurb_4),c2.refurb_4 4920 → 5706
+c3.comfort_soap,Soaps,105,fold into Repair (c3.refurb_1),c3.refurb_1 65 → 122
+c3.comfort_rail,Towel Rails,230,fold into Makeover (c3.refurb_2),c3.refurb_2 250 → 380
+c4.menu_cocktails,Cocktails,1040,fold into Makeover (c4.refurb_2),c4.refurb_2 1120 → 1708
+c5.station_range,Second Stove,800,fold into Makeover (c5.refurb_2),c5.refurb_2 880 → 1333
+c6.comfort_lamp,Lamps,285,fold into Repair (c6.refurb_1),c6.refurb_1 265 → 424
+c6.comfort_radio,Minibars,925,fold into Cosy (c6.refurb_2),c6.refurb_2 660 → 1169
+c7.station_sound,Speakers,1425,fold into Makeover (c7.refurb_2),c7.refurb_2 1470 → 2273
+c4.stool_3,Stool,520,sold with c4.stool_4 as a pair (Stool ×2),c4.stool_4 600 → 1166
+c4.chair_6,Armchair,760,sold with c4.chair_7 as a pair (Armchair ×2),c4.chair_7 880 → 1708
+c4.chair_8,Armchair,960,sold with c4.chair_9 as a pair (Armchair ×2),c4.chair_9 1040 → 2083
+c5.table_1,Table,250,sold with c5.table_2 as a pair (Table ×2),c5.table_2 335 → 609
+c5.table_3,Table,420,sold with c5.table_4 as a pair (Table ×2),c5.table_4 545 → 1005
+c5.table_5,Table,670,sold with c5.table_6 as a pair (Table ×2),c5.table_6 800 → 1531

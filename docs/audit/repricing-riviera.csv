@@ -1,0 +1,17 @@
+tile,label,price,action,new_price_of_target
+c1.menu_pastry,Gelato Menu,550,fold into Repair (c1.refurb_1),c1.refurb_1 475 → 1249
+c1.station_machine,Second Blender,940,fold into Repair (c1.refurb_1),c1.refurb_1 475 → 1249
+c2.menu_cabanas,Cabanas,2700,fold into Bamboo Makeover (c2.refurb_2),c2.refurb_2 3360 → 4824
+c5.station_range,Second Grill,1970,fold into Bamboo Makeover (c5.refurb_2),c5.refurb_2 2155 → 3216
+c6.menu_stones,Hot Stones,2835,fold into Bamboo Makeover (c6.refurb_2),c6.refurb_2 3505 → 5041
+c7.menu_sundaes,Sundaes,2460,fold into Repair (c7.refurb_1),c7.refurb_1 1665 → 2965
+c7.menu_puppets,Puppet Show,3505,fold into Bamboo Makeover (c7.refurb_2),c7.refurb_2 3220 → 5093
+c2.lounger_1,Lounger,1440,sold with c2.lounger_2 as a pair (Lounger ×2),c2.lounger_2 1700 → 3216
+c2.lounger_3,Lounger,1950,sold with c2.lounger_4 as a pair (Lounger ×2),c2.lounger_4 2285 → 4337
+c5.table_1,Table,625,sold with c5.table_2 as a pair (Table ×2),c5.table_2 840 → 1500
+c5.table_3,Table,1050,sold with c5.table_4 as a pair (Table ×2),c5.table_4 1365 → 2473
+c5.table_5,Table,1665,sold with c5.table_6 as a pair (Table ×2),c5.table_6 1970 → 3723
+c6.table_1,Massage Table,1475,sold with c6.table_2 as a pair (Massage Table ×2),c6.table_2 1770 → 3323
+c6.table_3,Massage Table,2065,sold with c6.table_4 as a pair (Massage Table ×2),c6.table_4 2460 → 4634
+c7.corner_1,Play Corner,1265,sold with c7.corner_2 as a pair (Play Corner ×2),c7.corner_2 1570 → 2903
+c7.corner_3,Play Corner,1970,sold with c7.corner_4 as a pair (Play Corner ×2),c7.corner_4 2355 → 4429
