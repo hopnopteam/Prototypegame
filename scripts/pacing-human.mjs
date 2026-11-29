@@ -338,8 +338,10 @@ export async function runKills(args) {
   const out = args.out ?? 'docs/audit/kills';
   const want = Number(args.kills ?? 30);
   const plan = ['random', 'station', 'purchase', 'offline', 'growing', 'random', 'station', 'purchase', 'growing', 'offline'];
+  process.stderr.write('[kills] launching\n');
   const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  let ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  process.stderr.write('[kills] browser up\n');
   const prof = PROFILES.average;
   let clock = START;
   let first = true;
@@ -366,6 +368,7 @@ export async function runKills(args) {
     await page.clock.pauseAt(loaded + 1000);
     clock = loaded + 1000;
     await page.evaluate(({ human, idle }) => { const g = window.nightExpress; g.skipIntro?.(); g.paused = true; g.setAutopilot(true); g.autopilot.idleShare = idle; g.autopilot.human = human; }, { human: prof.human, idle: prof.idle });
+    say('booted');
   };
   const state = () => page.evaluate(() => {
     const g = window.nightExpress;
@@ -397,6 +400,7 @@ export async function runKills(args) {
       if (kind === 'offline') break;
       await step(1);
       sinceKill++;
+      if (sinceKill % 30 === 0) say(`played ${sinceKill} s since the last kill`);
       if (sinceKill < 60) continue;
       const s = await state();
       if (kind === 'random' && Math.random() < 0.02) hit = s;
@@ -419,9 +423,16 @@ export async function runKills(args) {
     n++;
     k++;
     const sv = await saved();
+    // What is in localStorage at this instant is what a kill leaves (the game is paused in lockstep, so nothing writes
+    // between this read and the crash). A crashed page's context will not open another page in Playwright, so the
+    // relaunch is a fresh context given exactly that storage before any of the game's code runs.
+    const disk = await page.evaluate(() => ({ ...localStorage }));
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Page.crash').catch(() => {});
-    await page.close().catch(() => {});
+    await Promise.race([ctx.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+    ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript((d) => { if (!sessionStorage.getItem('__nxRestored')) { localStorage.clear(); for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v); sessionStorage.setItem('__nxRestored', '1'); } }, disk);
+    first = true;
     clock += 20 * 1000;
     await open();
     await step(1);
