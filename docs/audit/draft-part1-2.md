@@ -149,3 +149,27 @@ Remove: nothing outright. Every invisible tile does something the economy relies
 - Route 1: 140 → 119 tiles; the Average player's purchases 140 → 119; longest gap 4.6 → 4.7 min; gaps over 5 min 0 → 0. Waiting Benches stays (merging it opened an 8.5-minute gap at 30–39 min).
 - Riviera: 144 → 128 tiles; longest gap 6.0 → 6.4 min; gaps over 5 min 3 → 4 (the last hour loses some filler).
 - These are estimates from one run's timeline; the plan must be measured with the human profiles before it is accepted.
+
+### 2.5 Other weak, overpriced or underpriced upgrades (measured: minutes of income at purchase, Average)
+- Nothing is overpriced against the player's income: every non-coupling tile costs 0.5–3 minutes of income when bought.
+- The couplings carry the waits: Route 1's 3,100 and 6,200 (the 7th and 8th carriages) and the Riviera's 11,000 and 22,000 cost 5–7 minutes of income each; the 22,000 is the only purchase that ever triggered `Economy:Stuck`.
+- The Lifeguard (2,285) is cheap but cannot be earned for 70–200 minutes (Part 1.9): its gate is wrong, not its price.
+- Underpriced for what they do: the Route 1 Cabin tiles (13–395) and the Repair refits (65–520) are bought within a minute of appearing and change the most on screen; they are fine as the cheap, satisfying first steps.
+
+### 2.6 The grind check (measured)
+Where the game turns from "grindy" to "boring wait": the Riviera's level 7 → 8 climb (67–71 minutes for Average; 83–89 Casual), and inside it the 3.5–6 minute saves for the 22,000 last coupling with every cheaper tile bought (`Economy:Stuck` 1–3 times a run, all there, at about 300–330 active min). On Route 1 the closest is the Royal Suite (4,320) at the very end (9.2–9.4 min gaps in two Average seeds). Nowhere else does a player wait more than 5 minutes with nothing to buy.
+
+### 2.7 Arriving on the Riviera (measured, the first 15 minutes after the Grand Departure)
+Average: 12–13 purchases, the first in 12 seconds, the second carriage at 2.9–3.7 min, level 2 at 5–6, the fourth carriage by 10–13. Engaged: 12–16 purchases, carriage 2 at 2.4–4.6. Casual: 8–9 purchases, carriage 2 at 5.8–6.2. The economy resets cleanly and the new route starts as briskly as Route 1 did. Players arrive with 290–435 gems and 100+ Rail Miles they cannot spend (2.8).
+**The Riviera then goes faster than its tuning:** an Average player finishes it in 168–173 minutes, against 210–240 targeted and the fast bot's 245–265 from a fresh Riviera save. The conductor's carried-over upgrades alone do not explain it (the fast bot with them took 264.6). A run of the Average profile from a fresh Riviera save is measuring the rest (the carried-over press perks and the profile's own spending).
+
+### 2.8 Gems and Rail Miles (measured sources, sinks read from the code)
+- Gems in: 431–605 over the whole game (front pages, objectives, quests, the login calendar, the line chest's 120). Gem sinks while monetization is off: 4 liveries and 3 outfits, 1,090 in all, cosmetic. The shop's gem → cash exchange is hidden while monetization is off.
+- Rail Miles in: 140–161 (levels 3–12 each, 48 a route; the calendar; quests; the chest's 10). Sink: the conductor, 57 in all. **A player has every conductor upgrade by mid-Route 1 and 80–100 Rail Miles left with nothing to buy for the rest of the game.**
+- Both currencies need a sink before Phase 5 (2.9).
+
+### 2.9 My Perfect Hotel, where it matters (estimated, from the published MPH design and its store reviews)
+- Cadence: MPH's next unlock is 20–60 s away early and a few minutes late; ours is 0.5–3 minutes of income throughout and never an empty ten minutes. Comparable or better.
+- Offline: MPH's offline income is small and capped, and its idle earnings sit in a manager you must visit; ours pays 25% of automated income for up to 3 hours on every return, which for a Casual player pays for most of Route 1 (57–78%). Much more generous than MPH, and it undercuts the active loop for exactly the players most likely to churn.
+- Hard currency: MPH's gems skip any rewarded ad and buy managers, boosts and cosmetics; ours buy only cosmetics today.
+- Session ending: MPH leaves a near-affordable upgrade in view at every exit; so does ours (1.5).
