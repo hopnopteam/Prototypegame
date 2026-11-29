@@ -27,3 +27,16 @@
 - **`Economy:Stuck` fired 2 / 3 / 2 times, all in the Riviera's last 15 minutes (232–354 s with nothing affordable)**: saving for the 22,000 last coupling and the 13,280 Tiki Suites with every cheaper tile bought. The watchdog never fired.
 - Stops: median 57 / 58 / 56 s, max 162 / 141 / 135 s.
 - Gems +489 / +569 / +605, spent 0; Rail Miles +145 / +158 / +161, spent 35–38.
+
+## Part 1, Average profile (measured: docs/audit/runs/h-average-s{1,2,3}.csv)
+- 30 / 29 / 30 sessions over 9 / 8 / 9 days. Route 1 complete 155.8 / 141.5 / 145.6 active min (day 4); everything bought and the Grand Departure within 1.6 min of it; the Riviera complete 329.6 / 312.5 / 315.0 (day 7–8), everything 343.8 / 328.7 / 330.9.
+- Route 1 carriages (s1/s2/s3): 2 at 4.2/4.2/3.6, 3 at 15.2/20.9/6.2, 4 at 15.8/21.9/24.0, 5 at 19.6/35.2/28.4, 6 at 43.8/68.6/69.8, 7 at 82.5/74.0/78.9, 8 at 95.8/89.8/92.2. Levels 2 at 5.9/7.2/5.7, 3 at 13.3/18.2/17.8, 4 at 30.6/34.8/32.3, 5 at 53.9/52.8/53.7, 6 at 82.2/72.8/78.3, 7 at 113.0/101.1/104.6, 8 at 155.8/141.5/145.6.
+- Level 7 → 8: Route 1 43 / 40 / 41 min; the Riviera 71 / 69 / 67 min (the longest climb in the game; little left to buy but the last couplings and Tiki refits).
+- The Riviera took 173 / 169 / 168 active min, against the 210–240 target and the fast bot's 245–254 (which starts the Riviera from scratch). The difference: the carry-over (the conductor's fares +15% and carry +3 bought with Rail Miles on Route 1) and offline earnings. **The Riviera's pacing as measured so far does not describe a player who arrives from Route 1.**
+- Lifeguard: hired 97 / 70 / 90 min after the Pool Car.
+- Gaps: one over 8 min in s2 and s3 (9.4 / 9.2 min, saving for the Royal Suite 4320 at the end of Route 1); 3 / 2 / 3 over 5 min.
+- `Economy:Stuck`: 2 / 1 / 1, all saving for the 22,000 last coupling. Watchdog: never.
+- Stops: median 62 / 63 / 64.5 s, max 164 / 135 / 128 s; stars 3★ 37 / 40 / 43, 2★ 67 / 63 / 59, 1★ 0 / 1 / 2 of 104 stops.
+
+## Part 2, offline earnings (measured from the runs' offline_earnings events)
+- Offline earnings as a share of everything spent on the route: **Casual 57% / 78% on Route 1** (32–34 returns), 21% / 20% on the Riviera; Average 16–19% / 7–8%; Engaged 8% / 3–4%. A Casual player's Route 1 is mostly paid for while away (25% of automated income for up to 3 h, Phase 3). Owner's session 30 rule was "don't hand out big rewards for being away".
