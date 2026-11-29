@@ -17,6 +17,53 @@ const SCENES = [
 ];
 const browser = await launch();
 const rows = [];
+// The final audit (Part 3): the audit's scenes on every tier, at phone size, with Chrome's CPU throttling (AUDIT=1;
+// THROTTLE=1,4,6). The GPU here is SwiftShader (software): these are throttled-desktop numbers, never a phone's.
+if (process.env.AUDIT) {
+  const AUDIT_SCENES = [
+    { name: 'opening', query: '', js: 'g.simulate(2)' },
+    { name: 'route1-full', query: 'jump=end', js: 'g.simulate(40); window.__s.look(0, window.__s.carriageZ(3)+9, 1)' },
+    { name: 'busy-station', query: 'jump=end', js: "for (let i = 0; i < 400 && g.journey.phase !== 'stationStop'; i++) g.simulate(1); g.simulate(6)" },
+    { name: 'grand-departure', query: 'jump=end', js: 'g.simulate(10); g.lineTransition.hero(() => {})' },
+    { name: 'pool-car', query: 'route=riviera&jump=9:3:s', js: "g.simulate(40); const i = g.train.types.indexOf('pool'); window.__s.look(0, window.__s.carriageZ(i)+9, 1)" },
+    { name: 'riviera-full', query: 'route=riviera&jump=9:3:s', js: 'g.simulate(40); window.__s.look(0, window.__s.carriageZ(4)+9, 1)' },
+  ];
+  const throttles = (process.env.THROTTLE ?? '1,4,6').split(',').map(Number);
+  const tiers = (process.env.TIERS ?? 'low,medium,high,ultra').split(',');
+  for (const tier of tiers) for (const s of AUDIT_SCENES) for (const rate of throttles) {
+    const page = await openGame(browser, page0, `quality=${tier}${s.query ? '&' + s.query : ''}`);
+    const cdp = await page.context().newCDPSession(page);
+    await page.evaluate((js) => { const g = window.nightExpress; window.__s.closeAll(); g.paused = false; new Function('g', js)(g); }, s.js);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    await page.waitForTimeout(2500);
+    const r = await page.evaluate(async () => {
+      const g = window.nightExpress;
+      const times = [];
+      let last = performance.now();
+      await new Promise((done) => {
+        const tick = (now) => { times.push(now - last); last = now; if (times.length < 300) requestAnimationFrame(tick); else done(); };
+        requestAnimationFrame(tick);
+      });
+      const sorted = [...times].sort((a, b) => a - b);
+      const avg = times.reduce((a, b) => a + b, 0) / times.length;
+      const low1 = sorted.slice(Math.floor(sorted.length * 0.99)).reduce((a, b) => a + b, 0) / Math.max(1, sorted.length - Math.floor(sorted.length * 0.99));
+      const p = g.perfReport();
+      return {
+        fpsAvg: +(1000 / avg).toFixed(1), fps1Low: +(1000 / low1).toFixed(1), worstMs: +sorted[sorted.length - 1].toFixed(0),
+        over50: times.filter((t) => t > 50).length, medianMs: +sorted[150].toFixed(1),
+        drawCalls: p.calls, triangles: p.triangles, heapMB: p.heapMB ? +p.heapMB.toFixed(0) : null, pixelRatio: g.stage.renderer.getPixelRatio(),
+      };
+    });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const row = { tier, scene: s.name, throttle: rate, ...r };
+    console.log(JSON.stringify(row));
+    rows.push(row);
+    await page.close();
+  }
+  await browser.close();
+  writeFileSync(out, JSON.stringify(rows, null, 1));
+  process.exit(0);
+}
 for (const look of ['classic', 'new']) for (const tier of ['low', 'medium', 'high']) for (const s of SCENES) {
   const page = await openGame(browser, page0, `quality=${tier}&look=${look}${s.query ? '&' + s.query : ''}`);
   await page.setViewportSize({ width: 360, height: 780 });

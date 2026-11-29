@@ -315,3 +315,116 @@ async function person(browser, name, seed, out, maxDays, args) {
   const summary = `[${name} s${seed}] ${sessionNo} sessions over ${day + 1} days; R1 complete ${fmt('countryside route complete')}, departure ${departureAt != null ? (departureAt / 60).toFixed(1) : '-'}, Riviera complete ${fmt('riviera route complete')}, everything ${fmt('riviera everything bought')}; gems +${gemsIn}/-${gemsOut}, miles +${milesIn}/-${milesOut}; ${errors.size} distinct errors/warnings`;
   return { summary };
 }
+
+/**
+ * The final audit (Part 3): kill the app at chosen moments and check the save. The Average person plays; at each moment
+ * the renderer is crashed outright (CDP Page.crash: no unload, no save on the way out, as an OS kill), the game is
+ * launched again and compared with the save that was on disk and with what was in memory. Moments by kind: random play,
+ * mid-station, mid-purchase (a tile part-paid), on the offline return card, during a coupling's roll-in and during a refit.
+ * node scripts/pacing.mjs --kills=30 [--seed=1] [--out=docs/audit/kills]
+ */
+export async function runKills(args) {
+  const seed = Number(args.seed ?? 1);
+  const out = args.out ?? 'docs/audit/kills';
+  const want = Number(args.kills ?? 30);
+  const plan = ['random', 'station', 'purchase', 'offline', 'growing', 'random', 'station', 'purchase', 'growing', 'offline'];
+  const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const prof = PROFILES.average;
+  let clock = START;
+  let first = true;
+  const rows = ['n,kind,active_min,phase,detail,mem_cash,mem_unlocks,mem_level,mem_stars,saved_cash,saved_unlocks,saved_level,after_cash,after_unlocks,after_level,after_stars,lost_cash,lost_unlocks,lost_seconds,save_ok,plays_on,errors'];
+  const say = (s) => process.stderr.write(`[kills] ${s}\n`);
+  let page = null;
+  const open = async () => {
+    page = await ctx.newPage();
+    page.__errors = [];
+    page.on('pageerror', (e) => page.__errors.push(e.message));
+    if (first) { await page.clock.install({ time: clock }); first = false; } else { await page.clock.pauseAt(clock); await page.clock.resume(); }
+    await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}`);
+    await page.waitForTimeout(500);
+    await page.mouse.click(195, 700);
+    for (let i = 0; ; i++) {
+      const st = await page.evaluate(() => window.nightExpress?.booted ?? false).catch(() => false);
+      if (st) break;
+      if (i > 300) throw new Error('boot stuck');
+      await page.waitForTimeout(2000);
+    }
+    const loaded = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(loaded + 1000);
+    clock = loaded + 1000;
+    await page.evaluate(({ human, idle }) => { const g = window.nightExpress; g.skipIntro?.(); g.paused = true; g.setAutopilot(true); g.autopilot.idleShare = idle; g.autopilot.human = human; }, { human: prof.human, idle: prof.idle });
+  };
+  const state = () => page.evaluate(() => {
+    const g = window.nightExpress;
+    const u = g.unlocks;
+    const part = u.defs.filter((d) => !u.isUnlocked(d.id)).reduce((a, d) => a + (d.price - u.remaining(d.id)), 0);
+    return { t: g.lifetimeSeconds(), cash: Math.floor(g.wallet.get('cash')), part: Math.round(part), unlocks: g.data.route.unlocked.length, level: g.progression.level, stars: Math.round(g.progression.stars), phase: g.journey.phase, growing: g.train.growing, offline: !!document.querySelector('.scrim .offline, .scrim .offline-sheet') };
+  });
+  const saved = () => page.evaluate(() => {
+    const keys = Object.keys(localStorage).filter((k) => k.startsWith('nightexpress.save') && !k.endsWith('.bak') && !k.includes('backup'));
+    const raw = localStorage.getItem(keys.sort((a, b) => a.length - b.length)[0]);
+    const d = JSON.parse(raw);
+    return { cash: Math.floor(d.wallet.cash + Object.values(d.route.partial ?? {}).reduce((a, b) => a + b, 0) + (d.route.floorCash ?? 0)), unlocks: d.route.unlocked.length, level: d.route.level, t: d.profile.lifetimePlaySeconds };
+  });
+  const step = (sec) => page.evaluate((c) => {
+    const g = window.nightExpress;
+    g.simulate(c);
+    const scrim = document.querySelector('.scrim');
+    if (scrim) { const c2 = scrim.querySelector('[data-default]') ?? [...scrim.querySelectorAll('.btn')].find((b) => /^(Collect|Maybe later|Claim|Continue|Nice!|OK)/i.test(b.textContent.trim())); c2?.click(); }
+  }, sec).then(() => page.clock.runFor(sec * 1000));
+  await open();
+  let n = 0;
+  let k = 0;
+  let sinceKill = 0;
+  while (n < want) {
+    const kind = plan[k % plan.length];
+    // Play until the moment for this kind of kill comes (at least a minute after the last one).
+    let hit = null;
+    for (let i = 0; i < 2400 && !hit; i++) {
+      if (kind === 'offline') break;
+      await step(1);
+      sinceKill++;
+      if (sinceKill < 60) continue;
+      const s = await state();
+      if (kind === 'random' && Math.random() < 0.02) hit = s;
+      if (kind === 'station' && s.phase === 'stationStop') hit = s;
+      if (kind === 'purchase' && s.part > 0) hit = s;
+      if (kind === 'growing' && s.growing) hit = s;
+    }
+    let detail = '';
+    if (kind === 'offline') {
+      // Away three hours, back to the offline card, killed with the money uncollected.
+      await page.evaluate(() => window.nightExpress.toBackground());
+      await page.close();
+      clock += 3 * 3600 * 1000;
+      await open();
+      await page.waitForTimeout(500);
+      hit = await state();
+      detail = `offline card up: ${hit.offline}`;
+    }
+    if (!hit) { say(`no moment for ${kind}; skipped`); k++; continue; }
+    n++;
+    k++;
+    const sv = await saved();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Page.crash').catch(() => {});
+    await page.close().catch(() => {});
+    clock += 20 * 1000;
+    await open();
+    await step(1);
+    const after = await state();
+    // Plays on: two more minutes, and a stop comes or the phase moves on.
+    const phases = new Set([after.phase]);
+    for (let i = 0; i < 24; i++) { await step(5); phases.add((await state()).phase); }
+    const plays = phases.size > 1 && page.__errors.length === 0;
+    const saveOk = after.unlocks >= sv.unlocks && after.level >= sv.level;
+    const lost = { cash: hit.cash + hit.part - after.cash - after.part, unlocks: hit.unlocks - after.unlocks, seconds: Math.round(hit.t - after.t) };
+    rows.push([n, kind, (hit.t / 60).toFixed(2), hit.phase, detail, hit.cash + hit.part, hit.unlocks, hit.level, hit.stars, sv.cash, sv.unlocks, sv.level, after.cash + after.part, after.unlocks, after.level, after.stars, lost.cash, lost.unlocks, lost.seconds, saveOk, plays, `"${page.__errors.join(' | ').replace(/"/g, "'")}"`].join(','));
+    say(`${n} ${kind} at ${(hit.t / 60).toFixed(1)} min (${hit.phase}): save ${saveOk ? 'ok' : 'LOST'}, lost ${lost.cash} cash, ${lost.unlocks} unlocks, ${lost.seconds} s; plays on ${plays}`);
+    sinceKill = 0;
+    mkdirSync(out, { recursive: true });
+    writeFileSync(`${out}/kills.csv`, rows.join('\n') + '\n');
+  }
+  await browser.close();
+}
