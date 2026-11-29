@@ -24,7 +24,7 @@ type Phase = 'idle' | 'hero' | 'lever' | 'depot' | 'tunnel' | 'dark' | 'burst' |
  * to the brief's 25–35 s for the hero shot and the lever through the arrival (Stage A ran about 40 s).
  */
 const LEVER_IN = 1.3;
-const LEVER_HOLD = 1.1;
+const LEVER_HOLD = 1.8;
 /** How far down the screen (a share of its height) a full pull of the on-screen lever is. */
 const LEVER_TRAVEL = 0.34;
 /** The 3D lever's pull at the moment it gives (`dragLever`): the on-screen knob shows the pull as a share of it. */
@@ -385,7 +385,7 @@ export class LineTransition {
       const k = clamp01((this.t - this.thrownAt) / 0.22);
       shown = this.pull + (1 - this.pull) * k;
       setPoints(y.points, smooth((this.t - this.thrownAt) / 0.5));
-      if (this.t - this.thrownAt > 0.55) setSignal(y.signal, true);
+      if (this.t - this.thrownAt > 0.3) setSignal(y.signal, true);
       if (this.t - this.thrownAt > LEVER_HOLD) this.startDepot();
     }
     setLever(y.lever, shown);
