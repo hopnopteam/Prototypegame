@@ -40,3 +40,10 @@
 
 ## Part 2, offline earnings (measured from the runs' offline_earnings events)
 - Offline earnings as a share of everything spent on the route: **Casual 57% / 78% on Route 1** (32–34 returns), 21% / 20% on the Riviera; Average 16–19% / 7–8%; Engaged 8% / 3–4%. A Casual player's Route 1 is mostly paid for while away (25% of automated income for up to 3 h, Phase 3). Owner's session 30 rule was "don't hand out big rewards for being away".
+
+## Part 3, the kill test (measured: docs/audit/kills/kills.csv, 30 hard kills by CDP Page.crash, Average profile, seed 1, 0–125 active min)
+- Moments: 6 random, 6 mid-station, 6 with a tile part-paid, 6 during a coupling's roll-in or a refit's rebuild, 6 on the return from 3 h away. Each relaunched from exactly the storage at the kill, then played 2 more minutes.
+- **30 / 30: the save loaded, level and stars kept, the game played on (a stop or a phase change within 2 min), no page errors.**
+- Money: the wallet and part-payments after the relaunch equal those before the kill in 28 / 30; the save also holds the cash lying on the floor (`route.floorCash`), put back in the lobby's pile, so the "differences" the raw columns show are that floor cash, not a loss.
+- **2 / 6 roll-in kills undid the coupling just bought (kill 5: 320, kill 25: 6,200), refunded in full: the player buys it again.** Cause: writes are batched 1.5 s after a change (`minSecondsBetweenWrites`, SaveSystem.ts), and these kills landed inside that window. Minor (no loss; a kill within 1.5 s of a purchase).
+- Harness note: the offline kills' "card up" column reads false because the check looked for the wrong class (the return card is `.wb-card`); the kills themselves happened on the return as planned.
