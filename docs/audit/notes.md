@@ -71,6 +71,6 @@
 
 ## Part 4, the audits (measured; docs/audit/part4/*.log)
 - Geometry audit: 0 coplanar overlaps, 0 object clippings on the classic look, the new look and the Riviera. Fine.
-- UI audit: passed at 320×568, 337×600, 360×640, 375×667, 390×844, 412×915, 430×932; words on screen in play 0.6 on average, 4 at most (budget 3 / 8). Fine. Tablet sizes: see ui-tablet.log.
+- UI audit: passed at 320×568, 337×600, 360×640, 375×667, 390×844, 412×915, 430×932; words on screen in play 0.6 on average, 4 at most (budget 3 / 8). Fine. Tablet sizes 768×1024, 820×1180, 1024×1366: passed. Safe-area insets (notches) come from CSS env() and cannot be emulated here.
 - Smoke run: all checks passed.
 - Audio audit: 3 of its checks failed under heavy CPU load (the film recording in parallel): a repeated purchase chime not dropped (2 played), 30 coins in a third of a second not merged into a run (30 sounded), the first-touch fade (0.60 → 0.60). All three are timing checks; to be rerun on a quiet machine before they count.
