@@ -102,6 +102,7 @@ async function person(browser, name, seed, out, maxDays, args) {
   let rivieraStart = null;
   const purchaseTimes = [];
 
+  try {
   while (!done && day < maxDays) {
     sessionNo++;
     sessionsToday++;
@@ -158,7 +159,7 @@ async function person(browser, name, seed, out, maxDays, args) {
         return { route: g.route?.id ?? 'countryside' };
       }, { human: prof.human, idle: prof.idle, auto: seed * 1000 + sessionNo });
     };
-    await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}`);
+    await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}${process.env.EXTRA_QUERY ?? ''}`);
     let info = await boot();
     routeId = info.route;
     const startActive = await page.evaluate(() => window.nightExpress.lifetimeSeconds());
@@ -264,6 +265,8 @@ async function person(browser, name, seed, out, maxDays, args) {
         await page.evaluate(() => window.nightExpress.routeLine.open());
         await page.clock.runFor(8000);
         await nav;
+        // The clock was paused for the lockstep: the reloaded page needs it running to load (as a new session's does).
+        await page.clock.resume();
         info = await boot();
         // The fast path skips the arrival's chest; a player gets it (config/lineTransition.ts).
         await page.evaluate(() => { const g = window.nightExpress; g.wallet.add('gems', 120, 'line'); g.wallet.add('railMiles', 10, 'line'); });
@@ -307,6 +310,13 @@ async function person(browser, name, seed, out, maxDays, args) {
       row('break', routeId, '', day, sessionNo, new Date(clock).toISOString(), 'gap', (gap / 3600000).toFixed(1), 'hours');
     }
     say(`session ${sessionNo} done: day ${day}, ${(end.t / 60).toFixed(1)} active min, level ${end.level}`);
+  }
+  } catch (e) {
+    // A harness failure keeps what was played so far (the CSV was only written at the end).
+    for (const [k, n] of errors) row('error', '', '', '', '', '', k, n, '');
+    row('error', routeId, '', day, sessionNo, '', 'harness failure', 1, String(e.message ?? e).replace(/[\n,]/g, ' ').slice(0, 200));
+    writeFileSync(`${out}-${name}-s${seed}.csv`, rows.join('\n') + '\n');
+    throw e;
   }
   await ctx.close();
   for (const [k, n] of errors) row('error', '', '', '', '', '', k, n, '');
