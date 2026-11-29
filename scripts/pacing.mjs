@@ -223,7 +223,7 @@ async function run(profile, seed) {
               if (shot.includes(e.def.id) || u.isUnlocked(e.def.id)) continue;
               if (Math.hypot(e.pos.x - p.x, e.pos.z - p.z) < 1.4 && u.remaining(e.def.id) <= cash && u.isAvailable(e.def.id)) {
                 (window.__shotWatch ??= new Set()).add(e.def.id);
-                return { sim, before: e.def.id, label: e.def.label, kind: e.def.kind, price: e.def.price, effect: e.def.effect, carriage: e.def.carriage, t: now };
+                return { sim, before: e.def.id, label: e.def.label, kind: e.def.kind, price: e.def.price, effect: e.def.effect, carriage: e.def.carriage, t: now, x: e.pos.x, z: e.pos.z };
               }
             }
           }
@@ -234,14 +234,21 @@ async function run(profile, seed) {
         if (r.before) {
           shotBefore.add(r.before);
           const n = String(shotIndex.length + 1).padStart(3, '0');
-          shotIndex.push({ n, id: r.before, label: r.label, kind: r.kind, price: r.price, effect: r.effect, carriage: r.carriage, minute: +(r.t / 60).toFixed(2) });
+          shotIndex.push({ n, id: r.before, label: r.label, kind: r.kind, price: r.price, effect: r.effect, carriage: r.carriage, minute: +(r.t / 60).toFixed(2), x: r.x, z: r.z });
           await grab(`${n}-${r.before.replace(/\./g, '_')}-before.jpg`);
         }
         if (r.done) pendingAfter.set(r.done, (await page.evaluate(() => window.nightExpress.lifetimeSeconds())) + (['couple', 'refurb'].includes(r.kind) ? 7.5 : 3.5));
         if (r.after) {
           pendingAfter.delete(r.after);
           const entry = shotIndex.find((x) => x.id === r.after);
-          if (entry) await grab(`${entry.n}-${r.after.replace(/\./g, '_')}-after.jpg`);
+          // The after shot looks where the tile was (the bot has walked on), so the change itself is in the picture.
+          if (entry) {
+            await page.evaluate(({ x, z }) => {
+              const at = { x, y: 0, z, clone() { return this; } };
+              window.nightExpress.stage.rig.focusOn(at, 1.2, 1, 40);
+            }, entry);
+            await grab(`${entry.n}-${r.after.replace(/\./g, '_')}-after.jpg`);
+          }
         }
       }
       writeFileSync(`${tileShots}/index.json`, JSON.stringify(shotIndex, null, 1));
