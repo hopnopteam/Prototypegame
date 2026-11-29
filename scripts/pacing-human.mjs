@@ -159,7 +159,7 @@ async function person(browser, name, seed, out, maxDays, args) {
         return { route: g.route?.id ?? 'countryside' };
       }, { human: prof.human, idle: prof.idle, auto: seed * 1000 + sessionNo });
     };
-    await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}${process.env.EXTRA_QUERY ?? ''}`);
+    await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}${process.env.EXTRA_QUERY ?? ''}`, { timeout: 300000 });
     let info = await boot();
     routeId = info.route;
     const startActive = await page.evaluate(() => window.nightExpress.lifetimeSeconds());
@@ -351,7 +351,7 @@ export async function runKills(args) {
     page.__errors = [];
     page.on('pageerror', (e) => page.__errors.push(e.message));
     if (first) { await page.clock.install({ time: clock }); first = false; } else { await page.clock.pauseAt(clock); await page.clock.resume(); }
-    await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}`);
+    await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}`, { timeout: 300000 });
     await page.waitForTimeout(500);
     await page.mouse.click(195, 700);
     for (let i = 0; ; i++) {
