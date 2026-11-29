@@ -98,3 +98,54 @@ machine with a GPU): see "What could not be tested".
 
 ## Part 2. Economy and upgrades
 (inventory tables: docs/audit/inventory-<route>-timed.csv; the review pairs: docs/audit/tiles/<route>/; verdicts below)
+
+### 2.1 The inventory (measured from the game's own unlock plan; `docs/audit/inventory-<route>-timed.csv` lists all 284 tiles with price, effect, requirement, hand work, when each Average seed bought it and what it cost in minutes of that player's income)
+
+| Kind | Route 1 tiles | Route 1 spend | Riviera tiles | Riviera spend | Minutes of income at purchase (median, R1 / Riviera) |
+|---|---|---|---|---|---|
+| Refits (repair, makeover, luxury, classes) | 26 | 38,180 (31%) | 27 | 97,995 (29%) | 1.8 / 1.7 |
+| Seats (tables, stools, loungers…) | 30 | 19,395 (16%) | 37 | 60,190 (18%) | 1.2 / 1.0 |
+| Staff training | 11 | 13,575 (11%) | 13 | 39,735 (12%) | 1.2 / 1.1 |
+| Couplings | 7 | 12,370 (10%) | 8 | 50,425 (15%) | 4.7 / 6.6 |
+| Menus | 5 | 6,325 (5%) | 6 | 16,495 (5%) | 2.0 / 1.3 |
+| Hires | 10 | 5,250 (4%) | 11 | 17,215 (5%) | 1.9 / 1.3 |
+| Comforts | 10 | 5,225 (4%) | 8 | 13,120 (4%) | 1.4 / 0.9 |
+| Venue stations | 5 | 4,800 (4%) | 2 | 2,910 (1%) | 1.5 / 2.6 |
+| Shoes | 3 | 3,760 (3%) | 3 | 9,400 (3%) | 0.8 / 0.8 |
+| Exterior (Train Works) | 5 | 3,660 (3%) | 5 | 8,910 (3%) | 3.2 / 1.8 |
+| Platform (station shops) | 5 | 2,800 (2%) | 5 | 5,400 (2%) | 2.3 / 1.6 |
+| Cabins | 13 | 2,789 (2%) | 13 | 8,586 (3%) | 0.9 / 0.7 |
+| Marketing | 3 | 1,460 (1%) | 3 | 3,600 (1%) | 1.4 / 1.9 |
+| Racks, washrooms, open | 7 | 1,848 (2%) | 3 | 3,063 (1%) | – |
+| **All** | **140** | **121,437** | **144** | **337,044** | |
+
+Conductor upgrades: 3 tracks × 3 levels, 3 + 6 + 10 Rail Miles each (57 in all), carried over. Gem items: 4 liveries (570) and 3 outfits (520).
+
+### 2.2 Cadence: purchases per 10 minutes
+Measured for every run (`docs/audit/charts/cadence-<run>.svg`): purchases per ten active minutes, median 8–9 (Average), 8–9 (Engaged), 5 (Casual); maximum 16–17 (the first ten minutes after a coupling or the Grand Departure: the new carriage's cabins and tables). **No ten-minute window without a purchase in any run.** The thinnest windows (1–2 purchases): Average at 130 min (the end of Route 1, saving for the Royal Suite) and 300–330 min (the Riviera's last coupling), Engaged at 300–310, Casual at 40, 80–110, 190 and 310. No drought; the floods are the welcome kind (a new carriage).
+
+### 2.3 The upgrade review (observed: a before/after pair for every tile, the normal camera at phone size, the after shot framed on the tile; `docs/audit/tiles/<route>/`, contact sheets in `sheets/`; notes per tile in `docs/audit/upgrade-review-<route>.md`; the verdict for every tile in `docs/audit/upgrade-verdicts-<route>.csv`)
+
+What reads at a glance (Keep): every room's lid coming off, every coupling, every refit (the biggest visual steps: Comfort's teal, First Class and the Royal Suite, the café's terracotta carpet, the dining car's claret, the bar's ochre velvet, the cinema's picture palace; the Riviera's Sea View teal and Tiki suites), every two-seat table, the hires (the helper walks on and gets to work), the Band, the Piano, the Jukebox, the Premieres' red carpet, the Fruit Kiosk, the Lemonade Stall, the Surfboard Rack, the Supply Porter. The train's exterior upgrades are not at their tile, but the game glides to the train and shows them (Keep).
+
+What does not (strict: "if you have to look twice"):
+
+| What | Tiles (R1 / Riviera) | Spend | Visible | Verdict | How |
+|---|---|---|---|---|---|
+| Staff training (Faster X, Expert X) | 11 / 13 | 11–12% of each route | no | Improve | Each level changes the helper's uniform (the Expert Attendant already does) and a speed puff; or fold "Faster" into the hire for one-level helpers. |
+| Comforts (Lamps, TVs, Minibars, Soaps, Towel Rails, Roses) | 10 / 8 | 4% | no | Merge (R1) / Improve (Riviera) | R1: fold into the carriage's refit nearest in time. Riviera: keep as tiles (they fill the last hour's gaps) but make them pop in every room. |
+| Menus with no visible dish (Pastries, Cocktails, Gelato, Sundaes, Cabanas, Hot Stones, Puppet Show) | 2 / 5 | 3–4% | no | Merge | Into the venue's Makeover or Luxury refit. Lobster Menu and Candy Bar (small): Improve, show the dish in the orders. |
+| Second machines (Coffee Machine, Second Stove, Second Blender, Second Grill, Speakers) | 3 / 2 | 3% / 1% | no | Merge | Into the venue's Luxury refit. |
+| One-seat furniture (stools, armchairs, dining tables, loungers, massage tables, play corners) | 16 / 26 | ~8% | small | Merge | Sold in pairs (the first of each stays single). |
+| Posters, Billboards, Second Door | 3 / 2 | 2% | not at the tile | Improve | Glide the camera to them, as the Train Works does. |
+| Ticket Office / Kiosk | 1 / 1 | <1% | small / no | Improve | A second clerk at the window. |
+| The Beach Lounge's Bamboo and Tiki refits | 0 / 2 | 3% | small | Improve | A new floor or furniture set per tier. |
+| Shoes (3 pairs) | 3 / 3 | 3% | no (felt) | Keep | A short speed trail after buying. |
+
+Remove: nothing outright. Every invisible tile does something the economy relies on (tips, prices, speed); the problem is that the player cannot see it.
+
+### 2.4 The repricing plan (estimated: `docs/audit/repricing-<route>.csv`, `scripts/audit-verdicts.py`; cadence charts `docs/audit/charts/cadence-plan-<route>.svg`)
+- Each folded tile moves half its price onto the refit it joins (pairs move the whole price onto the pair); the other half is spread over every remaining tile (Route 1 ×1.042, the Riviera ×1.024), so each route's total spend is unchanged and route-complete stays where it is.
+- Route 1: 140 → 119 tiles; the Average player's purchases 140 → 119; longest gap 4.6 → 4.7 min; gaps over 5 min 0 → 0. Waiting Benches stays (merging it opened an 8.5-minute gap at 30–39 min).
+- Riviera: 144 → 128 tiles; longest gap 6.0 → 6.4 min; gaps over 5 min 3 → 4 (the last hour loses some filler).
+- These are estimates from one run's timeline; the plan must be measured with the human profiles before it is accepted.
