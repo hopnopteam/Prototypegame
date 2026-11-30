@@ -29,7 +29,7 @@ could break. Nothing here has been changed; each needs your go-ahead.
 |---|---|---|---|---|
 | 13 | Build day riders' figures before the stop (warm the pool's looks on the move) and spread their spawns over a few frames. | B03 (170–430 ms freezes at busy stops, 4× throttle) | M | Low |
 | 14 | A lower-detail figure for people far from the camera and for the platform's townsfolk; skip the clearance solve for figures that are not walking near anything. | B04 (373–611k triangles), B05 (a fifth of the simulation) | M–L | Medium: visual, and the clip tests must hold |
-| 15 | Confirm the heap with the 40-minute soak in a fresh browser; if it holds, find what keeps 400 MB on the full Riviera train. | B06 | S to confirm | None to confirm |
+| 15 | Release geometry arrays once they are on the GPU and check what else holds the 345 MB of buffers on the full Riviera train; re-measure with a forced collection. | B06 (live heap 29 MB, buffers 159 → 345 MB) | M | Medium: a released array cannot be rebuilt from, so rebuilds must keep their own copy |
 | 16 | Test on a real low-end Android (2–3 GB) before Phase 5: fps, heat, the stop freezes, memory kills. | Part 3 (nothing here is a phone number) | S with a phone | None |
 
 ### 6.4 Robustness
@@ -72,13 +72,13 @@ What the data says about where ads fit (measured unless marked):
 2. B01: the Lifeguard cannot be earned in reasonable time (6.2 #7).
 3. B02: the calendar and quests pay again on a date change (6.4 #17); must be closed before any shop or gem value.
 4. B03: stop freezes on a slow phone (6.3 #13).
-5. A real-phone test (6.3 #16): nothing in this report is a phone number.
+5. A real-phone test (6.3 #16): nothing in this report is a phone number. Watch memory above all (B06: 375 MB of page memory on the full Riviera train).
 
 **Should fix**
 - First-session readability: level 2 sooner, golden hour for the first session, one line each for the rating, Rush and
   the bell, the bell icon, "Nice!", the edge pointer, the Rush chip, the arrow over a marker's name (6.1 #2–6;
   B11, B12, B15, B16, B18, B19).
-- B04, B05, B06: the triangle budget, the clearance solve, the heap (6.3 #14–15).
+- B04, B05, B06: the triangle budget, the clearance solve, memory (6.3 #14–15). If the phone test (Must 5) shows the app being killed or stuttering, these move to Must.
 - Offline earnings for long absences (6.2 #8).
 - The Riviera's last coupling (6.2 #10) and its pacing target (6.2 #11).
 - Sinks for Rail Miles and gems (6.2 #12), before Phase 5.
@@ -88,7 +88,7 @@ What the data says about where ads fit (measured unless marked):
 
 **Leave**
 - B07: over 200 draw calls in the Grand Departure on High and Ultra (phones run Low and Medium; it lasts seconds).
-- B13: the audio audit's timing checks under load (unconfirmed; rerun on a quiet machine).
+- B13: the audio audit's three timing checks (a test artefact of the software GPU, measured; rerun once on a GPU machine or phone).
 - B17: tip bills over the lake (by design; cosmetic).
 - B20: the coal at night (cosmetic).
 - Smiling faces on waiting bubbles (a design choice; they turn red when it matters).

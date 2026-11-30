@@ -33,15 +33,16 @@ content runway that ends on day 4–5 for an engaged player.
 - A fresh-eyes reviewer (observed): "genuinely charming", "the repaired carriage is a clear and pleasant step up", "the
   attendant tile… is the clearest UI in the game".
 
-**What needs fixing** (20 bugs, `docs/audit/bugs.csv`; the top ones)
+**What needs fixing** (19 bugs and one test artefact, `docs/audit/bugs.csv`; the top ones)
 1. **B14: a slow player sees no upgrade for about 3 minutes after the opening**, with Cabin 2 affordable (measured,
    every Casual run; the tutorial holds every tile until the second passenger's tip).
 2. **B01: the Riviera's Lifeguard takes 70–205 minutes to earn** (measured, 9 of 9 runs; every other helper takes
    minutes).
 3. **B02: the login calendar and quests pay again on every date change** (measured: 4 claims in 4 opens).
 4. **B03, B04: performance on low-end phones.** A busy stop freezes for 170–430 ms at 4× CPU throttle (measured,
-   profiled to day riders built mid-stop); busy scenes draw 373k–611k triangles against a 250k budget (measured). No
-   phone was available: these are throttled-desktop numbers.
+   profiled to day riders built mid-stop); busy scenes draw 373k–611k triangles against a 250k budget, and page memory
+   reaches about 375 MB on the full Riviera train, almost all binary buffers (measured). No phone was available: these
+   are desktop numbers.
 5. **The first ten minutes read poorly for a slow player** (observed, and the reviewer's quit point at minutes 5–6): no
    level-up (Casual level 2 at 12 min), night by minute 4, the rating, Rush and the bell icon unexplained.
 

@@ -1,0 +1,5 @@
+[
+ {"scene": "opening (quality=low)", "perfMemoryUsedBeforeGC_MB": 115, "liveJsHeapAfterGC_MB": 24, "arrayBufferStorage_MB": 159, "rendererRss_MB": 1098, "note": "fresh browser; 60 s of autopilot; CDP HeapProfiler.collectGarbage then Runtime.getHeapUsage"},
+ {"scene": "full Riviera train (route=riviera&jump=9:3:s)", "perfMemoryUsedBeforeGC_MB": 378, "liveJsHeapAfterGC_MB": 29, "arrayBufferStorage_MB": 345, "rendererRss_MB": 1345, "note": "renderer RSS includes the software GPU's memory (SwiftShader); not a phone figure"},
+ {"scene": "full Route 1 train (jump=8:3:s), first pass", "perfMemoryUsedBeforeGC_MB": 258, "liveJsHeapAfterGC_MB": 28, "note": "first pass, ArrayBuffer storage not read"}
+]

@@ -11,7 +11,7 @@ def body(name):
 
 def bug_table():
     rows = list(csv.DictReader(open(A / 'bugs.csv')))
-    order = {'Major': 0, 'Major (once there is a shop)': 0, 'Major (to confirm)': 1, 'Minor': 2, 'Cosmetic': 3, 'Unconfirmed': 4}
+    order = {'Major': 0, 'Major (once there is a shop)': 0, 'Major (to confirm)': 1, 'Minor': 2, 'Cosmetic': 3, 'Unconfirmed': 4, 'Test only': 5}
     rows.sort(key=lambda r: (order.get(r['severity'], 5), int(r['id'][1:])))
     out = ['| # | Severity | Bug | Area | How often |', '|---|---|---|---|---|']
     for r in rows:
