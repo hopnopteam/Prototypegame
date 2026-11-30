@@ -220,7 +220,9 @@ export class FarRanges {
 /** The foreland moves with the nearest hills. */
 const FORELAND: RangeLayer = { x: 0, depth: 0, height: 0, base: 0, parallax: 0.24, haze: 0, snow: false, seed: 9, trees: 0 };
 /** It runs from under the countryside's last field (x, in world metres) to past the first range's foot. */
-const FORELAND_X0 = 43;
+const FORELAND_X0 = 12;
+/** Where the countryside's own ground ends (the foreland runs under it until there, so it never shows through). */
+const FIELD_EDGE = 46;
 const FORELAND_X1 = 112;
 
 /** A triangle's corners in the order that makes its face point up (lit from the sky, seen from above). */
@@ -291,11 +293,14 @@ function buildForeland(): THREE.BufferGeometry {
   // The countryside's own meadow greens (terrain.ts GROUND), so the last field runs on into it without a seam.
   const fields = COAST ? ['#7A8A4E', '#6E7D45', '#86935A', '#9A9454'] : ['#5A8A45', '#4F7E40', '#5F8E48', '#4B7A3F', '#6A9450'];
   const nz = Math.round((PERIOD * 2) / STEP_Z);
-  const nx = 12;
+  const nx = 16;
   return grid(nx, nz, (i, k) => {
     const u = i / nx;
     const z = k * STEP_Z;
-    return [FORELAND_X0 + (FORELAND_X1 - FORELAND_X0) * u, 1.2 + u * 3.4 + (ridge(z * 3 + u * 400, 9) - 0.5) * 2.4 * u, z];
+    const x = FORELAND_X0 + (FORELAND_X1 - FORELAND_X0) * u;
+    // Under the countryside's ground until its edge (seen only where a station hides it), then rolling on up.
+    const out = Math.max(0, (x - FIELD_EDGE) / (FORELAND_X1 - FIELD_EDGE));
+    return [x, -0.3 + Math.max(0, x - FORELAND_X0) * 0.04 + out * 2.2 + (ridge(z * 3 + u * 400, 9) - 0.5) * 2.4 * out, z];
   }, (x, _y, z) => {
     const n = patch(x, z, 4);
     tmpA.set(fields[Math.floor(n * fields.length * 0.999)]);

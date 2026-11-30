@@ -64,6 +64,17 @@ GD = {
     'frondDark': '#2E6E3A', 'coconut': '#6B4A2E', 'chrome': '#D8DDE2', 'chromeDark': '#9AA0A6', 'panRed': '#C8243A',
     'gullWhite': '#F4F4F0', 'gullGrey': '#AEB4BC', 'gullBlack': '#26282C', 'beak': '#F2B533', 'eye': '#141414',
 }
+# The countryside's houses (art/blender/houses_kit.py): fixed colours by role, and pure-hue keys the game recolours per
+# house (keyA red: the walls' plaster, keyB green: the roof, keyC blue: the door and shutters; world/Lakeside.ts).
+# The other reds keep out of the red key's band (hue 345-15, saturation from 0.6): the flowers and the lifebuoy.
+HS = {
+    'keyA': '#FF2A2A', 'keyB': '#2AFF2A', 'keyBdark': '#22D422', 'keyC': '#2A2AFF', 'keyCdark': '#2222D4',
+    'trim': '#F2EEE4', 'stone': '#A9A196', 'stoneDark': '#8A8278', 'timber': '#4E3828', 'timberDark': '#3A2A1E',
+    'glass': '#FFD58A', 'brass': '#C9A35E', 'brick': '#9A5440', 'brickDark': '#7A4232', 'pot': '#B06A48',
+    'ridge': '#6E5A50', 'lead': '#5E646C', 'flowerRed': '#D93670', 'flowerPink': '#F07AA8', 'flowerYellow': '#F2C443',
+    'leaf': '#4E8A3E', 'deck': '#8A6A4E', 'plank': '#8E6E52', 'plankDark': '#6E5440', 'iron': '#33363B',
+    'buoyRed': '#E0662A', 'rope': '#C9A877', 'crate': '#A8865E', 'net': '#5E7A6E',
+}
 MODELS = {
     # KayKit Forest Nature Pack 1.0 (Kay Lousberg, CC0)
     'tree_round': 'kaykit-forest/Tree_1_A_Color1.gltf',
@@ -324,6 +335,11 @@ MODELS = {
         'gd_tarp', 'gd_arch', 'gd_palm', 'gd_steel_drum', 'gd_plate', 'gd_gull', 'gd_gull_wing')},
     # Session 69, the third Riviera kit (art/blender/riviera_kit3.py): the spa's furniture after its reference.
     **{k: {'src': 'tropical-kit/' + k + '.glb', 'paint': TROP} for k in ('spa_table', 'foot_bath', 'spa_planter', 'flower_garland')},
+    # Owner, 1 Dec ("far more better model of those houses"): the countryside's cottages, boathouse and fishing hut
+    # (art/blender/houses_kit.py), each with its window glass as its own model (drawn lit).
+    **{k: {'src': 'houses-kit/' + k + '.glb', 'paint': HS} for k in (
+        'house_cottage_a', 'house_cottage_a_glass', 'house_cottage_b', 'house_cottage_b_glass', 'house_cottage_c',
+        'house_cottage_c_glass', 'house_boathouse', 'house_boathouse_glass', 'house_hut', 'house_hut_glass')},
 }
 
 COMPONENT = {5120: ('b', 1), 5121: ('B', 1), 5122: ('h', 2), 5123: ('H', 2), 5125: ('I', 4), 5126: ('f', 4)}

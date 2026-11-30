@@ -31,6 +31,8 @@ stage.lighting.setTime(time);
 void loadDetailTextures();
 const scenery = new Scenery();
 stage.scene.add(scenery.group);
+// For shot scripts: `window.__preview.scenery.devShowPiece('village', z)`, `__preview.stage.rig.place(…)`.
+(window as unknown as { __preview: unknown }).__preview = { scenery, stage };
 const loco = new LocomotiveView();
 stage.scene.add(loco.group);
 loco.setName(params.get('name') ?? 'The Night Owl');
@@ -139,7 +141,7 @@ stage.rig.setZoom(Number(params.get('zoom') ?? '1'));
 let last = performance.now();
 function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  scenery.update(dt, platform ? 0 : 14);
+  scenery.update(dt, platform || params.get('still') === '1' ? 0 : 14);
   for (const v of views) v.animate(dt);
   loco.update(dt, 14);
   player.update(dt, 0); particles.update(dt); cash.update(dt); marker.update(dt); tile.update(dt, true, false);

@@ -393,7 +393,8 @@ export const COUNTRYSIDE_EXPRESS: RouteDef = {
       cash: [0, 80, 150, 300, 550, 900, 1400, 2200],
     },
     money: { baseFare: 15, alightTip: 12, luggageTip: 4, requestTip: 9, bathroomTip: 3, stationBonusCash: 18 },
-    offline: { efficiency: 0.25, capSeconds: 3 * 60 * 60, kioskPerMinute: 1.5 },
+    offline: { efficiency: 0.25, capSeconds: 2 * 60 * 60, kioskPerMinute: 1.5 },
+    // Owner, 1 Dec: offline earnings stop after two hours away (was three).
   },
   // Phase 4: Route 1's hire requirements, exactly as they were in the catalogue (sessions 29, 37, Phase 3): the first
   // coupling follows the Repair, the third waits for the attendant.

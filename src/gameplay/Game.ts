@@ -1165,7 +1165,7 @@ export class Game implements World {
     if (earned.amount <= 0) return;
     const gemCost = this.econ.rewarded.offlineDouble.gemCost;
     this.analytics.log('offline_earnings', { amount: earned.amount, minutes: Math.round(earned.seconds / 60) });
-    // Phase 3: how long they were away (whole hours, the cap's 3 h shown as 3+) and what they collected.
+    // Phase 3: how long they were away (whole hours, the cap's hours shown as N+) and what they collected.
     this.analytics.log('offline_return', { hours: Math.floor(secondsAway / 3600), amount: earned.amount });
     this.ui.showOffline(earned.amount, earned.seconds, gemCost, (choice) => this.collectWithDouble('offlineDouble', choice, gemCost, (k) => {
       this.wallet.add('cash', earned.amount * k, 'offline');

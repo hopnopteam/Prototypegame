@@ -92,7 +92,7 @@ export const LAND_DECK: DeckEntry<LandKind>[] = routeDeck(BASE_LAND_DECK, ACTIVE
 export type FillKind = 'pine' | 'spruce' | 'broadleaf' | 'bush' | 'reed' | 'rock' | 'lily' | 'flower' | 'sheep' | 'palm' | 'cypress' | 'lemon' | 'tuft';
 export const FILL_KINDS: FillKind[] = ['pine', 'spruce', 'broadleaf', 'bush', 'reed', 'rock', 'lily', 'flower', 'sheep', 'palm', 'cypress', 'lemon', 'tuft'];
 /** Slots per stretch for each fill kind (a kind with none in a stretch is not drawn). */
-export const FILL_SLOTS: Record<FillKind, number> = { pine: 26, spruce: 14, broadleaf: 14, bush: 22, reed: 30, rock: 40, lily: 26, flower: NEW_LOOK ? 40 + LUSH.flowers : 40, sheep: 8, palm: 14, cypress: 30, lemon: 18, tuft: NEW_LOOK ? LUSH.tufts : 0 };
+export const FILL_SLOTS: Record<FillKind, number> = { pine: 26, spruce: 14, broadleaf: 14, bush: 22, reed: 30, rock: 40, lily: 26, flower: NEW_LOOK ? 54 + LUSH.flowers : 40, sheep: 8, palm: 14, cypress: 30, lemon: 18, tuft: NEW_LOOK ? Math.round(LUSH.tufts * 1.45) : 0 };
 /** Phase 4: the coast's fill trees' heights at scale 1 (metres). */
 export const COAST_FILL_HEIGHT = { palm: 3.6, cypress: 3.1, lemon: 1.8 };
 /**
@@ -250,27 +250,56 @@ function bench(b: GeoBuilder, x: number, y: number, z: number): void {
   b.endObject();
 }
 
+/**
+ * Owner, 1 Dec ("far more better model of those houses outside the train"): the houses are Blender models
+ * (art/blender/houses_kit.py): a stone plinth, plaster and timber framing, framed windows with shutters and flower
+ * boxes, a door under a hood, a tiled roof with bargeboards, chimneys with pots. Their walls, roofs and doors are
+ * painted per house through the kit's key colours; their window glass is its own model, drawn lit.
+ */
+const HOUSE_KEY = { sat: [0.6, 1] as [number, number], val: [0.2, 1] as [number, number] };
+const WALL_KEY = (to: string): Recolor => ({ hue: [345, 15], ...HOUSE_KEY, ref: '#FF2A2A', to });
+const ROOF_KEY = (to: string): Recolor => ({ hue: [105, 135], ...HOUSE_KEY, ref: '#2AFF2A', to });
+const DOOR_KEY = (to: string): Recolor => ({ hue: [225, 255], ...HOUSE_KEY, ref: '#2A2AFF', to });
+const COTTAGES = ['house_cottage_a', 'house_cottage_b', 'house_cottage_c'] as const;
+const DOORS = ['#3F5F7A', '#4E6E4A', '#8E3E3A', '#2F3E52', '#6E5A3E'];
+const ROOFS = ['#8E5444', '#5E6A78', '#4E6A58', '#9A6A4E'];
+
+/**
+ * A kit house with its origin at (x, y, z), scaled `s`, turned `rotY` (the kit's front faces +x; π turns it to face
+ * -x), with its glass in the glow builder (lit windows).
+ */
+function house(b: GeoBuilder, glow: GeoBuilder, id: Parameters<typeof modelEntry>[0], glass: Parameters<typeof modelEntry>[0], x: number, y: number, z: number, s: number, recolor: Recolor[], rotY = 0): void {
+  const c = Math.cos(rotY);
+  const n = Math.sin(rotY);
+  for (const [builder, mid, re] of [[b, id, recolor], [glow, glass, []]] as const) {
+    const e = modelEntry(mid);
+    // `GeoBuilder.model` centres a model on its footprint: put the kit's own origin back (the glass shares it).
+    const cx = ((e.min[0] + e.max[0]) / 2) * s;
+    const cz = ((e.min[2] + e.max[2]) / 2) * s;
+    builder.model(mid, x + cx * c + cz * n, y + e.min[1] * s, z - cx * n + cz * c, rotY, s, s, s, { recolor: [...re], shade: 1, surface: builder === glow ? undefined : 'matte' });
+  }
+}
+
 function cottage(b: GeoBuilder, glow: GeoBuilder, st: Stretch, x: number, z: number, w: number, d: number): void {
   const rng = st.rng;
   const y = st.ground(x, z);
-  const h = rng.range(1.7, 2.1);
-  const wall = rng.pick([C.wall, C.wall2, C.wall3]);
-  const roof = rng.pick([C.slate, C.roofRed, C.roofGreen]);
+  const id = rng.pick([...COTTAGES]);
+  const wall = rng.pick([C.wall, C.wall2, C.wall3, '#EAD9C0', '#D9CDB8']);
+  const roof = rng.pick(ROOFS);
+  const door = rng.pick(DOORS);
+  // Sized by the plot it was given (the old cottages' footprint).
+  const s = 0.78 + (w - 2.0) * 0.18 + (d - 2.4) * 0.06;
+  const e = modelEntry(id);
   b.object('scenery:cottage');
-  b.rounded(x, y + h / 2, z, w, h, d, 0.06, wall, { shade: 0.8 });
-  b.prism(x, y + h, z, w + 0.4, 1.25, d + 0.35, roof, { pattern: PATTERN.stripesZ, color2: '#46525F', scale: 0.25, shade: 1 });
-  b.box(x + w * 0.25, y + h + 1.0, z - d * 0.2, 0.34, 0.9, 0.34, C.stoneDark, 0, { shade: 0.85 });
-  st.chimneys.push(new THREE.Vector3(x + w * 0.25, y + h + 1.5, z - d * 0.2));
-  b.box(x + w / 2 + 0.01, y + 0.55, z + d * 0.28, 0.04, 1.05, 0.6, C.woodDark, 0, FLAT);
+  // Facing the line: the train's passengers and the cinematic cameras look at it from there.
+  house(b, glow, id, `${id}_glass` as Parameters<typeof modelEntry>[0], x, y, z, s, [WALL_KEY(wall), ROOF_KEY(roof), DOOR_KEY(door)], Math.PI);
   b.endObject();
-  // Lit windows on the two sides the camera sees (+x, +z), with sills.
-  for (const dz of [-d * 0.22, d * 0.12]) {
-    glow.box(x + w / 2 + 0.012, y + h * 0.56, z + dz, 0.024, 0.42, 0.38, C.glow, 0, FLAT);
-    b.box(x + w / 2 + 0.04, y + h * 0.56 - 0.24, z + dz, 0.08, 0.04, 0.46, C.white, 0, FLAT);
-  }
-  glow.box(x - w * 0.15, y + h * 0.56, z + d / 2 + 0.012, 0.38, 0.42, 0.024, C.glow, 0, FLAT);
-  st.pools.push({ x: x + w / 2 + 0.6, z, r: 1.4, land: true });
-  st.claim(x - w / 2 - 0.35, z - d / 2 - 0.35, x + w / 2 + 0.5, z + d / 2 + 0.35);
+  // Smoke from the chimney (over the house's back half, at its top).
+  st.chimneys.push(new THREE.Vector3(x, y + e.max[1] * s - 0.05, z - 0.6 * s));
+  st.pools.push({ x: x - (e.max[0] - e.min[0]) * s * 0.5 - 0.6, z, r: 1.4, land: true });
+  const hx = ((e.max[0] - e.min[0]) / 2) * s;
+  const hz = ((e.max[2] - e.min[2]) / 2) * s;
+  st.claim(x - hx - 0.45, z - hz - 0.3, x + hx + 0.3, z + hz + 0.3);
 }
 
 function fence(b: GeoBuilder, st: Stretch, x: number, z0: number, z1: number, land: boolean): void {
@@ -403,15 +432,9 @@ function buildShore(st: Stretch, kind: ShoreKind): void {
       const x = xs - 0.6;
       const y = WATER_Y;
       b.object('scenery:boathouse');
-      for (const dx of [-1.3, 1.3]) for (const dz of [-1.5, 1.5]) b.cylinder(x + dx, y + 0.1, z + dz, 0.07, 0.07, 0.8, C.woodDark, 6, 'y', { surface: 'wood' });
-      b.box(x, y + 0.5, z, 2.8, 0.08, 3.2, C.wood, 0, { surface: 'wood' });
-      b.box(x + 1.38, y + 1.25, z, 0.08, 1.4, 3.2, C.wall2, 0, { shade: 0.85 });
-      b.box(x, y + 1.25, z - 1.58, 2.8, 1.4, 0.08, C.wall2, 0, { shade: 0.85 });
-      b.box(x, y + 1.25, z + 1.58, 2.8, 1.4, 0.08, C.wall2, 0, { shade: 0.85 });
-      b.prism(x, y + 1.95, z, 3.2, 1.0, 3.5, C.roofGreen, { pattern: PATTERN.stripesZ, color2: '#3E5A4C', scale: 0.22, shade: 1 });
+      // Half a metre out over the water: its deck and lantern reach that far toward the line.
+      house(b, glow, 'house_boathouse', 'house_boathouse_glass', x - 0.5, y, z, 1, [WALL_KEY(C.wall2), ROOF_KEY(rng.pick(ROOFS)), DOOR_KEY(rng.pick(DOORS))]);
       b.endObject();
-      glow.box(x + 1.43, y + 1.3, z - 0.6, 0.02, 0.4, 0.5, C.glow, 0, FLAT);
-      glow.box(x + 1.43, y + 1.3, z + 0.6, 0.02, 0.4, 0.5, C.glow, 0, FLAT);
       rowingBoat(b, x - 0.5, WATER_Y - 0.12, z, Math.PI / 2, C.boat);
       st.pools.push({ x: x + 2.0, z, r: 1.5, land: false });
       st.claim(x - 1.7, z - 1.9, x + 1.6, z + 1.9);
@@ -464,11 +487,9 @@ function buildShore(st: Stretch, kind: ShoreKind): void {
       if (hutFits) {
         const y = st.ground(x, z);
         b.object('scenery:hut');
-        b.rounded(x, y + 0.75, z, 1.3, 1.5, 1.7, 0.04, C.woodLight, { shade: 0.8, surface: 'wood' });
-        b.prism(x, y + 1.5, z, 1.6, 0.7, 2.0, C.slate, { shade: 1 });
+        house(b, glow, 'house_hut', 'house_hut_glass', x, y, z, 1, [WALL_KEY(C.wall), ROOF_KEY(C.slate), DOOR_KEY(rng.pick(DOORS))]);
         b.endObject();
-        glow.box(x + 0.66, y + 0.85, z + 0.3, 0.02, 0.35, 0.34, C.glow, 0, FLAT);
-        st.claim(x - 0.8, z - 1.0, x + 0.8, z + 1.0);
+        st.claim(x - 1.55, z - 1.0, x + 0.8, z + 1.0);
       }
       // A short dock with a lantern.
       b.object('scenery:dock');
@@ -934,6 +955,10 @@ export function* chunkSteps(s0: number, shore: ShoreKind, land: LandKind, seed: 
     st.scatter('tuft', LUSH.tufts * 0.4, -TRACK_HALF - 1.6, -TRACK_HALF - 0.2, [1.2, 2.0], false, 0.1);
     st.scatter('flower', LUSH.flowers * 0.7, 2.9, 10, [0.9, 1.3], true, 0.12);
     st.scatter('flower', LUSH.flowers * 0.3, -TRACK_HALF - 1.4, -TRACK_HALF - 0.2, [0.9, 1.2], false, 0.12);
+    // Owner, 1 Dec ("better grass on that side when camera pans"): the fields beyond the near meadow were a bare green
+    // plane; long grass and a scatter of wildflowers run on across them (placed last, so nothing before them moves).
+    st.scatter('tuft', LUSH.tufts * 0.45, 11, 30, [1.8, 2.8], true, 0.12);
+    st.scatter('flower', 14, 11, 26, [1.0, 1.4], true, 0.12);
   }
   yield;
   const terrain = buildTerrain(s0, land);
