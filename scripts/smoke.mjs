@@ -89,6 +89,7 @@ await page.evaluate(() => {
 
 let snap;
 let chooserSeen = false;
+let comfortSeen = false;
 for (let t = 0; t < total; t += 5) {
   snap = await page.evaluate(() => {
     const g = window.nightExpress;
@@ -127,6 +128,7 @@ for (let t = 0; t < total; t += 5) {
       station: g.data.route.unlocked.filter((id) => id.startsWith('st.')),
       objective: g.data.objectives.index,
       comforts: g.data.route.unlocked.filter((id) => id.includes('.comfort_')).length,
+      comfortOnShow: [...g.tiles.entries.keys()].some((id) => id.includes('.comfort_')),
       openCabins: g.train.openCabinCount(),
       trip: { ...g.guests.audit, ...g.train.audit },
       positionsFinite: finite(g.player.pos) && g.guests.list.every((x) => finite(x.pos)) && g.staff.members.every((x) => finite(x.pos)),
@@ -135,6 +137,7 @@ for (let t = 0; t < total; t += 5) {
   // The page's clock follows the game (cards closing, toasts, the news strip run for the same time).
   await page.clock.runFor(5000);
   if (snap.chooser) chooserSeen = true;
+  if (snap.comfortOnShow) comfortSeen = true;
   if (!snap.positionsFinite || !Number.isFinite(snap.cash)) break;
 }
 
@@ -166,7 +169,9 @@ check(!snap.joystickShown, 'no joystick is drawn');
 check(snap.tiers.some((t) => t >= 1), `at least one carriage refurbished (tiers ${snap.tiers.join(',')})`);
 check(snap.station.length >= 1, `station upgrades bought at stops (${snap.station.join(', ') || 'none'})`);
 check(snap.objective >= 12, `the objective chain kept moving (${snap.objective} goals done)`);
-check(snap.comforts >= 1, `comforts bought (${snap.comforts})`);
+// Session 39 found comforts never on show (a dear refit held the spot). Final audit (B01): earned helpers are now
+// hired as soon as earned, so the autopilot's first 18 minutes may spend on them first: on show is what is checked.
+check(snap.comforts >= 1 || comfortSeen, `comforts on show or bought (${snap.comforts} bought, ${comfortSeen ? 'seen' : 'never seen'})`);
 // One trip, one sleep (session 22).
 const trip = snap.trip;
 check(trip.trips >= 10 && trip.sleeps >= 5, `guests made whole trips (${trip.trips} boarded, ${trip.sleeps} lights out, ${trip.requests} requests)`);
