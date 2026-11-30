@@ -138,7 +138,7 @@ export class Station {
     w.events.on('unlock.completed', ({ id }) => {
       if (w.unlocks.get(id)?.kind === 'marketing') this.refreshMarketing(true);
       if (id.startsWith('st.')) {
-        this.refreshUpgrades();
+        this.refreshUpgrades(true);
         w.data.station.owned[ACTIVE_ROUTE.id] = [...new Set([...(w.data.station.owned[ACTIVE_ROUTE.id] ?? []), id.slice(3)])];
         w.analytics.log(EVENTS.stationUpgrade, { id: id.slice(3), time: Math.round(w.lifetimeSeconds()) });
       }
@@ -254,12 +254,30 @@ export class Station {
    * Phase 2: the station upgrades owned stand on the platform (at every station of the route), and what they stand on
    * is no longer walkable. The second gate stands at the train's second entrance (none until it has one).
    */
-  refreshUpgrades(): void {
+  refreshUpgrades(spread = false): void {
     const w = this.w;
     const owned = new Set<string>();
     for (const u of STATION_UPGRADES) if (w.unlocks.isUnlocked(`st.${u.key}`)) owned.add(u.key);
     const gateZ = this.gateZ();
+    w.background.cancel('upgrades');
+    // Final build (owner: "no frame rate drops"): bought in play, the pieces and the walking map follow a piece a
+    // frame (they took 35 + 55 ms in one frame on a 4× throttled CPU); otherwise (loading, a coupling) at once.
+    if (spread && this.view.upgradesChanged(owned, gateZ)) {
+      const self = this;
+      w.background.add('upgrades', (function* () {
+        yield* self.view.upgradeSteps(owned, gateZ);
+        yield;
+        self.applyUpgradeSolids(owned, gateZ);
+      })());
+      return;
+    }
     this.view.setUpgrades(owned, gateZ);
+    this.applyUpgradeSolids(owned, gateZ);
+  }
+
+  /** What the upgrades stand on is no longer walkable (the walking map is rebuilt only when that changes). */
+  private applyUpgradeSolids(owned: ReadonlySet<string>, gateZ: number | null): void {
+    const w = this.w;
     const rects: Rect[] = [];
     for (const u of STATION_UPGRADES) {
       if (!owned.has(u.key) || !u.size || u.at.door) continue;

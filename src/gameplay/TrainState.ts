@@ -275,7 +275,7 @@ export class TrainState {
     if (this.w.data.press.trainName) this.loco.setName(this.w.data.press.trainName);
     this.w.events.on('train.named', ({ name }) => {
       this.loco.setName(name);
-      this.rebuildExterior();
+      this.rebuildExterior(true);
     });
     document.fonts?.ready.then(() => this.loco.refreshName()).catch(() => undefined);
     // The pennants of every rival beaten fly from the engine (session 18).
@@ -667,7 +667,9 @@ export class TrainState {
         this.openCarriage(animate);
         break;
       case 'exterior':
-        this.rebuildExterior();
+        // Final build: spread over the next frames (it froze a cheap phone for a third of a second); the camera's
+        // glide to the train takes longer than the build.
+        this.rebuildExterior(animate);
         if (animate) this.dressUpMoment();
         break;
       case 'comfort':

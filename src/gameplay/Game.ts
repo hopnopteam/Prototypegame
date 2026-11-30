@@ -725,7 +725,7 @@ export class Game implements World {
 
   /** Nothing is still being built or baked a slice at a time (the loading screen waits for this). */
   get settled(): boolean {
-    return !this.background.busy && !this.stage.lightMap.busy && this.scenery.prepared;
+    return !this.background.busy && !this.stage.lightMap.busy && this.scenery.prepared && this.lookWarm === null;
   }
 
   /** Phase 4c: simulated time owed to the fixed step (seconds), carried from frame to frame. */
@@ -945,9 +945,17 @@ export class Game implements World {
     // Rebuilds in progress get a slice of every frame, never a whole frame.
     this.background.run(this.loading ? LOADING_WORK_MS : BACKGROUND_BUDGET_MS);
     // Final audit (B03): every passenger look built ahead of time, one piece a frame once play has begun.
-    if (!this.loading && this.lookWarm !== null) {
+    // Final build: under the loading screen, as many pieces as its frame budget allows (it used to start with play: a
+    // piece a frame for the first ~3.5 s, up to 64 ms each with the CPU throttled 4×, just as a new player starts);
+    // whatever is left after loading (a slow phone, the 6 s cap) goes on a piece a frame.
+    if (this.lookWarm !== null) {
       this.lookWarm ??= warmPassengerLooks();
-      if (this.lookWarm.next().done) this.lookWarm = null;
+      do {
+        if (this.lookWarm.next().done) {
+          this.lookWarm = null;
+          break;
+        }
+      } while (this.loading && frameWork.left() > 0);
     }
     if (draw) {
       this.updateWideShot();

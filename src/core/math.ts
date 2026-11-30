@@ -59,6 +59,9 @@ export type Ease = (t: number) => number;
 export const formatNumber = (value: number): string => {
   const v = Math.floor(value);
   // Truncate rather than round, so 99,999 reads 99.9K (never a misleading 100.0K) and stays short.
+  // Final build: no toLocaleString (an Intl call, a few percent of all CPU with the counters formatted every frame).
+  if (v < 1000 && v > -1000) return String(v);
+  if (v < 10_000 && v > 0) return `${Math.floor(v / 1000)},${String(v % 1000).padStart(3, '0')}`;
   if (v < 10_000) return v.toLocaleString('en-US');
   if (v < 100_000) return `${(Math.floor(v / 100) / 10).toFixed(1)}K`;
   if (v < 1_000_000) return `${Math.floor(v / 1000)}K`;

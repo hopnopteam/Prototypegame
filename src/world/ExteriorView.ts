@@ -48,8 +48,9 @@ const DEFAULT_BOARD_PAINT = '#2F4C82';
  */
 export class ExteriorView {
   readonly group = new THREE.Group();
-  private solid: THREE.Mesh | null = null;
-  private lamps: THREE.Mesh | null = null;
+  /** One mesh a carriage (culled with it), solid paint and lamp glass. */
+  private solids: THREE.Mesh[] = [];
+  private lampMeshes: THREE.Mesh[] = [];
   /** One letterboard material per paint (a carriage's class livery or the train's): lit like the paint round it. */
   private readonly boardMaterials = new Map<string, { material: THREE.MeshLambertMaterial; aspect: number }>();
   private boardName = '';
@@ -74,8 +75,13 @@ export class ExteriorView {
 
   /** The same rebuild a carriage at a time (it yields between them); the old dressing stays until the swap. */
   *buildSteps(types: readonly CarriageType[], state: ExteriorState, trainName: string, paints: readonly string[] = []): Generator<void, void> {
-    const s = new GeoBuilder();
-    const lamps = new GeoBuilder();
+    // Final build (owner: "no frame rate drops"): a purchase rebuilt the whole train's dressing in one frame (Lamps
+    // 550 ms, Flower Boxes 390 ms with the CPU throttled 4× on the full Riviera train). Now each carriage is built into
+    // its own builder a window at a time and merged on its own, and the carriages are joined at the end, so no step
+    // holds more than a window's parts or one carriage's merge. Each carriage keeps its own mesh (no join of the whole
+    // train, 45–80 ms on its own, and the dressing of carriages out of view is culled).
+    const solids: THREE.BufferGeometry[] = [];
+    const lampParts: THREE.BufferGeometry[] = [];
     const boardGeos = new Map<string, THREE.BufferGeometry[]>();
     if (this.boardName !== trainName) {
       for (const { material } of this.boardMaterials.values()) {
@@ -96,6 +102,8 @@ export class ExteriorView {
     };
 
     for (let index = 0; index < types.length; index++) {
+      const s = new GeoBuilder();
+      const lamps = new GeoBuilder();
       const type = types[index];
       const oz = carriageOriginZ(index);
       const layout = getLayout(type);
@@ -125,6 +133,7 @@ export class ExteriorView {
               const fz = zc - width / 2 + (width / flowers) * (k + 0.5);
               s.sphere(face + out * (0.09 + (k % 2) * 0.08), FLOOR_Y + WINDOW_Y0 + 0.07, fz, 0.075, FLOWERS[(k + i) % FLOWERS.length], 0);
             }
+            yield;
           }
           if (state.lamps && i < count - 1 && i % 2 === 0) {
             const pz = zc + slot / 2;
@@ -156,28 +165,29 @@ export class ExteriorView {
         boardGeos.set(paint, list);
       }
       yield;
+      if (!s.isEmpty) solids.push(s.build());
+      yield;
+      if (!lamps.isEmpty) lampParts.push(lamps.build());
     }
-    const solidGeo = s.isEmpty ? null : s.build();
-    yield;
-    const lampGeo = lamps.isEmpty ? null : lamps.build();
-
-    for (const mesh of [this.solid, this.lamps, ...this.boardMeshes]) {
-      if (!mesh) continue;
+    for (const mesh of [...this.solids, ...this.lampMeshes, ...this.boardMeshes]) {
       this.group.remove(mesh);
       mesh.geometry.dispose();
     }
-    this.solid = this.lamps = null;
+    this.solids = [];
+    this.lampMeshes = [];
     this.boardMeshes = [];
-    if (solidGeo) {
-      this.solid = new THREE.Mesh(solidGeo, MATERIALS.solid);
-      this.solid.castShadow = true;
-      this.solid.layers.enable(STATIC_CASTER_LAYER);
-      this.group.add(this.solid);
-      CarriageView.shadowEpoch++;
+    for (const geometry of solids) {
+      const mesh = new THREE.Mesh(geometry, MATERIALS.solid);
+      mesh.castShadow = true;
+      mesh.layers.enable(STATIC_CASTER_LAYER);
+      this.group.add(mesh);
+      this.solids.push(mesh);
     }
-    if (lampGeo) {
-      this.lamps = new THREE.Mesh(lampGeo, MATERIALS.lamps);
-      this.group.add(this.lamps);
+    if (solids.length) CarriageView.shadowEpoch++;
+    for (const geometry of lampParts) {
+      const mesh = new THREE.Mesh(geometry, MATERIALS.lamps);
+      this.group.add(mesh);
+      this.lampMeshes.push(mesh);
     }
     for (const [paint, geos] of boardGeos) {
       const mesh = new THREE.Mesh(mergePlanes(geos), boardFor(paint).material);

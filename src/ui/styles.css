@@ -1046,10 +1046,22 @@ ul.perks li::before { content: ''; width: 10px; height: 10px; border-radius: 50%
 .postcard-big { padding: 12px; border-radius: 12px; background: linear-gradient(#B98F62, #A57B50); box-shadow: inset 0 2px 6px rgba(60, 35, 10, 0.35); box-sizing: border-box; filter: none; }
 .postcard-big canvas { filter: drop-shadow(0 3px 4px rgba(40, 25, 10, 0.45)); }
 
-/* Phase 1: the Debug sheet's pickers (Settings, five taps on the build line). */
-.debug-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.debug-pick .btn { min-width: 0; padding: 8px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.debug-pick.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* The Debug sheet (final build): three cards; choices are compact segmented rows (the Graphics picker's look),
+   actions one full-width button each, every label short enough for a 320 px phone. */
+.debug-open { width: 100%; }
+.debug-card { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: var(--cream); border: 2px solid var(--ink); min-width: 0; }
+.debug-card-title { font-weight: 800; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+.debug-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.debug-label { font-weight: 700; font-size: 13px; opacity: 0.75; }
+.segmented.debug-seg { gap: 4px; }
+.segmented.debug-seg .seg { min-width: 0; padding: 8px 0; font-size: 13px; overflow: hidden; white-space: nowrap; background: #fff; }
+.segmented.debug-seg .seg.on { background: var(--gold, #F2B233); }
+.debug-train { margin: 0; font-size: 12px !important; line-height: 1.35 !important; opacity: 0.7; }
+.debug-switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 14px; }
+.debug-go { width: 100%; height: 44px; font-size: 13px; letter-spacing: 0.04em; white-space: normal; line-height: 1.1; text-align: center; }
+.debug-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 359px) { .debug-pair { grid-template-columns: 1fr; } }
+.debug-note { font-size: 12px !important; opacity: 0.6; }
 
 /* Phase 2: a held stop shows who is still to board, then the bell (no clock). */
 .journey .wait, .journey .bellcue { flex: none; display: flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px 0 5px; border-radius: 11px; border: 2px solid var(--ink); box-sizing: border-box; color: #FFFFFF; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; text-shadow: var(--outline-thin); box-shadow: 0 2px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.35); }

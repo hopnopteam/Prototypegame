@@ -319,6 +319,22 @@ export class PlatformView {
    * ticket gate at the second entrance `gateZ`). Rebuilt only when what is owned (or the gate's place) changes.
    */
   setUpgrades(owned: ReadonlySet<string>, gateZ: number | null): void {
+    const steps = this.upgradeSteps(owned, gateZ);
+    while (!steps.next().done) {
+      // keep going
+    }
+  }
+
+  /** Whether `setUpgrades` would change anything for these upgrades. */
+  upgradesChanged(owned: ReadonlySet<string>, gateZ: number | null): boolean {
+    return `${[...owned].sort().join(',')}|${gateZ ?? ''}` !== this.upgradeKey;
+  }
+
+  /**
+   * `setUpgrades` a piece at a time (final build: a station upgrade bought in play rebuilt every piece in one frame,
+   * 35 ms with the CPU throttled 4×); the old pieces stay until the swap.
+   */
+  *upgradeSteps(owned: ReadonlySet<string>, gateZ: number | null): Generator<void, void> {
     const key = `${[...owned].sort().join(',')}|${gateZ ?? ''}`;
     if (key === this.upgradeKey) return;
     this.upgradeKey = key;
@@ -332,6 +348,7 @@ export class PlatformView {
     // Session 55: the ticket stand is built here, so the Ticket Office can turn it into a booth (Kenney's stall in
     // navy, its table the counter, the till on it).
     buildTicketStand(b, lamps, 0, owned.has('booth'));
+    yield;
     // Session 57: the booking office carries the "Tickets" board on its roof (its post is gone).
     {
       const c = PLATFORM.counter;
@@ -347,22 +364,28 @@ export class PlatformView {
         solids.push({ x0: bench.x0 + 0.1, z0: bench.z0 + 0.2, x1: bench.x1, z1: bench.z1 - 0.2 });
       }
     }
+    yield;
     this.kioskOwned = owned.has('kiosk');
     if (this.kioskOwned) buildFruitBarrow(b, { x: at('kiosk').x + 0.4, z: at('kiosk').z });
+    yield;
     // Phase 4, the coast's Surfboard Rack: a low timber rack along the platform edge, four boards lying in it.
     if (owned.has('surfrack')) buildSurfRack(b, at('surfrack'));
     const dz = gateZ !== null ? gateZ - LOBBY_DOOR_Z : 0;
     if (owned.has('gate2') && gateZ !== null) buildTicketStand(b, lamps, dz, true);
+    yield;
+    const solidGeo = b.build();
+    yield;
+    const lampGeo = lamps.build();
     for (const mesh of [this.upgradeMesh, this.upgradeLamps]) {
       if (!mesh) continue;
       this.group.remove(mesh);
       mesh.geometry.dispose();
     }
-    this.upgradeMesh = new THREE.Mesh(b.build(), MATERIALS.solid);
+    this.upgradeMesh = new THREE.Mesh(solidGeo, MATERIALS.solid);
     this.upgradeMesh.castShadow = true;
     this.upgradeMesh.receiveShadow = true;
     this.group.add(this.upgradeMesh);
-    this.upgradeLamps = new THREE.Mesh(lamps.build(), MATERIALS.lamps);
+    this.upgradeLamps = new THREE.Mesh(lampGeo, MATERIALS.lamps);
     this.group.add(this.upgradeLamps);
     this.upgradeSolids = solids;
     // The people: the Supply Porter by the supply cart, the clerk behind the second gate's counter, the stall's keeper.

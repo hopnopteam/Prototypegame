@@ -3,6 +3,7 @@ import { linePostcardId } from '../sim/lineTransition';
 import { NEW_LOOK, setLook } from '../config/look';
 import { carryOver } from '../sim/carryOver';
 import { DEBUG_JUMP, setDebugJump } from '../config/debugJump';
+import { STORE_BUILD } from '../config/god';
 import { ACTIVE_ROUTE, ROUTES, UPCOMING_ROUTES } from '../config/routes';
 import { ANALYTICS } from '../config/analytics';
 import { MockAdService } from '../services/ads';
@@ -902,11 +903,13 @@ export class Screens {
       }, 'Restore purchases'),
       resetButton,
       confirmReset,
-      h('p', { style: { fontSize: '13px', opacity: '0.7' }, text: `Night Express prototype · Session ${g.data.profile.sessionCount} · ${formatDuration(g.lifetimeSeconds())} played` }),
+      // Final build (owner: "a better more intuitive way to get into the debug option"): a plain Debug button in every
+      // build but the Google Play one, where five taps on the build line still open it for the team.
+      STORE_BUILD ? null : h('button.btn.debug-open', { onclick: () => { close(); this.debugSheet(); } }, icon('wrench', 22), DEBUG_JUMP ? 'Debug (playing a debug train)' : 'Debug'),
+      h('p', { style: { fontSize: '13px', opacity: '0.7' }, text: `Night Express · Session ${g.data.profile.sessionCount} · ${formatDuration(g.lifetimeSeconds())} played` }),
       h('p', {
         style: { fontSize: '12px', opacity: '0.55' },
         text: `Build ${ANALYTICS.build} · Analytics ${g.analyticsStatus}${DEBUG_JUMP ? ' · DEBUG' : ''}`,
-        // Phase 1: five taps on the build line open the Debug sheet (jump to any carriage and tier).
         onclick: () => {
           if (++buildTaps < DEBUG_TAPS) return;
           buildTaps = 0;
@@ -918,71 +921,96 @@ export class Screens {
   }
 
   /**
-   * Phase 1, the Debug sheet: opens the game with the route's first N carriages at a lifecycle tier (0 Broken, 1–3 its
-   * refit tiers), optionally staffed, on its own save (config/debugJump.ts); "Back to my game" returns to the real save.
+   * The Debug sheet (Phase 1, redone for the final build: owner, "the debug menu itself should not be cluttered or
+   * clipped"). Three cards, each a short list: build a train (route, carriages, tier, helpers, Open) on its own save,
+   * the line switch, and tools. Every choice is a compact segmented row like Graphics in Settings, every action one
+   * full-width button with a short label, so nothing is cut off from a 320 px phone up.
    */
   private debugSheet(): void {
-    // Session 64: the route buttons sat in quarter-width cells and their full names ran out of them.
-    const routeShort = (id: string): string => (ROUTES.find((r) => r.id === id)?.name ?? id).split(' ')[0];
     const current = DEBUG_JUMP;
-    let carriages = current?.carriages ?? CARRIAGE_ORDER.length;
+    let route = current?.route ?? ACTIVE_ROUTE.id;
+    const orderOf = (id: string): string[] => {
+      const r = ROUTES.find((x) => x.id === id) ?? ACTIVE_ROUTE;
+      return r.id === ACTIVE_ROUTE.id ? CARRIAGE_ORDER.map((t) => CARRIAGE_CATALOGUE[t].name) : r.carriageOrder.map((t) => CARRIAGE_CATALOGUE[t]?.name ?? t);
+    };
+    let carriages = Math.min(current?.carriages ?? orderOf(route).length, orderOf(route).length);
     let tier = current?.tier ?? 0;
     let staffed = current?.staffed ?? false;
-    let route = current?.route ?? ACTIVE_ROUTE.id;
-    const pick = <T,>(values: T[], label: (v: T) => string, get: () => T, set: (v: T) => void, cls = 'debug-pick'): HTMLElement => {
-      const row = h(`div.${cls}` as 'div');
+
+    const segRow = <T,>(values: T[], label: (v: T) => string, get: () => T, set: (v: T) => void): { el: HTMLElement; paint: () => void } => {
+      const el = h('div.segmented.debug-seg', { style: { gridTemplateColumns: `repeat(${values.length}, minmax(0, 1fr))` } });
       const buttons = values.map((v) => {
-        const b = h('button.btn', { onclick: () => { set(v); paint(); } }, label(v)) as HTMLButtonElement;
-        row.appendChild(b);
+        const b = h('button.seg', { type: 'button' }, label(v)) as HTMLButtonElement;
+        b.addEventListener('click', () => { set(v); paint(); });
+        el.appendChild(b);
         return { v, b };
       });
       const paint = (): void => {
-        for (const { v, b } of buttons) b.classList.toggle('primary', v === get());
+        for (const { v, b } of buttons) {
+          b.classList.toggle('on', v === get());
+          b.setAttribute('aria-pressed', String(v === get()));
+        }
       };
       paint();
-      return row;
+      return { el, paint };
     };
-    const names = CARRIAGE_ORDER.map((t) => CARRIAGE_CATALOGUE[t].name);
-    const listEl = h('p', { style: { fontSize: '12px', opacity: '0.7' } });
-    const showList = (): void => {
-      listEl.textContent = names.slice(0, carriages).join(' · ');
+    const field = (label: string, control: HTMLElement): HTMLElement => h('div.debug-field', {}, h('span.debug-label', { text: label }), control);
+
+    const listEl = h('p.debug-train');
+    const carriageHolder = h('div');
+    const buildCarriages = (): void => {
+      const names = orderOf(route);
+      carriages = Math.min(Math.max(1, carriages), names.length);
+      const row = segRow(names.map((_, i) => i + 1), String, () => carriages, (v) => { carriages = v; showList(); });
+      carriageHolder.replaceChildren(row.el);
     };
+    const showList = (): void => { listEl.textContent = orderOf(route).slice(0, carriages).join(' · '); };
+    buildCarriages();
     showList();
-    const staffSwitch = h(`button.switch${staffed ? '.on' : ''}` as 'button', { role: 'switch', 'aria-label': 'Staffed' });
+    const routeRow = segRow(ROUTES.map((r) => r.id), (id) => (ROUTES.find((r) => r.id === id)?.name ?? id).split(' ')[0], () => route, (v) => {
+      if (v === route) return;
+      route = v;
+      carriages = orderOf(route).length;
+      buildCarriages();
+      showList();
+    });
+    const tierRow = segRow([0, 1, 2, 3], (v) => (v === 0 ? 'Broken' : String(v)), () => tier, (v) => (tier = v));
+    const staffSwitch = h(`button.switch${staffed ? '.on' : ''}` as 'button', { role: 'switch', 'aria-checked': String(staffed), 'aria-label': 'Every helper hired' });
     staffSwitch.addEventListener('click', () => {
       staffed = !staffed;
       staffSwitch.classList.toggle('on', staffed);
+      staffSwitch.setAttribute('aria-checked', String(staffed));
     });
+    const classic = h(`button.switch${NEW_LOOK ? '' : '.on'}` as 'button', { role: 'switch', 'aria-checked': String(!NEW_LOOK), 'aria-label': 'Classic look' });
+    classic.addEventListener('click', () => setLook(NEW_LOOK ? 'classic' : 'new'));
+
     this.sheet('Debug', 'wrench', [
-      // Phase 4: which route to open it on (each on its own save; a fresh one starts as if the route before was done).
-      h('div.section-title', { text: 'Route' }),
-      pick(ROUTES.map((r) => r.id), (v) => routeShort(v), () => route, (v) => (route = v), 'debug-pick.two'),
-      h('div.section-title', { text: 'Carriages' }),
-      pick(CARRIAGE_ORDER.map((_, i) => i + 1), (v) => String(v), () => carriages, (v) => { carriages = v; showList(); }),
-      listEl,
-      h('div.section-title', { text: 'Tier' }),
-      pick([0, 1, 2, 3], (v) => (v === 0 ? 'Broken' : `Tier ${v}`), () => tier, (v) => (tier = v)),
-      h('div.toggle', {}, 'Staffed (every helper hired)', staffSwitch),
-      h('button.btn.primary', { onclick: () => setDebugJump({ carriages, tier, staffed, ...(route !== ROUTES[0].id ? { route } : {}) }) }, 'Open'),
-      current ? h('button.btn', { onclick: () => setDebugJump(null) }, 'Back to my game') : null,
-      h('p', { style: { fontSize: '12px', opacity: '0.6' }, text: 'Plays on its own save; your progress is never touched.' }),
-      h('div.section-title', { text: 'Pacing (Phase 3)' }),
-      h('button.btn', { onclick: () => this.economySheet() }, 'Economy values'),
-      h('button.btn', { onclick: () => this.carryOverSheet() }, 'Carry-over test'),
-      // The Grand Departure: plays the route-change sequence now (nothing carried over, nothing paid).
-      h('div.section-title', { text: 'Line transition' }),
-      // Session 70: the end of Route 1, played into (the last level a minute away, then the grand station and the switch).
-      h('button.btn.primary', { onclick: () => setDebugJump({ carriages: CARRIAGE_ORDER.length, tier: 3, staffed: true, end: true }) }, 'Play from the end of the line'),
-      h('div.debug-pick.two', {},
-        h('button.btn', { onclick: () => { this.closeAllSheets(); this.game.routeLine.preview(); } }, 'Play line transition'),
-        h('button.btn', { onclick: () => { this.closeAllSheets(); this.game.routeLine.preview('riviera'); } }, 'Winter City placeholder'),
+      h('div.debug-card', {},
+        h('div.debug-card-title', { text: 'Build a train' }),
+        field('Line', routeRow.el),
+        field('Carriages', carriageHolder),
+        listEl,
+        field('Tier', tierRow.el),
+        h('div.debug-switch', {}, h('span', { text: 'Every helper hired' }), staffSwitch),
+        h('button.btn.primary.debug-go', { onclick: () => setDebugJump({ carriages, tier, staffed, ...(route !== ROUTES[0].id ? { route } : {}) }) }, 'Open this train'),
+        current ? h('button.btn.debug-go', { onclick: () => setDebugJump(null) }, 'Back to my game') : null,
+        h('p.debug-note', { text: 'Plays on its own save. Your own progress is never touched.' }),
       ),
-      // Visual overhaul (config/look.ts), last on the sheet (session 64: it sat where the fifth tap's finger was, so a
-      // quick tap flipped the game into the classic look): the current look is lit, the other reloads into it.
-      h('div.section-title', { text: 'Look' }),
-      h('div.debug-pick.two', {},
-        h(`button.btn${NEW_LOOK ? '.primary' : ''}` as 'button', { onclick: () => { if (!NEW_LOOK) setLook('new'); } }, 'New look'),
-        h(`button.btn${NEW_LOOK ? '' : '.primary'}` as 'button', { onclick: () => { if (NEW_LOOK) setLook('classic'); } }, 'Classic look'),
+      h('div.debug-card', {},
+        h('div.debug-card-title', { text: 'Line switch' }),
+        // Session 70: the finished Route 1 train a minute from its last level, then the grand station and the switch.
+        h('button.btn.primary.debug-go', { onclick: () => setDebugJump({ carriages: CARRIAGE_ORDER.length, tier: 3, staffed: true, end: true }) }, 'Play to the line switch'),
+        h('button.btn.debug-go', { onclick: () => { this.closeAllSheets(); this.game.routeLine.preview(); } }, 'Watch the line switch'),
+        h('button.btn.debug-go', { onclick: () => { this.closeAllSheets(); this.game.routeLine.preview('riviera'); } }, 'Winter placeholder'),
+      ),
+      h('div.debug-card', {},
+        h('div.debug-card-title', { text: 'Tools' }),
+        h('button.btn.debug-go', { onclick: () => { this.closeAllSheets(); this.devPanel(); } }, 'Developer tools'),
+        h('div.debug-pair', {},
+          h('button.btn.debug-go', { onclick: () => this.economySheet() }, 'Economy'),
+          h('button.btn.debug-go', { onclick: () => this.carryOverSheet() }, 'Carry-over'),
+        ),
+        h('div.debug-switch', {}, h('span', { text: 'Classic look (reloads)' }), classic),
       ),
     ], { guardMs: DEBUG_GUARD_MS });
   }
@@ -1031,7 +1059,7 @@ export class Screens {
     const g = this.game;
     const { data, kept, cashLeft } = carryOver(g.data, 'next-route', Date.now());
     const line = (k: string, v: string): HTMLElement => h('div.econ-row', {}, h('span.k', { text: k }), h('span.v', { text: v }));
-    this.sheet('Carry-over test', 'wrench', [
+    this.sheet('Carry-over', 'wrench', [
       h('p', { style: { fontSize: '12px', opacity: '0.7' }, text: 'A dry run: what finishing this route would carry to the next one. Nothing is changed.' }),
       h('div.section-title', { text: 'Kept' }),
       line('Gems', String(kept.gems)),
@@ -1099,7 +1127,7 @@ export class Screens {
     const b = (label: string, fn: () => void, cls = ''): HTMLButtonElement => h(`button.btn${cls}` as 'button', { onclick: () => { fn(); refresh(); } }, label);
     const timeSlider = h('input', { type: 'range', min: '0', max: '100', value: '-1', 'aria-label': 'Time of day' }) as HTMLInputElement;
     timeSlider.addEventListener('input', () => g.setTimeOfDay(Number(timeSlider.value) / 100));
-    close = this.sheet('Developer tools', 'wrench', [
+    close = this.sheet('Dev tools', 'wrench', [
       stats,
       h('div.section-title', { text: 'Time' }),
       h('div.grid-3', {},
