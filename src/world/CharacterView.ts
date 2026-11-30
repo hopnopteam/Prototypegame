@@ -326,6 +326,29 @@ function forearmGeometryFor(look: CharacterLook, side: 1 | -1): THREE.BufferGeom
   return limb(`fore:${look.body}:${look.skin}:${f.long}:${carried}:${side}:${cuff}`, () => forearmGeometry(look.body, look.skin, f.long, side, carried, cuff));
 }
 
+/**
+ * Final audit (B03): a figure's geometry is built the first time its look is seen, about 45 ms on a desktop and 140–210
+ * ms on a slow phone, and day riders arriving mid-stop paid that on the spot (a visible freeze at a busy station).
+ * The game builds every look its passengers can wear ahead of time, one piece a frame (`Guests.warmLooks`); each yield
+ * here is one cached piece.
+ */
+export function* warmLookSteps(look: CharacterLook): Generator<void, void> {
+  headGeometry(look);
+  yield;
+  bodyGeometry(look, false);
+  yield;
+  bodyGeometry(look, true);
+  yield;
+  thighGeometryFor(look);
+  shinGeometryFor(look);
+  yield;
+  upperArmGeometryFor(look);
+  forearmGeometryFor(look, -1);
+  forearmGeometryFor(look, 1);
+  eyelidGeometryFor(look.skin);
+  yield;
+}
+
 function shadeOf(hex: string): string {
   const n = parseInt(hex.slice(1), 16);
   const c = (v: number): number => Math.max(0, Math.min(255, v - 28));

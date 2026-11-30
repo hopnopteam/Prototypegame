@@ -60,7 +60,11 @@ export class Coach {
     e.on('request.fulfilled', ({ byPlayer }) => byPlayer && this.count('tut_serve1', 'tut_serve2'));
     e.on('cash.collected', () => {
       if (this.w.flag('tut_serve2')) this.w.setFlag('tut_tip2');
-      if (this.w.flag('tut_serve1')) this.w.setFlag('tut_tip1');
+      if (this.w.flag('tut_serve1') && !this.w.flag('tut_tip1')) {
+        this.w.setFlag('tut_tip1');
+        // Final audit (B14): the first passenger's loop is done, so the next upgrade may show now.
+        this.w.tiles.refresh();
+      }
     });
     // Doing the thing is what completes a lesson.
     e.on('request.fulfilled', ({ byPlayer }) => byPlayer && this.learn('request'));

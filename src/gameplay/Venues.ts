@@ -131,6 +131,16 @@ export class Venue {
   leaves = 0;
   /** How leafy the water was when the skimming began (the leaves come off as the skimmer's ring fills). */
   skimFrom = 0;
+  /**
+   * Final audit (B01): a skim once begun is wanted until the water is clear. The leaves drop as the ring fills, so a
+   * skim half done fell under the warning line and its badge (and the guide's job) vanished mid-skim.
+   */
+  skimPending = false;
+
+  /** The pool wants skimming: leafy enough to warn, or a skim begun and not yet finished. */
+  get wantsSkim(): boolean {
+    return this.kind === 'pool' && (this.leaves >= VENUE_TUNING.pool.warnAt || (this.skimPending && this.leaves >= 0.05));
+  }
 
   /**
    * The floor plan in use: a refit swaps it for its own tier's (session 21: the furnishings change, the tables, seats
@@ -495,7 +505,10 @@ export class Venues {
     guest.pos.x = seat.sit.x;
     guest.pos.z = seat.sit.z;
     outing.seated = true;
-    w.guests.setOutingState(guest, venue.kind === 'dome' ? 'consuming' : 'seated');
+    // Final audit (B01): a swimmer is in the water from the moment they arrive. They used to be left 'seated' while
+    // their seat was 'consuming', so the swim's clock never ran: nobody climbed out, asked for a towel or paid, and the
+    // Lifeguard could only be earned by skimming.
+    w.guests.setOutingState(guest, venue.kind === 'dome' || venue.kind === 'pool' ? 'consuming' : 'seated');
     seat.timer = 0;
     if (venue.kind === 'dining' || venue.kind === 'bar' || venue.kind === 'cafe') {
       seat.order = w.rng.pick(venue.products());
@@ -1071,6 +1084,7 @@ export class Venues {
     }
     const seconds = VENUE_TUNING.pool.skimSeconds;
     if (zone.timer === 0) venue.skimFrom = venue.leaves;
+    venue.skimPending = true;
     zone.timer += dt * actor.workMultiplier;
     zone.progress = Math.min(1, zone.timer / seconds);
     // The long net over the water, the leaves coming off as the ring fills (they used to vanish all at once).
@@ -1091,6 +1105,7 @@ export class Venues {
     zone.timer = 0;
     zone.progress = 0;
     venue.leaves = 0;
+    venue.skimPending = false;
     const water = venue.layout.water;
     const c = water ? venue.world({ x: (water.x0 + water.x1) / 2, z: (water.z0 + water.z1) / 2 }) : { x: 0, z: venue.originZ + 8 };
     w.particles.emit('sparkle', c.x, FLOOR_Y + 0.3, c.z, 18, 1.2);
@@ -1174,7 +1189,7 @@ export class Venues {
       }
       if (v.kind === 'pool' && v.staffCount('lifeguard') === 0) {
         if (v.waitingFor('towel').length > 0 && w.demand.playerWants('towel') > 0) offer('fetch', v.stationFor('towel'));
-        if (v.leaves >= VENUE_TUNING.pool.warnAt && v.layout.skim) offer('clean', v.world(v.layout.skim));
+        if (v.wantsSkim && v.layout.skim) offer('clean', v.world(v.layout.skim));
       }
     }
     return best;
@@ -1225,7 +1240,7 @@ export class Venues {
   /** Phase 4, the lifeguard: skims a leafy pool, hands out towels. */
   private lifeguardTask(venue: Venue, m: StaffMember): VenueTask | null {
     const skim = venue.layout.skim ? venue.world(venue.layout.skim) : null;
-    if (skim && venue.leaves >= VENUE_TUNING.pool.warnAt && !venue.queueServer) {
+    if (skim && venue.wantsSkim && !venue.queueServer) {
       venue.queueServer = m;
       return {
         label: 'skim', icon: 'net',
@@ -1398,7 +1413,7 @@ export class Venues {
       case 'venue_pool': {
         const v = this.ofKind('pool');
         if (!v) return null;
-        if (v.leaves >= VENUE_TUNING.pool.warnAt && v.layout.skim) return v.world(v.layout.skim);
+        if (v.wantsSkim && v.layout.skim) return v.world(v.layout.skim);
         const seat = v.waitingFor('towel')[0];
         if (!seat) return null;
         return this.w.player.stack.has('towel') ? seat.serve : v.stationFor('towel');
@@ -1530,7 +1545,7 @@ export class Venues {
       w.zones.add(new Zone({
         id: `venue:${venue.carriage}:skim`, x: p.x, z: p.z, radius: ZONE_RADIUS.source, icon: 'net', kind: 'work',
         active: () => venue.leaves >= 0.05,
-        highlight: () => venue.leaves >= VENUE_TUNING.pool.warnAt,
+        highlight: () => venue.wantsSkim,
         stay: (zone, actor, dt) => this.skim(venue, actor, zone, dt),
       }));
     }

@@ -69,7 +69,7 @@ import { Crowd } from './Crowd';
 import { Demand } from './Demand';
 import type { GameEvents } from './events';
 import type { DoubleChoice, GameUi } from './GameUi';
-import { Guests } from './Guests';
+import { Guests, warmPassengerLooks } from './Guests';
 import { Guidance } from './Guidance';
 import { Input } from './Input';
 import { Meta } from './Meta';
@@ -159,6 +159,8 @@ export class Game implements World {
   readonly rng = new Rng(urlSeed() ?? Date.now());
   readonly tweens = new Tweens();
   readonly background = new Background();
+  /** Final audit (B03): the passenger looks still to build ahead of time (undefined until play begins, null when done). */
+  private lookWarm: Generator<void, void> | null | undefined = undefined;
   readonly stage: Stage;
   readonly scene: THREE.Scene;
   readonly particles = new Particles();
@@ -912,6 +914,11 @@ export class Game implements World {
     this.ui.update(realDt);
     // Rebuilds in progress get a slice of every frame, never a whole frame.
     this.background.run(this.loading ? LOADING_WORK_MS : BACKGROUND_BUDGET_MS);
+    // Final audit (B03): every passenger look built ahead of time, one piece a frame once play has begun.
+    if (!this.loading && this.lookWarm !== null) {
+      this.lookWarm ??= warmPassengerLooks();
+      if (this.lookWarm.next().done) this.lookWarm = null;
+    }
     if (draw) {
       this.characters.sync(this.stage.rig.camera, blend ? alpha : 1);
       if (NEW_LOOK) this.syncStaticShadow();

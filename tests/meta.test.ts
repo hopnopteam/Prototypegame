@@ -34,6 +34,14 @@ describe('daily login', () => {
     expect(login.claim('2026-09-11')).toBe(0);
   });
 
+  it('never pays again when the clock is moved back and forth (final audit B02)', () => {
+    const login = new DailyLogin({ lastClaimDay: null, day: 0 }, 7);
+    expect(login.claim('2026-09-02')).toBe(0);
+    expect(login.claim('2026-09-01')).toBeNull();
+    expect(login.claim('2026-09-02')).toBeNull();
+    expect(login.claim('2026-09-03')).toBe(1);
+  });
+
   it('formats local day keys', () => {
     expect(dayKey(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
@@ -51,6 +59,9 @@ describe('daily quests', () => {
     const state = { day: null as string | null, items: [] as ReturnType<typeof rollQuests> };
     expect(ensureTodayQuests(state, QUEST_POOL, '2026-09-28', 3)).toBe(true);
     expect(ensureTodayQuests(state, QUEST_POOL, '2026-09-28', 3)).toBe(false);
+    // Final audit (B02): a clock moved back keeps today's quests; only a later day brings new ones.
+    expect(ensureTodayQuests(state, QUEST_POOL, '2026-09-27', 3)).toBe(false);
+    expect(state.day).toBe('2026-09-28');
     const quest = state.items[0];
     const done = progressQuests(state.items, quest.kind, quest.target);
     expect(done).toEqual([quest]);

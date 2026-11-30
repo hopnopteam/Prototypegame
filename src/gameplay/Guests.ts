@@ -10,7 +10,7 @@ import type { Vec2 } from '../core/types';
 import { freshWish, nextTripPhase, rideProgress, type TripPhase } from '../sim/trip';
 import { BED_TOP, FLOOR_Y } from '../world/CarriageView';
 import { CharacterPool, GUEST_POOL_WARM } from '../world/CharacterPool';
-import { CharacterView, type CharacterLook } from '../world/CharacterView';
+import { CharacterView, warmLookSteps, type CharacterLook } from '../world/CharacterView';
 import { BED_MESS } from '../world/Mess';
 import { CARRIAGE_PITCH, carriageOriginZ, HALF_WIDTH } from '../world/layout';
 import { gateQueueSpot, PLATFORM, QUEUE_SPOTS, queueSpot, waitingSpot } from '../world/platformLayout';
@@ -231,24 +231,12 @@ export class Guest {
     this.pos = { x, z };
     this.childPos = { x, z: z + 0.6 };
     this.mover = new Mover(this.pos, speed);
-    const colors = archetype.colors;
-    const base: CharacterLook = {
-      ...colors,
-      ...archetype.figure,
-      // Phase 4: a honeymoon bride carries a flower; her partner walks with her (the companion below).
-      accessory: archetype.accessory === 'child' ? 'none' : archetype.accessory === 'partner' ? 'flower' : archetype.accessory,
-      hat: archetype.hat ?? 'none',
-      hatColor: archetype.hatColor,
-    };
-    const look = routeLook(guestLook(base, archetype, variant), archetype, variant);
+    const look = passengerLook(archetype, variant);
     const [short, tall] = CROWD.height;
     this.view = views.take(look, short + (tall - short) * Math.random());
     // The one who walks with them: a family's child, or (Phase 4) a honeymoon couple's other half, in a linen suit.
-    this.child = archetype.accessory === 'child'
-      ? views.take({ body: '#F2C94C', accent: '#E26D8C', skin: colors.skin, hair: colors.hair, hat: 'none', outfit: 'dress', pants: '#E26D8C', hairStyle: 'bob', shoe: '#D64B6A' }, 0.62)
-      : archetype.accessory === 'partner'
-        ? views.take({ body: '#E9E1CF', accent: '#E8849A', skin: '#D49A6E', hair: '#2F2520', hat: 'none', outfit: 'jacket', pants: '#E2D7C1', hairStyle: 'side', shoe: '#7A5A3E', accessory: 'flower' }, 1.02)
-        : null;
+    const companion = companionLook(archetype);
+    this.child = companion ? views.take(companion, archetype.accessory === 'child' ? 0.62 : 1.02) : null;
   }
 
   get inCabin(): boolean {
@@ -257,6 +245,42 @@ export class Guest {
 
   get aboard(): boolean {
     return this.state !== 'platform' && this.state !== 'leaving' && this.state !== 'gone';
+  }
+}
+
+/** A passenger's look: their type's colours and figure, varied by look number, in the route's dress (session 23). */
+export function passengerLook(archetype: ArchetypeDef, variant: number): CharacterLook {
+  const base: CharacterLook = {
+    ...archetype.colors,
+    ...archetype.figure,
+    // Phase 4: a honeymoon bride carries a flower; her partner walks with her (the companion below).
+    accessory: archetype.accessory === 'child' ? 'none' : archetype.accessory === 'partner' ? 'flower' : archetype.accessory,
+    hat: archetype.hat ?? 'none',
+    hatColor: archetype.hatColor,
+  };
+  return routeLook(guestLook(base, archetype, variant), archetype, variant);
+}
+
+/** Who walks with them: a family's child, or (Phase 4) a honeymoon couple's other half, in a linen suit. */
+export function companionLook(archetype: ArchetypeDef): CharacterLook | null {
+  if (archetype.accessory === 'child') return { body: '#F2C94C', accent: '#E26D8C', skin: archetype.colors.skin, hair: archetype.colors.hair, hat: 'none', outfit: 'dress', pants: '#E26D8C', hairStyle: 'bob', shoe: '#D64B6A' };
+  if (archetype.accessory === 'partner') return { body: '#E9E1CF', accent: '#E8849A', skin: '#D49A6E', hair: '#2F2520', hat: 'none', outfit: 'jacket', pants: '#E2D7C1', hairStyle: 'side', shoe: '#7A5A3E', accessory: 'flower' };
+  return null;
+}
+
+/**
+ * Final audit (B03): every look this route's passengers can wear, built ahead of time one piece a frame, so a day
+ * rider or a traveller arriving mid-stop never builds a figure on the spot.
+ */
+export function* warmPassengerLooks(): Generator<void, void> {
+  for (const routeArchetype of ROUTE_ARCHETYPES) {
+    if (routeArchetype.weight <= 0) continue;
+    // The route's list holds copies (with its own weights); a guest is made from the original, whose place in
+    // ARCHETYPES picks the look's skin and hair.
+    const archetype = ARCHETYPES.find((x) => x.id === routeArchetype.id) ?? routeArchetype;
+    for (let v = 0; v < CROWD.variants; v++) yield* warmLookSteps(passengerLook(archetype, v));
+    const companion = companionLook(archetype);
+    if (companion) yield* warmLookSteps(companion);
   }
 }
 

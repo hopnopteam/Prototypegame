@@ -54,8 +54,12 @@ export interface LoginState {
 export class DailyLogin {
   constructor(private readonly state: LoginState, private readonly rewardCount: number) {}
 
+  /**
+   * Final audit (B02): only a later day than the last claim. Day keys sort as dates ("2026-09-28"), so moving the
+   * device's clock back and forth between two days no longer pays on every open.
+   */
   canClaim(today: string): boolean {
-    return this.state.lastClaimDay !== today;
+    return this.state.lastClaimDay === null || today > this.state.lastClaimDay;
   }
 
   /** Index of the reward that claiming today would give. */
@@ -87,7 +91,8 @@ export function rollQuests(pool: readonly QuestDef[], today: string, count: numb
 }
 
 export function ensureTodayQuests(state: { day: string | null; items: QuestState[] }, pool: readonly QuestDef[], today: string, count: number): boolean {
-  if (state.day === today && state.items.length > 0) return false;
+  // Final audit (B02): a new set only for a later day. A clock moved back keeps the day's quests (and what was claimed).
+  if (state.items.length > 0 && state.day !== null && today <= state.day) return false;
   state.day = today;
   state.items = rollQuests(pool, today, count);
   return true;

@@ -172,8 +172,10 @@ export class Tiles {
     const opening = w.flow.openingTile();
     if (opening !== null) {
       // One guest first: the first upgrade appears once their fare is in the player's pocket.
-      // Session 32: once the carriage is open, no upgrade shows until the first-passengers tutorial is over.
-      const held = (w.coach?.tutorial ?? false) && w.unlocks.isUnlocked('c0.open');
+      // Session 32: once the carriage is open, no upgrade shows while the first passenger is being taught. Final audit
+      // (B14): only until the first passenger's tip; the second passenger's silent steps no longer hold the next tile
+      // back (a slow player waited about three minutes with Cabin 2 affordable).
+      const held = (w.coach?.tutorial ?? false) && w.unlocks.isUnlocked('c0.open') && !w.flag('tut_tip1');
       // (Open carriage waits for both Millbrook tickets: session 33.)
       const ticketsLeft = opening === 'c0.open' && w.station.prologueTicketsLeft;
       const earned = !held && !ticketsLeft && (w.data.profile.ftue.first_cash !== undefined || w.unlocks.paid(opening) > 0);
