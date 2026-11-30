@@ -6,6 +6,7 @@ import { Lighting } from './Lighting';
 import { LightMap } from './LightMap';
 import { RoomDimmer } from './RoomDimmer';
 import { installGradedToneMapping } from './toneMap';
+import { installAtmosphericFog, SkyDome } from './Atmosphere';
 import type { Particles } from './Particles';
 import { PostFx } from './PostFx';
 import { clippedClones, createFillMaterial, MATERIALS, setLiteShading } from './materials';
@@ -43,6 +44,8 @@ export class Stage {
   readonly scene = new THREE.Scene();
   readonly rig = new CameraRig();
   readonly lighting: Lighting;
+  /** Owner, 1 Dec: a gradient sky behind everything, its horizon the fog's colour (world/Atmosphere.ts). */
+  readonly sky = new SkyDome();
   readonly lightMap = new LightMap();
   /** Each room's lamps on or off (session 22: lights out, covered rooms). */
   readonly dimmer = new RoomDimmer();
@@ -137,12 +140,14 @@ export class Stage {
     // Stats cover the whole frame (the reflection, the scene and every post pass), not just the last pass.
     this.renderer.info.autoReset = false;
     installGradedToneMapping(this.renderer);
+    installAtmosphericFog();
     this.renderer.toneMappingExposure = VISUALS.night.exposure;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
     // Shadows are redrawn on the tier's cadence (see `shadowInterval`), never again by the reflection pass.
     this.renderer.shadowMap.autoUpdate = false;
     this.lighting = new Lighting(this.scene);
+    this.scene.add(this.sky.mesh);
     this.scene.add(this.rig.camera);
     this.applyTier(this.tier);
     this.resize();
@@ -288,6 +293,7 @@ export class Stage {
     this.trackFps(dt);
     this.lightMap.update();
     this.dimmer.update();
+    this.sky.update(this.rig.camera, this.lighting.fog.color, this.lighting.night);
     this.frameNo++;
     // Static shadows redraw only when the train changed; following shadows on the tier's cadence.
     if (this.lighting.shadowMode === 'static') {

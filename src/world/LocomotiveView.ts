@@ -52,14 +52,23 @@ const RIVET = 0.05;
 const RIVET_STEP = 0.36;
 const RIVET_TONE = '#2E4A3A';
 /** The coal: how high the heap rises over the rim, how far it keeps from the sides and ends, and its tones. */
-const COAL_HEAP = 0.34;
+const COAL_HEAP = 0.26;
 const COAL_END = 0.35;
 const COAL_TONES = ['#3A3A42', '#46464F', '#30303A', '#52525C'];
 /** The heap's bed: its colour, how far in from the bunker's walls it stops, how far above the kit's blocks its edge sits, how lumpy it is. */
 const COAL_BED = '#26262C';
-const COAL_WALL = 0.05;
+const COAL_WALL = 0.004;
+/** The coal boards on the tender's sides and back: their thickness, and the tender's green. */
+const COAL_BOARD = 0.06;
+const LOCO_GREEN = '#3F6E53';
 const COAL_EDGE = 0.012;
 const COAL_BUMP = 0.035;
+
+/** The coal heap's edge: level over the bunker, dropping to the rim only in its last few per cent against a wall. */
+function smoothEdge(t: number): number {
+  const k = Math.min(1, Math.max(0, (1 - t) / 0.06));
+  return k * k * (3 - 2 * k);
+}
 
 /** A cone of light 10 m long along -z from its apex, fading toward the far end. */
 const BEAM_GEOMETRY = (() => {
@@ -328,23 +337,30 @@ export class LocomotiveView {
     // Session 71 (owner: "the coal looks a little glitched"): the lumps alone left the kit's hexagon blocks showing
     // between them, a mat of dark hexagons. Now a smooth heap fills the bunker wall to wall over the blocks, highest
     // along the middle and gently lumpy (a fixed pattern, no randomness), with fewer, half-buried lumps on top.
+    // Owner, 1 Dec ("the coal on top of the train is seen with a layer"): the heap stopped short of the walls and floated
+    // over the kit's blocks, so a band of them showed between it and the rim. Now it runs wall to wall and end to end,
+    // its edge tucked down onto the rim inside the walls, a level top over the blocks, the crown along the middle.
     const inner = halfX - COAL_WALL;
-    const bedZ0 = z0 + COAL_END * 0.6;
-    const bedZ1 = z1 - COAL_END * 0.6;
-    const nx = 10;
-    const nz = Math.max(8, Math.round((bedZ1 - bedZ0) / 0.18));
+    const bedZ0 = z0 + COAL_END * 0.35;
+    const bedZ1 = z1 - COAL_END * 0.35;
+    const nx = 16;
+    const nz = Math.max(12, Math.round((bedZ1 - bedZ0) / 0.12));
     const bed = new THREE.PlaneGeometry(inner * 2, bedZ1 - bedZ0, nx, nz);
     bed.rotateX(-Math.PI / 2);
     const pos = bed.attributes.position as THREE.BufferAttribute;
+    // From the rim (the edge, inside the walls) up over the blocks' tops.
+    const lift = coal - top + COAL_EDGE;
     for (let i = 0; i < pos.count; i++) {
-      const u = pos.getX(i) / inner;
-      const v = pos.getZ(i) / ((bedZ1 - bedZ0) / 2);
+      const u = Math.abs(pos.getX(i) / inner);
+      const v = Math.abs(pos.getZ(i) / ((bedZ1 - bedZ0) / 2));
+      // 1 over the blocks, falling to 0 at the very edge (a lip against the wall, never a gap).
+      const edge = Math.min(smoothEdge(u), smoothEdge(v));
       const dome = (1 - u * u * 0.85) * (1 - v * v * 0.6);
       const bumps = Math.sin(pos.getX(i) * 17.3 + pos.getZ(i) * 5.1) * Math.sin(pos.getZ(i) * 13.7 - pos.getX(i) * 3.3);
-      pos.setY(i, COAL_EDGE + dome * COAL_HEAP + bumps * COAL_BUMP * dome);
+      pos.setY(i, edge * (lift + dome * COAL_HEAP + bumps * COAL_BUMP * dome));
     }
     bed.computeVertexNormals();
-    b.add(bed, COAL_BED, 0, coal, (bedZ0 + bedZ1) / 2, 0, 0, 0, { surface: 'coal', shade: 0.9 });
+    b.add(bed, COAL_BED, 0, top - 0.02, (bedZ0 + bedZ1) / 2, 0, 0, 0, { surface: 'coal', shade: 0.9 });
     bed.dispose();
     const lump = new THREE.DodecahedronGeometry(1, 0);
     // Final audit (B20): more lumps, glossy, so the heap reads as coal at night rather than a flat black slab.
@@ -368,6 +384,18 @@ export class LocomotiveView {
     lump.dispose();
     // The lined panel on each side, and the rivets along its top.
     const gold: PartStyle = { surface: 'brass', shade: 1 };
+    // Coal boards: the tender's sides and back run up past the rim, in its own green with a brass cap, so the heap is
+    // piled behind them (its edge, which drops to the rim against the walls, is never seen as a black slab).
+    const boardTop = coal + COAL_EDGE + COAL_HEAP * 0.18;
+    const boardH = boardTop - top + 0.01;
+    const bz = (z0 + z1) / 2;
+    const paint: PartStyle = { surface: 'varnish', shade: 0.95 };
+    for (const side of [-1, 1]) {
+      b.box(side * (halfX - 0.008 - COAL_BOARD / 2), top - 0.01 + boardH / 2, bz, COAL_BOARD, boardH, z1 - z0 - 0.04, LOCO_GREEN, 0, paint);
+      b.box(side * (halfX - COAL_BOARD / 2), boardTop + 0.012, bz, COAL_BOARD + 0.02, 0.024, z1 - z0 - 0.04, PALETTE.brass, 0, gold);
+    }
+    b.box(0, top - 0.01 + boardH / 2, z1 - 0.02 - COAL_BOARD / 2, halfX * 2 - 0.02, boardH, COAL_BOARD, LOCO_GREEN, 0, paint);
+    b.box(0, boardTop + 0.012, z1 - 0.02 - COAL_BOARD / 2, halfX * 2, 0.024, COAL_BOARD + 0.02, PALETTE.brass, 0, gold);
     const pz0 = z0 + PANEL_END;
     const pz1 = z1 - PANEL_END;
     const py0 = PANEL_Y0 * s * 0.82;

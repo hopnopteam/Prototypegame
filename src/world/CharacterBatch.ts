@@ -464,7 +464,7 @@ export class CharacterBatch {
         this.sphere.radius = CULL_RADIUS * root.scale.x;
         inView = this.frustum.intersectsSphere(this.sphere);
       }
-      const drawn = inView && !this.hideEveryone && root.visible && visibleChain(parent);
+      const drawn = inView && (!this.hideEveryone || root.userData.cinematic === true) && root.visible && visibleChain(parent);
       // Final audit (B05): whether this figure was drawn, for work that only matters on screen (the arms' clearance).
       root.userData.nxDrawn = drawn;
       this.visit(root, drawn, frame, true, this.highlighted.has(root));

@@ -4,6 +4,7 @@ import { clamp01, lerp } from '../core/math';
 import { LIGHT_UNIFORMS, setNightAmount } from './materials';
 import { LOOK_SUN_OFFSET, NEW_LOOK, NEW_LOOK_GOLDEN } from '../config/look';
 import { ACTIVE_ROUTE } from '../config/routes';
+import { FOG_GAIN } from './Atmosphere';
 
 interface Key {
   t: number;
@@ -279,7 +280,7 @@ export class Lighting {
     const f = clamp01((time - k0.t) / Math.max(1e-6, k1.t - k0.t));
     this.mix(this.background, k0.sky, k1.sky, f);
     this.fog.color.copy(this.background);
-    this.fog.density = lerp(k0.fog, k1.fog, f);
+    this.fog.density = lerp(k0.fog, k1.fog, f) * FOG_GAIN;
     this.mix(this.hemi.color, k0.hemiSky, k1.hemiSky, f);
     this.mix(this.hemi.groundColor, k0.hemiGround, k1.hemiGround, f);
     this.hemi.intensity = lerp(k0.hemi, k1.hemi, f);

@@ -1002,10 +1002,12 @@ export class Screens {
       ),
       h('div.debug-card', {},
         h('div.debug-card-title', { text: 'Line switch' }),
-        // Session 70: the finished Route 1 train a minute from its last level, then the grand station and the switch.
-        h('button.btn.primary.debug-go', { onclick: () => setDebugJump({ carriages: CARRIAGE_ORDER.length, tier: 3, staffed: true, end: true }) }, 'Play to the line switch'),
-        h('button.btn.debug-go', { onclick: () => { this.closeAllSheets(); this.game.routeLine.preview(); } }, 'Watch the line switch'),
-        h('button.btn.debug-go', { onclick: () => { this.closeAllSheets(); this.game.routeLine.preview('riviera'); } }, 'Winter placeholder'),
+        // Owner, 1 Dec ("keep it simple for the line switch mode to be played in debug mode"): one way in, the real one.
+        // The finished Route 1 train at its last level pulls into the grand station a few seconds after loading, and the
+        // switch plays exactly as for a player who got there, on to the Riviera (on the debug save). The previews that
+        // played it mid-ride over a moving countryside are gone from the sheet (`?transition=play` still works).
+        h('button.btn.primary.debug-go', { onclick: () => setDebugJump({ carriages: 99, tier: 3, staffed: true, end: true, route: ROUTES[0].id }) }, 'Play the line switch'),
+        h('p.debug-note', { text: 'Opens at the grand station on its own save.' }),
       ),
       h('div.debug-card', {},
         h('div.debug-card-title', { text: 'Tools' }),

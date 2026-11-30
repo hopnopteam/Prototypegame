@@ -139,6 +139,16 @@ export class LineTransition {
     this.ui = new TransitionUi((beat) => this.skip(beat), (dy) => this.dragLever(dy), () => this.releaseLever());
   }
 
+  /**
+   * Owner, 1 Dec ("the line and player are stuck and weirdly moving… everything is totally messed up"): while the
+   * sequence plays the world holds still. The journey's clock stops and the countryside does not scroll: started from
+   * the Debug sheet mid-ride, the scenery streamed past the lever, the shed and the tunnel, and a station slid in under
+   * the hero shot. (Opened at the grand station, as in play, the train is already standing.)
+   */
+  get holdsWorld(): boolean {
+    return this.phase !== 'idle';
+  }
+
   /** The sequence is on screen (the stick is held, the HUD hidden). */
   get running(): boolean {
     return this.phase !== 'idle';
@@ -226,12 +236,16 @@ export class LineTransition {
     const y = this.yard;
     const lx = y.lever.position.x;
     const lz = y.lever.position.z;
-    const rig = this.w.stage.rig;
-    this.path = new CameraPath([
-      { t: 0, pos: [rig.camera.position.x, rig.camera.position.y, rig.camera.position.z], look: [rig.target.x, 0.6, rig.target.z], fov: rig.camera.fov },
-      // Session 71 (owner: "better camera angle"): close behind the lever on the line from it to the signal (a portrait
-      // view is only about 21 degrees wide), so the lit handle fills the middle with the red signal right behind it,
-      // turning green as the points switch; the lantern lighting it stands just out of the picture.
+    // The scenery's own track stops at the points; the set's main line runs on from there.
+    this.w.scenery.setTrackFront(y.pointsZ);
+    // Session 71 (owner: "better camera angle"): close behind the lever on the line from it to the signal (a portrait
+    // view is only about 21 degrees wide), so the lit handle fills the middle with the red signal right behind it,
+    // turning green as the points switch; the lantern lighting it stands just out of the picture. Owner, 1 Dec: a cut
+    // under a dip to black, never a glide (the glide from the play camera flew through the carriages and the engine).
+    this.path = null;
+    this.ui.dip();
+    this.leverShot = new CameraPath([
+      { t: 0, pos: v(lx - 3.6, 2.95, lz + 4.6), look: v(lx + 1.3, 1.75, lz - 1.6), fov: 44 },
       { t: LEVER_IN, pos: v(lx - 3.2, 2.75, lz + 4.0), look: v(lx + 1.3, 1.75, lz - 1.6), fov: 44 },
     ]);
     this.pull = 0;
@@ -368,9 +382,16 @@ export class LineTransition {
     }
   }
 
+  /** The lever's shot, cut to under the dip that opens the beat. */
+  private leverShot: CameraPath | null = null;
+
   private updateLever(dt: number): void {
     const def = this.def!;
     const y = this.yard!;
+    if (this.t >= HERO_DIP_IN && this.leverShot && this.once('leverCut')) {
+      this.path = this.leverShot;
+      this.pathT = this.t - HERO_DIP_IN;
+    }
     if (this.t >= LEVER_IN && !this.thrown) {
       this.ui.lever(true);
       this.leverWait += dt;
@@ -409,9 +430,10 @@ export class LineTransition {
     this.enter('depot');
     // A cut, not a glide (a glide from the lever passed through the engine): side on at the coupling, the tender on one
     // side, the first carriage on the other, the gap opening between them.
+    // Owner, 1 Dec: from the lake side (from the platform side the ticket desk, a lamp and a pile of fares stood in front).
     this.path = new CameraPath([
-      { t: 0, pos: v(12.6, 4.1, -1.4), look: v(0, 1.3, -0.6), fov: 38 },
-      { t: DEPOT_A, pos: v(13.5, 4.4, 0.6), look: v(0, 1.3, 0.8), fov: 38 },
+      { t: 0, pos: v(-12.6, 4.1, -1.4), look: v(0, 1.3, -0.6), fov: 38 },
+      { t: DEPOT_A, pos: v(-13.5, 4.4, 0.6), look: v(0, 1.3, 0.8), fov: 38 },
     ]);
   }
 
@@ -596,8 +618,9 @@ export class LineTransition {
       this.sound('sparkle');
       this.sound('surf');
       this.w.haptics.medium();
-      this.w.characters.hideEveryone = false;
     }
+    // The train's own people stand where it will stop (they ride in world space, not in its group): out of sight
+    // until it has (they stood on the rails ahead of it as it came out of the tunnel; updateArrival lets them back).
     // Inside the tunnel looking out, then swinging round to follow the train down the coast.
     const swing = smooth((t - BURST_LIGHT + 0.2) / 3.0);
     const inside = new THREE.Vector3(2.0, 3.0, EXIT_MOUTH + 3);
@@ -637,6 +660,7 @@ export class LineTransition {
     this.approach += dt;
     const p = clamp01(this.approach / APPROACH);
     train.group.position.z = EXIT_OFFSET * (1 - (1 - (1 - p) * (1 - p) * (1 - p)));
+    if (p >= 1) this.w.characters.hideEveryone = false;
     const wel = this.welcome!;
     this.animateWelcome(dt);
     for (let i = 0; i < wel.torches.length; i++) wel.torches[i].scale.setScalar(0.85 + 0.2 * Math.abs(Math.sin(this.clock * 9 + i * 2.1)));
@@ -816,6 +840,7 @@ export class LineTransition {
       return;
     }
     w.train.group.position.z = 0;
+    w.scenery.setTrackFront(null);
     for (const set of this.sets) disposeSet(set);
     this.sets.length = 0;
     this.yard = this.shed = this.welcome = null;

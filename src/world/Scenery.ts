@@ -10,12 +10,12 @@ import { groundHeight, SCENERY_SPREAD, WORLD_TRACK_HALF } from './terrain';
 import { PlanarReflection, REFLECT_LAYER, Water } from './Water';
 
 /** The track: the ballast's height and its top's half width, the rails' half gauge, where the rails stand. */
-const BALLAST_HEIGHT = 0.1;
-const BALLAST_TOP_HALF = 1.75;
-const RAIL_GAUGE_HALF = 0.72;
+export const BALLAST_HEIGHT = 0.1;
+export const BALLAST_TOP_HALF = 1.75;
+export const RAIL_GAUGE_HALF = 0.72;
 /** How far the track runs on past the scenery's span (metres). */
 const TRACK_TAIL = 80;
-const RAIL_BASE = BALLAST_HEIGHT + 0.04;
+export const RAIL_BASE = BALLAST_HEIGHT + 0.04;
 /** Billboards stand just beyond the ballast on the land side, where the camera always catches them. */
 const BILLBOARD_X = 4.25 + SCENERY_SPREAD;
 const BILLBOARD_W = 2.3;
@@ -167,7 +167,16 @@ export class Scenery {
   readonly water: Water;
   private readonly scrollRoot = new THREE.Group();
   private scroll = 0;
+  /** How far the countryside has scrolled (m; the far ranges slide by a share of it). */
+  get scrolled(): number {
+    return this.scroll;
+  }
   private readonly sleepers: THREE.InstancedMesh;
+  private readonly bedMesh: THREE.Mesh;
+  /** Where the track bed starts ahead of the train (its front, at rest), and how far it is pulled back now. */
+  private readonly trackFront: number;
+  private trackShift = 0;
+  private sleeperBase = 0;
   private sleeperOffset = 0;
   private readonly rng = new Rng(20261001);
   private readonly chunks: Chunk[] = [];
@@ -217,6 +226,8 @@ export class Scenery {
       bed.box(x, RAIL_BASE + 0.136, mid, 0.056, 0.006, length, PALETTE.railTop, 0, { shade: 1, surface: { roughness: 0.3, metalness: 0.6 } });
     }
     const bedMesh = new THREE.Mesh(bed.build(), MATERIALS.scenery);
+    this.bedMesh = bedMesh;
+    this.trackFront = mid - length / 2;
     bedMesh.receiveShadow = true;
     bedMesh.userData.object = 'scenery:track';
     this.group.add(bedMesh);
@@ -286,7 +297,7 @@ export class Scenery {
     if (dz !== 0) {
       // The sleepers move as one row (their spacing repeats every 0.7 m): no per-sleeper writes.
       this.sleeperOffset = (this.sleeperOffset + dz) % 0.7;
-      this.sleepers.position.z = this.sleeperOffset;
+      this.sleepers.position.z = this.sleeperOffset + this.trackShift + this.sleeperBase;
     }
     const span = SPAN_MAX - SPAN_MIN;
     for (const board of this.billboards) {
@@ -755,6 +766,19 @@ export class Scenery {
       chunk.sails.visible = !hide && chunk.build?.windmill !== null && chunk.build !== null;
       this.writeFill(chunk);
     }
+  }
+
+  /**
+   * Owner, 1 Dec ("the train tracks glitch QUITE HEAVILY"): the line switch lays its own points and main line ahead of
+   * the engine (world/TransitionSet.ts `buildYard`), so the scenery's track stops at `z` while it is up (null: the
+   * whole track again). The bed and the row of sleepers are slid back as one; they are uniform along their length.
+   */
+  setTrackFront(z: number | null): void {
+    this.trackShift = z === null ? 0 : Math.max(0, z - this.trackFront);
+    this.bedMesh.position.z = this.trackShift;
+    // The first sleeper half a spacing in from the bed's front (the row starts 10 m behind the bed at rest).
+    this.sleeperBase = z === null ? 0 : this.trackFront - (SPAN_MIN - 20) + 0.35 - this.sleeperOffset;
+    this.sleepers.position.z = this.sleeperOffset + this.trackShift + this.sleeperBase;
   }
 
   private writeSleepers(): void {

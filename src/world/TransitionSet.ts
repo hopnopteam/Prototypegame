@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import type { LineTransitionDef, TunnelStyle } from '../config/lineTransition';
 import { GeoBuilder } from './geo';
-import { ADD_GLOW, glowTexture, MATERIALS } from './materials';
+import { ADD_GLOW, glowTexture, MATERIALS, PATTERN } from './materials';
 import { buildLampPost } from './LampPost';
 import { modelEntry, type ModelId, type Recolor } from './models/library';
 import { CharacterView, type CharacterLook } from './CharacterView';
 import { signTexture } from './sprites';
 import { FLOOR_Y } from './CarriageView';
+import { BALLAST_HEIGHT, BALLAST_TOP_HALF, RAIL_BASE, RAIL_GAUGE_HALF } from './Scenery';
+import { PALETTE } from './palette';
 
 /**
  * The Grand Departure's set pieces (CLAUDE.md §8c). Stage B: each is a Blender piece from art/blender/transition_kit.py
@@ -122,9 +124,18 @@ export function buildPortal(style: TunnelStyle, sign?: string): THREE.Group {
 }
 
 /** Rails and sleepers along a polyline of (x, z) points (a short branch line), in the main line's own build. */
-export function buildRails(points: [number, number][]): THREE.Group {
+/**
+ * Track along a polyline, drawn exactly as the scenery's own (world/Scenery.ts: the ballast bed, timber sleepers with
+ * tie plates, rails with a foot, a web and a polished head), so where the set's line meets the scenery's at the points
+ * nothing changes. Owner, 1 Dec ("the train tracks glitch QUITE HEAVILY"): the set used to lay a cruder track of its
+ * own on top of the scenery's, at other heights, and the two flickered and crossed. `sleepersFrom`: no sleepers until
+ * the line is this far (m, sideways) off x = 0, where the main line's own carry it (a turnout's shared timbers).
+ * `lower`: drawn this far down (a branch's ballast under the main line's, never level with it).
+ */
+export function buildRails(points: [number, number][], sleepersFrom = 0, lower = 0): THREE.Group {
   const g = new THREE.Group();
   const b = new GeoBuilder();
+  const stone = { pattern: PATTERN.dots, color2: '#6F6A63', scale: 0.06, shade: 1, surface: 'stone' as const };
   for (let i = 0; i + 1 < points.length; i++) {
     const [x0, z0] = points[i];
     const [x1, z1] = points[i + 1];
@@ -133,22 +144,29 @@ export function buildRails(points: [number, number][]): THREE.Group {
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
     const at = (lx: number, lz: number): [number, number] => [x0 + lx * c + lz * s, z0 - lx * s + lz * c];
-    // Ballast under it, sleepers across it, a rail with its foot either side.
+    // The bed: its top, and a wider skirt under it for the sloping shoulders.
     const [bx, bz] = at(0, len / 2);
-    b.box(bx, 0.04, bz, 3.4, 0.1, len + 0.3, '#6E665C', yaw);
-    for (let d = 0.35; d < len; d += 0.65) {
+    b.box(bx, BALLAST_HEIGHT * 0.75 - lower, bz, BALLAST_TOP_HALF * 2, BALLAST_HEIGHT * 0.5, len + 0.2, '#8A857D', yaw, stone);
+    b.box(bx, BALLAST_HEIGHT * 0.25 - lower * 1.5, bz, BALLAST_TOP_HALF * 2 + 0.7, BALLAST_HEIGHT * 0.5, len + 0.2, '#837E76', yaw, stone);
+    for (let d = 0.35; d < len; d += 0.7) {
       const [sx, sz] = at(0, d);
-      b.box(sx, 0.11, sz, 2.6, 0.1, 0.24, '#5E4632', yaw);
+      if (Math.abs(sx) < sleepersFrom) continue;
+      b.box(sx, BALLAST_HEIGHT + 0.04 - lower, sz, 2.6, 0.07, 0.24, '#5C4331', yaw, { shade: 0.85, surface: 'wood', pattern: PATTERN.stripesZ, color2: '#4E3829', scale: 0.05 });
     }
-    for (const side of [-0.72, 0.72]) {
+    for (const side of [-RAIL_GAUGE_HALF, RAIL_GAUGE_HALF]) {
       const [rx, rz] = at(side, len / 2);
-      b.box(rx, 0.17, rz, 0.13, 0.03, len, '#4A4D52', yaw);
-      b.box(rx, 0.24, rz, 0.07, 0.11, len, '#9AA0A6', yaw);
+      b.box(rx, RAIL_BASE + 0.008, rz, 0.13, 0.016, len, PALETTE.railSide, yaw, { shade: 0.75, surface: 'iron' });
+      b.box(rx, RAIL_BASE + 0.055, rz, 0.032, 0.09, len, PALETTE.railSide, yaw, { shade: 0.6, surface: 'iron' });
+      b.box(rx, RAIL_BASE + 0.113, rz, 0.072, 0.04, len, PALETTE.rail, yaw, { shade: 0.85, surface: 'iron' });
+      b.box(rx, RAIL_BASE + 0.136, rz, 0.056, 0.006, len, PALETTE.railTop, yaw, { shade: 1, surface: { roughness: 0.3, metalness: 0.6 } });
     }
   }
   g.add(sceneryMesh(b));
   return g;
 }
+
+/** How far (m) the branch has to be off the main line before its own rails are drawn. */
+const BRANCH_PARTS = 0.16;
 
 /** Where the branch to the tunnel runs: x at z, from the points (z = `pointsZ`) curving off to the lake side. */
 export function branchX(z: number, pointsZ: number, shift: number, length: number): number {
@@ -269,10 +287,16 @@ export function buildYard(def: LineTransitionDef, locoFrontZ: number): Yard {
   // Session 71: the lenses face down the line toward the train (and the lever's camera), not sideways.
   sig.rotation.y = -Math.PI / 2;
   setSignal(sig, false);
+  // The branch from where its rails have parted from the main line's (before that the main line's are the branch's),
+  // its sleepers once clear of the main line's, its bed a hair under the main line's.
   const path: [number, number][] = [];
-  for (let z = pointsZ; z >= portalZ - 6; z -= 3) path.push([branchX(z, pointsZ, shift, length), z]);
-  const rails = buildRails(path);
-  // The main line runs on past the points (where the scenery's own track ends ahead of the train).
+  for (let z = pointsZ; z >= portalZ - 6; z -= 1.5) {
+    const x = branchX(z, pointsZ, shift, length);
+    if (Math.abs(x) >= BRANCH_PARTS || path.length > 0) path.push([x, z]);
+  }
+  const rails = buildRails(path, 2.7, 0.006);
+  // The main line from the points on (the scenery's own track is cut at the points while the set is up:
+  // Scenery.setTrackFront), in the scenery's own track's look.
   const main = buildRails([[0, pointsZ], [0, pointsZ - 60]]);
   const portal = buildPortal(def.tunnel.entrance);
   portal.position.set(shift, 0, portalZ);
@@ -440,6 +464,8 @@ export function buildWelcome(def: LineTransitionDef, platformX0: number, plateAt
     const band = i < 3;
     const local = LOCAL_LOOKS[(i - 3 + LOCAL_LOOKS.length) % LOCAL_LOOKS.length];
     const view = new CharacterView(band ? BAND_LOOK : local.look, band ? 1 : local.scale);
+    // Drawn while the train's own people are kept out of sight (CharacterBatch.hideEveryone).
+    view.root.userData.cinematic = true;
     view.leans = false;
     const [dx, z] = band ? [5.25, -11 + i * 1.25] : WELCOME_SPOTS[i - 3];
     view.root.position.set(platformX0 + dx, 0, z);

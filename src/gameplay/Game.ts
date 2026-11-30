@@ -60,6 +60,7 @@ import { LIVERIES, liveryFor, type Livery } from '../world/palette';
 import { CashView } from '../world/CashView';
 import { Particles } from '../world/Particles';
 import { Scenery, WIDE_OFF, WIDE_ON } from '../world/Scenery';
+import { FarRanges } from '../world/Atmosphere';
 import { Ambient } from '../world/Ambient';
 import { Fireflies } from '../world/Fireflies';
 import { Stage } from '../world/Stage';
@@ -181,6 +182,8 @@ export class Game implements World {
   readonly unlocks: UnlockChain;
   readonly journey: Journey;
   readonly scenery = new Scenery();
+  /** Owner, 1 Dec: the layered mountain ranges far off each side (world/Atmosphere.ts). */
+  readonly farRanges = new FarRanges();
   readonly ambient = new Ambient();
   /** Fireflies over the verges and the reeds at night (session 18). */
   readonly fireflies = new Fireflies();
@@ -355,7 +358,7 @@ export class Game implements World {
     // forty-odd meshes of their own (every part a draw call) whenever the lake shore was in view. They join it here.
     for (const root of this.ambient.characterRoots) this.characters.register(root);
     this.scene.add(this.characters.group);
-    this.scene.add(this.scenery.group, this.ambient.group, this.fireflies.points, this.particles.points, this.cashView.mesh, this.sandPrints.mesh);
+    this.scene.add(this.farRanges.group, this.scenery.group, this.ambient.group, this.fireflies.points, this.particles.points, this.cashView.mesh, this.sandPrints.mesh);
     this.stage.attachParticles(this.particles);
 
     this.analytics = new MockAnalyticsService(80);
@@ -791,14 +794,18 @@ export class Game implements World {
     this.stage.rig.tickGlide(dt);
     beginMaskFrame();
     this.autopilot.update(dt);
-    this.journey.update(dt);
+    // The line switch holds the world still while it plays (LineTransition.holdsWorld).
+    const held = this.lineTransition.holdsWorld;
+    if (!held) this.journey.update(dt);
+    const trainSpeed = held ? 0 : this.journey.speed;
     this.station.update(dt);
     this.stationEvents.update(dt);
     this.breaks.update();
-    this.scenery.update(dt, this.journey.speed);
-    this.updateLean(dt);
-    this.ambient.update(dt, this.journey.speed, this.stage.rig.target, this.stage.lighting.night, this.scenery.isHiddenAt);
-    this.fireflies.update(dt, this.journey.speed, this.stage.lighting.night, this.stage.renderer.getPixelRatio(), this.scenery.hiddenRegion);
+    this.scenery.update(dt, trainSpeed);
+    this.farRanges.update(this.scenery.scrolled, this.stage.rig.camera);
+    if (!held) this.updateLean(dt);
+    this.ambient.update(dt, trainSpeed, this.stage.rig.target, this.stage.lighting.night, this.scenery.isHiddenAt);
+    this.fireflies.update(dt, trainSpeed, this.stage.lighting.night, this.stage.renderer.getPixelRatio(), this.scenery.hiddenRegion);
     this.player.update(dt);
     this.footsteps();
     this.zones.update(dt, [this.player, ...this.staff.members]);
@@ -812,7 +819,7 @@ export class Game implements World {
     this.cash.update(dt);
     this.cashView.update(dt);
     this.scenery.smokeChimneys(dt, this.stage.rig.target.z, this.emitChimneySmoke);
-    this.particles.update(dt, this.journey.speed);
+    this.particles.update(dt, trainSpeed);
     this.tweens.update(dt);
     this.guidance.update(dt);
     if (this.guidance.idle && this.data.profile.lifetimePlaySeconds > IDLE_GRACE_SECONDS) this.idleSeconds += dt;
@@ -1610,23 +1617,23 @@ function applyDebugJump(data: SaveData, jump: DebugJump): void {
 }
 
 /**
- * The end of the line: the ride to the grand station is this long, and the last level this many stars away, so it
- * comes on the way (a level reached at a stop waits a whole leg for the next station: 4:52 to the switch, measured).
+ * The end of the line: the ride to the grand station is this short (owner, 1 Dec: "keep it simple": the switch a few
+ * seconds after loading, not after a minute and a half of play into the last level).
  */
-const END_LEG_SECONDS = 90;
-const END_STARS_SHORT = 10;
+const END_LEG_SECONDS = 6;
 
 /**
- * The end-of-the-line jump (`?jump=end`, config/debugJump.ts): one level short of the route's last, a few stars below
- * it, the tease up, and the Grand Departure not yet seen, so the player plays into it as a player who got there would:
- * the last level, the grand station at the next stop, the hero shot, the ticket, the lever, the tunnel and the next line.
+ * The end-of-the-line jump (`?jump=end`, config/debugJump.ts; the Debug sheet's "Play the line switch"): the whole train
+ * at the route's last level, the tease up and the Grand Departure not yet seen, a short ride from the grand station,
+ * so the real sequence plays as it would for a player who got there: the hero shot, the front page, the ticket, the
+ * lever, the depot, the tunnel and the next line.
  */
 function endOfTheLine(data: SaveData): void {
   const thresholds = ECONOMY.progression.levelThresholds;
   const last = thresholds.length;
   const route = data.route;
-  route.level = last - 1;
-  route.stars = thresholds[last - 1] - END_STARS_SHORT;
+  route.level = last;
+  route.stars = Math.max(route.stars, thresholds[last - 1]);
   route.stopsCompleted = Math.max(route.stopsCompleted, 12);
   route.legsCompleted = Math.max(route.legsCompleted, 12);
   data.wallet.cash = Math.max(data.wallet.cash, 6400);

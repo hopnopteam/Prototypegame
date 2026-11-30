@@ -13,7 +13,22 @@ export class Loader {
     if (!root) return;
     root.classList.add('tunnel');
     const word = root.querySelector<HTMLElement>('.loader-word');
-    if (word) word.textContent = routeName;
+    if (word) {
+      word.textContent = routeName;
+      // Owner, 1 Dec ("COUNTRYSIDI EXPRESS"): a long word in the line's name was cut at the card's edge. Its longest
+      // word is made to fit the card's width (the name wraps between words, never inside one).
+      requestAnimationFrame(() => {
+        const longest = routeName.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '');
+        const probe = word.cloneNode() as HTMLElement;
+        probe.textContent = longest;
+        probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;width:auto';
+        word.parentElement?.appendChild(probe);
+        const room = word.clientWidth;
+        const need = probe.scrollWidth;
+        probe.remove();
+        if (room > 0 && need > room) word.style.fontSize = `${(parseFloat(getComputedStyle(word).fontSize) * room) / need * 0.96}px`;
+      });
+    }
     const kicker = root.querySelector<HTMLElement>('.loader-kicker');
     if (kicker) kicker.textContent = 'Next stop';
   }
