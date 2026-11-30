@@ -27,6 +27,8 @@ for (const a of ARCHETYPES) {
 }
 looks.push({ look: CONDUCTOR_LOOK, scale: 1.1 });
 for (const r of Object.keys(STAFF_LOOKS) as (keyof typeof STAFF_LOOKS)[]) looks.push({ look: STAFF_LOOKS[r] });
+// ?conductor=1: the conductor alone.
+if (params.get('conductor') === '1') looks.splice(0, looks.length - Object.keys(STAFF_LOOKS).length - 1, ), looks.splice(1);
 const from = Number(params.get('from') ?? '0');
 const count = Number(params.get('n') ?? '99');
 looks.splice(0, from);
@@ -45,14 +47,15 @@ looks.forEach((l, i) => {
   c.setFacing(Number(params.get('face') ?? '0.35'));
   if (params.get('carry') === '1' && i % 3 === 0) c.setCarrying(true);
   if (params.get('board') === '1') c.setCarrying(false, true);
-  if (params.get('box') === '1') c.setCarrying(false, false, true);
   const pose = params.get('pose');
   if (pose === 'sleep' || pose === 'sit') c.setPose(pose);
   if (params.get('act')) c.act(params.get('act') as never, 99);
   stage.scene.add(c.root);
   views.push(c);
-  if (items.length) {
+  if (items.length || params.get('box') === '1') {
     const st = new CarryStack(c.stackAnchor, stage.scene, tweens, 12, c.boardAnchor, c);
+    // ?box=1: the supplies box at the bottom of the stack (Station.takeSupplies).
+    if (params.get('box') === '1') st.setSupply(true);
     st.trolley = params.get('trolley') === '1';
     for (const k of items) st.add(k);
     stacks.push([st, c]);

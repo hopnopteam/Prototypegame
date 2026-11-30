@@ -18,7 +18,7 @@ for (const a of ARCHETYPES) {
 LOOKS.push({ name: 'conductor', look: CONDUCTOR_LOOK });
 for (const [r, l] of Object.entries(STAFF_LOOKS)) LOOKS.push({ name: `staff:${r}`, look: l });
 
-const GESTURES: CharacterAction[] = ['sweep', 'read', 'sip', 'watch', 'wash', 'stamp', 'hug', 'wave', 'look', 'phone', 'chat', 'yawn', 'waveTicket', 'stomp', 'pickup', 'place', 'cheer', 'work', 'skim'];
+const GESTURES: CharacterAction[] = ['sweep', 'read', 'sip', 'watch', 'wash', 'stamp', 'hug', 'wave', 'look', 'phone', 'chat', 'yawn', 'waveTicket', 'stomp', 'pickup', 'place', 'cheer', 'work', 'skim', 'tipCap', 'heels', 'jig'];
 /** Slack for the soft faces (a lathe drawn with 18 sides sits a little inside its round profile). */
 const SLACK = 0.006;
 /**

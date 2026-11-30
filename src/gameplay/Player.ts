@@ -14,7 +14,7 @@ import { FLOOR_Y } from '../world/CarriageView';
 
 /** Session 69: pushing this long without moving checks for a sealed pocket of floor. */
 const POCKET_CHECK_SECONDS = 1.5;
-import { CharacterView, CONDUCTOR_LOOK } from '../world/CharacterView';
+import { CharacterView, CONDUCTOR_LOOK, type CharacterAction } from '../world/CharacterView';
 import type { Actor } from './Actor';
 import { CarryStack } from './CarryStack';
 import { OUTFITS, type OutfitDef } from '../config/wardrobe';
@@ -24,6 +24,15 @@ import { PathFollower, pocketExit } from './PathPlanner';
 import type { World } from './World';
 
 const PLAYER_SCALE = 1.1;
+/**
+ * Owner, 30 Nov ("add some fun idle animations when the player is standing… when nothing is happening"): standing
+ * still with empty hands and no job, the conductor does something now and then, in turn (no game randomness, so the
+ * simulation is unchanged): rocks on the heels, checks the time, tips the cap, looks about, a little jig, a stretch.
+ */
+const IDLE_MOVES: readonly [CharacterAction, number][] = [['heels', 2.6], ['watch', 2.6], ['tipCap', 1.4], ['look', 4.6], ['jig', 2.2], ['yawn', 2.1]];
+/** Seconds standing before the first idle move, and the rest between moves (in turn). */
+const IDLE_FIRST = 3.5;
+const IDLE_GAPS = [4.5, 6.5, 5.5];
 
 /** The conductor: one finger to walk, everything else happens by walking over things. */
 export class Player implements Actor {
@@ -56,6 +65,11 @@ export class Player implements Actor {
   private readonly ground = { x: 0, y: 0 };
   /** What was carried last frame (a change plays a pickup or a hand-over). */
   private lastCount = 0;
+  /** The idle moves: when the next is due (seconds of standing), which comes next, and the one playing. */
+  private idleNext = IDLE_FIRST;
+  private idleTurn = 0;
+  private idleMove: CharacterAction | null = null;
+  private hadSupply = false;
 
   constructor(private readonly w: World, private readonly input: Input, spawn: Vec2) {
     this.pos = { x: spawn.x, z: spawn.z };
@@ -217,15 +231,18 @@ export class Player implements Actor {
     this.view.setPosition(this.pos.x, FLOOR_Y, this.pos.z);
     this.view.setFacing(this.facing);
     // Character pass 2: what is carried sets the arms, and every item taken or handed over gets its own quick move.
-    this.stack.setRightBusy(w.station.supplyInHand);
-    this.view.setCarrying(this.stack.stacked > 0, this.stack.board, w.station.supplyInHand);
+    // The supplies box is the bottom of the stack (CarryStack.setSupply); a relaunch or a reset never leaves it behind.
+    if (this.stack.supply && !w.station.supplyInHand) this.stack.setSupply(false);
+    this.view.setCarrying(this.stack.stacked > 0, this.stack.board);
     if (this.stack.stacked > 0) this.view.setGrip(this.stack.gripHalf);
     this.view.stackCount = this.stack.stacked;
     this.view.setHandBags(this.stack.handBags(0), this.stack.handBags(1));
     this.view.stackReach = this.stack.reach;
-    if (this.stack.count > this.lastCount) this.view.act('pickup');
-    else if (this.stack.count < this.lastCount) this.view.act('place');
+    if (this.stack.count > this.lastCount || (this.stack.supply && !this.hadSupply)) this.view.act('pickup');
+    else if (this.stack.count < this.lastCount || (!this.stack.supply && this.hadSupply)) this.view.act('place');
     this.lastCount = this.stack.count;
+    this.hadSupply = this.stack.supply;
+    this.updateIdleMoves(w);
     // Session 64: the conductor walks until a pair of shoes or a speed level is bought (the pace itself is unchanged).
     this.view.runGait = this.shoesLevel() + w.data.conductor.speed > 0 ? 1 : 0;
     this.view.update(dt, this.speedNow);
@@ -246,5 +263,23 @@ export class Player implements Actor {
     if (this.boosted && moving && Math.random() < dt * 12) {
       w.particles.emit('sparkle', this.pos.x, FLOOR_Y + 0.1, this.pos.z, 1, 0.2);
     }
+  }
+
+  /** The idle moves (IDLE_MOVES): only while standing with empty hands and no job; walking off stops one at once. */
+  private updateIdleMoves(w: World): void {
+    const free = this.stack.isEmpty && !this.stack.supply && !w.zones.playerWorking && !this.travel.active;
+    if (this.idleSeconds === 0 || !free) {
+      if (this.idleMove && this.view.currentAction === this.idleMove) this.view.act('none', 0);
+      this.idleMove = null;
+      this.idleNext = this.idleSeconds + IDLE_FIRST;
+      return;
+    }
+    if (this.idleMove && this.view.currentAction !== this.idleMove) this.idleMove = null;
+    if (this.idleSeconds < this.idleNext || this.view.currentAction !== 'none') return;
+    const [move, seconds] = IDLE_MOVES[this.idleTurn % IDLE_MOVES.length];
+    this.view.act(move, seconds);
+    this.idleMove = move;
+    this.idleNext = this.idleSeconds + seconds + IDLE_GAPS[this.idleTurn % IDLE_GAPS.length];
+    this.idleTurn++;
   }
 }

@@ -386,7 +386,7 @@ function eyelidGeometryFor(skin: string): THREE.BufferGeometry {
  * Little things people do (the world reacts to them): sweeping a cabin, reading on the bed, sipping the tea
  * you brought, checking a watch in the queue, washing hands, stamping tickets, hugging a pillow.
  */
-export type CharacterAction = 'none' | 'sweep' | 'read' | 'sip' | 'watch' | 'wash' | 'stamp' | 'hug' | 'wave' | 'look' | 'phone' | 'chat' | 'yawn' | 'waveTicket' | 'stomp' | 'pickup' | 'place' | 'cheer' | 'work' | 'skim';
+export type CharacterAction = 'none' | 'sweep' | 'read' | 'sip' | 'watch' | 'wash' | 'stamp' | 'hug' | 'wave' | 'look' | 'phone' | 'chat' | 'yawn' | 'waveTicket' | 'stomp' | 'pickup' | 'place' | 'cheer' | 'work' | 'skim' | 'tipCap' | 'heels' | 'jig';
 
 /**
  * Character pass 2: the quick moves that answer what a figure just did. They restart each time they are asked for (a
@@ -976,6 +976,24 @@ export class CharacterView {
       this.arms[i].rotation.z += (z - this.arms[i].rotation.z) * ease;
       this.elbowAim[i] = elbow;
     };
+    // Owner, 30 Nov ("picking up multiple things… is getting clipped"): with something already in the hands (a stack,
+    // bags, a board, the trolley) the take and the hand-over keep the holding arms and an upright body (tipping forward
+    // drove the head into the stack and the hands through it) and only bob at the knees.
+    const bags = this.handBags[0] + this.handBags[1] > 0;
+    const holding = this.carrying || this.carryBoard || this.carryBox || this.pushing || bags;
+    if (holding && (a === 'pickup' || a === 'place')) {
+      // Bags hanging at the sides take no dip at all (the bent knees came up into them).
+      if (bags && !this.carrying) return;
+      const k = Math.sin(Math.min(1, t / (SNAP_SECONDS[a] ?? 0.34)) * Math.PI);
+      const still = this.swingNow < 0.2 ? 1 : 0.45;
+      const dip = a === 'pickup' ? 1 : 0.5;
+      this.kneeAim[0] = Math.max(this.kneeAim[0], 0.45 * k * still * dip);
+      this.kneeAim[1] = Math.max(this.kneeAim[1], 0.45 * k * still * dip);
+      this.legs[0].rotation.x -= 0.22 * k * still * dip;
+      this.legs[1].rotation.x -= 0.22 * k * still * dip;
+      this.body.position.y -= 0.04 * k * still * dip;
+      return;
+    }
     switch (a) {
       case 'pickup': {
         // A quick dip to take something: knees bend, the body tips forward, both hands reach down and in, then up again.
@@ -1127,6 +1145,38 @@ export class CharacterView {
         aim(1, -0.45 - Math.max(0, -g) * 0.4, -0.35, -0.8 - Math.max(0, -g) * 0.5);
         this.headYaw = Math.sin(t * 0.9) * 0.2;
         this.body.position.y += Math.abs(Math.sin(t * 4.2)) * 0.015;
+        break;
+      }
+      case 'tipCap': {
+        // Owner, 30 Nov ("fun idle animations when the player is standing"): a finger to the cap's peak and a nod.
+        const k = Math.min(1, t / 0.3) * Math.max(0, Math.min(1, (1.4 - t) / 0.35));
+        aim(1, -2.25 * k, -0.42 * k, -1.75 * k);
+        this.headPitch = 0.18 * k * (0.6 + 0.4 * Math.sin(Math.min(1, t / 0.9) * Math.PI));
+        this.headYaw = -0.12 * k;
+        break;
+      }
+      case 'heels': {
+        // Hands behind the back, rocking up onto the toes and back down, as a conductor waits on a platform.
+        aim(0, 0.35, 0.05, -0.6);
+        aim(1, 0.35, -0.05, -0.6);
+        const up = Math.max(0, Math.sin(t * 4.4));
+        this.body.position.y += up * 0.03;
+        this.body.rotation.x += up * 0.05;
+        this.headPitch = -0.08 * up;
+        break;
+      }
+      case 'jig': {
+        // A little two-step: a hop from foot to foot, elbows out and swinging, the head bobbing along.
+        const beat = Math.sin(t * 8);
+        aim(0, beat * 0.45, 0.32, -1.35);
+        aim(1, -beat * 0.45, -0.32, -1.35);
+        this.kneeAim[0] = Math.max(this.kneeAim[0], Math.max(0, beat) * 0.6);
+        this.kneeAim[1] = Math.max(this.kneeAim[1], Math.max(0, -beat) * 0.6);
+        this.legs[0].rotation.x -= Math.max(0, beat) * 0.25;
+        this.legs[1].rotation.x -= Math.max(0, -beat) * 0.25;
+        this.body.position.y += Math.abs(beat) * 0.035;
+        this.body.rotation.z = beat * 0.06;
+        this.headYaw = beat * 0.15;
         break;
       }
       case 'yawn': {
@@ -1423,8 +1473,11 @@ export class CharacterView {
     this.walkRoll = -s * c * 0.05 * walkShare;
     if (this.stackReach > 0 || (this.carrying && this.stackCount > 2)) this.headYaw *= 0.2;
 
-    // An action owns the arms while it runs; otherwise they swing with the walk (or carry, or wave).
-    if (this.action === 'none') {
+    // An action owns the arms while it runs; otherwise they swing with the walk (or carry, or wave). Taking or handing
+    // over something with the hands already full keeps the holding arms (applyAction only bobs the knees then), so
+    // they follow a new bag or a taller stack at once instead of waiting for the move to end.
+    const fullHands = this.carrying || this.carryBoard || this.carryBox || this.pushing || this.handBags[0] + this.handBags[1] > 0;
+    if (this.action === 'none' || (fullHands && (this.action === 'pickup' || this.action === 'place'))) {
       for (let i = 0; i < 2; i++) {
         const arm = this.arms[i];
         const side = i === 0 ? -1 : 1;

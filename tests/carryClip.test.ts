@@ -16,7 +16,14 @@ const LOADS: ItemKind[][] = [
   ['luggage', 'luggage', 'luggage', 'luggage', 'luggage'], Array(8).fill('luggage'),
   Array(6).fill('towel'), ['towel', 'roll', 'linen', 'blanket', 'pillow', 'towel'], ['tea', 'coffee', 'sandwich', 'tea', 'champagne'],
   Array(6).fill('crate'), Array(6).fill('meal'), ['newspaper', 'snack', 'snack', 'popcorn', 'cocktail', 'latte'],
+  // Owner, 30 Nov ("picking up multiple things such as a newspaper, coffee etc is getting clipped"): small mixed trays.
+  ['newspaper', 'coffee'], ['tea', 'coffee', 'sandwich'], ['newspaper', 'coffee', 'tea', 'sandwich'], ['champagne', 'tea', 'breakfast', 'coffee', 'newspaper', 'latte', 'meal'],
+  ['towel', 'tea'], ['blanket', 'coffee', 'pillow'],
 ];
+/** The same loads again on top of the supplies box (the restock), and the box alone. */
+const SUPPLY_LOADS: ItemKind[][] = [[], ['tea', 'coffee', 'newspaper'], ['towel', 'towel', 'blanket'], ['luggage', 'luggage'], ['snack', 'snack']];
+/** Seconds between items taken (each with the pickup move, as in play). */
+const TAKE_EVERY = 0.3;
 /** Slack (m): soft faces drawn a little inside their boxes. */
 const SLACK = 0.004;
 /** How far a hand may close on what it holds (m): the mitten round a handle or against a side. */
@@ -56,27 +63,41 @@ describe('carried things never clip into the carrier', () => {
   for (const [name, look, scale] of CARRIERS) {
     it(name, () => {
       const out = new Set<string>();
-      for (const load of LOADS) {
+      const runs = [...LOADS.map((l) => [l, false] as const), ...SUPPLY_LOADS.map((l) => [l, true] as const)];
+      for (const [load, supply] of runs) {
         const scene = new THREE.Scene();
         const tweens = new Tweens();
         const view = new CharacterView(look, scale);
         view.leans = false;
         scene.add(view.root);
         const stack = new CarryStack(view.stackAnchor, scene, tweens, 12, view.boardAnchor, view);
-        for (const k of load) stack.add(k);
         const meshes = (stack as unknown as { meshes: THREE.Mesh[] }).meshes;
-        meshes.forEach((mm, i) => (mm.userData.kind = stack.items[i]));
-        for (let t = 0; t < 2.4; t += 1 / 30) {
+        const takenAt: number[] = [];
+        if (supply) stack.setSupply(true, new THREE.Vector3(0.8, 0.8, 0.3));
+        const end = load.length * TAKE_EVERY + 2.4;
+        for (let t = 0; t < end; t += 1 / 30) {
+          // Taken one at a time from beside the carrier, each with the pickup move.
+          const due = Math.min(load.length, Math.floor(t / TAKE_EVERY) + 1);
+          while (stack.count < due) {
+            stack.add(load[stack.count], new THREE.Vector3(0.7, 0.9, 0.4));
+            meshes.forEach((mm, i) => (mm.userData.kind = stack.items[i]));
+            takenAt.push(t);
+            view.act('pickup');
+          }
           tweens.update(1 / 30);
           view.setCarrying(stack.stacked > 0, stack.board);
           if (stack.stacked > 0) view.setGrip(stack.gripHalf);
           view.stackCount = stack.stacked;
           view.setHandBags(stack.handBags(0), stack.handBags(1));
           view.stackReach = stack.reach;
-          const speed = t < 1.4 ? 3.2 : 0;
+          const speed = t < end - 1 ? 3.2 : 0;
           view.update(1 / 30, speed);
           stack.update(1 / 30, speed > 0, t);
-          if (t > 0.4) measure(view, meshes, out, `${load.join('+')} ${speed ? 'walking' : 'standing'}`);
+          // Everything that has landed (a flight takes 0.3 s); the box once it is in the hands.
+          const landed = meshes.filter((_, i) => t - takenAt[i] > 0.4);
+          const box = (stack as unknown as { supplyMesh: THREE.Mesh | null }).supplyMesh;
+          if (box && t > 0.4) { box.userData.kind = 'supplies box'; landed.push(box); }
+          if (landed.length) measure(view, landed, out, `${supply ? 'box+' : ''}${load.join('+')} ${speed ? 'walking' : 'standing'}`);
         }
       }
       // The worst of each kind of clip.

@@ -55,9 +55,8 @@ const DAY_RIDER_START = 2.5;
  * alight, luggage and vendor crates wait on the platform, and each stop ends with a result card and a bonus
  * for a clean stop. Nothing here can fail: guests who miss the train simply wait for the next one.
  */
-/** Session 56: the supplies box on the conductor's shoulder (body space) and its size. */
-const SUPPLY_BOX_AT = { x: 0.2, y: 0.93, z: -0.04 };
-const SUPPLY_BOX_SCALE = 0.75;
+/** The supplies box's size on its way into the cupboard. */
+const SUPPLY_BOX_SCALE = 0.62;
 
 export class Station {
   readonly view = new PlatformView();
@@ -942,7 +941,7 @@ export class Station {
         zone.progress += dt / w.econ.station.restockSeconds;
         if (zone.progress < 1) return true;
         zone.progress = 0;
-        this.takeSupplies();
+        this.takeSupplies(new THREE.Vector3(cart.x, FLOOR_Y + 0.9, cart.z));
         actor.view.bounce(0.4);
         w.audio.play('pickup', { pitch: 1.1 });
         w.haptics.light();
@@ -1036,7 +1035,6 @@ export class Station {
 
   /** Session 56: the conductor has the supplies box in hand (carried apart from the tray, so nothing else blocks it). */
   supplyInHand = false;
-  private supplyBox: THREE.Mesh | null = null;
 
   /** The supply cart wants the conductor: the cupboard is short and they have no box yet. */
   cartWanted(): boolean {
@@ -1045,26 +1043,20 @@ export class Station {
     return this.cupboardNeed() > 0;
   }
 
-  /** The box of supplies in the conductor's right hand (Tiny Treats' parcel), until it goes in the cupboard. */
-  private takeSupplies(): void {
+  /**
+   * The box of supplies (Tiny Treats' parcel), carried in front with both hands at the bottom of the stack until it
+   * goes in the cupboard (it rode on the shoulder, into the head).
+   */
+  private takeSupplies(from: THREE.Vector3): void {
     this.supplyInHand = true;
-    if (!this.supplyBox) {
-      this.supplyBox = createItemMesh('crate');
-      this.supplyBox.scale.setScalar(SUPPLY_BOX_SCALE);
-    }
-    // On the shoulder, so the tray in front stays free (and both read at a glance).
-    this.supplyBox.position.set(SUPPLY_BOX_AT.x, SUPPLY_BOX_AT.y, SUPPLY_BOX_AT.z);
-    this.supplyBox.rotation.set(0, 0, -0.18);
-    this.w.player.view.body.add(this.supplyBox);
+    this.w.player.stack.setSupply(true, from);
   }
 
   /** The box goes in the cupboard: flown there from the hand. */
   private stowSupplies(to: THREE.Vector3): void {
-    const box = this.supplyBox;
     this.supplyInHand = false;
-    if (!box) return;
-    const from = box.getWorldPosition(new THREE.Vector3());
-    box.parent?.remove(box);
+    const from = this.w.player.stack.setSupply(false);
+    if (!from) return;
     const fly = createItemMesh('crate');
     fly.scale.setScalar(SUPPLY_BOX_SCALE);
     fly.position.copy(from);

@@ -1352,3 +1352,11 @@ body.look-new .sheet h2, body.look-new .celebrate .card .name, body.look-new .ba
 .line-card.silhouette { width: 240px; height: 157px; line-height: 1.3; border-radius: 6px; background: repeating-linear-gradient(45deg, #2B2B33, #2B2B33 8px, #33333C 8px, #33333C 16px);
   display: grid; place-items: center; color: #CFC6B4; font: 700 13px var(--font); padding: 12px; text-align: center; }
 .postcard-big.line canvas { width: 100%; height: auto; }
+
+/* Final build (owner: "a soft vignette or some kind of blur when the screen is in the pause menu"): behind a sheet the
+   game softens and darkens toward the edges, so the card reads as the one thing on screen. The blur is the
+   compositor's (no extra pass in our renderer); safe mode keeps only the vignette (emulators and old WebViews). */
+.scrim { -webkit-backdrop-filter: blur(6px) saturate(0.85); backdrop-filter: blur(6px) saturate(0.85); }
+.scrim:not(.press-scrim) { background: radial-gradient(ellipse 95% 80% at 50% 46%, rgba(22, 34, 60, 0.32) 30%, rgba(10, 16, 34, 0.74) 100%); }
+body.safe-mode .scrim { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95% 80% at 50% 46%, rgba(22, 34, 60, 0.45) 30%, rgba(10, 16, 34, 0.82) 100%); }
