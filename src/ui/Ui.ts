@@ -68,8 +68,11 @@ const STAR_FLY_DELAY = 0.45;
 const LEVEL_TEASE_AT = 0.75;
 /** The Rush chip sits this far below the conductor's feet (px). */
 const RUSH_CHIP_OFFSET = 6;
-/** Where the Rush chip hangs over the conductor (metres above the floor: just over the cap). */
-const RUSH_HEAD_HEIGHT = 1.62;
+/**
+ * Where the Rush chip hangs over the conductor (metres above the floor: over the cap). Final audit (B19): 1.62 put the
+ * chip's lower edge on the conductor's face (the conductor is drawn a little larger than everyone, cap and all).
+ */
+const RUSH_HEAD_HEIGHT = 1.95;
 /** The head counter waits this long after the last bill before sending the total to the counter. */
 const BURST_HOLD_SECONDS = 0.35;
 /** Tile labels show for the nearest tile within this many metres, floating this high above it. */
@@ -151,6 +154,8 @@ export class Ui implements GameUi {
   private readonly pointerEl: HTMLElement;
   private readonly guide: { el: HTMLElement; icon: HTMLElement; text: HTMLElement; key: string; age: number };
   private guideLast: NonNullable<Game['coach']['current']> | null = null;
+  /** Final audit (B11): the coach line's spot was off screen last frame (its words then stay up). */
+  private guideOff = false;
   private guideGone = 0;
   /** The intro's caption card and its Skip button. */
   private readonly caption: { el: HTMLElement; kicker: HTMLElement; text: HTMLElement; skip: HTMLElement };
@@ -772,9 +777,13 @@ export class Ui implements GameUi {
       const t = Math.min(1, f.t);
       // Ease in: the notes linger a moment, then snap into the counter.
       const k = t * t * (3 - 2 * t) * 0.35 + t * t * 0.65;
-      const x = f.fromX + (tx - f.fromX) * k + Math.sin(t * Math.PI) * 40 * (i % 2 ? 1 : -1);
-      const y = f.fromY + (ty - f.fromY) * k - Math.sin(t * Math.PI) * 30;
-      const scale = 1 - t * 0.35;
+      // Final audit (B17): the counter sits over the lake on screen, so notes drifting there read as bills floating on
+      // the water. The wobble settles before they arrive and they shrink right into the counter (with a light outline
+      // in styles.css), so they read as the HUD's, not the world's.
+      const wobble = Math.sin(t * Math.PI) * (1 - t);
+      const x = f.fromX + (tx - f.fromX) * k + wobble * 40 * (i % 2 ? 1 : -1);
+      const y = f.fromY + (ty - f.fromY) * k - wobble * 30;
+      const scale = 1 - t * t * 0.55;
       f.el.style.opacity = '1';
       f.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${t * 220}deg) scale(${scale})`;
       if (t >= 1) {
@@ -834,7 +843,8 @@ export class Ui implements GameUi {
     // Words for a moment, then just the icon: the arrow and the glowing spot keep pointing the way.
     this.guide.age += dt;
     const step = !g.coach.walkthroughDone;
-    const compact = this.guide.age > (step ? GUIDE_STEP_WORDS_SECONDS : GUIDE_WORDS_SECONDS);
+    // Final audit (B11): while the spot is off screen the words stay (a bare icon at the edge was all a player had).
+    const compact = !this.guideOff && this.guide.age > (step ? GUIDE_STEP_WORDS_SECONDS : GUIDE_WORDS_SECONDS);
     if (compact !== this.guide.el.classList.contains('compact')) this.guide.el.classList.toggle('compact', compact);
     const el = this.guide.el;
     const r = this.rect;
@@ -884,12 +894,19 @@ export class Ui implements GameUi {
       const onScreen = g.stage.project(this.tmp, this.screen);
       x = this.screen.x;
       y = this.screen.y - height / 2;
-      if (!onScreen || y < r.top + height / 2 || y > r.bottom - height / 2) {
+      const sideways = onScreen && (this.screen.x < r.left || this.screen.x > r.right) && this.screen.y > r.top && this.screen.y < r.bottom;
+      this.guideOff = !onScreen || sideways || y < r.top + height / 2 || y > r.bottom - height / 2;
+      if (sideways) {
+        // Final audit (B11): off to one side, at that edge with the tail pointing the way.
+        tail = this.screen.x < r.left ? 'left' : 'right';
+        x = tail === 'left' ? r.left + width / 2 + 10 : r.right - width / 2 - 10;
+        y = Math.min(Math.max(this.screen.y, r.top + height / 2 + 8), r.bottom - height / 2 - 8);
+      } else if (this.guideOff) {
         // Off screen: park at the edge in its direction, pointing the way.
         tail = !onScreen || this.screen.y > r.bottom ? 'down' : 'up';
         y = tail === 'down' ? r.bottom - height / 2 - 8 : r.top + height / 2 + 8;
       }
-    }
+    } else this.guideOff = false;
     x = Math.min(Math.max(x, r.left + width / 2), r.right - width / 2);
     el.dataset.tail = tail;
     el.style.opacity = '1';

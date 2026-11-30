@@ -464,7 +464,10 @@ export class CharacterBatch {
         this.sphere.radius = CULL_RADIUS * root.scale.x;
         inView = this.frustum.intersectsSphere(this.sphere);
       }
-      this.visit(root, inView && !this.hideEveryone && root.visible && visibleChain(parent), frame, true, this.highlighted.has(root));
+      const drawn = inView && !this.hideEveryone && root.visible && visibleChain(parent);
+      // Final audit (B05): whether this figure was drawn, for work that only matters on screen (the arms' clearance).
+      root.userData.nxDrawn = drawn;
+      this.visit(root, drawn, frame, true, this.highlighted.has(root));
       if (blended) this.poses.restore(root);
     }
     // Parts not seen this frame left their character (a blanket swapped, a prop dropped, a character taken

@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { FLOOR_Y } from './CarriageView';
 import { buildLampPost } from './LampPost';
-import { GeoBuilder, mergePlanes } from './geo';
+import { GeoBuilder, mergePlanes, splitAlongZ } from './geo';
 import { carriageOriginZ, DOOR_Z0, DOOR_Z1, LOCOMOTIVE_LENGTH, PLATFORM_WIDTH, PLATFORM_X0 } from './layout';
 import { STATION_UPGRADES } from '../config/content';
 import { ACTIVE_ROUTE } from '../config/routes';
 /** The new look's night station dressing (wet flags, lamp pools) is for the routes held at night. */
+/** Final audit (B04): the length (m) the platform's merged meshes are cut into, so off-screen lengths are not drawn. */
+const PLATFORM_PIECE = 20;
 const NIGHT_STATION = ACTIVE_ROUTE.id !== 'riviera';
 import { BAYS, PLATFORM } from './platformLayout';
 import { ADD_GLOW, glowTexture, MATERIALS, PATTERN } from './materials';
@@ -144,15 +146,15 @@ const LAMP_POOL_MATERIAL = new THREE.MeshBasicMaterial({
 export class PlatformView {
   readonly group = new THREE.Group();
   private readonly signMaterial = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-  private staticMesh: THREE.Mesh | null = null;
-  private houseMesh: THREE.Mesh | null = null;
+  private staticMesh: THREE.Object3D | null = null;
+  private houseMesh: THREE.Object3D | null = null;
   private readonly bags: THREE.Mesh;
   private readonly bagEnds: number[];
   private bagCount = -1;
   private readonly vendorView: CharacterView;
-  private propsMesh: THREE.Mesh | null = null;
-  private deckMesh: THREE.Mesh | null = null;
-  private lampMesh: THREE.Mesh | null = null;
+  private propsMesh: THREE.Object3D | null = null;
+  private deckMesh: THREE.Object3D | null = null;
+  private lampMesh: THREE.Object3D | null = null;
   private vendor: THREE.Group | null = null;
   private posters: THREE.Group | null = null;
   /** The Grand Departure's tease: a "Coming soon" poster board by the station house. */
@@ -595,10 +597,10 @@ export class PlatformView {
     yield;
 
     // Swap the new platform in whole.
-    for (const mesh of [this.staticMesh, this.houseMesh, this.propsMesh, this.deckMesh, this.lampMesh]) {
-      if (!mesh) continue;
-      this.group.remove(mesh);
-      mesh.geometry.dispose();
+    for (const old of [this.staticMesh, this.houseMesh, this.propsMesh, this.deckMesh, this.lampMesh]) {
+      if (!old) continue;
+      this.group.remove(old);
+      old.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     }
     if (this.vendor) this.group.remove(this.vendor);
     this.vendor = null;
@@ -617,9 +619,24 @@ export class PlatformView {
       this.group.add(mesh);
       return mesh;
     };
-    this.staticMesh = solid(staticGeo, true);
-    this.houseMesh = solid(houseGeo, true);
-    this.propsMesh = solid(propsGeo, true);
+    // Final audit (B04): the platform's long merged meshes in lengths, so what is off screen is left out (the forecourt
+    // alone was about 155,000 triangles drawn in full at every station).
+    const lengths = (geometry: THREE.BufferGeometry): THREE.Group => {
+      const holder = new THREE.Group();
+      const pieces = splitAlongZ(geometry, PLATFORM_PIECE);
+      for (const piece of pieces) {
+        const mesh = new THREE.Mesh(piece, MATERIALS.solid);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        holder.add(mesh);
+      }
+      if (pieces[0] !== geometry) geometry.dispose();
+      this.group.add(holder);
+      return holder;
+    };
+    this.staticMesh = lengths(staticGeo);
+    this.houseMesh = lengths(houseGeo);
+    this.propsMesh = lengths(propsGeo);
     this.deckMesh = solid(deckGeo, false);
     this.lampMesh = new THREE.Mesh(lampGeo, MATERIALS.lamps);
     this.group.add(this.lampMesh);

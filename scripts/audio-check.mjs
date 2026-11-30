@@ -213,7 +213,10 @@ const result = await page.evaluate(() => {
     const t0 = ctx.currentTime;
     a.play('unlock');
     const unlockEnd = a.rewardUntil;
-    await new Promise((done) => setTimeout(done, 400));
+    // Final audit (B13): wait 0.4 s on the audio clock itself. A page timer waits on frames, and on a machine without a
+    // GPU a frame takes 300–600 ms, so "400 ms" was 0.74 s, past the end of the 0.52 s chime it means to land inside.
+    const until = ctx.currentTime + 0.4;
+    while (ctx.currentTime < until) { /* the audio clock runs on its own thread */ }
     a.play('unlock', { volume: 0.55 });
     const twice = plays;
     a.play('reveal');
@@ -232,9 +235,12 @@ const result = await page.evaluate(() => {
     let plays = 0;
     const pb = a.playBuffer.bind(a);
     a.playBuffer = (...args) => { if (args[0] === 'coin') plays++; return pb(...args); };
+    // Final audit (B13): 10 ms apart on the audio clock (page timers stretched to 390 ms each on a software GPU).
+    const ctx = window.__ctx;
     for (let i = 0; i < 30; i++) {
       a.play('coin');
-      await new Promise((done) => setTimeout(done, 10));
+      const until = ctx.currentTime + 0.01;
+      while (ctx.currentTime < until) { /* the audio clock runs on its own thread */ }
     }
     a.playBuffer = pb;
     return plays;
@@ -273,13 +279,10 @@ const result = await page.evaluate(() => {
   await tapPage.waitForFunction((m) => window.nightExpress.audio.unlocked && (!m || window.nightExpress.audio.passes.length > 0), music, { timeout: 3000 }).catch(() => undefined);
   if (music) check(await tapPage.evaluate(() => window.nightExpress.audio.unlocked && window.nightExpress.audio.passes.length > 0), 'the first touch starts the sound and the theme at once');
   else check(await tapPage.evaluate(() => window.nightExpress.audio.unlocked), 'the first touch starts the sound');
-  const fade = await tapPage.evaluate(async () => {
-    const a = window.nightExpress.audio;
-    const early = a.masterLevel;
-    await new Promise((done) => setTimeout(done, 1600));
-    return { early, late: a.masterLevel };
-  });
-  check(fade.early < fade.late && fade.late > 0.5, `it starts quietly and fades in (${fade.early.toFixed(2)} → ${fade.late.toFixed(2)})`);
+  // Final audit (B13): the fade is read from what the master was scheduled to do on the touch, not by sampling the level
+  // after a wait (on a slow renderer the 1.2 s fade had finished before the first sample).
+  const fade = await tapPage.evaluate(() => window.nightExpress.audio.lastFade);
+  check(!!fade && fade.from < 0.05 && fade.to > 0.5 && fade.seconds >= 0.8, `it starts quietly and fades in (${fade ? `${fade.from.toFixed(2)} → ${fade.to.toFixed(2)} over ${fade.seconds.toFixed(1)} s` : 'no fade'})`);
   await strict.close();
 }
 await browser.close();

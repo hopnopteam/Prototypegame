@@ -54,9 +54,9 @@ const RIVET_TONE = '#2E4A3A';
 /** The coal: how high the heap rises over the rim, how far it keeps from the sides and ends, and its tones. */
 const COAL_HEAP = 0.34;
 const COAL_END = 0.35;
-const COAL_TONES = ['#2E2E33', '#38383E', '#26262B', '#414147'];
+const COAL_TONES = ['#3A3A42', '#46464F', '#30303A', '#52525C'];
 /** The heap's bed: its colour, how far in from the bunker's walls it stops, how far above the kit's blocks its edge sits, how lumpy it is. */
-const COAL_BED = '#1E1E22';
+const COAL_BED = '#26262C';
 const COAL_WALL = 0.05;
 const COAL_EDGE = 0.012;
 const COAL_BUMP = 0.035;
@@ -344,11 +344,12 @@ export class LocomotiveView {
       pos.setY(i, COAL_EDGE + dome * COAL_HEAP + bumps * COAL_BUMP * dome);
     }
     bed.computeVertexNormals();
-    b.add(bed, COAL_BED, 0, coal, (bedZ0 + bedZ1) / 2, 0, 0, 0, { surface: 'stone', shade: 0.9 });
+    b.add(bed, COAL_BED, 0, coal, (bedZ0 + bedZ1) / 2, 0, 0, 0, { surface: 'coal', shade: 0.9 });
     bed.dispose();
     const lump = new THREE.DodecahedronGeometry(1, 0);
-    const lx = 4;
-    const lz = Math.max(4, Math.round(len / 0.45));
+    // Final audit (B20): more lumps, glossy, so the heap reads as coal at night rather than a flat black slab.
+    const lx = 6;
+    const lz = Math.max(6, Math.round(len / 0.3));
     for (let i = 0; i < lx; i++) {
       for (let k = 0; k < lz; k++) {
         const u = (i + 0.5) / lx * 2 - 1;
@@ -356,12 +357,12 @@ export class LocomotiveView {
         const h = (1 - u * u * 0.85) * (1 - v * v * 0.6);
         const j = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
         const f = j - Math.floor(j);
-        const r = 0.08 + f * 0.06;
-        const x = u * (inner - 0.12) + (f - 0.5) * 0.1;
+        const r = 0.065 + f * 0.05;
+        const x = u * (inner - 0.1) + (f - 0.5) * 0.08;
         const z = z0 + COAL_END + (k + 0.5 + (i % 2) * 0.5) / (lz + 0.5) * (len - COAL_END * 2);
         // Half buried in the heap's surface there.
         const y = coal + COAL_EDGE + h * COAL_HEAP + r * 0.25;
-        b.add(lump.clone().scale(r * 1.3, r * 0.75, r * 1.1), COAL_TONES[(i + k * 2) % COAL_TONES.length], x, y, z, f * 3, f * 5, f * 2, { surface: 'stone', shade: 1 });
+        b.add(lump.clone().scale(r * 1.3, r * 0.75, r * 1.1), COAL_TONES[(i + k * 2) % COAL_TONES.length], x, y, z, f * 3, f * 5, f * 2, { surface: 'coal', shade: 1 });
       }
     }
     lump.dispose();

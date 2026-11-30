@@ -4,8 +4,9 @@ import type { ItemKind, Vec2 } from '../core/types';
 import { isDwellNeed } from '../config/classes';
 import { sourceAnchorFor } from './Demand';
 import { FLOOR_Y } from '../world/CarriageView';
-import { guideArrowTexture, makeSprite } from '../world/sprites';
-import { markWorldUi } from '../world/ZoneViews';
+import { guideArrowTexture, makeSprite, TILE_MARKER_ASPECT, TILE_MARKER_WIDTH } from '../world/sprites';
+import { markWorldUi, TILE_MARKER_Y } from '../world/ZoneViews';
+import { VISUALS } from '../config/visuals';
 import { ADD_GLOW, glowTexture } from '../world/materials';
 import type { World } from './World';
 import { PLATFORM } from '../world/platformLayout';
@@ -41,6 +42,8 @@ const ARROW_BOB_RATE = 5.2;
 const ARROW_SQUASH = 0.12;
 /** Over a job's badge the arrow's tip clears the badge's top by this much (metres; session 27). */
 const ARROW_OVER_BADGE = 0.55;
+/** Final audit (B18): the gap between a tile's marker and the arrow over it (metres, on screen's vertical). */
+const MARKER_GAP = 0.08;
 /**
  * The first-passengers tutorial's highlight round the job's own badge (session 37 laid a soft gold halo there; session 38,
  * owner: "the golden ring doesn't look nice… make it more refined"): a thin cream ring that ripples out from the badge
@@ -125,6 +128,9 @@ export class Guidance {
       // A soft bounce, its tip just above head height over the spot (or over the job's badge).
       // De-Slop B1: an eased bob (no hard kink at the bottom) with a little squash as it lands and stretch as it lifts.
       const a = this.arrowAt;
+      // Final audit (B18): over a tile, above its marker, whose size is fixed on screen: the arrow at its usual height
+      // covered the marker's name ("RE?IR").
+      if (this.overTile) a.y = this.aboveMarker(a.x, a.z) - FLOOR_Y;
       const phase = this.time * ARROW_BOB_RATE;
       const lift = 0.5 - 0.5 * Math.cos(phase);
       this.arrow.position.set(a.x, FLOOR_Y + a.y + lift * ARROW_BOB, a.z);
@@ -156,6 +162,7 @@ export class Guidance {
     a.z = target.z;
     a.y = ARROW_HEIGHT;
     this.badgeAt.on = false;
+    this.overTile = this.w.tiles.tileAt(target.x, target.z);
     for (const zone of this.w.zones.zones) {
       if (!zone.marker || Math.abs(zone.x - target.x) > 0.05 || Math.abs(zone.z - target.z) > 0.05) continue;
       a.x = zone.ax;
@@ -167,6 +174,22 @@ export class Guidance {
       this.badgeAt.on = true;
       return;
     }
+  }
+
+  /** The guide points at an upgrade tile (its arrow then stands above the tile's marker). */
+  private overTile = false;
+  private readonly view = new THREE.Vector3();
+
+  /**
+   * Final audit (B18): the world height just above a tile's marker. The marker keeps one size on screen, so its height
+   * in the world grows with the camera's distance; the arrow (a world-sized sprite) is lifted by that, over the tilt.
+   */
+  private aboveMarker(x: number, z: number): number {
+    const camera = this.w.stage.rig.camera;
+    const depth = -this.view.set(x, TILE_MARKER_Y, z).applyMatrix4(camera.matrixWorldInverse).z;
+    const half = 0.5 * TILE_MARKER_WIDTH * TILE_MARKER_ASPECT * Math.max(0, depth);
+    const lift = (half + ARROW_SIZE * 0.5 + MARKER_GAP) / Math.cos((VISUALS.camera.pitchDeg * Math.PI) / 180);
+    return Math.max(FLOOR_Y + ARROW_HEIGHT, TILE_MARKER_Y + lift);
   }
 
   /**

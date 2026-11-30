@@ -4,6 +4,7 @@ import aoData from '../../../assets/models/models_ao.bin';
 import { NEW_LOOK, PROP_AO } from '../../config/look';
 import { MODEL_INDEX, MODEL_TOTALS } from './modelIndex';
 import type { ModelEntry } from './types';
+import { MODEL_LOD_INDEX } from './modelLod';
 
 /**
  * Session 49: the CC0 models baked by scripts/assets/bake_models.py (vertex-coloured, no textures), decoded once from
@@ -56,8 +57,28 @@ export function modelEntry(id: ModelId): ModelEntry {
   return MODEL_INDEX[id];
 }
 
-/** The model as an indexed geometry: position, normal, and `color` in linear space (sRGB decoded). Shared: clone it. */
+/**
+ * The model as an indexed geometry: position, normal, and `color` in linear space (sRGB decoded). Shared: clone it.
+ * Final audit (B04): the figure kit's hands and shoes come with a reduced triangle list (`modelLod.ts`, made by
+ * scripts/assets/figureLod.test.ts); `modelFullGeometry` is the model as baked.
+ */
 export function modelGeometry(id: ModelId): THREE.BufferGeometry {
+  const lod = MODEL_LOD_INDEX[id];
+  if (!lod) return modelFullGeometry(id);
+  const hit = lodCache.get(id);
+  if (hit) return hit;
+  const full = modelFullGeometry(id);
+  const g = new THREE.BufferGeometry();
+  for (const name of Object.keys(full.attributes)) g.setAttribute(name, full.getAttribute(name));
+  g.setIndex(new THREE.BufferAttribute(Uint16Array.from(lod), 1));
+  lodCache.set(id, g);
+  return g;
+}
+
+const lodCache = new Map<ModelId, THREE.BufferGeometry>();
+
+/** The model as baked, every triangle (see `modelGeometry`). */
+export function modelFullGeometry(id: ModelId): THREE.BufferGeometry {
   const hit = cache.get(id);
   if (hit) return hit;
   const a = decode();

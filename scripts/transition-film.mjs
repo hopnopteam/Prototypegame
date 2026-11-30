@@ -39,6 +39,8 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); if 
 let frame = 0;
 const cues = [];
 const beats = [];
+const CALLS = !!process.env.CALLS;
+const callsByBeat = {};
 
 /** After every boot: lockstep, the film's styling (no Skip button, no debug corner), the sound log, the CSS clock. */
 async function setUp() {
@@ -115,10 +117,15 @@ async function shot() {
     g.captureFrame(dt);
     window.__stepCss(dt * 1000);
     const lt = g.lineTransition;
-    return { beat: lt.beatName, s: lt.seconds, bt: lt.beatSeconds, sheet: !!document.querySelector('.scrim'), cues: window.__cues.splice(0) };
+    return { beat: lt.beatName, s: lt.seconds, bt: lt.beatSeconds, sheet: !!document.querySelector('.scrim'), cues: window.__cues.splice(0), calls: g.stage.drawCalls, tris: g.stage.triangles };
   }, DT);
   cues.push(...st.cues);
-  await page.screenshot({ path: `${out}/frames/f${String(frame).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94 });
+  // CALLS=1 (final audit B07): no pictures; each beat's most draw calls and triangles in one frame instead.
+  if (CALLS) {
+    const c = (callsByBeat[st.beat] ??= { calls: 0, tris: 0 });
+    c.calls = Math.max(c.calls, st.calls);
+    c.tris = Math.max(c.tris, st.tris);
+  } else await page.screenshot({ path: `${out}/frames/f${String(frame).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94 });
   frame++;
   if (beats.length === 0 || beats[beats.length - 1].beat !== st.beat) beats.push({ frame, beat: st.beat });
   return st;
@@ -212,6 +219,7 @@ await click('.gd-collect');
 await play(4.5);
 await play(3);
 
-writeFileSync(`${out}/film.json`, JSON.stringify({ fps: FPS, scale: SCALE, quality: QUALITY, frames: frame, reloadCut: cut, beats, cues, mix, errors }, null, 2));
+writeFileSync(`${out}/film.json`, JSON.stringify({ fps: FPS, scale: SCALE, quality: QUALITY, frames: frame, reloadCut: cut, beats, cues, mix, errors, callsByBeat }, null, 2));
+if (CALLS) console.log('calls by beat', JSON.stringify(callsByBeat));
 console.log('frames', frame, 'cues', cues.length, 'errors', errors.length, errors.slice(0, 5));
 await browser.close();

@@ -33,6 +33,8 @@ const SURFACE_TABLE = {
   crystal: { roughness: 0.04, metalness: 0, glow: 0.6 },
   foliage: { roughness: 0.9, metalness: 0 },
   stone: { roughness: 0.88, metalness: 0 },
+  /** Final audit (B20): anthracite, whose facets glint (matte stone in near-black read as a flat slab at night). */
+  coal: { roughness: 0.3, metalness: 0.25 },
 } satisfies Record<string, Surface>;
 
 export type SurfaceName = keyof typeof SURFACE_TABLE;

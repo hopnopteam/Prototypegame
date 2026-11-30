@@ -1541,6 +1541,9 @@ export class CharacterView {
    */
   private keepClear(): void {
     if (this.pose === 'sleep') return;
+    // Final audit (B05): the clearance is for the drawing only; a figure the renderer culled last frame skips it (it
+    // was a fifth of the simulation on a full train, the platform's townsfolk and everyone out of view included).
+    if (this.root.userData.nxDrawn === false) return;
     for (let i = 0; i < 2; i++) {
       const arm = this.arms[i];
       if (this.armDepth(i) <= 0) continue;

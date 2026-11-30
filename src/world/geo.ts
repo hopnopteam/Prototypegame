@@ -416,3 +416,91 @@ export class PaneBuilder {
     return g;
   }
 }
+
+/**
+ * Final audit (B04): a merged geometry cut into lengths along z, so the renderer can leave out the lengths the camera
+ * does not see. A whole station's forecourt (flower beds, gardens, hedges, lamps) was one mesh of about 155,000
+ * triangles, drawn in full however little of it was on screen. Each labelled object (and each unlabelled part) goes
+ * whole into the length its middle falls in, so the geometry audit still finds every object, and the parts keep their
+ * order; the part and object ranges are carried over. Indexed geometry, or one without part ranges, comes back as is.
+ */
+export function splitAlongZ(geometry: THREE.BufferGeometry, length: number): THREE.BufferGeometry[] {
+  const starts = geometry.userData.partStarts as number[] | undefined;
+  const position = geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
+  if (!starts || !position || geometry.getIndex() || starts.length === 0) return [geometry];
+  const count = position.count;
+  const looks = (geometry.userData.partLooks ?? []) as unknown[];
+  const objects = (geometry.userData.objects ?? []) as { label: string; start: number; end: number }[];
+  const ends = starts.map((_, i) => (i + 1 < starts.length ? starts[i + 1] : count));
+  const middleZ = (a: number, b: number): number => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let v = a; v < b; v++) {
+      const z = position.getZ(v);
+      if (z < lo) lo = z;
+      if (z > hi) hi = z;
+    }
+    return b > a ? (lo + hi) / 2 : 0;
+  };
+  // Each part's length: its object's, or its own.
+  const key = new Array<number>(starts.length);
+  const objectOf = new Array<number>(starts.length).fill(-1);
+  objects.forEach((o, k) => {
+    const z = Math.floor(middleZ(o.start, o.end) / length);
+    // The first part at or after the object's start (parts are in order), then on while they lie inside it.
+    let lo = 0;
+    let hi = starts.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (starts[mid] < o.start) lo = mid + 1; else hi = mid;
+    }
+    for (let p = lo; p < starts.length && ends[p] <= o.end; p++) { key[p] = z; objectOf[p] = k; }
+  });
+  for (let p = 0; p < starts.length; p++) if (objectOf[p] < 0) key[p] = Math.floor(middleZ(starts[p], ends[p]) / length);
+  const keys = [...new Set(key)].sort((a, b) => a - b);
+  if (keys.length <= 1) return [geometry];
+  const names = Object.keys(geometry.attributes);
+  return keys.map((k) => {
+    const parts: number[] = [];
+    let size = 0;
+    for (let p = 0; p < starts.length; p++) if (key[p] === k) { parts.push(p); size += ends[p] - starts[p]; }
+    const out = new THREE.BufferGeometry();
+    for (const name of names) {
+      const src = geometry.getAttribute(name) as THREE.BufferAttribute;
+      const n = src.itemSize;
+      const array = new (src.array.constructor as new (len: number) => THREE.TypedArray)(size * n);
+      let o = 0;
+      for (const p of parts) {
+        array.set((src.array as THREE.TypedArray).subarray(starts[p] * n, ends[p] * n), o);
+        o += (ends[p] - starts[p]) * n;
+      }
+      out.setAttribute(name, new THREE.BufferAttribute(array, n, src.normalized));
+    }
+    const newStarts: number[] = [];
+    const where = new Map<number, number>();
+    let at = 0;
+    for (const p of parts) {
+      where.set(p, at);
+      newStarts.push(at);
+      at += ends[p] - starts[p];
+    }
+    out.userData.partStarts = newStarts;
+    out.userData.partLooks = parts.map((p) => looks[p]);
+    const objs: { label: string; start: number; end: number }[] = [];
+    // An object's parts are consecutive here too (they share its length and keep their order).
+    let cur = -1;
+    for (const p of parts) {
+      const i = objectOf[p];
+      if (i < 0) { cur = -1; continue; }
+      const start = where.get(p) as number;
+      const end = start + ends[p] - starts[p];
+      if (i === cur) objs[objs.length - 1].end = end;
+      else objs.push({ label: objects[i].label, start, end });
+      cur = i;
+    }
+    out.userData.objects = objs;
+    out.computeBoundingSphere();
+    out.computeBoundingBox();
+    return out;
+  });
+}

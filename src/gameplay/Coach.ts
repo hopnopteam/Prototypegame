@@ -126,7 +126,8 @@ export class Coach {
   private nice(): void {
     const w = this.w;
     const p = w.player.pos;
-    w.ui.floatText('Nice!', p.x, FLOOR_Y + 2.3, p.z, 'info');
+    // Final audit (B16): in the passengers' outlined gold (it was pale grey on the dark boards, barely readable).
+    w.ui.floatText('Nice!', p.x, FLOOR_Y + 2.3, p.z, 'praise');
     w.audio.play('coin');
     w.particles.emit('sparkle', p.x, FLOOR_Y + 1.6, p.z, 14, 0.5);
   }

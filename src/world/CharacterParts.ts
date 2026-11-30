@@ -165,7 +165,9 @@ function headWithHair(style: HairStyle, hatted: boolean): THREE.BufferGeometry {
   let g = headCache.get(key);
   if (!g) {
     // Under a hat the hair lies flat (the hat sits on it), so nothing pokes through the crown.
-    g = deformed(36, 26, (ux, uy, uz) => {
+    // Final audit (B04): 30 × 22 (was 36 × 26, 1,872 triangles a head); the hairline and the round stay smooth at a
+    // figure's size on a phone.
+    g = deformed(30, 22, (ux, uy, uz) => {
       const c = hairCover(style, ux, uy, uz);
       const t = hatted ? 0.03 + hairThickness(style, ux, uy, uz) * 0.12 : hairThickness(style, ux, uy, uz);
       return headRadius(ux, uy, uz) * (1 + smoothstep(0.15, 0.85, c) * t);
@@ -234,14 +236,14 @@ export function addHead(b: GeoBuilder, f: FigureSpec): void {
   const open = f.hairStyle !== 'bob' && f.hairStyle !== 'long';
   if (open) {
     // Ears: round and a little forward of centre, so they read from the three-quarter view.
-    for (const s of [-1, 1]) b.add(new THREE.SphereGeometry(0.05, 10, 8).scale(0.55, 1, 0.8), f.skin, s * 0.2, HEAD_Y - 0.02, 0.01, 0, 0, 0, SOFT);
+    for (const s of [-1, 1]) b.add(new THREE.SphereGeometry(0.05, 8, 6).scale(0.55, 1, 0.8), f.skin, s * 0.2, HEAD_Y - 0.02, 0.01, 0, 0, 0, SOFT);
   }
   if (f.hairStyle === 'bun') b.sphere(0, HEAD_Y + 0.15, -0.16, 0.085, f.hair, 2, 1, { shade: 0.86 });
   if (f.hairStyle === 'long') b.rounded(0, HEAD_Y - 0.17, -0.12, 0.36, 0.3, 0.13, 0.06, f.hair, { shade: 0.84 });
 
   // The face: small dark ovals for eyes set wide and low, a button nose, a small red mouth.
   for (const x of [-0.078, 0.078]) {
-    b.add(new THREE.SphereGeometry(0.024, 10, 8).scale(0.78, 1.3, 0.45), EYE, x, HEAD_Y - 0.005, faceZ(x, -0.005) - 0.002, 0, 0, 0, FLAT);
+    b.add(new THREE.SphereGeometry(0.024, 8, 6).scale(0.78, 1.3, 0.45), EYE, x, HEAD_Y - 0.005, faceZ(x, -0.005) - 0.002, 0, 0, 0, FLAT);
     // A tiny catchlight, up and to the side, which gives the toy face its life.
     b.add(new THREE.SphereGeometry(0.007, 6, 4), '#FFFFFF', x + 0.006, HEAD_Y + 0.008, faceZ(x, 0.008) + 0.006, 0, 0, 0, FLAT);
   }
@@ -249,7 +251,7 @@ export function addHead(b: GeoBuilder, f: FigureSpec): void {
   for (const x of [-0.078, 0.078]) {
     b.add(new THREE.CapsuleGeometry(0.0075, 0.03, 3, 6).rotateZ(Math.PI / 2 + Math.sign(x) * 0.12), shade(f.hair, 0.7), x * 1.02, HEAD_Y + 0.05, faceZ(x, 0.05) - 0.001, 0, 0, 0, FLAT);
   }
-  b.add(new THREE.SphereGeometry(0.03, 10, 8).scale(1, 0.9, 0.8), f.skin, 0, HEAD_Y - 0.055, faceZ(0, -0.055) + 0.008, 0, 0, 0, { shade: 0.94 });
+  b.add(new THREE.SphereGeometry(0.03, 8, 6).scale(1, 0.9, 0.8), f.skin, 0, HEAD_Y - 0.055, faceZ(0, -0.055) + 0.008, 0, 0, 0, { shade: 0.94 });
   b.add(new THREE.SphereGeometry(0.03, 10, 6).scale(0.85, 0.42, 0.4), LIPS, 0, HEAD_Y - 0.112, faceZ(0, -0.112) - 0.002, 0, 0, 0, FLAT);
   if (f.moustache) {
     for (const s of [-1, 1]) b.add(new THREE.SphereGeometry(0.04, 10, 6).scale(1.25, 0.5, 0.6), f.hair, s * 0.04, HEAD_Y - 0.083, faceZ(0, -0.083) + 0.004, 0, 0, s * -0.3, FLAT);

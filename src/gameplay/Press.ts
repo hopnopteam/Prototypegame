@@ -1,6 +1,5 @@
 import { STATIONS } from '../config/content';
-import { VENUES } from '../config/venues';
-import type { CarriageType, VenueKind } from '../core/types';
+import type { CarriageType } from '../core/types';
 import { isVenueType } from '../world/layout';
 import {
   GOLDEN_WHISTLES,
@@ -85,6 +84,8 @@ export interface LeagueRow {
   rival?: Rival;
 }
 
+/** Final audit (B10): the quiet after a carriage has rolled in and been unveiled before a card may come down. */
+const PRESS_SETTLE_SECONDS = 2.5;
 const { calmSeconds: CALM_SECONDS, gapSeconds: PRESS_GAP, afterSheetSeconds: AFTER_SHEET, maxWaitingFrontPages: MAX_WAITING_FRONT_PAGES, newsWeight: NEWS_WEIGHT } = PRESS_PACING;
 const GUESTS_NEWS = 100;
 
@@ -97,6 +98,8 @@ const GUESTS_NEWS = 100;
  */
 export class Press {
   private calm = 0;
+  /** Final audit (B10): seconds still to wait after a carriage's arrival or a reveal before a card may come. */
+  private settle = 0;
   private sinceShown = PRESS_GAP;
   private quiet = AFTER_SHEET;
   /** The league as it stands: each rival's reputation (plus what the races of session 20 added, in old saves). */
@@ -138,7 +141,8 @@ export class Press {
     e.on('guest.keyed', () => this.countDare('keys'));
     e.on('carriage.coupled', ({ index, type }) => {
       // A venue joining is its own news: it opens (session 20).
-      if (isVenueType(type as CarriageType)) this.print('venue', { venue: VENUES[type as VenueKind].name });
+      // Final audit (B08): the route's own name for it (the Riviera's Beach Lounge is the dome's type in coast dress).
+      if (isVenueType(type as CarriageType)) this.print('venue', { venue: w.train.carriageName(index) });
       else this.print('coupling', { carriage: w.train.carriageName(index), n: index + 1 });
     });
     e.on('carriage.refurbished', ({ index, tier }) => {
@@ -239,7 +243,11 @@ export class Press {
       this.dareEdition();
     }
     const p = this.state;
-    if (p.pending.length === 0 || this.ui.busy || this.w.train.coupling) return;
+    // Final audit (B10): nothing lands while a carriage is being built, rolls in or is unveiled, nor in the moment after
+    // (a card had come down over a coupling's roll-in: only `coupling` was checked, not the build before it or the reveal).
+    if (this.w.train.growing || this.w.reveal?.busy) this.settle = PRESS_SETTLE_SECONDS;
+    else if (this.settle > 0) this.settle -= dt;
+    if (p.pending.length === 0 || this.ui.busy || this.w.train.coupling || this.settle > 0) return;
     // One card per breather after a departure, once the ticket has gone and the screen has been quiet a
     // moment, and a leg of the journey since the last card: the press is a steady thread, never a pile.
     if (this.calm <= 0 || this.ui.ticketUp || this.quiet < AFTER_SHEET || this.sinceShown < PRESS_GAP) return;

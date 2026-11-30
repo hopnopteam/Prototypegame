@@ -631,6 +631,9 @@ export class Tiles {
     w.analytics.log(EVENTS.unlockCompleted, { id: def.id, kind: def.kind, price: def.price, time: Math.round(w.lifetimeSeconds()) });
     w.analytics.log(EVENTS.currencySpent, { currency: 'cash', amount: def.price, sink: `unlock:${def.kind}` });
     w.events.emit('unlock.completed', { id: def.id, price: def.price, x: entry.pos.x, z: entry.pos.z });
+    // Final audit (B09): a purchase is written at once. Saves are batched 1.5 s, and the app killed inside that window
+    // came back with the purchase undone and its money back (a coupling, twice in the kill test).
+    w.save.saveNow();
     // What was bought pops into existence right there: the moment speaks for itself (no caption).
 
     if (def.kind === 'hire' && def.role) {

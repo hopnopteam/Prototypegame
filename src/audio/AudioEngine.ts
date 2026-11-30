@@ -302,7 +302,11 @@ export class AudioEngine {
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setValueAtTime(this.master.gain.value, now);
     this.master.gain.linearRampToValueAtTime(AUDIO.mix.master, now + fade);
+    this.lastFade = { from: this.master.gain.value, to: AUDIO.mix.master, seconds: fade };
   }
+
+  /** For audits (final audit B13): the last fade-in the master was given (read from the schedule, not by waiting). */
+  lastFade: { from: number; to: number; seconds: number } | null = null;
 
   /** The player's SFX volume (session 29: Settings' slider, 0–1, saved). */
   setVolume(volume: number): void {

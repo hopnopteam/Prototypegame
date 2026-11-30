@@ -364,7 +364,9 @@ export const COUNTRYSIDE_EXPRESS: RouteDef = {
     { id: 'choir', archetype: 'student', share: 0.35, body: '#7A2638', accent: '#F4EEE2', outfit: 'gown', pants: '#5C1C2A', hat: 'none', hairStyle: 'side', accessory: 'hymnbook' },
   ],
   lighting: 'goldenHourToNight',
-  duskSeconds: 150,
+  // Final audit (B12): golden hour holds through a new player's first session (night had fallen by minute four, in the
+  // darkest, run-down rooms, where the fresh-eyes reviewer said they would quit).
+  duskSeconds: 600,
   scenery: { wheat: true, stoneBridges: true },
   music: 'countryside_theme',
   transition: COUNTRYSIDE_TO_RIVIERA,
