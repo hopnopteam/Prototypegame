@@ -8,7 +8,16 @@
  * rather than a crash every other launch). `?safe=1` turns it on for a visit, `?safe=0` clears it.
  */
 const GUARD_KEY = 'nightexpress.bootGuard';
-const SAFE_KEY = 'nightexpress.safeMode';
+/**
+ * Owner (1 Dec: "you changed a lot of graphics… don't mess it up"): the first version switched a phone into safe mode for
+ * good after ONE load that never finished, and a phone that reloads the game in the background (Android reclaiming the
+ * web view's memory) can leave that mark without any crash at all: from then on it drew the plainest graphics (no wood
+ * grain, no flagstones, the Low tier) with nothing on screen saying so. The key is new, so every phone caught that way
+ * is back on full graphics; safe mode now stays on only when the player chooses it, on an emulator, or after two loads
+ * in a row died (one alone is a single safe launch, then full graphics again).
+ */
+const SAFE_KEY = 'nightexpress.safeMode.v2';
+const DEATHS_KEY = 'nightexpress.bootDeaths';
 
 function read(key: string): string | null {
   try {
@@ -42,9 +51,11 @@ function decide(): boolean {
     write(SAFE_KEY, '1');
     return true;
   }
-  // The last launch started loading and never finished: it died on the way.
+  // The last launch started loading and never finished: this one starts safe; two in a row, and safe mode stays.
   if (read(GUARD_KEY) !== null) {
-    write(SAFE_KEY, '1');
+    const deaths = Number(read(DEATHS_KEY) ?? '0') + 1;
+    write(DEATHS_KEY, String(deaths));
+    if (deaths >= 2) write(SAFE_KEY, '1');
     return true;
   }
   return false;
@@ -79,6 +90,9 @@ export function bootStarted(): void {
 /** Called once the game is on screen and playing. */
 export function bootFinished(): void {
   write(GUARD_KEY, null);
+  // A full-graphics launch that came through clears the count; a safe one keeps it, so a phone that dies on full graphics
+  // every time settles into safe mode rather than crashing every other launch.
+  if (!SAFE_MODE) write(DEATHS_KEY, null);
 }
 
 /** Turns safe mode on for this device and reloads (the error screen's button). */

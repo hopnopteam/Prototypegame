@@ -126,12 +126,18 @@ export const NEW_LOOK_TIERS = {
 export const BEVEL = { minSide: 0.12, share: 0.16, max: 0.025 };
 
 /**
- * The platform's flags: dressed stone with a slight polish. Session 62 (owner: "the lamp is quite messed up"): the fake
- * wet-stone streaks and the additive pool discs are gone (on dry flags they read as beams of light fanning out from
- * every lamp, stacked over the baked pools); each lamp's pool is the baked light alone, which fades with the night.
+ * Wet stone (ref 1): the platform's flags are polished, each platform lamp throws a streak of reflection toward the camera
+ * and a warm pool round its foot. Session 62 had taken these out; the owner (1 Dec) wanted them back exactly as they were.
+ * They follow the night (none in daylight, the whole look at full night).
  */
 export const WET_STONE = {
-  smoothness: 0.5,
+  smoothness: 0.78,
+  streakLength: 2.6,
+  streakWidth: 0.55,
+  streakStrength: 0.95,
+  /** Each lamp's pool of light on the flags (owner, 24 Nov: "real lamp pools… strong, warm"): radius, then brightness by distance. */
+  poolRadius: 2.6,
+  poolStops: [[0, 0.85], [0.3, 0.55], [0.65, 0.16], [1, 0]] as [number, number][],
 };
 
 /**

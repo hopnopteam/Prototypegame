@@ -2,11 +2,14 @@ package com.hopnop.nightexpress;
 
 import android.os.Build;
 import android.os.Bundle;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebView;
 import android.view.WindowManager;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 
 /**
  * Night Express on Android: the Capacitor web view, full screen and in portrait (see AndroidManifest.xml).
@@ -28,6 +31,19 @@ public class MainActivity extends BridgeActivity {
         }
         getWindow().setAttributes(attributes);
         immersive();
+        // Owner (1 Dec: "when we come back to the game it's showing a different screen… big errors"): while the app sits
+        // in the background Android may reclaim the web view's renderer for memory. Capacitor leaves that unhandled, and an
+        // unhandled lost renderer takes the whole app down with it, so coming back meant a crash and a cold start. Now the
+        // activity is rebuilt quietly instead: the game loads again from the save written as it went to the background.
+        if (getBridge() != null) {
+            getBridge().addWebViewListener(new WebViewListener() {
+                @Override
+                public boolean onRenderProcessGone(WebView webView, RenderProcessGoneDetail detail) {
+                    runOnUiThread(() -> recreate());
+                    return true;
+                }
+            });
+        }
     }
 
     @Override

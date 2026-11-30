@@ -158,6 +158,65 @@ export class PlatformView {
   private propsMesh: THREE.Object3D | null = null;
   private deckMesh: THREE.Object3D | null = null;
   private lampMesh: THREE.Object3D | null = null;
+  /** Visual overhaul: each lamp's reflection on the wet flags, a soft streak running toward the camera. */
+  private wetMesh: THREE.Mesh | null = null;
+
+  /**
+   * Wet stone without real-time reflections (ART_BIBLE.md, "Fake the expensive things"): a lamp seen in wet stone shows
+   * as a soft vertical streak below it on screen. On the ground that streak runs from the lamp's foot toward the camera,
+   * so each lamp gets one additive decal laid along the camera's ground direction. One draw, no shader of its own.
+   */
+  private buildWetStreaks(anchors: readonly LampAnchor[]): void {
+    if (this.wetMesh) {
+      this.group.remove(this.wetMesh);
+      this.wetMesh.geometry.dispose();
+      this.wetMesh = null;
+    }
+    if (!anchors.length) return;
+    const yaw = (VISUALS.camera.trainYawDeg * Math.PI) / 180;
+    // Toward the camera along the ground (the camera stands on the +x, +z side of the train).
+    const dx = Math.sin(yaw);
+    const dz = Math.cos(yaw);
+    const L = WET_STONE.streakLength;
+    const planes: THREE.BufferGeometry[] = [];
+    for (const a of anchors) {
+      const g = new THREE.PlaneGeometry(WET_STONE.streakWidth, L);
+      g.rotateX(-Math.PI / 2);
+      g.rotateY(Math.atan2(dx, dz));
+      g.translate(a.x + 0.7 + dx * (L / 2 - 0.15), FLOOR_Y + 0.004, a.z + dz * (L / 2 - 0.15));
+      planes.push(g);
+    }
+    const material = (PlatformView.wetMaterial ??= new THREE.MeshBasicMaterial({
+      map: streakTexture(),
+      color: new THREE.Color('#FFB868').multiplyScalar(WET_STONE.streakStrength * PlatformView.wetNight),
+      ...ADD_GLOW,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }));
+    // Owner (24 Nov): "real lamp pools… strong, warm, like ref 1": a soft warm disc on the flags round each lamp's foot,
+    // added over the baked light (which fades out at the deck's own height), drawn in the same merged mesh.
+    const R = WET_STONE.poolRadius;
+    for (const a of anchors) {
+      const g = new THREE.PlaneGeometry(R * 2 * a.strength, R * 2 * a.strength);
+      g.rotateX(-Math.PI / 2);
+      g.translate(a.x + 0.35, FLOOR_Y + 0.007, a.z);
+      // The pool's uvs point at the right-hand half of the texture (the streak uses the left half).
+      const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setX(i, 0.5 + uv.getX(i) * 0.5);
+      planes.push(g);
+    }
+    for (const g of planes.slice(0, anchors.length)) {
+      const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.5);
+    }
+    this.wetMesh = new THREE.Mesh(mergePlanes(planes), material);
+    this.wetMesh.renderOrder = 1;
+    this.group.add(this.wetMesh);
+  }
+  private static wetMaterial: THREE.MeshBasicMaterial | undefined;
+  /** How much of the wet sheen shows (follows the night, `setNight`): at full night it is the original look. */
+  private static wetNight = 1;
   private vendor: THREE.Group | null = null;
   private posters: THREE.Group | null = null;
   /** The Grand Departure's tease: a "Coming soon" poster board by the station house. */
@@ -570,7 +629,7 @@ export class PlatformView {
     block(standLamp.x, standLamp.z, LAMP_FOOT);
     anchors.push({ x: standLamp.x - 0.6, y: FLOOR_Y + 2.1, z: standLamp.z + 0.6, strength: 1 });
     // The desk lamp on the counter (new look): its own small pool round the stand.
-    if (NEW_LOOK) anchors.push({ x: (PLATFORM.counter.x0 + PLATFORM.counter.x1) / 2 - 0.12, y: FLOOR_Y + 1.3, z: PLATFORM.counter.z1 - 0.2, strength: 0.18 });
+    if (NEW_LOOK) anchors.push({ x: (PLATFORM.counter.x0 + PLATFORM.counter.x1) / 2 - 0.12, y: FLOOR_Y + 1.3, z: PLATFORM.counter.z1 - 0.2, strength: 0.4 });
     // Session 55: no lamp by the barrow any more (it stood between the camera and the bags, then in the walkway);
     // the railing's lamps and the ticket stand's light the work lane.
     props.endObject();
@@ -676,7 +735,10 @@ export class PlatformView {
     this.deckMesh = solid(deckGeo, false);
     this.lampMesh = new THREE.Mesh(lampGeo, MATERIALS.lamps);
     this.group.add(this.lampMesh);
-    this.buildLampPools();
+    // Owner (1 Dec): the wet flags' lamp reflections and pools are back on the night station, exactly as before session 62;
+    // the Riviera (in the sun) keeps De-Slop B5's soft pools.
+    if (NEW_LOOK && NIGHT_STATION) this.buildWetStreaks(this.lampAnchors);
+    else this.buildLampPools();
     // Wet stone and lamp pools are the night station's (ref 1); the Riviera's platforms stand in the sun.
     if (supplyCarIndex !== null) {
       this.vendor = buildVendor(carriageOriginZ(supplyCarIndex));
@@ -726,6 +788,8 @@ export class PlatformView {
   static setNight(night: number): void {
     const n = Math.max(0, Math.min(1, (night - 0.2) / 0.6));
     LAMP_POOL_MATERIAL.color.copy(LAMP_POOL_COLOR).multiplyScalar(n * n * (3 - 2 * n));
+    PlatformView.wetNight = n * n * (3 - 2 * n);
+    PlatformView.wetMaterial?.color.set('#FFB868').multiplyScalar(WET_STONE.streakStrength * PlatformView.wetNight);
   }
 
   /** The two seeing someone off by the railing; the two on the bench behind the train (hidden if there is none). */
@@ -1659,3 +1723,35 @@ function buildForecourt(flat: GeoBuilder, b: GeoBuilder, lamps: GeoBuilder, x1: 
 }
 
 /** A lamp's reflection in wet stone: brightest at the lamp's end (the top of the texture), a long soft tail. */
+
+
+/** A lamp's reflection in wet stone: brightest at the lamp's end (the top of the texture), a long soft tail. */
+function streakTexture(): THREE.CanvasTexture {
+  // Left half: a lamp's streak on wet stone (bright at the lamp, long toward the camera). Right half: its pool of light.
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.save();
+  ctx.scale(4, 7);
+  const g = ctx.createRadialGradient(16, 2, 0, 16, 2, 16);
+  for (const [at, v] of [[0, 1], [0.2, 0.7], [0.55, 0.22], [1, 0]] as const) {
+    const b = Math.round(255 * v);
+    g.addColorStop(at, `rgb(${b},${b},${b})`);
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 32, 128 / 7);
+  ctx.restore();
+  const p = ctx.createRadialGradient(192, 64, 0, 192, 64, 62);
+  for (const [at, v] of WET_STONE.poolStops) {
+    const b = Math.round(255 * v);
+    p.addColorStop(at, `rgb(${b},${b},${b})`);
+  }
+  ctx.fillStyle = p;
+  ctx.fillRect(128, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
