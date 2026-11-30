@@ -36,12 +36,37 @@ function decide(): boolean {
   }
   if (param === '1') return true;
   if (read(SAFE_KEY) === '1') return true;
+  // An Android emulator (BlueStacks, LDPlayer, Nox…) reports the PC's graphics card or a software renderer, which no
+  // phone has: it starts safe from the first launch rather than after a crash.
+  if (emulator()) {
+    write(SAFE_KEY, '1');
+    return true;
+  }
   // The last launch started loading and never finished: it died on the way.
   if (read(GUARD_KEY) !== null) {
     write(SAFE_KEY, '1');
     return true;
   }
   return false;
+}
+
+/** Desktop GPU names and software renderers seen through Android emulators' GL translation. */
+const EMULATOR_GPU = /nvidia|geforce|quadro|radeon|amd |intel\(r\)|intel hd|iris|uhd graphics|direct3d|d3d1[01]|swiftshader|llvmpipe|virgl|vmware|virtualbox|bluestacks|gfxstream|android emulator/i;
+
+function emulator(): boolean {
+  if (typeof navigator === 'undefined' || !/android/i.test(navigator.userAgent)) return false;
+  if (/bluestacks|ldplayer|nox|memu/i.test(navigator.userAgent)) return true;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') ?? document.createElement('canvas').getContext('webgl');
+    if (!gl) return false;
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    const vendor = String(info ? gl.getParameter(info.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return EMULATOR_GPU.test(`${renderer} ${vendor}`);
+  } catch {
+    return false;
+  }
 }
 
 export const SAFE_MODE: boolean = typeof localStorage === 'undefined' ? false : decide();
