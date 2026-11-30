@@ -81,6 +81,13 @@ const dummy = new THREE.Object3D();
  */
 export const WIDE_ON = 8;
 export const WIDE_OFF = 6;
+/**
+ * In a wide shot the smallest plants are a pixel or less across: every few of them is enough (the grass tufts, which
+ * are most of the fill's triangles, one in four).
+ */
+const WIDE_THIN: Partial<Record<FillKind, number>> = { tuft: 4, flower: 3, reed: 2 };
+/** Stretches nearer the camera than this (m, to their nearest point) keep every plant. */
+const WIDE_THIN_FROM = 70;
 const wideFrustum = new THREE.Frustum();
 const wideMatrix = new THREE.Matrix4();
 const wideBox = new THREE.Box3();
@@ -329,25 +336,38 @@ export class Scenery {
   private wide: Record<FillKind, THREE.InstancedMesh> | null = null;
   private wideOn = false;
   private wideDirty = true;
+  /** Which stretches the last `stretchesInView` saw (a bit each): only they go into the wide meshes. */
+  private inView = 0;
+  private far = 0;
+  private wideView = -1;
+  private wideFar = -1;
 
   /** How many stretches the camera sees (their whole width, from the water to the hills). */
   stretchesInView(camera: THREE.Camera): number {
     wideMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     wideFrustum.setFromProjectionMatrix(wideMatrix);
     let n = 0;
+    let mask = 0;
+    let far = 0;
     const z = this.scrollRoot.position.z;
-    for (const chunk of this.chunks) {
+    const eye = camera.position;
+    this.chunks.forEach((chunk, i) => {
       wideBox.min.set(-90, -4, chunk.z + z);
       wideBox.max.set(90, 24, chunk.z + z + CHUNK);
-      if (wideFrustum.intersectsBox(wideBox)) n++;
-    }
+      if (!wideFrustum.intersectsBox(wideBox)) return;
+      n++;
+      mask |= 1 << i;
+      if (wideBox.distanceToPoint(eye) > WIDE_THIN_FROM) far |= 1 << i;
+    });
+    this.inView = mask;
+    this.far = far;
     return n;
   }
 
   /** Wide shots: the fill as one mesh a kind (see `WIDE_ON`); `false` hands it back to the stretches. */
   setWideFill(on: boolean): void {
     if (on === this.wideOn) {
-      if (on && this.wideDirty) this.writeWide();
+      if (on && (this.wideDirty || this.wideView !== this.inView || this.wideFar !== this.far)) this.writeWide();
       return;
     }
     this.wideOn = on;
@@ -374,20 +394,25 @@ export class Scenery {
   /** Every stretch's fill copied into the wide meshes, each moved to where its stretch stands. */
   private writeWide(): void {
     this.wideDirty = false;
+    this.wideView = this.inView;
+    this.wideFar = this.far;
     if (!this.wide) return;
     for (const kind of FILL_KINDS) {
       const out = this.wide[kind];
       const dst = out.instanceMatrix.array as Float32Array;
       let n = 0;
-      for (const chunk of this.chunks) {
+      this.chunks.forEach((chunk, c) => {
+        if (!(this.inView & (1 << c))) return;
+        const thin = this.far & (1 << c) ? WIDE_THIN[kind] ?? 1 : 1;
         const src = chunk.fill[kind];
         const from = src.instanceMatrix.array as Float32Array;
-        const count = Math.min(src.count, out.instanceMatrix.count - n);
-        dst.set(from.subarray(0, count * 16), n * 16);
-        // A stretch only moves along the line: its offset is the translation's z.
-        for (let i = 0; i < count; i++) dst[(n + i) * 16 + 14] += chunk.z;
-        n += count;
-      }
+        for (let i = 0; i < src.count && n < out.instanceMatrix.count; i += thin) {
+          dst.set(from.subarray(i * 16, i * 16 + 16), n * 16);
+          // A stretch only moves along the line: its offset is the translation's z.
+          dst[n * 16 + 14] += chunk.z;
+          n++;
+        }
+      });
       out.count = n;
       out.visible = n > 0;
       out.instanceMatrix.needsUpdate = true;
