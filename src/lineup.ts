@@ -93,7 +93,7 @@ function frame(now: number): void {
   cam.fov = 30; cam.near = 0.3; cam.aspect = canvas.clientWidth / canvas.clientHeight; cam.updateProjectionMatrix();
   const dist = d * (1.5 + rows * 2.2 + cols * 0.6);
   cam.position.set(0.15 * dist, 0.75 * dist, cz + 0.75 * dist);
-  cam.lookAt(0, 0.5, cz);
+  cam.lookAt(Number(params.get('lx') ?? '0'), Number(params.get('ty') ?? '0.5'), cz);
   stage.render(dt);
   if (params.get('manual') !== '1') requestAnimationFrame(frame);
 }

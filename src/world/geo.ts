@@ -207,6 +207,24 @@ export class GeoBuilder {
     return this;
   }
 
+  /**
+   * Multiplies the last part's colours by `factor(x, y, z)` at each vertex (its position as placed): crease shading in
+   * cloth, the darker grooves and the sheen of hair. Both colour attributes, so the patterned shade keeps up.
+   */
+  tintLast(factor: (x: number, y: number, z: number) => number): this {
+    const g = this.parts[this.parts.length - 1];
+    if (!g) return this;
+    const position = g.getAttribute('position');
+    const colors = g.getAttribute('color') as THREE.BufferAttribute;
+    const colors2 = g.getAttribute('aColor2') as THREE.BufferAttribute;
+    for (let i = 0; i < position.count; i++) {
+      const k = factor(position.getX(i), position.getY(i), position.getZ(i));
+      if (k === 1) continue;
+      for (const attr of [colors, colors2]) attr.setXYZ(i, Math.min(1, attr.getX(i) * k), Math.min(1, attr.getY(i) * k), Math.min(1, attr.getZ(i) * k));
+    }
+    return this;
+  }
+
   /** Box by centre and size. */
   box(x: number, y: number, z: number, w: number, h: number, d: number, color: string, rotY = 0, style?: PartStyle): this {
     // Visual overhaul: in the new look every box big enough on all sides has rounded edges (a bevel that catches the

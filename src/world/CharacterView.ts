@@ -92,6 +92,7 @@ export function figureOf(look: CharacterLook): FigureSpec & { long: boolean } {
     moustache: look.moustache,
     glasses: look.glasses,
     hatted: look.hat !== undefined && look.hat !== 'none' && look.hat !== 'bun',
+    apron: look.accessory === 'apron',
     long: look.sleeves ? look.sleeves === 'long' : outfit === 'jacket' || outfit === 'coat' || outfit === 'shirt' || outfit === 'gown',
   };
 }
@@ -201,7 +202,7 @@ function bodyGeometry(look: CharacterLook, seated = false): THREE.BufferGeometry
       b.sphere(0.08, 0.68, front(0.68) + 0.035, 0.018, PALETTE.mustard, 1);
       break;
     case 'apron':
-      b.add(apronGeometry(), PALETTE.linen, 0, 0, 0, 0, 0, 0, { shade: 1 });
+      b.add(apronGeometry(f), PALETTE.linen, 0, 0, 0, 0, 0, 0, { shade: 1 });
       break;
     case 'camera':
       b.rounded(0, 0.6, front(0.6) + 0.04, 0.14, 0.09, 0.06, 0.02, '#2B2B33', flat);
@@ -278,12 +279,44 @@ function dome(radius: number, sy: number, frac: number): THREE.BufferGeometry {
   return g;
 }
 
-/** An apron's bib and skirt over the front of the torso. */
-function apronGeometry(): THREE.BufferGeometry {
+/**
+ * An apron's bib and skirt over the front of the torso. Owner, 30 Nov ("better detailed clothes… not one-dimensional"):
+ * the skirt is curved round whatever it is tied over (a dress flares under it; a flat panel let the dress through),
+ * with a waistband, a pocket and soft folds.
+ */
+function apronGeometry(f: FigureSpec): THREE.BufferGeometry {
   const g = new GeoBuilder();
-  g.rounded(0, 0.56, faceDepth(0.56) + 0.006, 0.18, 0.26, 0.012, 0.02, PALETTE.linen, { shade: 1 });
-  g.rounded(0, 0.37, faceDepth(0.44) + 0.012, 0.26, 0.2, 0.012, 0.02, PALETTE.linen, { shade: 1 });
+  g.rounded(0, 0.585, faceDepth(0.585) + 0.006, 0.17, 0.22, 0.012, 0.02, PALETTE.linen, { shade: 1 });
+  const under = f.outfit === 'dress' || f.outfit === 'gown' ? SKIRTS[f.outfit] : HIPS;
+  // Clear of the cloth under it (pleats stand up to 3.5 mm proud of a skirt's outline).
+  const R = (y: number): number => Math.max(profileRadius(CHEST, y), profileRadius(under, y), 0.14) + 0.0085;
+  const top = 0.475;
+  const hem = 0.265;
+  const outer: THREE.Vector2[] = [];
+  const inner: THREE.Vector2[] = [];
+  for (let i = 0; i <= 10; i++) {
+    const y = top + ((hem - top) * i) / 10;
+    outer.push(new THREE.Vector2(R(y) + 0.005, y));
+    inner.unshift(new THREE.Vector2(R(y), y));
+  }
+  const shell = new THREE.LatheGeometry([...outer, ...inner, outer[0].clone()], 18, -0.85, 1.7);
+  shell.deleteAttribute('uv');
+  shell.scale(1, 1, TORSO_DEPTH);
+  g.add(shell, PALETTE.linen, 0, 0, 0, 0, 0, 0, { shade: 1 });
+  // Soft folds hanging from the waistband, and its edges.
+  g.tintLast((x, y, z) => {
+    const phi = Math.atan2(x, z / TORSO_DEPTH);
+    return (0.93 + 0.07 * Math.cos(phi * 9)) * (1 - 0.1 * smoothFall(y - hem, 0.012));
+  });
+  g.add(new THREE.LatheGeometry([new THREE.Vector2(R(top) + 0.004, top - 0.014), new THREE.Vector2(R(top) + 0.007, top), new THREE.Vector2(R(top) + 0.004, top + 0.014)], 24, -Math.PI, Math.PI * 2).scale(1, 1, TORSO_DEPTH), shadeOf(PALETTE.linen), 0, 0, 0, 0, 0, 0, { shade: 1 });
+  const py = 0.39;
+  g.rounded(0.05, py, R(py) * TORSO_DEPTH + 0.008, 0.07, 0.06, 0.006, 0.006, shadeOf(PALETTE.linen), { shade: 1 });
   return g.build();
+}
+
+/** 1 at zero, falling off over `width` (an edge's shade). */
+function smoothFall(d: number, width: number): number {
+  return Math.exp(-((d / width) ** 2));
 }
 
 /** A limb part, built once per look and kept (welded, so the batch draws fewer vertices). */
