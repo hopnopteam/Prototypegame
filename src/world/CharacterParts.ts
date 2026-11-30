@@ -260,7 +260,8 @@ function band(theta0: (phi: number) => number, theta1: (phi: number) => number, 
     for (let i = 0; i < rows; i++) {
       const p = j * (rows + 1) + i;
       const q = (j + 1) * (rows + 1) + i;
-      index.push(p, q, p + 1, p + 1, q, q + 1);
+      // Wound so the faces look outward (columns run +x across the front, rows down it).
+      index.push(p, p + 1, q, p + 1, q + 1, q);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -301,9 +302,14 @@ function headWithHair(style: HairStyle, hatted: boolean): { hair: THREE.BufferGe
     // The lip: from the hair's edge straight in to the skull, in the hair's colour.
     const lip = band(edgeOf, (phi) => edgeOf(phi) + 1e-4, 1, (theta, phi, edge) => skull(theta, phi) * (theta <= edge ? 1 + HAIR_LIP : 1), edgeOf);
     const skin = band((phi) => edgeOf(phi) + 1e-4, () => Math.PI, SKIN_ROWS, (theta, phi) => skull(theta, phi), edgeOf);
-    const merged = mergeGeometries([hair, lip]);
+    // Welded into one surface (no hairline crack can catch the light), shaded smooth round the lip.
+    const joined = mergeGeometries([hair, lip]);
     hair.dispose();
     lip.dispose();
+    joined.deleteAttribute('normal');
+    const merged = mergeVertices(joined, 1e-6);
+    joined.dispose();
+    merged.computeVertexNormals();
     g = { hair: merged, skin };
     headCache.set(key, g);
   }
@@ -322,7 +328,7 @@ function hairWeight(style: HairStyle, x: number, y: number, z: number): number {
 }
 
 /** The curtain of long hair's locks round the back (phi from the front, through the back). */
-const CURTAIN = { from: Math.PI * 0.62, to: Math.PI * 1.38, locks: 11, top: -0.02, bottom: -0.33 };
+const CURTAIN = { from: Math.PI * 0.72, to: Math.PI * 1.28, locks: 11, top: -0.02, bottom: -0.33 };
 
 function curtainLock(phi: number, y: number): number {
   return 0.5 + 0.5 * Math.cos((phi - CURTAIN.from) * (CURTAIN.locks * 2 * Math.PI) / (CURTAIN.to - CURTAIN.from) + Math.sin(y * 9) * 0.5);
