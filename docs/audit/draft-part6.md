@@ -67,6 +67,10 @@ What the data says about where ads fit (measured unless marked):
 
 ### 6.7 The lists
 
+*(30 November: items 1–4 of the Must list and every bug named in these lists are fixed; see "After the audit". The
+suggestions that are not bugs (level 2 sooner, offline earnings, the Riviera's end, sinks for Rail Miles and gems,
+upgrade visibility, an ending beat) are unchanged and still need your decision.)*
+
 **Must fix before the final build**
 1. B14: upgrades hidden for ~3 minutes after the opening for a slow player (6.1 #1).
 2. B01: the Lifeguard cannot be earned in reasonable time (6.2 #7).

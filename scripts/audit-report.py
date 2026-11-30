@@ -13,9 +13,9 @@ def bug_table():
     rows = list(csv.DictReader(open(A / 'bugs.csv')))
     order = {'Major': 0, 'Major (once there is a shop)': 0, 'Major (to confirm)': 1, 'Minor': 2, 'Cosmetic': 3, 'Unconfirmed': 4, 'Test only': 5}
     rows.sort(key=lambda r: (order.get(r['severity'], 5), int(r['id'][1:])))
-    out = ['| # | Severity | Bug | Area | How often |', '|---|---|---|---|---|']
+    out = ['| # | Severity | Bug | Area | How often | Status (30 Nov) |', '|---|---|---|---|---|---|']
     for r in rows:
-        out.append(f"| {r['id']} | {r['severity']} | {r['title']} | {r['area']} | {r['frequency']} |")
+        out.append(f"| {r['id']} | {r['severity']} | {r['title']} | {r['area']} | {r['frequency']} | {r.get('status', '')} |")
     return '\n'.join(out)
 
 def fill(text, key, value):
@@ -35,6 +35,8 @@ if soak.exists():
 
 doc = '\n\n'.join([
     (A / 'summary.md').read_text().rstrip(),
+    '---',
+    (A / 'fixes.md').read_text().rstrip(),
     '---',
     body('draft-part1-2.md').rstrip(),
     part34.rstrip(),

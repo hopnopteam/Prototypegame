@@ -1,0 +1,95 @@
+{
+ "note": "Grand Departure on High, every frame at 10 fps (scripts/transition-film.mjs, CALLS=1): the most draw calls and triangles in one frame, by beat. 'before': the build before the B06/B07 work (commit a7e16b5); 'after': the fixed build.",
+ "beats": {
+  "hero": {
+   "before": {
+    "calls": 427,
+    "tris": 1355769
+   },
+   "after": {
+    "calls": 215,
+    "tris": 1093005
+   }
+  },
+  "idle": {
+   "before": {
+    "calls": 88,
+    "tris": 311130
+   },
+   "after": {
+    "calls": 90,
+    "tris": 338394
+   }
+  },
+  "lever": {
+   "before": {
+    "calls": 122,
+    "tris": 410248
+   },
+   "after": {
+    "calls": 118,
+    "tris": 416756
+   }
+  },
+  "depot": {
+   "before": {
+    "calls": 127,
+    "tris": 401193
+   },
+   "after": {
+    "calls": 93,
+    "tris": 432139
+   }
+  },
+  "tunnel": {
+   "before": {
+    "calls": 104,
+    "tris": 277545
+   },
+   "after": {
+    "calls": 75,
+    "tris": 394085
+   }
+  },
+  "dark": {
+   "before": {
+    "calls": 86,
+    "tris": 283440
+   },
+   "after": {
+    "calls": 57,
+    "tris": 338394
+   }
+  },
+  "burst": {
+   "before": {
+    "calls": 203,
+    "tris": 666246
+   },
+   "after": {
+    "calls": 93,
+    "tris": 580678
+   }
+  },
+  "arrival": {
+   "before": {
+    "calls": 147,
+    "tris": 656439
+   },
+   "after": {
+    "calls": 88,
+    "tris": 709665
+   }
+  },
+  "chest": {
+   "before": {
+    "calls": 140,
+    "tris": 657877
+   },
+   "after": {
+    "calls": 74,
+    "tris": 716287
+   }
+  }
+ }
+}

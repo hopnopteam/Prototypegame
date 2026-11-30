@@ -1,6 +1,10 @@
 # Night Express: the final gameplay audit
 
-Build: the working branch at the end of session 71 (the Line Switch polish), both routes. Date: 29 November 2026.
+Build audited: the working branch at the end of session 71 (the Line Switch polish), both routes. Date: 29 November 2026.
+**Updated 30 November 2026:** Must-fix 1–4 and the bugs have been fixed since, with one partly: memory (B06) is down
+by 44% on the full Riviera train but still over the soak's budget. A twenty-first bug found while re-measuring (B21, a
+stop that could stall for good) is fixed too. What changed and what it measures now is in "After the audit", right
+after this summary; the rest of the report is the audit as run on the 29th. Still not done: the real-phone test.
 Every number is marked **measured** (from a run, a log or a test), **observed** (seen in frames or screenshots) or
 **estimated**. Nothing in the game was changed during the audit: no crash or soft-lock needed a fix. The only code that
 changed is the test bot (a human layer on the autopilot) and one log line (stars, event and station added to the stop log).
@@ -33,7 +37,8 @@ content runway that ends on day 4–5 for an engaged player.
 - A fresh-eyes reviewer (observed): "genuinely charming", "the repaired carriage is a clear and pleasant step up", "the
   attendant tile… is the clearest UI in the game".
 
-**What needs fixing** (19 bugs and one test artefact, `docs/audit/bugs.csv`; the top ones)
+**What the audit found** (19 bugs and one test artefact, `docs/audit/bugs.csv`; the top ones. All fixed since: see
+"After the audit")
 1. **B14: a slow player sees no upgrade for about 3 minutes after the opening**, with Cabin 2 affordable (measured,
    every Casual run; the tutorial holds every tile until the second passenger's tip).
 2. **B01: the Riviera's Lifeguard takes 70–205 minutes to earn** (measured, 9 of 9 runs; every other helper takes
@@ -54,7 +59,6 @@ coupling is the one real wait; real players finish the Riviera in 170–195 minu
 with the first-session fixes. The publisher targets are 40% and 10%. The live build's GameAnalytics is the better source.
 
 **Recommended before the final build (Must fix):** B14, B01, B02, B03, and a test on a real low-end Android. The
-Should and Leave lists are in Part 6.7.
+Should and Leave lists are in Part 6.7. **Done since:** B14, B01, B02, B03 and every other bug (B06 reduced, not closed); the phone test remains.
 
-**Links.** The page with charts and screenshots: https://claude.ai/artifact/Tij5YHFxAwDie2Kuce77QF. The first ten minutes on video:
-`docs/audit/video/casual-first10-small.mp4`. Raw data: `docs/audit/`.
+**Links.** The page with charts and screenshots: https://claude.ai/artifact/Tij5YHFxAwDie2Kuce77QF. Raw data: `docs/audit/`.

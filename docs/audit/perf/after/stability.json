@@ -1,0 +1,128 @@
+[
+ {
+  "check": "background 10 min and resume",
+  "before": {
+   "t": 1200,
+   "cash": 102,
+   "gems": 7,
+   "miles": 0,
+   "level": 3,
+   "unlocks": 16,
+   "card": null,
+   "loginDay": 0,
+   "canClaim": true,
+   "phase": "onTheMove"
+  },
+  "after": {
+   "t": 1200,
+   "cash": 102,
+   "gems": 7,
+   "miles": 0,
+   "level": 3,
+   "unlocks": 16,
+   "card": "wb-card",
+   "loginDay": 0,
+   "canClaim": true,
+   "phase": "onTheMove"
+  },
+  "playsOn": true,
+  "errors": []
+ },
+ {
+  "check": "clock +30 days",
+  "after": {
+   "t": 1260,
+   "cash": 45,
+   "gems": 7,
+   "miles": 0,
+   "level": 3,
+   "unlocks": 17,
+   "card": "wb-card",
+   "loginDay": 0,
+   "canClaim": true,
+   "phase": "onTheMove"
+  },
+  "playsOnTo": 1290,
+  "errors": []
+ },
+ {
+  "check": "clock back 2 days",
+  "after": {
+   "t": 1290,
+   "cash": 585,
+   "gems": 7,
+   "miles": 0,
+   "level": 3,
+   "unlocks": 17,
+   "card": null,
+   "loginDay": 0,
+   "canClaim": true,
+   "phase": "onTheMove"
+  },
+  "playsOnTo": 1320,
+  "errors": []
+ },
+ {
+  "check": "device date flipped between two days, the calendar claimed on each open",
+  "claims": [
+   {
+    "open": 0,
+    "day": "tomorrow",
+    "canClaim": true,
+    "granted": {
+     "cash": 150
+    }
+   },
+   {
+    "open": 1,
+    "day": "today",
+    "canClaim": false,
+    "granted": null
+   },
+   {
+    "open": 2,
+    "day": "tomorrow",
+    "canClaim": false,
+    "granted": null
+   },
+   {
+    "open": 3,
+    "day": "today",
+    "canClaim": false,
+    "granted": null
+   }
+  ]
+ },
+ {
+  "check": "no network",
+  "after": {
+   "t": 1350,
+   "cash": 765,
+   "gems": 7,
+   "miles": 0,
+   "level": 3,
+   "unlocks": 17,
+   "card": null,
+   "loginDay": 0,
+   "canClaim": true,
+   "phase": "stationStop"
+  },
+  "errors": []
+ },
+ {
+  "check": "landscape and back",
+  "after": {
+   "t": 1360,
+   "cash": 765,
+   "gems": 7,
+   "miles": 0,
+   "level": 3,
+   "unlocks": 17,
+   "card": null,
+   "loginDay": 0,
+   "canClaim": true,
+   "phase": "stationStop"
+  },
+  "errors": []
+ }
+]

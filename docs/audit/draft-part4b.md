@@ -6,9 +6,9 @@
   and the tablets 768×1024, 820×1180, 1024×1366 (words on screen in play 0.6–0.7 on average, 4 at most); the smoke run
   passed every check. The audio audit: see 4.3. The soak (30 game minutes on the autopilot): see Part 3.3.
 - **Notches:** {NOTCH}
-- **Video review (observed):** the Casual player's first ten minutes frame by frame (2,400 frames; a still every 20 s read
-  by me and by a fresh-eyes agent, Part 5), the first four minutes again in slow motion, 284 before/after pairs of every
-  upgrade on both routes (Part 2.3), and the Grand Departure recordings from sessions 70–71.
+- **Frame review (observed):** the Casual player's first ten minutes frame by frame (2,400 frames; a still every 20 s read
+  by me and by a fresh-eyes agent, Part 5), 284 before/after pairs of every upgrade on both routes (Part 2.3), and the
+  Grand Departure from sessions 70–71.
 - **Exploratory:** {MONKEY}
 - **Kills, clock changes, background, no network, rotation, an old save:** Part 3.4.
 - **The ~3,400 active minutes of the profile runs:** no page error and no console error (only this machine's software

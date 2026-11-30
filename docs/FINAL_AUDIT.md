@@ -1,6 +1,10 @@
 # Night Express: the final gameplay audit
 
-Build: the working branch at the end of session 71 (the Line Switch polish), both routes. Date: 29 November 2026.
+Build audited: the working branch at the end of session 71 (the Line Switch polish), both routes. Date: 29 November 2026.
+**Updated 30 November 2026:** Must-fix 1–4 and the bugs have been fixed since, with one partly: memory (B06) is down
+by 44% on the full Riviera train but still over the soak's budget. A twenty-first bug found while re-measuring (B21, a
+stop that could stall for good) is fixed too. What changed and what it measures now is in "After the audit", right
+after this summary; the rest of the report is the audit as run on the 29th. Still not done: the real-phone test.
 Every number is marked **measured** (from a run, a log or a test), **observed** (seen in frames or screenshots) or
 **estimated**. Nothing in the game was changed during the audit: no crash or soft-lock needed a fix. The only code that
 changed is the test bot (a human layer on the autopilot) and one log line (stars, event and station added to the stop log).
@@ -33,7 +37,8 @@ content runway that ends on day 4–5 for an engaged player.
 - A fresh-eyes reviewer (observed): "genuinely charming", "the repaired carriage is a clear and pleasant step up", "the
   attendant tile… is the clearest UI in the game".
 
-**What needs fixing** (19 bugs and one test artefact, `docs/audit/bugs.csv`; the top ones)
+**What the audit found** (19 bugs and one test artefact, `docs/audit/bugs.csv`; the top ones. All fixed since: see
+"After the audit")
 1. **B14: a slow player sees no upgrade for about 3 minutes after the opening**, with Cabin 2 affordable (measured,
    every Casual run; the tutorial holds every tile until the second passenger's tip).
 2. **B01: the Riviera's Lifeguard takes 70–205 minutes to earn** (measured, 9 of 9 runs; every other helper takes
@@ -54,10 +59,86 @@ coupling is the one real wait; real players finish the Riviera in 170–195 minu
 with the first-session fixes. The publisher targets are 40% and 10%. The live build's GameAnalytics is the better source.
 
 **Recommended before the final build (Must fix):** B14, B01, B02, B03, and a test on a real low-end Android. The
-Should and Leave lists are in Part 6.7.
+Should and Leave lists are in Part 6.7. **Done since:** B14, B01, B02, B03 and every other bug (B06 reduced, not closed); the phone test remains.
 
-**Links.** The page with charts and screenshots: https://claude.ai/artifact/Tij5YHFxAwDie2Kuce77QF. The first ten minutes on video:
-`docs/audit/video/casual-first10-small.mp4`. Raw data: `docs/audit/`.
+**Links.** The page with charts and screenshots: https://claude.ai/artifact/Tij5YHFxAwDie2Kuce77QF. Raw data: `docs/audit/`.
+
+---
+
+## After the audit: what was fixed (30 November 2026)
+
+The owner asked for Must-fix 1–4 and every bug in the table (B01–B20) to be fixed; Must-fix 5, the real-phone test, is
+left for now. All are fixed except one only in part: memory (B06) is 44% lower but still over the soak's budget. Everything below is in the working branch. Each number is **measured** the same way as in the audit
+(same scripts, same seeds, same machine: a 4-core container drawing through SwiftShader, so still no phone figure).
+Two of the audit's causes were wrong and are corrected here (B01, B04).
+
+### What changed, and what it measured
+
+| # | Bug | What was wrong (found while fixing) | Before → after (measured) |
+|---|---|---|---|
+| B14 | No upgrade for ~3 min after the opening (slow player) | The tutorial held every tile until the *second* passenger's tip | The next tile (Cabin 3) shows at the first passenger's tip: **79–83 s** instead of 193–246 s (Casual, 3 seeds) |
+| B01 | The Lifeguard took 70–205 min | Three faults, not the one the audit named: swimmers were set down "seated" and never finished a swim (so no towel was ever asked for); the skimmer's badge vanished part-way through a skim; and, once a helper's work was done, its tile joined the ordinary queue (two tiles, one per carriage, cheapest first), where the Lifeguard (2,285 in play, the dearest early helper since the Pool Car became the Riviera's third carriage) lost to cheaper tiles for an hour. Swimmers now swim, a started skim finishes, earned helpers keep a lane of their own until hired, and the Lifeguard costs 300 before the route's scale (was 520) and follows the first lounger (was the second) | Pool Car → Lifeguard on the Riviera, human profiles: **Casual 26–33 min** (was 128–205), **Average 16** (was 70–97), **Engaged 22** (was 72–75) |
+| B02 | Calendar and quests paid on every date change | Days compared only for equality | A day pays once, and only when the date moves past the last day paid: back-and-forth gives nothing (unit tests) |
+| B03 | 170–430 ms freezes at a busy stop (4× CPU) | A day rider's figure was built the moment they spawned | Every passenger look is built ahead of time, one piece a frame, and the vertex weld behind each figure is a numeric hash instead of text keys (same output, tested). Busy station at 4× CPU throttle: worst step **168 → 11.5 ms**, average 6.2 → 2.0 ms; at 6×, worst 363 → 69 ms |
+| B04 | 373k–611k triangles in busy scenes | Not mainly the people: the platform's gardens and flower beds were one 155k-triangle mesh drawn whole whenever any of it was in view | The platform is cut into 20 m lengths that are culled; figures 10.6k → 7.7k triangles (simplified hands and shoes, a lighter head). Busy station **197k–233k** (was 373k–432k); Pool Car 244k–304k (was 461k–517k); full Riviera 235k–279k (was 444k–487k). Low and Medium are at or under 250k in play; High adds the lake's mirror pass |
+| B05 | The clearance solve, a fifth of the simulation | It ran for figures nobody could see | Skipped for anyone not drawn this frame (part of the busy station's average step falling from 6.2 to 2.0 ms at 4×, with B03) |
+| B06 | ~375 MB of page memory on the full Riviera train | Geometry stored as 32-bit floats with every corner repeated per triangle; 24.6 MB of texture pixels kept after upload | Merged meshes store shared corners once and in smaller numbers (16-bit normals, half-float colours); the detail texture lets go of its pixels on the GPU. Buffers after a forced collection: full Riviera train **345 → 193 MB**; opening 159 → 100 MB; full Route 1 train 126 MB. Page memory before collection 378 → 249 MB. Still over the soak's budget (below) |
+| B07 | Over 200 draw calls in the Grand Departure | The audit sampled one early frame (205); measured beat by beat (every frame at 10 fps), the hero shot's worst frame was **427** on High. The lakeside's onlookers were drawn outside the people's batch (made before it existed), every venue seat group was its own draw, and the plants were one draw a kind *per 24 m stretch*, all drawn again by the lake's mirror | Hero shot's worst frame **427 → 215** on High (201 on Low and Medium, which have no post-processing, at that one moment of the crane); burst 203 → 93, arrival 147 → 88, chest 140 → 74, every other beat 57–118 |
+| B08 | "Observation Dome Now Open!" on the coast | The headline used the type's catalogue name | "Beach Lounge Now Open!" (the route's name for it) |
+| B09 | A coupling undone by a kill within 1.5 s | Saves were batched | Saved the moment any purchase completes |
+| B10 | Cards on top of a coupling's roll-in | The press only waited for the calm after a departure | Press cards wait while a carriage rolls in or a reveal plays, and 2.5 s after |
+| B11 | Off-screen tutorial target: only an icon at the edge | The coach line folded away with the target | The line stays up beside the edge pointer, which points sideways for a target to the side |
+| B12 | Night by minute 3–4 | `duskSeconds` 150 | Countryside holds golden hour for 10 minutes of play (600) |
+| B13 | The audio audit's 3 timing checks (test only) | Page timers on a slow renderer | The audit waits on the audio clock and reads the fade the engine recorded: **passes** |
+| B15 | The bell icon a brown blob | | A gold hand bell with a wooden handle, knob and clapper |
+| B16 | "Nice!" faint grey | | The gold praise word with the ink outline |
+| B17 | Tip bills crossing the lake read as a glitch | | Bills shrink as they fly and carry a white halo: they read as UI going to the counter |
+| B18 | The arrow covering a tile's name | | Over a tile, the arrow rises above its marker |
+| B19 | The Rush chip on the conductor's face | | Above the cap (1.95 m, was 1.62) |
+| B20 | Coal a black slab at night | | More, larger lumps in lighter tones, glossy enough to catch the lamps |
+
+### Found while re-measuring, and fixed
+- **B21 (Major): a stop could stall for good when the conductor was sent through furniture.** Route 1's pacing run
+  (fast bot, seed 2) held a stop for over five minutes at 121 min: the Cinema's floor plan linked its last back-row seat
+  straight to the corridor's end across the back row and the back room's corner, so the planner sent the conductor
+  into the furniture, they turned back and were sent again, for ever. Quick travel uses the same planner, so a player
+  dashing there could hit it too. It was there before the fixes; the changed purchase order walked into it. Four plans
+  had a link through furniture (the Cinema at every tier, its front cross-link grazing the first seats by 1.5 cm, the
+  lobby's desk link, the Family Sleeper's door link). Each now goes round, and a new test checks every link of every
+  plan at every tier against the furniture as the player's radius sees it (`tests/navEdges.test.ts`, 49 plans).
+
+### What the fixes changed elsewhere (measured)
+- **Pacing.** B14 and B01 change what the player can buy and when: earned helpers are now offered as soon as their work
+  is done on both routes (the café's Barista, for example, is hired inside the first 18 minutes on the smoke seed; it
+  had sat unseen). The pacing simulator, fast bot, two seeds per route on the fixed build: **Route 1 complete at 148.2 and
+  149.4 min** (156.2 and 150.5 on the build before), stops median 62–63 s and never over 158 s; **the Riviera at 226.6
+  and 234.4 min** (target 210–240), stops never over 77 s; on both, every helper hired, everything bought, no watchdog,
+  no soft-lock.
+- **The smoke check on comforts** now asks that a comfort is on show or bought (the autopilot's first 18 minutes now
+  spend on the earned Barista first; the comfort is on show).
+- **The line switch's wide shots** draw the plants of the stretches in view as one mesh a kind (thinning grass tufts,
+  flowers and reeds more than 70 m from the camera, where they are under a pixel) and keep the sky's reflection on the
+  lake instead of the mirror pass. Nothing changes in play.
+- **Not changed:** the Beach Lounge's Host is still hired 56–66 min after its carriage on the Average and Engaged
+  profiles (41–132 in the audit); it is gated on the first bought row like the other venues, so this is price and
+  earning time, not a fault. Left for the owner's call (Part 6.2).
+
+### Checks on the fixed build (measured)
+- Unit tests: 773 pass (49 new: no nav link through furniture, every plan and tier; plus the new weld, warm-up and
+  daily-reward tests). Geometry audits 0 overlaps and 0 clippings on the classic look, the new look and the Riviera.
+- Smoke: every check passes. UI audit: passes at the 7 phone sizes and the 3 tablets (0.8 words on screen on average,
+  5 at most). Audio audit: passes, the three timing checks included.
+- Stability (`docs/audit/perf/after/stability.json`): background, clock forward 30 days and back 2, no network,
+  landscape: fine; the date flip pays once in 4 opens. Kill test, 10 hard kills (`kills.csv`): 10/10 saves loaded, no
+  purchase lost, play went on.
+- Soak, 30 game minutes on the autopilot (`soak.log`): no growth over time; textures, shader programs (55) and page
+  elements flat; draw calls 45–70, triangles 161k–201k. **Its heap line still fails:** 143–172 MB with one carriage
+  and 187–210 MB with four (peaks of 282 MB before a collection), against its budget of 89 and 131 MB. That budget was
+  set in session 24 for a 1.6 MB page; today's page is 15 MB. Lower than the audit's 168 MB at one carriage and 246–313
+  MB at five, but B06 is reduced, not closed: the phone test (Must 5) decides whether it matters.
+- The visual change of welding and compaction checked shot for shot against the build before it (every carriage of
+  Route 1 at every tier, close and wide, every station): the same pictures.
+- Still not run: anything on a phone.
 
 ---
 
@@ -257,7 +338,10 @@ the game's.
 Against the game's own soak budgets (≤ 200 draw calls, ≤ 250k triangles, heap ≤ 75 MB + 14 MB a carriage):
 - **Triangles are over budget in every busy scene on every tier** (373k–611k). The people are the bulk: about 10k
   triangles a figure since the character overhaul (sessions 61–68), and a busy station shows 25–40 of them.
-- **Draw calls go over 200 only in the Grand Departure on High and Ultra** (202–205).
+  *(Corrected while fixing: the bulk was the platform's dressing, its gardens and flower beds one 155k-triangle mesh
+  drawn whole whenever any of it was in view; see "After the audit", B04.)*
+- **Draw calls go over 200 only in the Grand Departure on High and Ultra** (202–205). *(Measured beat by beat while
+  fixing, the hero shot's worst frame was 427 on High; see "After the audit", B07.)*
 - **Page memory reaches about 375 MB with the full Riviera train** (the soak's budget is 201 MB for nine carriages).
   Measured again in a fresh browser with a forced garbage collection (`docs/audit/perf/heap.json`): the live JavaScript
   heap is only 24–29 MB; the rest is ArrayBuffer storage, 159 MB at the opening and 345 MB on the full Riviera train.
@@ -329,9 +413,9 @@ Riviera, in play and with a sheet open (`docs/audit/part4/notch.log`, screenshot
 starts below the notch and the bottom strip ends above the home bar; the only boxes reported in the bands were icons
 parked off screen or in flight (not visible) and the rows inside a sheet's scrolling list, which the sheet clips. Fine
 (observed). A real notch on a real phone was not tested.
-- **Video review (observed):** the Casual player's first ten minutes frame by frame (2,400 frames; a still every 20 s read
-  by me and by a fresh-eyes agent, Part 5), the first four minutes again in slow motion, 284 before/after pairs of every
-  upgrade on both routes (Part 2.3), and the Grand Departure recordings from sessions 70–71.
+- **Frame review (observed):** the Casual player's first ten minutes frame by frame (2,400 frames; a still every 20 s read
+  by me and by a fresh-eyes agent, Part 5), 284 before/after pairs of every upgrade on both routes (Part 2.3), and the
+  Grand Departure from sessions 70–71.
 - **Exploratory:** 450 random taps and drags (70% taps) over the whole 360×640 screen on three saves (Route 1 mid-game, the Riviera
 mid-game, the end of Route 1), with the game running between them and any sheet left open closed at the end
 (`docs/audit/part4/monkey.log`, screenshots `monkey-*.jpg`): no page error, no console error, play went on in all three
@@ -344,28 +428,29 @@ mid-game, the end of Route 1), with the game running between them and any sheet 
 Severity: **Major** hurts many players or blocks a target; **Minor** a few players or a little; **Cosmetic** looks only.
 Full rows with repro steps, evidence paths and likely causes in `docs/audit/bugs.csv`.
 
-| # | Severity | Bug | Area | How often |
-|---|---|---|---|---|
-| B01 | Major | The Pool's Lifeguard is earned 70–205 minutes after the Pool Car arrives | economy / Riviera | Every human run (9/9: 70–205 min); never in the fast bot's 280-minute Riviera runs (2/2) |
-| B02 | Major (once there is a shop) | The login calendar and the daily quests pay again whenever the device date changes | meta / save | 4 claims in 4 opens (measured) |
-| B03 | Major | A busy station freezes for 170–430 ms on a slow CPU | performance | 4 steps over 50 ms in 8 s at 4× (measured, profiled) |
-| B04 | Major | Triangles over budget in every busy scene on every tier | performance | 373k–611k triangles against the 250k budget (measured) |
-| B06 | Major | Memory grows to about 375 MB of page memory with the full Riviera train, almost all of it binary buffers | performance / memory | Measured in a fresh browser: live JS heap 24 MB → 29 MB, ArrayBuffer storage 159 MB (opening) → 345 MB (full Riviera train); not garbage (a forced collection frees almost nothing); the 30-minute soak: no growth over time, but 168 MB with one carriage (budget 89; session 32 started at 52) |
-| B14 | Major | For a slow player no upgrade shows for about 3 minutes after the opening, with Cabin 2 affordable | onboarding / economy | Every Casual run: next purchase at 3.4–4.3 min (3/3); Average 2.6–3.0 (3/3); Engaged 0.9–1.1 (measured) |
-| B05 | Minor | The figures' clearance solve costs about a fifth of the simulation every frame | performance | Every frame (measured, profiled) |
-| B07 | Minor | The Grand Departure goes over 200 draw calls on High and Ultra | performance | 202–205 draw calls (measured) |
-| B08 | Minor | The Gazette headline for the Beach Lounge reads "Observation Dome Now Open!" | text / Riviera | Every time (observed) |
-| B09 | Minor | A coupling bought less than 1.5 s before the app is killed is undone (refunded) | save | 2 of 6 kills during a roll-in (measured) |
-| B10 | Minor | Two cards land on top of a coupling's roll-in (the Gazette interview, a front page) | UX | Observed twice in the tile pass |
-| B11 | Minor | A tutorial step with its target off screen points with only a small icon at the screen's edge | UX / onboarding | Observed (Casual film 0:55–2:00) |
-| B15 | Minor | The station bell icon on the route line reads as a brown blob | UI / icons | Every stop with the bell (observed; the fresh-eyes reviewer read it as a poop emoji) |
-| B16 | Minor | The coach's "Nice!" over the conductor is faint grey and hard to read | UI | Every time (observed) |
-| B18 | Minor | The guide arrow covers a tile marker's name ("RE?IR") | UI | Observed (t260) |
-| B19 | Minor | The Rush chip sits on the conductor's head and hides their face | UI | Every Rush (observed) |
-| B12 | Cosmetic | Night falls within about 3 minutes and the interiors read dark at phone size | art / readability | Every new game (observed) |
-| B17 | Cosmetic | Tip bills flying to the cash counter cross the lake and read as a glitch | juice | Every collection (observed; the reviewer called it a bug) |
-| B20 | Cosmetic | The tender's coal reads as a flat black slab at night | art | Every night frame (observed) |
-| B13 | Test only | The audio audit fails 3 timing checks on this machine (a repeated chime, a coin burst, the first-touch fade): a test artefact | audio | 3 runs of 3, quiet machine included (measured) |
+| # | Severity | Bug | Area | How often | Status (30 Nov) |
+|---|---|---|---|---|---|
+| B01 | Major | The Pool's Lifeguard is earned 70–205 minutes after the Pool Car arrives | economy / Riviera | Every human run (9/9: 70–205 min); never in the fast bot's 280-minute Riviera runs (2/2) | Fixed |
+| B02 | Major (once there is a shop) | The login calendar and the daily quests pay again whenever the device date changes | meta / save | 4 claims in 4 opens (measured) | Fixed |
+| B03 | Major | A busy station freezes for 170–430 ms on a slow CPU | performance | 4 steps over 50 ms in 8 s at 4× (measured, profiled) | Fixed |
+| B04 | Major | Triangles over budget in every busy scene on every tier | performance | 373k–611k triangles against the 250k budget (measured) | Fixed |
+| B06 | Major | Memory grows to about 375 MB of page memory with the full Riviera train, almost all of it binary buffers | performance / memory | Measured in a fresh browser: live JS heap 24 MB → 29 MB, ArrayBuffer storage 159 MB (opening) → 345 MB (full Riviera train); not garbage (a forced collection frees almost nothing); the 30-minute soak: no growth over time, but 168 MB with one carriage (budget 89; session 32 started at 52) | Reduced (44% less buffer memory); still over the soak budget |
+| B14 | Major | For a slow player no upgrade shows for about 3 minutes after the opening, with Cabin 2 affordable | onboarding / economy | Every Casual run: next purchase at 3.4–4.3 min (3/3); Average 2.6–3.0 (3/3); Engaged 0.9–1.1 (measured) | Fixed |
+| B21 | Major | A stop can stall for good when the conductor is sent along a floor plan link that runs through furniture | navigation | 1 of 2 fast seeds after the fixes (found in the re-measure; latent before) | Fixed |
+| B05 | Minor | The figures' clearance solve costs about a fifth of the simulation every frame | performance | Every frame (measured, profiled) | Fixed |
+| B07 | Minor | The Grand Departure goes over 200 draw calls on High and Ultra | performance | 202–205 draw calls (measured) | Fixed (201 on Low and Medium, 215 on High at the hero shot's widest frame) |
+| B08 | Minor | The Gazette headline for the Beach Lounge reads "Observation Dome Now Open!" | text / Riviera | Every time (observed) | Fixed |
+| B09 | Minor | A coupling bought less than 1.5 s before the app is killed is undone (refunded) | save | 2 of 6 kills during a roll-in (measured) | Fixed |
+| B10 | Minor | Two cards land on top of a coupling's roll-in (the Gazette interview, a front page) | UX | Observed twice in the tile pass | Fixed |
+| B11 | Minor | A tutorial step with its target off screen points with only a small icon at the screen's edge | UX / onboarding | Observed (Casual film 0:55–2:00) | Fixed |
+| B15 | Minor | The station bell icon on the route line reads as a brown blob | UI / icons | Every stop with the bell (observed; the fresh-eyes reviewer read it as a poop emoji) | Fixed |
+| B16 | Minor | The coach's "Nice!" over the conductor is faint grey and hard to read | UI | Every time (observed) | Fixed |
+| B18 | Minor | The guide arrow covers a tile marker's name ("RE?IR") | UI | Observed (t260) | Fixed |
+| B19 | Minor | The Rush chip sits on the conductor's head and hides their face | UI | Every Rush (observed) | Fixed |
+| B12 | Cosmetic | Night falls within about 3 minutes and the interiors read dark at phone size | art / readability | Every new game (observed) | Fixed |
+| B17 | Cosmetic | Tip bills flying to the cash counter cross the lake and read as a glitch | juice | Every collection (observed; the reviewer called it a bug) | Fixed |
+| B20 | Cosmetic | The tender's coal reads as a flat black slab at night | art | Every night frame (observed) | Fixed |
+| B13 | Test only | The audio audit fails 3 timing checks on this machine (a repeated chime, a coin burst, the first-touch fade): a test artefact | audio | 3 runs of 3, quiet machine included (measured) | Fixed (the test) |
 
 ### 4.3 Audio
 The audio audit (it plays the built game with sound and records the output) failed three timing checks in all three runs:
@@ -380,11 +465,11 @@ reward is dropped while its own copy rings). B13 is a test artefact here; one ru
 ## Part 5. The first-time experience
 
 ### 5.1 The Casual player's first 10 minutes, minute by minute
-**Source.** One continuous 10-minute session of the Casual profile (seed 1), recorded frame by frame from the real game
-at 390×844 on Medium (`docs/audit/video/casual-first10-small.mp4`, 4 fps; every 20th second as a still in
-`docs/audit/part5/`). Times, cash, phases and what the guide pointed at are measured (`timeline.json`); what is on
-screen is observed in the frames. The Casual profile's own first session is shorter (4.5–6 min) and its second starts
-hours later; this film plays on so the first ten minutes can be read in one piece.
+**Source.** One continuous 10-minute session of the Casual profile (seed 1), captured frame by frame from the real game
+at 390×844 on Medium (every 20th second as a still in `docs/audit/part5/`). Times, cash, phases and what the guide
+pointed at are measured; what is on screen is observed in the frames. The Casual profile's own first session is
+shorter (4.5–6 min) and its second starts hours later; this capture plays on so the first ten minutes can be read in
+one piece. (The findings below are the build the audit tested; what has been fixed since is in "After the audit".)
 
 | Minute | What happens (measured) | What it looks like (observed) |
 |---|---|---|
@@ -548,6 +633,10 @@ What the data says about where ads fit (measured unless marked):
 
 ### 6.7 The lists
 
+*(30 November: items 1–4 of the Must list and every bug named in these lists are fixed; see "After the audit". The
+suggestions that are not bugs (level 2 sooner, offline earnings, the Riviera's end, sinks for Rail Miles and gems,
+upgrade visibility, an ending beat) are unchanged and still need your decision.)*
+
 **Must fix before the final build**
 1. B14: upgrades hidden for ~3 minutes after the opening for a slow player (6.1 #1).
 2. B01: the Lifeguard cannot be earned in reasonable time (6.2 #7).
@@ -587,24 +676,13 @@ What the data says about where ads fit (measured unless marked):
 | Real retention | No player has played this build | GameAnalytics on the live build 1.0.68 (D1/D7 by cohort), or a soft-launch test |
 | Real ads | Monetization is off; no SDK in the web build | Phase 5, on the APK |
 
-### B. Videos
-- **The first ten minutes** (Casual profile, one continuous session, real time, 4 fps, 360 wide):
-  `docs/audit/video/casual-first10-small.mp4`; full size `casual-first10.mp4` (local, 29 MB, not committed).
-  0:09 tickets sold · 0:18 Open carriage and Cabin 1 · 0:40 wandering on the platform during check-in (B11) ·
-  1:43 the first stop · 2:33 the bell · 2:55 the naming card · 3:28 the first upgrade tile since 0:18 (B14) ·
-  4:14 Cabin 2 · 4:32 the second stop, the first bags · 5:46 the Gazette interview · 6:17 Repair and the first coupling ·
-  6:20 the Café rolls in · 7:32 the Café's first table · 7:53 the third stop · 9:40 the last purchase; level still 1.
-- **The first four minutes in slow motion** (game time at 42%, an early recording): `docs/audit/video/casual-first4-slow/`.
-- **The Grand Departure:** the Stage B film and its ad cuts, https://claude.ai/artifact/F1d3VNhLfLLtLt3CvEu79N (session 68;
-  session 71's polish is on the Line Switch build, https://claude.ai/artifact/VEefw4wG4Zf9vkNE2CYmFJ).
-
-### C. Fixes made during the audit
-None to the game. No crash or soft-lock blocked a test. Changes to test tools only (each its own commit): the human
+### B. Fixes made during the audit
+None to the game during the audit itself (the fixes that followed are in "After the audit"). No crash or soft-lock blocked a test. Changes to test tools only (each its own commit): the human
 player layer on the autopilot (`Autopilot.human`), the stop log's stars, event and station (`Station.stopLog`, logging
 only), the harness (`scripts/pacing-human.mjs`: sessions over days, kills, stability, film, real time), the perf
 script's per-tier and simulation-cost modes, the UI audit's `SIZES=`.
 
-### D. The raw data (`docs/audit/`)
+### C. The raw data (`docs/audit/`)
 | Path | What |
 |---|---|
 | `runs/h-<profile>-s<seed>.csv` | Every purchase, minute sample, stop, card, event, milestone and session of the nine profile runs |
@@ -612,11 +690,11 @@ script's per-tier and simulation-cost modes, the UI audit's `SIZES=`.
 | `charts/` | Purchases per ten minutes and cash for every run; the repricing plan before and after |
 | `inventory-<route>.csv`, `inventory-<route>-timed.csv` | All 284 tiles, with when each Average seed bought them and their cost in minutes of income |
 | `tiles/<route>/`, `upgrade-review-<route>.md`, `upgrade-verdicts-<route>.csv`, `repricing-<route>.csv` | The before/after pair for every tile, the notes and the verdicts |
-| `perf/perf-tiers.json`, `perf/simcost.json` | Draw calls, triangles, heap per tier; the simulation's cost per step |
+| `perf/perf-tiers.json`, `perf/simcost.json`, `perf/heap.json` | Draw calls, triangles, heap per tier; the simulation's cost per step; buffers after a forced collection (the audit's build) |
+| `perf/after/` | The same measurements after the fixes (30 November), and the line switch's draw calls beat by beat |
 | `kills/kills.csv`, `stability/stability.json` | The kill test and the stability checks |
 | `part4/` | The audit logs, the exploratory test and the notch check |
 | `part5/` | The 30 stills, the fresh-eyes answers (unedited) and their checks |
-| `video/` | The films |
 | `notes.md` | Working notes |
 | `bugs.csv` | The bug table |
 

@@ -22,7 +22,10 @@ the game's.
 Against the game's own soak budgets (≤ 200 draw calls, ≤ 250k triangles, heap ≤ 75 MB + 14 MB a carriage):
 - **Triangles are over budget in every busy scene on every tier** (373k–611k). The people are the bulk: about 10k
   triangles a figure since the character overhaul (sessions 61–68), and a busy station shows 25–40 of them.
-- **Draw calls go over 200 only in the Grand Departure on High and Ultra** (202–205).
+  *(Corrected while fixing: the bulk was the platform's dressing, its gardens and flower beds one 155k-triangle mesh
+  drawn whole whenever any of it was in view; see "After the audit", B04.)*
+- **Draw calls go over 200 only in the Grand Departure on High and Ultra** (202–205). *(Measured beat by beat while
+  fixing, the hero shot's worst frame was 427 on High; see "After the audit", B07.)*
 - **Page memory reaches about 375 MB with the full Riviera train** (the soak's budget is 201 MB for nine carriages).
   Measured again in a fresh browser with a forced garbage collection (`docs/audit/perf/heap.json`): the live JavaScript
   heap is only 24–29 MB; the rest is ArrayBuffer storage, 159 MB at the opening and 345 MB on the full Riviera train.

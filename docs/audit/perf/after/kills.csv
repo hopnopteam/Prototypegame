@@ -1,0 +1,11 @@
+n,kind,active_min,phase,detail,mem_cash,mem_unlocks,mem_level,mem_stars,saved_cash,saved_unlocks,saved_level,after_cash,after_unlocks,after_level,after_stars,lost_cash,lost_unlocks,lost_seconds,save_ok,plays_on,errors
+1,random,1.05,onTheMove,,17,2,1,2,17,2,1,17,2,1,2,0,0,0,true,true,""
+2,station,4.05,stationStop,,150,3,1,18,175,3,1,150,3,1,18,0,0,0,true,true,""
+3,purchase,11.65,stationStop,,337,7,2,60,337,7,2,337,7,2,60,0,0,0,true,true,""
+4,offline,11.64,onTheMove,offline card up: false,337,7,2,60,337,7,2,337,7,2,60,0,0,-1,true,true,""
+5,growing,17.16,onTheMove,,66,12,3,127,80,12,3,80,12,3,127,-14,0,0,true,true,""
+6,random,20.20,onTheMove,,373,13,3,156,373,13,3,373,13,3,156,0,0,1,true,true,""
+7,station,23.78,stationStop,,56,17,3,197,151,17,3,151,17,3,197,-95,0,0,true,true,""
+8,purchase,26.79,onTheMove,,167,19,3,213,167,19,3,167,19,3,213,0,0,6,true,true,""
+9,growing,42.31,onTheMove,,349,28,4,413,557,28,4,557,28,4,413,-208,0,-1,true,true,""
+10,offline,42.31,onTheMove,offline card up: false,349,28,4,413,557,28,4,557,28,4,413,-208,0,-1,true,true,""

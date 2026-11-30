@@ -3,11 +3,11 @@
 ## Part 5. The first-time experience
 
 ### 5.1 The Casual player's first 10 minutes, minute by minute
-**Source.** One continuous 10-minute session of the Casual profile (seed 1), recorded frame by frame from the real game
-at 390×844 on Medium (`docs/audit/video/casual-first10-small.mp4`, 4 fps; every 20th second as a still in
-`docs/audit/part5/`). Times, cash, phases and what the guide pointed at are measured (`timeline.json`); what is on
-screen is observed in the frames. The Casual profile's own first session is shorter (4.5–6 min) and its second starts
-hours later; this film plays on so the first ten minutes can be read in one piece.
+**Source.** One continuous 10-minute session of the Casual profile (seed 1), captured frame by frame from the real game
+at 390×844 on Medium (every 20th second as a still in `docs/audit/part5/`). Times, cash, phases and what the guide
+pointed at are measured; what is on screen is observed in the frames. The Casual profile's own first session is
+shorter (4.5–6 min) and its second starts hours later; this capture plays on so the first ten minutes can be read in
+one piece. (The findings below are the build the audit tested; what has been fixed since is in "After the audit".)
 
 | Minute | What happens (measured) | What it looks like (observed) |
 |---|---|---|

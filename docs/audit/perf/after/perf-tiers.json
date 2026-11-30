@@ -1,0 +1,218 @@
+[
+ {
+  "tier": "low",
+  "scene": "opening",
+  "throttle": 1,
+  "drawCalls": 58,
+  "triangles": 239971,
+  "heapMB": 190,
+  "pixelRatio": 2
+ },
+ {
+  "tier": "low",
+  "scene": "route1-full",
+  "throttle": 1,
+  "drawCalls": 53,
+  "triangles": 191718,
+  "heapMB": 215,
+  "pixelRatio": 2
+ },
+ {
+  "tier": "low",
+  "scene": "busy-station",
+  "throttle": 1,
+  "drawCalls": 49,
+  "triangles": 197301,
+  "heapMB": 169,
+  "pixelRatio": 2
+ },
+ {
+  "tier": "low",
+  "scene": "grand-departure",
+  "throttle": 1,
+  "drawCalls": 82,
+  "triangles": 484568,
+  "heapMB": 202,
+  "pixelRatio": 2
+ },
+ {
+  "tier": "low",
+  "scene": "pool-car",
+  "throttle": 1,
+  "drawCalls": 49,
+  "triangles": 250832,
+  "heapMB": 273,
+  "pixelRatio": 2
+ },
+ {
+  "tier": "low",
+  "scene": "riviera-full",
+  "throttle": 1,
+  "drawCalls": 54,
+  "triangles": 235350,
+  "heapMB": 307,
+  "pixelRatio": 2
+ },
+ {
+  "tier": "medium",
+  "scene": "opening",
+  "throttle": 1,
+  "drawCalls": 58,
+  "triangles": 239971,
+  "heapMB": 179,
+  "pixelRatio": 2.25
+ },
+ {
+  "tier": "medium",
+  "scene": "route1-full",
+  "throttle": 1,
+  "drawCalls": 51,
+  "triangles": 187346,
+  "heapMB": 190,
+  "pixelRatio": 2.25
+ },
+ {
+  "tier": "medium",
+  "scene": "busy-station",
+  "throttle": 1,
+  "drawCalls": 49,
+  "triangles": 204069,
+  "heapMB": 290,
+  "pixelRatio": 2.25
+ },
+ {
+  "tier": "medium",
+  "scene": "grand-departure",
+  "throttle": 1,
+  "drawCalls": 84,
+  "triangles": 467480,
+  "heapMB": 190,
+  "pixelRatio": 2.25
+ },
+ {
+  "tier": "medium",
+  "scene": "pool-car",
+  "throttle": 1,
+  "drawCalls": 49,
+  "triangles": 244046,
+  "heapMB": 307,
+  "pixelRatio": 2.25
+ },
+ {
+  "tier": "medium",
+  "scene": "riviera-full",
+  "throttle": 1,
+  "drawCalls": 54,
+  "triangles": 235350,
+  "heapMB": 202,
+  "pixelRatio": 2.25
+ },
+ {
+  "tier": "high",
+  "scene": "opening",
+  "throttle": 1,
+  "drawCalls": 92,
+  "triangles": 302333,
+  "heapMB": 117,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "high",
+  "scene": "route1-full",
+  "throttle": 1,
+  "drawCalls": 90,
+  "triangles": 277134,
+  "heapMB": 150,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "high",
+  "scene": "busy-station",
+  "throttle": 1,
+  "drawCalls": 80,
+  "triangles": 232851,
+  "heapMB": 202,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "high",
+  "scene": "grand-departure",
+  "throttle": 1,
+  "drawCalls": 98,
+  "triangles": 467494,
+  "heapMB": 150,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "high",
+  "scene": "pool-car",
+  "throttle": 1,
+  "drawCalls": 81,
+  "triangles": 280620,
+  "heapMB": 228,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "high",
+  "scene": "riviera-full",
+  "throttle": 1,
+  "drawCalls": 85,
+  "triangles": 278932,
+  "heapMB": 202,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "ultra",
+  "scene": "opening",
+  "throttle": 1,
+  "drawCalls": 92,
+  "triangles": 302333,
+  "heapMB": 125,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "ultra",
+  "scene": "route1-full",
+  "throttle": 1,
+  "drawCalls": 92,
+  "triangles": 278502,
+  "heapMB": 190,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "ultra",
+  "scene": "busy-station",
+  "throttle": 1,
+  "drawCalls": 80,
+  "triangles": 239619,
+  "heapMB": 190,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "ultra",
+  "scene": "grand-departure",
+  "throttle": 1,
+  "drawCalls": 97,
+  "triangles": 467406,
+  "heapMB": 190,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "ultra",
+  "scene": "pool-car",
+  "throttle": 1,
+  "drawCalls": 81,
+  "triangles": 303856,
+  "heapMB": 290,
+  "pixelRatio": 2.5
+ },
+ {
+  "tier": "ultra",
+  "scene": "riviera-full",
+  "throttle": 1,
+  "drawCalls": 85,
+  "triangles": 278932,
+  "heapMB": 202,
+  "pixelRatio": 2.5
+ }
+]

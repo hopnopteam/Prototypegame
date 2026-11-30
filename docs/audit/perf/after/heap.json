@@ -1,0 +1,6 @@
+[
+ {"scene": "opening (quality=low)", "perfMemoryUsedBeforeGC_MB": 152, "liveJsHeapAfterGC_MB": 21, "arrayBufferStorage_MB": 100, "auditBuild_arrayBufferStorage_MB": 159},
+ {"scene": "full Riviera train (route=riviera&jump=9:3:s)", "perfMemoryUsedBeforeGC_MB": 249, "liveJsHeapAfterGC_MB": 27, "arrayBufferStorage_MB": 193, "auditBuild_arrayBufferStorage_MB": 345, "auditBuild_perfMemoryUsedBeforeGC_MB": 378},
+ {"scene": "full Route 1 train (jump=end)", "perfMemoryUsedBeforeGC_MB": 190, "liveJsHeapAfterGC_MB": 25, "arrayBufferStorage_MB": 126},
+ {"note": "After the fixes (B06), same method as docs/audit/perf/heap.json: a fresh browser, 60 s of autopilot, CDP HeapProfiler.collectGarbage then Runtime.getHeapUsage (backingStorageSize). Desktop Chromium with SwiftShader, not a phone."}
+]
