@@ -709,8 +709,9 @@ function buildLobby(tier: number): CarriageLayout {
   b.node('lobby_front', 0.3, 1.6);
   b.node('lobby_fl', lane, 1.6);
   b.node('desk', lane, 3.4);
-  // Clear of the desk and of the back corner's piece, so the walk from the desk to the cabins is never pinched.
-  b.node('lobby_rl', -1.75, 4.95);
+  // Clear of the desk and of the back corner's piece, so the walk from the desk to the cabins is never pinched (final
+  // audit: in the desk's own lane, so the link from the desk runs straight past it, not across its corner).
+  b.node('lobby_rl', lane, 4.95);
   b.node('lobby_rear', 0.4, 4.95);
   b.node('rack', out(1.3), 6.75);
   b.node('corr_in', (-INNER + PARTITION_X0) / 2, lobbyEnd - 0.1);
@@ -765,7 +766,9 @@ function buildSleeper(tier: number, type: 'sleeper' | 'familySleeper' | 'honeymo
     b.node('lounge', -1.05, 3.4);
     b.node('desk', serve.x, serve.z);
     b.node('desk_aisle', SIDE_DESK.x0 - 0.5, serve.z);
-    b.chain('door_in', 'vest_front');
+    // Final audit: in from the door round the desk's end (a straight line to the vestibule cut across the desk).
+    b.node('door_way', 0.3, 1.6);
+    b.chain('door_in', 'door_way', 'vest_front');
     b.chain('nook', 'lounge', 'corr_in');
     b.chain('lounge', 'desk_aisle', 'desk');
   }
@@ -1432,8 +1435,9 @@ function buildCinema(tier: number): CarriageLayout {
   );
   b.node('cin_front', 0.3, front + 0.4);
   b.node('foyer', 0.3, 5.0);
-  b.node('cross_f', 1.1, 6.15);
-  b.node('strip_f', -0.4, 6.2);
+  // Final audit: the cross-walk runs just clear of the first pair of seats (it grazed their corner by 1.5 cm).
+  b.node('cross_f', 1.1, 6.05);
+  b.node('strip_f', -0.4, 6.05);
   b.chain('vest_front', 'cin_front', 'foyer', 'cross_f');
   b.edge('cross_f', 'strip_f');
   // Two straight rows facing the screen (fix list 5.6: they were staggered), each pair of seats behind its partner in
@@ -1479,7 +1483,12 @@ function buildCinema(tier: number): CarriageLayout {
   b.node('booth', v.projector.x, v.projector.z);
   b.edge(backRow[2], 'booth');
   b.edge('booth', backRow[3]);
-  b.chain(walkPrev, 'corr_end', 'vest_rear');
+  // Final audit (found by the pacing simulator: a conductor sent this way walked into the furniture, turned back and
+  // was sent again, for ever): from the last pair down its own aisle, then across behind the seats to the corridor's
+  // end, clear of the back row and of the back room's corner (a straight line cut through both).
+  b.node('back_r', 1.05, 14.6);
+  b.node('back_c', 0.0, 14.8);
+  b.chain(walkPrev, 'back_r', 'back_c', 'corr_end', 'vest_rear');
   b.edge('cross_r', 'corr_end');
   v.openGroups = 0;
   b.anchor('home_projectionist', 0.05, 15.7);
