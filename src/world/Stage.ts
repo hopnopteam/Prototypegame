@@ -1,3 +1,4 @@
+import { SAFE_MODE } from '../config/safeMode';
 import * as THREE from 'three';
 import { VISUALS, type QualityTier, type TierSettings } from '../config/visuals';
 import { CameraRig } from './CameraRig';
@@ -109,7 +110,8 @@ export class Stage {
     this.tier = setting === 'auto' ? remembered ?? detected : setting;
     // Without post-processing (Low) the canvas antialiases itself.
     const first = tierSettings(this.tier);
-    this.contextAntialias = first.msaa === 0 && first.bloom === 0 && !first.fxaa;
+    // Safe mode (config/safeMode.ts): no multisampled canvas either.
+    this.contextAntialias = !SAFE_MODE && first.msaa === 0 && first.bloom === 0 && !first.fxaa;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.contextAntialias, powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false });
     // A phone may drop the context under memory pressure: wait for it to come back instead of freezing on a
     // black canvas (three rebuilds its programs and uploads on the next render; the light maps and static

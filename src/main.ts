@@ -13,6 +13,10 @@ import { Loader, nextPaint } from './ui/Loader';
 import { loadIconImages } from './ui/iconImages';
 import { Ui } from './ui/Ui';
 import { loadDetailTextures } from './world/detailTextures';
+import { bootFinished, bootStarted, restartSafe, SAFE_MODE } from './config/safeMode';
+
+/** Seconds of play after the loading screen before a launch counts as having started safely. */
+const BOOT_SAFE_SECONDS = 4;
 
 /** Longest the loading screen waits for the first frames to settle (seconds), and at least how long it draws them. */
 const SETTLE_MAX_SECONDS = 6;
@@ -37,6 +41,13 @@ const CAPTURE = new URLSearchParams(location.search).get('capture') === '1';
  * and the JIT are warm. Then one tap (where the browser needs it for sound) starts the music and the game together.
  */
 async function boot(): Promise<void> {
+  // Safe mode (config/safeMode.ts): a launch that dies while loading leaves this mark behind, and the next one starts
+  // safe. Leaving on purpose (closing the app, switching away) is not a crash, so it clears the mark.
+  bootStarted();
+  const leave = (): void => bootFinished();
+  addEventListener('pagehide', leave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); });
+  if (SAFE_MODE) document.body.classList.add('safe-mode');
   const canvas = document.getElementById('scene') as HTMLCanvasElement | null;
   const overlay = document.getElementById('ui');
   if (!canvas || !overlay) throw new Error('Night Express: missing #scene or #ui');
@@ -124,6 +135,7 @@ async function boot(): Promise<void> {
   if (!arriving && tunnel) ui.tunnelOut(ACTIVE_ROUTE.name, (seconds) => game.analytics.log('route_transition_skipped', { route: ACTIVE_ROUTE.id, seconds: Math.round(seconds * 10) / 10 }));
   if (!arriving && !SIM_DRIVEN) game.routeLine.startFromParam();
   game.booted = true;
+  setTimeout(bootFinished, BOOT_SAFE_SECONDS * 1000);
 }
 
 /** Phase 4: true once, on the load that follows opening a new line (RouteLine leaves the note on its way out). */
@@ -137,4 +149,21 @@ function takeTunnel(): boolean {
   }
 }
 
-void boot();
+/**
+ * An error while loading leaves the player on a frozen loading screen: show why and offer a restart in safe mode
+ * (the same mode a crash during loading switches on by itself).
+ */
+function bootFailed(error: unknown): void {
+  console.error('Night Express: failed to start', error);
+  const overlay = document.getElementById('ui') ?? document.body;
+  document.getElementById('loader')?.remove();
+  // The 3D start-up failure already shows its own message.
+  if (overlay.querySelector('.splash')) return;
+  overlay.appendChild(h('div.splash', {},
+    h('div.title', { text: 'Night Express' }),
+    h('div.tag', { text: SAFE_MODE ? 'The game could not start on this device. Updating Chrome and Android System WebView usually fixes it.' : 'The game could not start. Safe mode uses simpler graphics that work on more devices.' }),
+    SAFE_MODE ? null : h('button.btn.primary', { onclick: () => restartSafe() }, 'Restart in safe mode'),
+  ));
+}
+
+boot().catch(bootFailed);

@@ -1,3 +1,4 @@
+import { SAFE_MODE } from '../config/safeMode';
 import * as THREE from 'three';
 import { weldSteps as weldVertexSteps } from './weld';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -550,6 +551,11 @@ export function* weldSteps(geometry: THREE.BufferGeometry): Generator<void, void
 export function compactGeometry(geometry: THREE.BufferGeometry): void {
   // A cached geometry others copy from as floats (an item, a model) stays as it is.
   if (geometry.userData.compact || geometry.userData.shared) return;
+  // Safe mode (config/safeMode.ts): 32-bit vertex data only, the format every WebGL 2 driver and emulator draws.
+  if (SAFE_MODE) {
+    geometry.userData.compact = true;
+    return;
+  }
   for (const [name, spec] of Object.entries(COMPACT)) {
     const attr = geometry.getAttribute(name) as THREE.BufferAttribute | undefined;
     if (!attr || (attr as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || !(attr.array instanceof Float32Array)) continue;

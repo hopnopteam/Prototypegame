@@ -1,0 +1,71 @@
+/**
+ * Safe mode (owner, 30 Nov: "the game is crashing on load… my partner uses BlueStacks"). A device whose graphics
+ * driver chokes on one of the game's GPU features (an emulator translating WebGL to the PC's graphics, an old phone)
+ * kills the page while it loads, before any error can be caught. So the boot leaves a mark as it starts and clears it
+ * once the game is on screen: a launch that finds the mark still there knows the last one died loading and starts in
+ * safe mode, which keeps to the plainest features every WebGL 2 device draws (32-bit vertex data, no detail texture
+ * array, the Low tier, no canvas antialiasing). Safe mode then stays on for that device (a fast start every time
+ * rather than a crash every other launch). `?safe=1` turns it on for a visit, `?safe=0` clears it.
+ */
+const GUARD_KEY = 'nightexpress.bootGuard';
+const SAFE_KEY = 'nightexpress.safeMode';
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string | null): void {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Storage blocked: no guard, the game starts as usual.
+  }
+}
+
+function decide(): boolean {
+  const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('safe') : null;
+  if (param === '0') {
+    write(SAFE_KEY, null);
+    write(GUARD_KEY, null);
+    return false;
+  }
+  if (param === '1') return true;
+  if (read(SAFE_KEY) === '1') return true;
+  // The last launch started loading and never finished: it died on the way.
+  if (read(GUARD_KEY) !== null) {
+    write(SAFE_KEY, '1');
+    return true;
+  }
+  return false;
+}
+
+export const SAFE_MODE: boolean = typeof localStorage === 'undefined' ? false : decide();
+
+/** Called as the boot starts: if the page dies before `bootFinished`, the next launch starts safe. */
+export function bootStarted(): void {
+  write(GUARD_KEY, String(Date.now()));
+}
+
+/** Called once the game is on screen and playing. */
+export function bootFinished(): void {
+  write(GUARD_KEY, null);
+}
+
+/** Turns safe mode on for this device and reloads (the error screen's button). */
+export function restartSafe(): void {
+  write(SAFE_KEY, '1');
+  write(GUARD_KEY, null);
+  location.reload();
+}
+
+/** The Debug sheet's switch: safe mode on or off for this device, then a reload. */
+export function setSafeMode(on: boolean): void {
+  write(SAFE_KEY, on ? '1' : null);
+  write(GUARD_KEY, null);
+  location.reload();
+}

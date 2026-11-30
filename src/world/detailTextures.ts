@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import sheet from '../../assets/textures/detail.jpg';
 import { DETAIL_LAYERS } from './detail';
 import { LIGHT_UNIFORMS } from './materials';
+import { SAFE_MODE } from '../config/safeMode';
 
 /**
  * Session 49: decodes the detail sheet (layers stacked top to bottom, see scripts/assets/build_textures.py) into one
@@ -9,6 +10,8 @@ import { LIGHT_UNIFORMS } from './materials';
  * if the image cannot be decoded the flat placeholder stays and the game simply looks as it did.
  */
 export async function loadDetailTextures(): Promise<void> {
+  // Safe mode (config/safeMode.ts): no texture array; the flat layer stays (the grain is the only difference).
+  if (SAFE_MODE) return;
   try {
     const img = new Image();
     img.src = `data:image/jpeg;base64,${sheet}`;

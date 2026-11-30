@@ -1,3 +1,4 @@
+import { SAFE_MODE } from '../config/safeMode';
 import { ACTIVE_ROUTE, ROUTES, routeById } from '../config/routes';
 import { LOOK_ROUTE_TIME, NEW_LOOK } from '../config/look';
 import { PlatformView } from '../world/PlatformView';
@@ -304,7 +305,8 @@ export class Game implements World {
       this.save.markDirty();
     }
     // A ?quality= link forces a tier for this visit only (screenshots, comparisons); it is not saved.
-    const forced = new URLSearchParams(location.search).get('quality');
+    // Safe mode (config/safeMode.ts) holds the Low tier: a device that died loading draws the least it can.
+    const forced = SAFE_MODE ? 'low' : new URLSearchParams(location.search).get('quality');
     const quality = isTier(forced) ? forced : isTier(settings.quality) ? settings.quality : 'auto';
     // Each tier opens at the render scale it settled on last time (phones a little under full the first time).
     const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;

@@ -3,6 +3,7 @@ import { linePostcardId } from '../sim/lineTransition';
 import { NEW_LOOK, setLook } from '../config/look';
 import { carryOver } from '../sim/carryOver';
 import { DEBUG_JUMP, setDebugJump } from '../config/debugJump';
+import { SAFE_MODE, setSafeMode } from '../config/safeMode';
 import { ACTIVE_ROUTE, ROUTES, UPCOMING_ROUTES } from '../config/routes';
 import { ANALYTICS } from '../config/analytics';
 import { MockAdService } from '../services/ads';
@@ -909,7 +910,7 @@ export class Screens {
       h('p', { style: { fontSize: '13px', opacity: '0.7' }, text: `Night Express · Session ${g.data.profile.sessionCount} · ${formatDuration(g.lifetimeSeconds())} played` }),
       h('p', {
         style: { fontSize: '12px', opacity: '0.55' },
-        text: `Build ${ANALYTICS.build} · Analytics ${g.analyticsStatus}${DEBUG_JUMP ? ' · DEBUG' : ''}`,
+        text: `Build ${ANALYTICS.build} · Analytics ${g.analyticsStatus}${DEBUG_JUMP ? ' · DEBUG' : ''}${SAFE_MODE ? ' · Safe mode' : ''}`,
         onclick: () => {
           if (++buildTaps < DEBUG_TAPS) return;
           buildTaps = 0;
@@ -982,6 +983,9 @@ export class Screens {
       staffSwitch.setAttribute('aria-checked', String(staffed));
     });
     const classic = h(`button.switch${NEW_LOOK ? '' : '.on'}` as 'button', { role: 'switch', 'aria-checked': String(!NEW_LOOK), 'aria-label': 'Classic look' });
+    // Safe mode (config/safeMode.ts): on by itself after a crash while loading; switched here for testing.
+    const safe = h(`button.switch${SAFE_MODE ? '.on' : ''}` as 'button', { role: 'switch', 'aria-checked': String(SAFE_MODE), 'aria-label': 'Safe mode' });
+    safe.addEventListener('click', () => setSafeMode(!SAFE_MODE));
     classic.addEventListener('click', () => setLook(NEW_LOOK ? 'classic' : 'new'));
 
     this.sheet('Debug', 'wrench', [
@@ -1011,6 +1015,7 @@ export class Screens {
           h('button.btn.debug-go', { onclick: () => this.carryOverSheet() }, 'Carry-over'),
         ),
         h('div.debug-switch', {}, h('span', { text: 'Classic look (reloads)' }), classic),
+        h('div.debug-switch', {}, h('span', { text: 'Safe mode (reloads)' }), safe),
       ),
     ], { guardMs: DEBUG_GUARD_MS });
   }
