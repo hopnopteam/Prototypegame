@@ -228,7 +228,16 @@ export class Tiles {
       const pos = goal ? this.positionFor(goal) : null;
       if (goal && pos) this.addEntry(goal, pos);
     }
-    const regular = (d: UnlockDef): boolean => d.kind !== 'couple' && d.kind !== 'refurb' && !isStation(d) && !earning(d);
+    // Final audit (B01): help that has been earned stays in view until it is hired, in a lane of its own. As an
+    // ordinary tile it waited for a slot (two on show, one a carriage, cheapest first) and the Riviera's Lifeguard,
+    // earned 14 minutes after its Pool Car, lost to cheaper tiles for an hour.
+    const earnedHire = (d: UnlockDef): boolean => d.kind === 'hire' && !earning(d);
+    if (![...this.entries.values()].some((e) => earnedHire(e.def))) {
+      const hire = eligible.find((d) => earnedHire(d) && !this.entries.has(d.id));
+      const pos = hire ? this.positionFor(hire) : null;
+      if (hire && pos) this.addEntry(hire, pos);
+    }
+    const regular = (d: UnlockDef): boolean => d.kind !== 'couple' && d.kind !== 'refurb' && d.kind !== 'hire' && !isStation(d) && !earning(d);
     const cap = w.flow.allows('moreTiles') ? w.econ.tiles.maxVisible : 1;
     let shown = [...this.entries.values()].filter((e) => regular(e.def)).length;
     // A carriage that has just joined comes first: its first tile is the obvious next step, so it takes the place

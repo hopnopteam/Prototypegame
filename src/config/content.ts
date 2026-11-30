@@ -733,7 +733,9 @@ export const CARRIAGE_CATALOGUE: Record<CarriageType, CarriageDef> = {
       { key: 'lounger_1', kind: 'seat', label: 'Lounger', price: 320, stars: 2, group: 1, requires: ['lounger_0'], effect: '+1 swimmer' },
       { key: 'refurb_1', kind: 'refurb', label: 'Repair', price: 420, stars: 3, tier: 1, requires: ['couple'], effect: 'Prices +25%' },
       { key: 'lounger_2', kind: 'seat', label: 'Lounger', price: 380, stars: 2, group: 2, requires: ['lounger_1'], effect: '+1 swimmer' },
-      { key: 'hire_lifeguard', kind: 'hire', label: 'Lifeguard', price: 520, stars: 3, role: 'lifeguard', requires: ['lounger_1'], effect: 'Skims, towels' },
+      // Final audit (B01): the Pool Car is the Riviera's third carriage since its revamp; its helper is priced and gated
+      // like an early one (it was 520 after the second lounger: hired 70-205 minutes after the car).
+      { key: 'hire_lifeguard', kind: 'hire', label: 'Lifeguard', price: 300, stars: 3, role: 'lifeguard', requires: ['lounger_0'], effect: 'Skims, towels' },
       { key: 'lounger_3', kind: 'seat', label: 'Lounger', price: 440, stars: 2, group: 3, requires: ['lounger_2'], effect: '+1 swimmer' },
       { key: 'menu_cabanas', kind: 'menu', label: 'Cabanas', price: 620, stars: 2, requires: ['lounger_3'], effect: 'Swims ×1.5' },
       { key: 'refurb_2', kind: 'refurb', label: 'Makeover', price: 780, stars: 4, tier: 2, requires: ['refurb_1', 'lounger_2'], effect: 'Prices +60%' },
