@@ -57,6 +57,8 @@ export class Stage {
   onAutoTier: ((tier: QualityTier) => void) | null = null;
   /** Called when dynamic resolution settles on a new scale (the game remembers it for next launch). */
   onRenderScale: ((tier: QualityTier, scale: number) => void) | null = null;
+  /** Called when a lost WebGL context comes back (what keeps no copy of its data here rebuilds it: the detail sheet). */
+  readonly restoreListeners: (() => void)[] = [];
   /** Called after a tier is applied (the lake switches reflections on or off). */
   readonly tierListeners: ((tier: TierSettings) => void)[] = [];
   private readonly contextAntialias: boolean;
@@ -123,6 +125,7 @@ export class Stage {
       this.lighting.invalidateShadows();
       this.renderer.shadowMap.needsUpdate = true;
       this.judgeFrom = this.clock + VISUALS.quality.dynamicResolution.graceSeconds;
+      for (const listener of this.restoreListeners) listener();
     });
     // Reading back every shader's log after compiling makes the browser wait for it (no parallel compiling):
     // only worth it while developing.

@@ -27,6 +27,15 @@ export function welded(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
  * morph targets, interleaved or normalized attributes) goes to `mergeVertices`.
  */
 export function weldVertices(geometry: THREE.BufferGeometry, tolerance = 1e-4): THREE.BufferGeometry {
+  const steps = weldSteps(geometry, tolerance, Infinity);
+  for (;;) {
+    const r = steps.next();
+    if (r.done) return r.value;
+  }
+}
+
+/** `weldVertices` a slice at a time (`every` vertices a step), for big meshes built over several frames. */
+export function* weldSteps(geometry: THREE.BufferGeometry, tolerance = 1e-4, every = 8000): Generator<void, THREE.BufferGeometry, void> {
   const names = Object.keys(geometry.attributes);
   const attrs = names.map((n) => geometry.attributes[n]);
   if (geometry.getIndex() || Object.keys(geometry.morphAttributes).length > 0 || attrs.length === 0
@@ -49,6 +58,7 @@ export function weldVertices(geometry: THREE.BufferGeometry, tolerance = 1e-4): 
   const key = new Float64Array(width);
   let unique = 0;
   for (let i = 0; i < count; i++) {
+    if (i > 0 && i % every === 0) yield;
     let h = 0x811c9dc5;
     let o = 0;
     for (let a = 0; a < sources.length; a++) {

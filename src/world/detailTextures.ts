@@ -35,7 +35,15 @@ export async function loadDetailTextures(): Promise<void> {
     // Stored as plain ratios around 0.5, not colours: no sRGB decode.
     tex.colorSpace = THREE.NoColorSpace;
     tex.needsUpdate = true;
+    // Final audit (B06): once on the GPU the pixels are not needed here (24.6 MB of a page's buffers). A lost and
+    // restored WebGL context decodes the sheet again (main.ts, Stage.restoreListeners).
+    tex.onUpdate = (): void => {
+      (tex.image as { data: Uint8Array | null }).data = null;
+      tex.onUpdate = null;
+    };
+    const old = LIGHT_UNIFORMS.uNxDetail.value as THREE.Texture | null;
     LIGHT_UNIFORMS.uNxDetail.value = tex;
+    if (old && old !== tex && (old as THREE.DataArrayTexture).isDataArrayTexture) old.dispose();
   } catch {
     // The flat layer stays: nothing changes but the grain.
   }

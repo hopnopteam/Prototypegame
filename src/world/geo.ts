@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { weldSteps as weldVertexSteps } from './weld';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { BEVEL, NEW_LOOK } from '../config/look';
@@ -525,6 +526,27 @@ const COMPACT: Record<string, { type: 'int16' | 'half' | 'uint8' }> = {
   aSurface: { type: 'uint8' },
 };
 
+let welding = true;
+/** The geometry audit reads merged meshes part by part in vertex order: it builds them unwelded. */
+export function setWelding(on: boolean): void {
+  welding = on;
+}
+
+/**
+ * Final audit (B06): a merged mesh's shared corners welded (an index, in place), in slices. GeoBuilder repeats every
+ * corner for each triangle it belongs to: welded, a carriage's meshes keep about 40% of their vertices (31.9 → 14.6 MB
+ * on a full Route 1 train, the platform 27 → 10 MB) and the vertex shader runs less. The weld keeps the first copy of
+ * each corner in order, so an index position is the old vertex position: draw ranges, groups and part starts read the
+ * same. Only GeoBuilder's merges (`partStarts`); never a cached one, nor one something reshapes vertex by vertex.
+ */
+export function* weldSteps(geometry: THREE.BufferGeometry): Generator<void, void, void> {
+  if (!welding || geometry.index || !geometry.userData.partStarts || geometry.userData.shared || geometry.userData.compact) return;
+  const welded = yield* weldVertexSteps(geometry, 1e-4);
+  if (welded === geometry || !welded.index) return;
+  for (const name of Object.keys(geometry.attributes)) geometry.setAttribute(name, welded.getAttribute(name));
+  geometry.setIndex(welded.index);
+}
+
 export function compactGeometry(geometry: THREE.BufferGeometry): void {
   // A cached geometry others copy from as floats (an item, a model) stays as it is.
   if (geometry.userData.compact || geometry.userData.shared) return;
@@ -559,9 +581,12 @@ export function* compactSteps(root: THREE.Object3D): Generator<void, void, void>
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (mesh.isMesh && mesh.geometry && !mesh.userData.keepFloat && !geometries.has(mesh.geometry)) geometries.add(mesh.geometry);
+    // The opening's tarp reshapes its vertices from a copy of them every frame: never welded.
+    if (mesh.isMesh && mesh.userData.tarp) mesh.geometry.userData.noWeld = true;
   });
   for (const geometry of geometries) {
     if (geometry.userData.compact) continue;
+    if (!geometry.userData.noWeld) yield* weldSteps(geometry);
     compactGeometry(geometry);
     yield;
   }

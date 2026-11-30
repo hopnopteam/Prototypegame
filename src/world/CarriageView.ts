@@ -1407,11 +1407,16 @@ export class CarriageView {
       if (!mesh || b <= a) return;
       const src = mesh.geometry;
       const geometry = new THREE.BufferGeometry();
+      // The range is in draw order: index positions on a welded mesh (geo.ts `weldSteps`), vertices otherwise.
+      const index = src.index;
       for (const [name, attr] of Object.entries(src.attributes)) {
         const from = attr as THREE.BufferAttribute;
         const Ctor = from.array.constructor as new (n: number) => THREE.TypedArray;
         const array = new Ctor((b - a) * from.itemSize);
-        array.set((from.array as THREE.TypedArray).subarray(a * from.itemSize, b * from.itemSize));
+        const source = from.array as THREE.TypedArray;
+        const size = from.itemSize;
+        if (index) for (let i = a; i < b; i++) { const v = index.getX(i); for (let c = 0; c < size; c++) array[(i - a) * size + c] = source[v * size + c]; }
+        else array.set(source.subarray(a * size, b * size));
         const copy = from instanceof THREE.Float16BufferAttribute ? new THREE.Float16BufferAttribute(array, from.itemSize) : new THREE.BufferAttribute(array, from.itemSize, from.normalized);
         geometry.setAttribute(name, copy);
       }

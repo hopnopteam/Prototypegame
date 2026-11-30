@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FLOOR_Y } from './CarriageView';
 import { buildLampPost } from './LampPost';
-import { compactGeometry, GeoBuilder, mergePlanes, splitAlongZ } from './geo';
+import { compactGeometry, weldSteps, GeoBuilder, mergePlanes, splitAlongZ } from './geo';
 import { carriageOriginZ, DOOR_Z0, DOOR_Z1, LOCOMOTIVE_LENGTH, PLATFORM_WIDTH, PLATFORM_X0 } from './layout';
 import { STATION_UPGRADES } from '../config/content';
 import { ACTIVE_ROUTE } from '../config/routes';
@@ -605,6 +605,7 @@ export class PlatformView {
     const propsPieces = splitAlongZ(propsGeo, PLATFORM_PIECE);
     yield;
     for (const geometry of [...staticPieces, ...housePieces, ...propsPieces, deckGeo, lampGeo]) {
+      yield* weldSteps(geometry);
       compactGeometry(geometry);
       yield;
     }

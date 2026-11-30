@@ -11,6 +11,7 @@ import { DEFAULT_TRAIN } from './config/content';
 import { maxTier } from './config/classes';
 import type { CarriageType } from './core/types';
 import { CarriageView, FLOOR_Y } from './world/CarriageView';
+import { setWelding } from './world/geo';
 import { ExteriorView } from './world/ExteriorView';
 import { carriageOriginZ, getLayout, trainRearZ } from './world/layout';
 import { LocomotiveView } from './world/LocomotiveView';
@@ -18,6 +19,9 @@ import { RIVALS } from './config/press';
 import { BED_MESS, MESS_PIECES } from './world/Mess';
 import { PlatformView } from './world/PlatformView';
 import { buildRearDeck } from './world/RearDeck';
+
+// The audit reads merged meshes part by part in vertex order: build them unwelded (the shapes are the same).
+setWelding(false);
 
 /** Faces closer than this (metres) along their normal count as coplanar. */
 // The game's loading screen is not part of the audit page.

@@ -82,6 +82,7 @@ async function boot(): Promise<void> {
   await nextPaint();
 
   await loadDetailTextures();
+  game.stage.restoreListeners.push(() => void loadDetailTextures());
   await game.stage.warmUp();
   loader.progress(0.66);
   if (!game.skippedEarly) await Promise.race([game.audio.ready(), new Promise((done) => setTimeout(done, AUDIO_WAIT_MS))]);
