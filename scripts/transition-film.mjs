@@ -106,6 +106,21 @@ async function boot(url) {
   await page.waitForTimeout(400);
   await page.mouse.click(195, 760);
   await page.waitForFunction(() => window.nightExpress?.booted, null, { timeout: 300000 });
+  if (CALLS) await page.evaluate(() => {
+    // Every draw counted by what it belongs to: the scene's child it hangs from, and the child under that.
+    const r = window.nightExpress.stage.renderer;
+    const scene = window.nightExpress.stage.scene;
+    const draw = r.renderBufferDirect.bind(r);
+    const label = (o) => o.name || o.type;
+    window.__drawBy = {};
+    r.renderBufferDirect = (camera, s, geometry, material, object, group) => {
+      const chain = [];
+      for (let o = object; o && o !== scene; o = o.parent) chain.unshift(o);
+      const key = chain.slice(0, 2).map(label).join('/') + (s === scene ? '' : ' [other]');
+      window.__drawBy[key] = (window.__drawBy[key] ?? 0) + 1;
+      return draw(camera, s, geometry, material, object, group);
+    };
+  });
 }
 
 /** One frame: the page's timers, the game and its CSS all move by DT; then the screenshot. */
@@ -114,15 +129,17 @@ async function shot() {
   const st = await page.evaluate((dt) => {
     const g = window.nightExpress;
     window.__frame += 1;
+    if (window.__drawBy) window.__drawBy = {};
     g.captureFrame(dt);
     window.__stepCss(dt * 1000);
     const lt = g.lineTransition;
-    return { beat: lt.beatName, s: lt.seconds, bt: lt.beatSeconds, sheet: !!document.querySelector('.scrim'), cues: window.__cues.splice(0), calls: g.stage.drawCalls, tris: g.stage.triangles };
+    return { beat: lt.beatName, s: lt.seconds, bt: lt.beatSeconds, sheet: !!document.querySelector('.scrim'), cues: window.__cues.splice(0), calls: g.stage.drawCalls, tris: g.stage.triangles, by: window.__drawBy };
   }, DT);
   cues.push(...st.cues);
   // CALLS=1 (final audit B07): no pictures; each beat's most draw calls and triangles in one frame instead.
   if (CALLS) {
     const c = (callsByBeat[st.beat] ??= { calls: 0, tris: 0 });
+    if (st.calls > c.calls && st.by) c.by = st.by;
     c.calls = Math.max(c.calls, st.calls);
     c.tris = Math.max(c.tris, st.tris);
   } else await page.screenshot({ path: `${out}/frames/f${String(frame).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94 });

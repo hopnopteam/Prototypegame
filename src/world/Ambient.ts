@@ -87,6 +87,11 @@ export class Ambient {
     this.setSpan(14);
   }
 
+  /** The onlookers' figures (they join the people's batch once it exists: see Game). */
+  get characterRoots(): THREE.Object3D[] {
+    return this.onlookers.map((o) => o.view.root);
+  }
+
   setSpan(trainRearZ: number): void {
     this.span.zMax = trainRearZ + 45;
     const length = this.span.zMax - this.span.zMin;

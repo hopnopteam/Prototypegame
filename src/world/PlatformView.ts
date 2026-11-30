@@ -1,13 +1,16 @@
 import * as THREE from 'three';
 import { FLOOR_Y } from './CarriageView';
 import { buildLampPost } from './LampPost';
-import { GeoBuilder, mergePlanes, splitAlongZ } from './geo';
+import { compactGeometry, GeoBuilder, mergePlanes, splitAlongZ } from './geo';
 import { carriageOriginZ, DOOR_Z0, DOOR_Z1, LOCOMOTIVE_LENGTH, PLATFORM_WIDTH, PLATFORM_X0 } from './layout';
 import { STATION_UPGRADES } from '../config/content';
 import { ACTIVE_ROUTE } from '../config/routes';
-/** The new look's night station dressing (wet flags, lamp pools) is for the routes held at night. */
-/** Final audit (B04): the length (m) the platform's merged meshes are cut into, so off-screen lengths are not drawn. */
+/**
+ * Final audit (B04, B07): the length (m) the platform's merged meshes are cut into, so off-screen lengths are not drawn
+ * (a busy stop drew 346k triangles in one piece, 197k in these).
+ */
 const PLATFORM_PIECE = 20;
+/** The new look's night station dressing (wet flags, lamp pools) is for the routes held at night. */
 const NIGHT_STATION = ACTIVE_ROUTE.id !== 'riviera';
 import { BAYS, PLATFORM } from './platformLayout';
 import { ADD_GLOW, glowTexture, MATERIALS, PATTERN } from './materials';
@@ -595,6 +598,16 @@ export class PlatformView {
     const deckGeo = deck.build();
     const lampGeo = lamps.build();
     yield;
+    // Final audit (B04, B06): the long merged meshes in lengths (what is off screen is left out), then every piece in
+    // smaller numbers, a piece a step.
+    const staticPieces = splitAlongZ(staticGeo, PLATFORM_PIECE);
+    const housePieces = splitAlongZ(houseGeo, PLATFORM_PIECE);
+    const propsPieces = splitAlongZ(propsGeo, PLATFORM_PIECE);
+    yield;
+    for (const geometry of [...staticPieces, ...housePieces, ...propsPieces, deckGeo, lampGeo]) {
+      compactGeometry(geometry);
+      yield;
+    }
 
     // Swap the new platform in whole.
     for (const old of [this.staticMesh, this.houseMesh, this.propsMesh, this.deckMesh, this.lampMesh]) {
@@ -621,9 +634,8 @@ export class PlatformView {
     };
     // Final audit (B04): the platform's long merged meshes in lengths, so what is off screen is left out (the forecourt
     // alone was about 155,000 triangles drawn in full at every station).
-    const lengths = (geometry: THREE.BufferGeometry): THREE.Group => {
+    const lengths = (geometry: THREE.BufferGeometry, pieces: THREE.BufferGeometry[]): THREE.Group => {
       const holder = new THREE.Group();
-      const pieces = splitAlongZ(geometry, PLATFORM_PIECE);
       for (const piece of pieces) {
         const mesh = new THREE.Mesh(piece, MATERIALS.solid);
         mesh.castShadow = true;
@@ -634,9 +646,9 @@ export class PlatformView {
       this.group.add(holder);
       return holder;
     };
-    this.staticMesh = lengths(staticGeo);
-    this.houseMesh = lengths(houseGeo);
-    this.propsMesh = lengths(propsGeo);
+    this.staticMesh = lengths(staticGeo, staticPieces);
+    this.houseMesh = lengths(houseGeo, housePieces);
+    this.propsMesh = lengths(propsGeo, propsPieces);
     this.deckMesh = solid(deckGeo, false);
     this.lampMesh = new THREE.Mesh(lampGeo, MATERIALS.lamps);
     this.group.add(this.lampMesh);

@@ -71,6 +71,7 @@ export function modelGeometry(id: ModelId): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   for (const name of Object.keys(full.attributes)) g.setAttribute(name, full.getAttribute(name));
   g.setIndex(new THREE.BufferAttribute(Uint16Array.from(lod), 1));
+  g.userData.shared = true;
   lodCache.set(id, g);
   return g;
 }
@@ -105,6 +106,7 @@ export function modelFullGeometry(id: ModelId): THREE.BufferGeometry {
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(new THREE.BufferAttribute(a.indices.slice(e.index, e.index + e.indices), 1));
+  g.userData.shared = true;
   cache.set(id, g);
   return g;
 }

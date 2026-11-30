@@ -36,7 +36,7 @@ import {
   type WallBox,
 } from './layout';
 import { ADD_GLOW, glowTexture, litMaterial, MATERIALS, PATTERN } from './materials';
-import { mergePlanes } from './geo';
+import { compactSteps, mergePlanes } from './geo';
 import { CARRIAGE_THEMES, CLASS_THEMES, PALETTE, shadeHex, type CarriageTheme } from './palette';
 import { smoothstep01 } from '../core/math';
 import { classOfTier, isPassengerType, type ClassDef } from '../config/classes';
@@ -496,7 +496,12 @@ export class CarriageView {
   readonly liveryTrim: THREE.Material;
 
   /** Venue carriages (session 20): each table, stool or row of seats, shown once bought. */
-  private readonly venueGroups: THREE.Group[] = [];
+  /**
+   * Final audit (B07): a venue's tables, stools and rows in one mesh (and one for their lamps), drawn as the runs of
+   * open groups (seats open front to back, so usually one run: one draw for a whole café instead of one a table). A
+   * group being dropped in by its purchase is drawn on its own meanwhile (`venueGroupObject`).
+   */
+  private venueSeats: { solid: THREE.Mesh | null; glow: THREE.Mesh | null; ranges: { s: [number, number]; g: [number, number] }[]; open: boolean[]; dropping: Set<number> } | null = null;
   /** The dining car's plates left on a table after a meal, per table. */
   private readonly venueDirt: THREE.Group[] = [];
   /** What menu and station tiles add (the pastries, a second machine, the piano, telescopes), by unlock key. */
@@ -557,6 +562,8 @@ export class CarriageView {
     yield;
     this.buildStock();
     this.buildCat();
+    // Final audit (B06): the carriage's merged meshes in smaller numbers (about 40% less memory, page and GPU).
+    yield* compactSteps(this.group);
     CarriageView.shadowEpoch++;
   }
 
@@ -1103,8 +1110,14 @@ export class CarriageView {
         glow.endObject();
       }
     };
+    const seatSolid = new GeoBuilder();
+    const seatGlow = new GeoBuilder();
+    const seatParts: { s: [number, number]; g: [number, number] }[] = [];
     for (const g of venue.groups) {
-      this.venueGroups[g.index] = part(props(g.props));
+      const s0 = seatSolid.partCount;
+      const g0 = seatGlow.partCount;
+      props(g.props)(seatSolid, seatGlow);
+      seatParts[g.index] = { s: [s0, seatSolid.partCount], g: [g0, seatGlow.partCount] };
       if (venue.kind === 'dining') {
         const table = this.layout.props[g.props[0]];
         this.venueDirt[g.index] = part((b) => {
@@ -1115,6 +1128,8 @@ export class CarriageView {
       }
       yield;
     }
+    this.buildVenueSeats(seatSolid, seatGlow, seatParts);
+    yield;
     for (const e of venue.extras) {
       this.venueExtras.set(e.key, part(props(e.props)));
       yield;
@@ -1318,24 +1333,111 @@ export class CarriageView {
     if (this.filmBeam) (this.filmBeam.material as THREE.MeshBasicMaterial).opacity = 0.12 + 0.04 * flicker;
   }
 
+  /** The seats' two meshes, every group's vertex range in them, all closed. */
+  private buildVenueSeats(solid: GeoBuilder, glow: GeoBuilder, parts: { s: [number, number]; g: [number, number] }[]): void {
+    const mesh = (b: GeoBuilder, material: THREE.Material, cast: boolean): { mesh: THREE.Mesh | null; starts: number[]; end: number } => {
+      if (b.isEmpty) return { mesh: null, starts: [], end: 0 };
+      const geometry = b.build();
+      const m = new THREE.Mesh(geometry, [material]);
+      m.castShadow = cast;
+      m.receiveShadow = true;
+      if (cast) m.layers.enable(STATIC_CASTER_LAYER);
+      this.group.add(m);
+      return { mesh: m, starts: geometry.userData.partStarts as number[], end: geometry.getAttribute('position').count };
+    };
+    const s = mesh(solid, MATERIALS.solid, true);
+    const g = mesh(glow, MATERIALS.lamps, false);
+    const at = (starts: number[], end: number, part: number): number => (part < starts.length ? starts[part] : end);
+    const ranges = parts.map((p) => ({
+      s: [at(s.starts, s.end, p.s[0]), at(s.starts, s.end, p.s[1])] as [number, number],
+      g: [at(g.starts, g.end, p.g[0]), at(g.starts, g.end, p.g[1])] as [number, number],
+    }));
+    this.venueSeats = { solid: s.mesh, glow: g.mesh, ranges, open: parts.map(() => false), dropping: new Set() };
+    this.drawVenueSeats();
+  }
+
+  /** The open groups that are not being dropped in, as runs of vertices (one draw a run). */
+  private drawVenueSeats(): void {
+    const seats = this.venueSeats;
+    if (!seats) return;
+    for (const which of ['s', 'g'] as const) {
+      const mesh = which === 's' ? seats.solid : seats.glow;
+      if (!mesh) continue;
+      const geometry = mesh.geometry;
+      geometry.clearGroups();
+      let runStart = -1;
+      let runEnd = -1;
+      seats.ranges.forEach((r, i) => {
+        if (!r) return;
+        const [a, b] = r[which];
+        if (b <= a) return;
+        if (!seats.open[i] || seats.dropping.has(i)) return;
+        if (runStart >= 0 && a === runEnd) runEnd = b;
+        else {
+          if (runStart >= 0) geometry.addGroup(runStart, runEnd - runStart, 0);
+          runStart = a;
+          runEnd = b;
+        }
+      });
+      if (runStart >= 0) geometry.addGroup(runStart, runEnd - runStart, 0);
+      mesh.visible = geometry.groups.length > 0;
+    }
+  }
+
   /** A table, stool or row of seats bought (or not yet). */
   setVenueGroupOpen(group: number, open: boolean): void {
-    const g = this.venueGroups[group];
-    if (!g || g.visible === open) return;
-    g.visible = open;
+    const seats = this.venueSeats;
+    if (!seats || !seats.ranges[group] || seats.open[group] === open) return;
+    seats.open[group] = open;
+    this.drawVenueSeats();
     CarriageView.shadowEpoch++;
     if (!open && this.venueDirt[group]) this.venueDirt[group].visible = false;
   }
 
-  /** A venue group's furniture (a table and its chairs), for its arrival when bought. */
+  /**
+   * A venue group's furniture (a table and its chairs) on its own, for its arrival when bought: a copy of its part
+   * of the seats' meshes, drawn instead of it until `userData.settled` is called (the drop's end), then freed.
+   */
   venueGroupObject(group: number): THREE.Object3D | undefined {
-    return this.venueGroups[group];
+    const seats = this.venueSeats;
+    const r = seats?.ranges[group];
+    if (!seats || !r || !seats.open[group]) return undefined;
+    const object = new THREE.Group();
+    const piece = (mesh: THREE.Mesh | null, [a, b]: [number, number], material: THREE.Material, cast: boolean): void => {
+      if (!mesh || b <= a) return;
+      const src = mesh.geometry;
+      const geometry = new THREE.BufferGeometry();
+      for (const [name, attr] of Object.entries(src.attributes)) {
+        const from = attr as THREE.BufferAttribute;
+        const Ctor = from.array.constructor as new (n: number) => THREE.TypedArray;
+        const array = new Ctor((b - a) * from.itemSize);
+        array.set((from.array as THREE.TypedArray).subarray(a * from.itemSize, b * from.itemSize));
+        const copy = from instanceof THREE.Float16BufferAttribute ? new THREE.Float16BufferAttribute(array, from.itemSize) : new THREE.BufferAttribute(array, from.itemSize, from.normalized);
+        geometry.setAttribute(name, copy);
+      }
+      const m = new THREE.Mesh(geometry, material);
+      m.castShadow = cast;
+      m.receiveShadow = true;
+      object.add(m);
+    };
+    piece(seats.solid, r.s, MATERIALS.solid, true);
+    piece(seats.glow, r.g, MATERIALS.lamps, false);
+    seats.dropping.add(group);
+    this.drawVenueSeats();
+    this.group.add(object);
+    object.userData.settled = (): void => {
+      seats.dropping.delete(group);
+      this.drawVenueSeats();
+      object.removeFromParent();
+      object.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    };
+    return object;
   }
 
   /** The plates a diner left on their table (until it is cleared). */
   setVenueDirty(group: number, dirty: boolean): void {
     const g = this.venueDirt[group];
-    if (g) g.visible = dirty && !!this.venueGroups[group]?.visible;
+    if (g) g.visible = dirty && !!this.venueSeats?.open[group];
   }
 
   /** What has been bought from the menu and station tiles (by unlock key). */
@@ -1456,7 +1558,8 @@ export class CarriageView {
     const v = new THREE.Vector3();
     this.group.traverse((o) => {
       const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh || mesh.material !== MATERIALS.lamps || !mesh.visible || mesh === this.barBulbs) return;
+      const lamp = Array.isArray(mesh.material) ? mesh.material.includes(MATERIALS.lamps) : mesh.material === MATERIALS.lamps;
+      if (!mesh.isMesh || !lamp || !mesh.visible || mesh === this.barBulbs) return;
       m.multiplyMatrices(toLocal, mesh.matrixWorld);
       const pos = mesh.geometry.getAttribute('position');
       if (!pos) return;

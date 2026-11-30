@@ -231,7 +231,11 @@ export class Stage {
     };
     this.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      if (!mesh.isMesh) return;
+      if (Array.isArray(mesh.material)) {
+        if (mesh.material.some((m) => resolve(m) !== m)) mesh.material = mesh.material.map(resolve);
+        return;
+      }
       const next = resolve(mesh.material);
       if (next !== mesh.material) mesh.material = next;
     });

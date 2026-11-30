@@ -283,6 +283,11 @@ export class GeoBuilder {
     return this.parts.length === 0;
   }
 
+  /** How many parts so far (with `partStarts` after `build`, where a run of parts begins and ends in vertices). */
+  get partCount(): number {
+    return this.parts.length;
+  }
+
   build(): THREE.BufferGeometry {
     if (this.parts.length === 0) return new THREE.BufferGeometry();
     const merged = mergeGeometries(this.parts, false);
@@ -474,7 +479,8 @@ export function splitAlongZ(geometry: THREE.BufferGeometry, length: number): THR
         array.set((src.array as THREE.TypedArray).subarray(starts[p] * n, ends[p] * n), o);
         o += (ends[p] - starts[p]) * n;
       }
-      out.setAttribute(name, new THREE.BufferAttribute(array, n, src.normalized));
+      const Ctor = src.constructor as new (array: THREE.TypedArray, itemSize: number, normalized?: boolean) => THREE.BufferAttribute;
+      out.setAttribute(name, new Ctor(array, n, src.normalized));
     }
     const newStarts: number[] = [];
     const where = new Map<number, number>();
@@ -503,4 +509,60 @@ export function splitAlongZ(geometry: THREE.BufferGeometry, length: number): THR
     out.computeBoundingBox();
     return out;
   });
+}
+
+/**
+ * Final audit (B06): the static world's per-vertex data in smaller numbers. A carriage's merged mesh carried 72 bytes a
+ * vertex, all 32-bit floats (1.6 million vertices for a full train, about 113 MB, held twice: in the page and on the
+ * GPU). Normals become 16-bit normalised integers, colours 16-bit floats and the surface (roughness, metalness, glow,
+ * sheen, all 0–1) 8-bit; positions and the pattern stay floats. 42 bytes a vertex; the shaders read the same values.
+ */
+const COMPACT: Record<string, { type: 'int16' | 'half' | 'uint8' }> = {
+  normal: { type: 'int16' },
+  // Colours reach 1.25 (a part shaded brighter than its paint): 16-bit floats, not 0–1 integers.
+  color: { type: 'half' },
+  aColor2: { type: 'half' },
+  aSurface: { type: 'uint8' },
+};
+
+export function compactGeometry(geometry: THREE.BufferGeometry): void {
+  // A cached geometry others copy from as floats (an item, a model) stays as it is.
+  if (geometry.userData.compact || geometry.userData.shared) return;
+  for (const [name, spec] of Object.entries(COMPACT)) {
+    const attr = geometry.getAttribute(name) as THREE.BufferAttribute | undefined;
+    if (!attr || (attr as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute || !(attr.array instanceof Float32Array)) continue;
+    const src = attr.array;
+    const n = src.length;
+    if (spec.type === 'half') {
+      // The constructor takes the half floats' bits (it copies them into a Uint16Array), so convert first.
+      const half = new Uint16Array(n);
+      for (let i = 0; i < n; i++) half[i] = THREE.DataUtils.toHalfFloat(src[i]);
+      geometry.setAttribute(name, new THREE.Float16BufferAttribute(half, attr.itemSize));
+      continue;
+    }
+    let out: Int16Array | Uint8Array;
+    if (spec.type === 'int16') {
+      out = new Int16Array(n);
+      for (let i = 0; i < n; i++) out[i] = Math.round(Math.max(-1, Math.min(1, src[i])) * 32767);
+    } else {
+      out = new Uint8Array(n);
+      for (let i = 0; i < n; i++) out[i] = Math.round(Math.max(0, Math.min(1, src[i])) * 255);
+    }
+    geometry.setAttribute(name, new THREE.BufferAttribute(out, attr.itemSize, true));
+  }
+  geometry.userData.compact = true;
+}
+
+/** `compactGeometry` for every mesh under a root, one geometry a step (each a point where a frame may end). */
+export function* compactSteps(root: THREE.Object3D): Generator<void, void, void> {
+  const geometries = new Set<THREE.BufferGeometry>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (mesh.isMesh && mesh.geometry && !mesh.userData.keepFloat && !geometries.has(mesh.geometry)) geometries.add(mesh.geometry);
+  });
+  for (const geometry of geometries) {
+    if (geometry.userData.compact) continue;
+    compactGeometry(geometry);
+    yield;
+  }
 }

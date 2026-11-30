@@ -207,6 +207,8 @@ export function createItemMesh(kind: ItemKind): THREE.Mesh {
   let geometry = cache.get(kind);
   if (!geometry) {
     geometry = build(kind);
+    // Shared with the people's batch, which reads its arrays as floats: never compacted (geo.ts).
+    geometry.userData.shared = true;
     cache.set(kind, geometry);
   }
   const mesh = new THREE.Mesh(geometry, MATERIALS.solid);

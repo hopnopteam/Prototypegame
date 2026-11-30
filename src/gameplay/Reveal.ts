@@ -274,7 +274,10 @@ export class Reveal {
       const fall = Math.min(1, t / 0.48);
       const bounce = t > 0.48 ? Math.sin(((t - 0.48) / 0.52) * Math.PI) * 0.06 : 0;
       object.position.y = y + 0.7 * (1 - fall * fall) + bounce;
-    }, { complete: () => { object.position.y = y; } });
+    }, { complete: () => {
+      object.position.y = y;
+      (object.userData.settled as (() => void) | undefined)?.();
+    } });
     w.tweens.delay(0.24, () => {
       w.particles.emit('dust', at.x, FLOOR_Y + 0.3, at.z, 10, 0.45);
       w.particles.emit('sparkle', at.x, FLOOR_Y + 0.7, at.z, 12, 0.5);

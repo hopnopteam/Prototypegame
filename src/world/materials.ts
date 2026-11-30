@@ -945,7 +945,12 @@ export function swapMaterials(root: THREE.Object3D, map: Map<THREE.Material, THR
   const reverse = restore ? new Map([...map].map(([a, b]) => [b, a] as const)) : map;
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    if (!mesh.isMesh) return;
+    // A list (a venue's seats, drawn in runs) swaps each of its materials.
+    if (Array.isArray(mesh.material)) {
+      if (mesh.material.some((m) => reverse.has(m))) mesh.material = mesh.material.map((m) => reverse.get(m) ?? m);
+      return;
+    }
     const next = reverse.get(mesh.material);
     if (next) mesh.material = next;
   });

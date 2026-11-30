@@ -58,7 +58,7 @@ import { setLivery, SHADOW_GEOMETRY } from '../world/materials';
 import { LIVERIES, liveryFor, type Livery } from '../world/palette';
 import { CashView } from '../world/CashView';
 import { Particles } from '../world/Particles';
-import { Scenery } from '../world/Scenery';
+import { Scenery, WIDE_OFF, WIDE_ON } from '../world/Scenery';
 import { Ambient } from '../world/Ambient';
 import { Fireflies } from '../world/Fireflies';
 import { Stage } from '../world/Stage';
@@ -349,6 +349,9 @@ export class Game implements World {
     this.scene = this.stage.scene;
     // Every character from here on draws through one batch (one draw call for the whole crowd).
     CharacterView.batch = this.characters;
+    // Final audit (B07): the lakeside's onlookers are made with the scenery, before the batch existed, so they drew as
+    // forty-odd meshes of their own (every part a draw call) whenever the lake shore was in view. They join it here.
+    for (const root of this.ambient.characterRoots) this.characters.register(root);
     this.scene.add(this.characters.group);
     this.scene.add(this.scenery.group, this.ambient.group, this.fireflies.points, this.particles.points, this.cashView.mesh, this.sandPrints.mesh);
     this.stage.attachParticles(this.particles);
@@ -473,9 +476,9 @@ export class Game implements World {
     // Everything built before the quality tier was applied moves onto the tier's materials.
     this.stage.syncMaterials();
     // Real lake reflections on the tiers that afford them.
-    const reflections = (tier: TierSettings): void => this.stage.setPreRender(this.scenery.setReflections(tier.reflections));
+    const reflections = (): void => this.applyReflections();
     this.stage.tierListeners.push(reflections);
-    reflections(this.stage.settings);
+    reflections();
     // Phase 4c: a higher tier's busier station is strollers in the background, never more travellers.
     const strollers = (tier: TierSettings): void => this.station.view.setStrollers(tier.strollers);
     this.stage.tierListeners.push(strollers);
@@ -874,6 +877,33 @@ export class Game implements World {
     this.stage.lighting.invalidateShadows();
   }
 
+  /** Real lake reflections on the tiers that afford them, never in the line switch's wide shots (see `updateWideShot`). */
+  private applyReflections(): void {
+    this.stage.setPreRender(this.scenery.setReflections(this.wideShot ? 0 : this.stage.settings.reflections));
+  }
+
+  /**
+   * Final audit (B07): the line switch's crane over the whole train saw every stretch of the lakeside at once and drew
+   * up to 497 calls on High (the fill one mesh a kind a stretch, and the lake's reflection pass drawing it all again).
+   * While its camera sees most of the lakeside, the fill is drawn as one mesh a kind and the lake keeps the sky's
+   * reflection (Medium's water) instead of the mirror pass. Never in play: only while the director holds the camera.
+   */
+  private wideShot = false;
+  private updateWideShot(): void {
+    const rig = this.stage.rig;
+    let wide = false;
+    if (rig.placed) {
+      rig.camera.updateMatrixWorld();
+      const n = this.scenery.stretchesInView(rig.camera);
+      wide = this.wideShot ? n >= WIDE_OFF : n >= WIDE_ON;
+    }
+    this.scenery.setWideFill(wide);
+    if (wide !== this.wideShot) {
+      this.wideShot = wide;
+      this.applyReflections();
+    }
+  }
+
   private present(realDt: number, draw = true, alpha = 1): void {
     // Session 66 (de-slop T02): world UI (pins, bubbles, chips, tile markers) steps out while a sheet is up, so nothing
     // of the game peeks out round a card at the same weight as it; the intro hides it too (a cinematic is running).
@@ -920,6 +950,7 @@ export class Game implements World {
       if (this.lookWarm.next().done) this.lookWarm = null;
     }
     if (draw) {
+      this.updateWideShot();
       this.characters.sync(this.stage.rig.camera, blend ? alpha : 1);
       if (NEW_LOOK) this.syncStaticShadow();
       this.stage.render(realDt);

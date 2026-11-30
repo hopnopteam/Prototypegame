@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { frameWork } from '../core/Background';
 import { Rng } from '../core/Rng';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GeoBuilder } from './geo';
 import { CHUNK, chunkSteps, FILL_KINDS, FILL_SLOTS, fillGeometries, LAND_DECK, runSteps, SHORE_DECK, type ChunkBuild, type DeckEntry, type FillKind, type LandKind, type PieceKind, type ShoreKind } from './Lakeside';
 import { ADD_GLOW, glowTexture, MATERIALS, PATTERN } from './materials';
@@ -36,12 +37,15 @@ const CHIMNEY_VIEW: [number, number] = [-50, 18];
 interface Chunk {
   group: THREE.Group;
   terrain: THREE.Mesh;
-  lake: THREE.Mesh;
-  land: THREE.Mesh;
-  lakeGlow: THREE.Mesh;
-  landGlow: THREE.Mesh;
-  lakePools: THREE.Mesh;
-  landPools: THREE.Mesh;
+  /** Both sides' props in one mesh (lake side first; shadow maps are off on every tier, so the land side's casting no longer matters). */
+  props: THREE.Mesh;
+  propsLake: number;
+  /** Final audit (B07): the lamps' glow and their pools of light, both sides in one mesh each (lake side first). */
+  glow: THREE.Mesh;
+  pools: THREE.Mesh;
+  /** How many of their vertices are the lake side's (the land side is cut off by the draw range near the platform). */
+  glowLake: number;
+  poolsLake: number;
   beam: THREE.Mesh;
   sails: THREE.Mesh;
   /** Scroll-space position of the stretch's start (z); world z = this + scroll. */
@@ -55,12 +59,9 @@ interface Chunk {
 /** A stretch's finished geometry, ready to swap in. */
 interface Prepared {
   build: ChunkBuild;
-  lake: THREE.BufferGeometry | null;
-  land: THREE.BufferGeometry | null;
-  lakeGlow: THREE.BufferGeometry | null;
-  landGlow: THREE.BufferGeometry | null;
-  lakePools: THREE.BufferGeometry | null;
-  landPools: THREE.BufferGeometry | null;
+  props: Sides | null;
+  glow: Sides | null;
+  pools: Sides | null;
 }
 
 /** The next stretch to come round, being built ahead of time. */
@@ -72,6 +73,17 @@ interface Pending {
 }
 
 const dummy = new THREE.Object3D();
+/**
+ * Final audit (B07): a shot that sees this many stretches at once (the line switch's crane over the whole train) draws
+ * the fill as one instanced mesh a kind instead of one a kind a stretch: every stretch is in view anyway, so nothing is
+ * drawn that would have been culled, and ~80 draw calls become ~10. Below `WIDE_OFF` it goes back to the stretches
+ * (culled one by one, which is cheaper when only a few are in view).
+ */
+export const WIDE_ON = 8;
+export const WIDE_OFF = 6;
+const wideFrustum = new THREE.Frustum();
+const wideMatrix = new THREE.Matrix4();
+const wideBox = new THREE.Box3();
 /** Session 69: the low plants whose proportions vary most (`writeFill`). */
 const SMALL_FILL: ReadonlySet<FillKind> = new Set<FillKind>(['reed', 'lily', 'flower', 'tuft', 'bush']);
 const EMPTY = new THREE.BufferGeometry();
@@ -80,6 +92,26 @@ const built = (b: GeoBuilder): THREE.BufferGeometry | null => (b.isEmpty ? null 
 /** A soft round pool of lamplight on the ground (additive decal), drawn once. */
 /** A lamp's warm pool on the ground (session 24: opaque and added, so it can never darken; see glowTexture). */
 const POOL_MATERIAL = new THREE.MeshBasicMaterial({ map: glowTexture(64, 64, 32, 32, 0, 32, [[0, 0.55], [0.45, 0.22], [1, 0]]), color: '#FFBE78', ...ADD_GLOW, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+
+/** A lake-side and a land-side geometry in one, moved out to the world (lake side first). */
+interface Sides {
+  geometry: THREE.BufferGeometry;
+  lakeCount: number;
+}
+function sides(lake: THREE.BufferGeometry | null, land: THREE.BufferGeometry | null): Sides | null {
+  lake?.translate(-SCENERY_SPREAD, 0, 0);
+  land?.translate(SCENERY_SPREAD, 0, 0);
+  const count = (g: THREE.BufferGeometry | null): number => g?.getAttribute('position').count ?? 0;
+  let geometry: THREE.BufferGeometry | null;
+  if (lake && land) {
+    geometry = mergeGeometries([lake, land], false);
+    lake.dispose();
+    land.dispose();
+  } else geometry = lake ?? land;
+  if (!geometry) return null;
+  geometry.computeBoundingSphere();
+  return { geometry, lakeCount: count(lake) };
+}
 
 function poolGeometry(pools: ChunkBuild['pools'], land: boolean, s0: number): THREE.BufferGeometry | null {
   const list = pools.filter((p) => p.land === land);
@@ -293,6 +325,76 @@ export class Scenery {
   }
 
   /** Per-frame look: the water ripples, catches the moon and the train's windows. */
+  /** Final audit (B07): the fill of every stretch in one mesh a kind (built on first use), and whether it shows. */
+  private wide: Record<FillKind, THREE.InstancedMesh> | null = null;
+  private wideOn = false;
+  private wideDirty = true;
+
+  /** How many stretches the camera sees (their whole width, from the water to the hills). */
+  stretchesInView(camera: THREE.Camera): number {
+    wideMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    wideFrustum.setFromProjectionMatrix(wideMatrix);
+    let n = 0;
+    const z = this.scrollRoot.position.z;
+    for (const chunk of this.chunks) {
+      wideBox.min.set(-90, -4, chunk.z + z);
+      wideBox.max.set(90, 24, chunk.z + z + CHUNK);
+      if (wideFrustum.intersectsBox(wideBox)) n++;
+    }
+    return n;
+  }
+
+  /** Wide shots: the fill as one mesh a kind (see `WIDE_ON`); `false` hands it back to the stretches. */
+  setWideFill(on: boolean): void {
+    if (on === this.wideOn) {
+      if (on && this.wideDirty) this.writeWide();
+      return;
+    }
+    this.wideOn = on;
+    if (on && !this.wide) {
+      const wide = {} as Record<FillKind, THREE.InstancedMesh>;
+      for (const kind of FILL_KINDS) {
+        const sample = this.chunks[0]?.fill[kind];
+        const m = new THREE.InstancedMesh(this.shapes[kind], MATERIALS.scenery, FILL_SLOTS[kind] * Math.max(1, this.chunks.length));
+        m.count = 0;
+        m.visible = false;
+        m.castShadow = sample?.castShadow ?? false;
+        m.receiveShadow = true;
+        m.layers.enable(REFLECT_LAYER);
+        this.scrollRoot.add(m);
+        wide[kind] = m;
+      }
+      this.wide = wide;
+    }
+    if (on) this.writeWide();
+    for (const chunk of this.chunks) for (const kind of FILL_KINDS) chunk.fill[kind].visible = !on && chunk.fill[kind].count > 0;
+    if (!on && this.wide) for (const kind of FILL_KINDS) this.wide[kind].visible = false;
+  }
+
+  /** Every stretch's fill copied into the wide meshes, each moved to where its stretch stands. */
+  private writeWide(): void {
+    this.wideDirty = false;
+    if (!this.wide) return;
+    for (const kind of FILL_KINDS) {
+      const out = this.wide[kind];
+      const dst = out.instanceMatrix.array as Float32Array;
+      let n = 0;
+      for (const chunk of this.chunks) {
+        const src = chunk.fill[kind];
+        const from = src.instanceMatrix.array as Float32Array;
+        const count = Math.min(src.count, out.instanceMatrix.count - n);
+        dst.set(from.subarray(0, count * 16), n * 16);
+        // A stretch only moves along the line: its offset is the translation's z.
+        for (let i = 0; i < count; i++) dst[(n + i) * 16 + 14] += chunk.z;
+        n += count;
+      }
+      out.count = n;
+      out.visible = n > 0;
+      out.instanceMatrix.needsUpdate = true;
+      if (n > 0) out.computeBoundingSphere();
+    }
+  }
+
   present(dt: number, _focus: THREE.Vector3, night: number, _resolution: { width: number; height: number }, _zoom: number): void {
     this.water.update(dt, this.scroll - this.drawnBack, night);
   }
@@ -416,20 +518,18 @@ export class Scenery {
       group.add(m);
       return m;
     };
-    const lakeSide = (m: THREE.Mesh): THREE.Mesh => ((m.position.x = -SCENERY_SPREAD), m);
-    const landSide = (m: THREE.Mesh): THREE.Mesh => ((m.position.x = SCENERY_SPREAD), m);
     const chunk: Chunk = {
       group,
       terrain: mesh(MATERIALS.scenery, false, false),
       // Lakeside pieces are built in their own coordinates and moved out to the world (SCENERY_SPREAD).
-      // The moon shines from the lake side, so props there would throw their shadows into the cut-away train
-      // (a lamp post read as a dark figure sliding across the floor, session 20): they cast none.
-      lake: lakeSide(mesh(MATERIALS.scenery, false, true)),
-      land: landSide(mesh(MATERIALS.scenery, true, false)),
-      lakeGlow: lakeSide(mesh(MATERIALS.lamps, false, true, false)),
-      landGlow: landSide(mesh(MATERIALS.lamps, false, false, false)),
-      lakePools: lakeSide(pools()),
-      landPools: landSide(pools()),
+      // Neither side casts a shadow (the moon shines from the lake side, so its props would throw theirs into the
+      // cut-away train: a lamp post read as a dark figure sliding across the floor, session 20; and shadow maps are off).
+      props: mesh(MATERIALS.scenery, false, true),
+      propsLake: 0,
+      glow: mesh(MATERIALS.lamps, false, true, false),
+      pools: pools(),
+      glowLake: 0,
+      poolsLake: 0,
       beam,
       sails,
       z: 0,
@@ -536,11 +636,11 @@ export class Scenery {
     yield;
     const landProps = built(build.landProps);
     yield;
-    const lakeGlow = built(build.lakeGlow);
-    const landGlow = built(build.landGlow);
-    const lakePools = poolGeometry(build.pools, false, z);
-    const landPools = poolGeometry(build.pools, true, z);
-    return { build, lake, land: landProps, lakeGlow, landGlow, lakePools, landPools };
+    const glow = sides(built(build.lakeGlow), built(build.landGlow));
+    const pools = sides(poolGeometry(build.pools, false, z), poolGeometry(build.pools, true, z));
+    const props = sides(lake, landProps);
+    yield;
+    return { build, props, glow, pools };
   }
 
   private install(chunk: Chunk, z: number, prepared: Prepared): void {
@@ -555,12 +655,12 @@ export class Scenery {
       mesh.visible = geometry !== null;
     };
     set(chunk.terrain, build.terrain);
-    set(chunk.lake, prepared.lake);
-    set(chunk.land, prepared.land);
-    set(chunk.lakeGlow, prepared.lakeGlow);
-    set(chunk.landGlow, prepared.landGlow);
-    set(chunk.lakePools, prepared.lakePools);
-    set(chunk.landPools, prepared.landPools);
+    set(chunk.props, prepared.props?.geometry ?? null);
+    chunk.propsLake = prepared.props?.lakeCount ?? 0;
+    set(chunk.glow, prepared.glow?.geometry ?? null);
+    set(chunk.pools, prepared.pools?.geometry ?? null);
+    chunk.glowLake = prepared.glow?.lakeCount ?? 0;
+    chunk.poolsLake = prepared.pools?.lakeCount ?? 0;
     chunk.beam.visible = build.beacon !== null;
     if (build.beacon) chunk.beam.position.copy(build.beacon).setX(build.beacon.x - SCENERY_SPREAD);
     chunk.sails.visible = build.windmill !== null;
@@ -602,7 +702,9 @@ export class Scenery {
       mesh.visible = mesh.count > 0;
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.count > 0) mesh.computeBoundingSphere();
+      if (this.wideOn) mesh.visible = false;
     }
+    this.wideDirty = true;
   }
 
   /**
@@ -620,9 +722,11 @@ export class Scenery {
       if (hide === chunk.landHidden && !changed) continue;
       chunk.landHidden = hide;
       const has = (m: THREE.Mesh): boolean => m.geometry !== EMPTY;
-      chunk.land.visible = !hide && has(chunk.land);
-      chunk.landGlow.visible = !hide && has(chunk.landGlow);
-      chunk.landPools.visible = !hide && has(chunk.landPools);
+      // The land side's lamps and pools are the end of their meshes: cut off by the draw range.
+      for (const [m, lakeCount] of [[chunk.props, chunk.propsLake], [chunk.glow, chunk.glowLake], [chunk.pools, chunk.poolsLake]] as const) {
+        m.geometry.setDrawRange(0, hide ? lakeCount : Infinity);
+        m.visible = has(m) && (!hide || lakeCount > 0);
+      }
       chunk.sails.visible = !hide && chunk.build?.windmill !== null && chunk.build !== null;
       this.writeFill(chunk);
     }
