@@ -32,7 +32,7 @@ export const GOD_WORK: Partial<Record<WorkMetric, number>> = {
 
 declare const __STORE__: boolean;
 /**
- * The Google Play build (the `store` CI job sets STORE=1). Its Settings show no Debug button: players never see the
- * debug tools; five taps on the build line still open them for the team.
+ * The Google Play build (the `store` CI job sets STORE=1). Not used for now (owner: the Debug button stays in every
+ * build until it is removed); the Settings' Debug button is the place to hide it later.
  */
 export const STORE_BUILD: boolean = typeof __STORE__ !== 'undefined' && __STORE__ === true;

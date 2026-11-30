@@ -3,7 +3,6 @@ import { linePostcardId } from '../sim/lineTransition';
 import { NEW_LOOK, setLook } from '../config/look';
 import { carryOver } from '../sim/carryOver';
 import { DEBUG_JUMP, setDebugJump } from '../config/debugJump';
-import { STORE_BUILD } from '../config/god';
 import { ACTIVE_ROUTE, ROUTES, UPCOMING_ROUTES } from '../config/routes';
 import { ANALYTICS } from '../config/analytics';
 import { MockAdService } from '../services/ads';
@@ -903,9 +902,10 @@ export class Screens {
       }, 'Restore purchases'),
       resetButton,
       confirmReset,
-      // Final build (owner: "a better more intuitive way to get into the debug option"): a plain Debug button in every
-      // build but the Google Play one, where five taps on the build line still open it for the team.
-      STORE_BUILD ? null : h('button.btn.debug-open', { onclick: () => { close(); this.debugSheet(); } }, icon('wrench', 22), DEBUG_JUMP ? 'Debug (playing a debug train)' : 'Debug'),
+      // Final build (owner: "a better more intuitive way to get into the debug option"; then "we'll remove it later but
+      // for now we need it"): a plain Debug button in every build, the Google Play one included. `STORE_BUILD` hides it
+      // there once it should go (five taps on the build line still open the sheet).
+      h('button.btn.debug-open', { onclick: () => { close(); this.debugSheet(); } }, icon('wrench', 22), DEBUG_JUMP ? 'Debug (playing a debug train)' : 'Debug'),
       h('p', { style: { fontSize: '13px', opacity: '0.7' }, text: `Night Express · Session ${g.data.profile.sessionCount} · ${formatDuration(g.lifetimeSeconds())} played` }),
       h('p', {
         style: { fontSize: '12px', opacity: '0.55' },
