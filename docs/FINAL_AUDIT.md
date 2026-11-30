@@ -285,7 +285,13 @@ work (garbage collection). The steadiest cost over the whole run is the figures'
 well as guests and staff.
 
 ### 3.3 Memory over time, load times, size
-- Memory over time: (the 40-minute soak, `npm run soak`: to be run when the machine is quiet).
+- **Memory over time (measured: the soak, 30 game minutes on the autopilot, a sample every 2 minutes;
+  `docs/audit/part4/soak.log`):** no leak. Once the train had five carriages (from minute 14), page memory moved between
+  246 and 313 MB with no upward trend, and geometries (252–280), textures (43–47), shader programs (55) and page
+  elements (240–300) stayed flat. Draw calls 38–71. **The soak still fails, on its budgets:** memory is over budget from
+  the first sample (168 MB with one carriage against 89; the session 32 soak started at 52 MB), so the base has grown
+  about threefold since then (estimated: the models, textures and character work of sessions 49–69); triangles went over
+  250k in 4 of 16 samples (up to 331k); one simulation sample took 4.2 ms a frame (budget 3), during the opening.
 - Cold start to play on this machine: 15–17 s (mostly compiling shaders through the software GPU; not a phone figure).
 - Download: one HTML file of 15.4 MB (6.2 MB gzipped); the models are 6.5 MB of it.
 - The tunnel reload (the Grand Departure): measured inside the profile runs as a normal boot (no failure in 9 departures).
@@ -344,7 +350,7 @@ Full rows with repro steps, evidence paths and likely causes in `docs/audit/bugs
 | B02 | Major (once there is a shop) | The login calendar and the daily quests pay again whenever the device date changes | meta / save | 4 claims in 4 opens (measured) |
 | B03 | Major | A busy station freezes for 170–430 ms on a slow CPU | performance | 4 steps over 50 ms in 8 s at 4× (measured, profiled) |
 | B04 | Major | Triangles over budget in every busy scene on every tier | performance | 373k–611k triangles against the 250k budget (measured) |
-| B06 | Major | Memory grows to about 375 MB of page memory with the full Riviera train, almost all of it binary buffers | performance / memory | Measured in a fresh browser: live JS heap 24 MB → 29 MB, ArrayBuffer storage 159 MB (opening) → 345 MB (full Riviera train); not garbage (a forced collection frees almost nothing) |
+| B06 | Major | Memory grows to about 375 MB of page memory with the full Riviera train, almost all of it binary buffers | performance / memory | Measured in a fresh browser: live JS heap 24 MB → 29 MB, ArrayBuffer storage 159 MB (opening) → 345 MB (full Riviera train); not garbage (a forced collection frees almost nothing); the 30-minute soak: no growth over time, but 168 MB with one carriage (budget 89; session 32 started at 52) |
 | B14 | Major | For a slow player no upgrade shows for about 3 minutes after the opening, with Cabin 2 affordable | onboarding / economy | Every Casual run: next purchase at 3.4–4.3 min (3/3); Average 2.6–3.0 (3/3); Engaged 0.9–1.1 (measured) |
 | B05 | Minor | The figures' clearance solve costs about a fifth of the simulation every frame | performance | Every frame (measured, profiled) |
 | B07 | Minor | The Grand Departure goes over 200 draw calls on High and Ultra | performance | 202–205 draw calls (measured) |

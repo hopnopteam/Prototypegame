@@ -1,0 +1,45 @@
+
+> night-express@0.6.0 soak
+> node scripts/soak.mjs
+
+{"t":6,"cars":1,"heapMB":168.4,"geometries":225,"textures":21,"programs":55,"objects":1263,"people":23,"dom":114,"calls":49,"tris":187643,"simMs":2.01,"presentMs":1.7,"churn":0,"idle":0}
+{"t":127,"cars":1,"heapMB":164.3,"geometries":195,"textures":20,"programs":55,"objects":1321,"people":24,"dom":195,"calls":49,"tris":191784,"simMs":4.22,"presentMs":4.3,"churn":0,"idle":0}
+{"t":248,"cars":2,"heapMB":182.7,"geometries":201,"textures":27,"programs":55,"objects":1552,"people":30,"dom":231,"calls":49,"tris":238613,"simMs":0.63,"presentMs":3.7,"churn":0,"idle":16}
+{"t":369,"cars":3,"heapMB":210.8,"geometries":221,"textures":28,"programs":55,"objects":1689,"people":28,"dom":241,"calls":58,"tris":170058,"simMs":1.12,"presentMs":2.7,"churn":0,"idle":18}
+{"t":490,"cars":3,"heapMB":203.6,"geometries":235,"textures":36,"programs":55,"objects":1810,"people":32,"dom":292,"calls":50,"tris":221551,"simMs":0.44,"presentMs":2,"churn":0,"idle":19}
+{"t":611,"cars":3,"heapMB":221.7,"geometries":230,"textures":36,"programs":55,"objects":1966,"people":37,"dom":324,"calls":49,"tris":272376,"simMs":0.93,"presentMs":2.1,"churn":0,"idle":22}
+{"t":732,"cars":4,"heapMB":277.8,"geometries":254,"textures":45,"programs":55,"objects":2167,"people":41,"dom":255,"calls":69,"tris":201824,"simMs":0.95,"presentMs":4.9,"churn":0,"idle":24}
+{"t":853,"cars":5,"heapMB":301.3,"geometries":261,"textures":45,"programs":55,"objects":1945,"people":32,"dom":276,"calls":71,"tris":180175,"simMs":0.69,"presentMs":3.5,"churn":0,"idle":24}
+{"t":974,"cars":5,"heapMB":249.4,"geometries":252,"textures":43,"programs":55,"objects":1996,"people":33,"dom":297,"calls":67,"tris":199213,"simMs":0.55,"presentMs":2.1,"churn":0,"idle":24}
+{"t":1095,"cars":5,"heapMB":259.7,"geometries":258,"textures":43,"programs":55,"objects":2282,"people":42,"dom":248,"calls":68,"tris":320544,"simMs":1.07,"presentMs":1.7,"churn":0,"idle":24}
+{"t":1216,"cars":5,"heapMB":250.6,"geometries":280,"textures":47,"programs":55,"objects":1993,"people":33,"dom":240,"calls":38,"tris":140161,"simMs":0.54,"presentMs":1.8,"churn":0,"idle":24}
+{"t":1337,"cars":5,"heapMB":246.5,"geometries":279,"textures":46,"programs":55,"objects":1999,"people":33,"dom":265,"calls":56,"tris":231116,"simMs":0.46,"presentMs":1.8,"churn":0,"idle":24}
+{"t":1458,"cars":5,"heapMB":253.2,"geometries":267,"textures":47,"programs":55,"objects":2155,"people":38,"dom":259,"calls":56,"tris":330840,"simMs":0.98,"presentMs":2,"churn":0,"idle":24}
+{"t":1579,"cars":5,"heapMB":246.6,"geometries":276,"textures":45,"programs":55,"objects":2031,"people":34,"dom":267,"calls":69,"tris":209685,"simMs":0.47,"presentMs":3.5,"churn":0,"idle":24}
+{"t":1700,"cars":5,"heapMB":313,"geometries":269,"textures":46,"programs":55,"objects":2028,"people":34,"dom":282,"calls":44,"tris":190491,"simMs":0.74,"presentMs":3.7,"churn":0,"idle":24}
+{"t":1821,"cars":5,"heapMB":275.5,"geometries":269,"textures":46,"programs":55,"objects":2136,"people":37,"dom":247,"calls":51,"tris":288862,"simMs":0.97,"presentMs":2,"churn":0,"idle":24}
+
+16 samples over 30 minutes, 1 → 5 carriages; heap 168.4 → 275.5 MB, draw calls 49 → 51, triangles 187643 → 288862.
+21 soak problem(s):
+  6s: heap 168.4 MB over 89 MB with 1 carriages
+  127s: heap 164.3 MB over 89 MB with 1 carriages
+  127s: simulation 4.22 ms a frame (budget 3)
+  248s: heap 182.7 MB over 103 MB with 2 carriages
+  369s: heap 210.8 MB over 117 MB with 3 carriages
+  490s: heap 203.6 MB over 117 MB with 3 carriages
+  611s: heap 221.7 MB over 117 MB with 3 carriages
+  611s: 272376 triangles (budget 250000)
+  732s: heap 277.8 MB over 131 MB with 4 carriages
+  853s: heap 301.3 MB over 145 MB with 5 carriages
+  974s: heap 249.4 MB over 145 MB with 5 carriages
+  1095s: heap 259.7 MB over 145 MB with 5 carriages
+  1095s: 320544 triangles (budget 250000)
+  1216s: heap 250.6 MB over 145 MB with 5 carriages
+  1337s: heap 246.5 MB over 145 MB with 5 carriages
+  1458s: heap 253.2 MB over 145 MB with 5 carriages
+  1458s: 330840 triangles (budget 250000)
+  1579s: heap 246.6 MB over 145 MB with 5 carriages
+  1700s: heap 313 MB over 145 MB with 5 carriages
+  1821s: heap 275.5 MB over 145 MB with 5 carriages
+  1821s: 288862 triangles (budget 250000)
+EXIT 1
