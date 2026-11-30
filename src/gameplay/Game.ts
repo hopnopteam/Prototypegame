@@ -76,6 +76,8 @@ import { Guidance } from './Guidance';
 import { Input } from './Input';
 import { Meta } from './Meta';
 import { Monetization } from './Monetization';
+import { Gems } from './Gems';
+import { moveToGems } from '../sim/gems';
 import { Player } from './Player';
 import { Press } from './Press';
 import { RouteLine } from './RouteLine';
@@ -216,6 +218,7 @@ export class Game implements World {
   readonly flow: Flow;
   readonly demand: Demand;
   readonly monetization: Monetization;
+  readonly gems: Gems;
   readonly input: Input;
   readonly autopilot: Autopilot;
   readonly needs: TrainNeeds;
@@ -370,7 +373,18 @@ export class Game implements World {
     this.iap = new MockIapService(PRODUCTS, ui);
     this.adPolicy = new AdPolicy(() => this.econ.ads, this.data.monetization);
 
+    this.gems = new Gems(this);
+    // Gems v2 (§1): an older save moves onto gems once (Rail Miles and the old conductor levels into gems and new levels).
+    if (this.gems.on && !this.data.gems.moved) {
+      const m = moveToGems(this.data.wallet.gems, this.data.wallet.railMiles, this.data.conductor, this.econ.gems.conductor, this.econ.gems.migration);
+      if (this.data.wallet.gems > 0 || this.data.wallet.railMiles > 0 || m.bought > 0) log.info('Gems', `moved: gems ${this.data.wallet.gems} → ${m.gems}, miles ${this.data.wallet.railMiles} (${m.bought} old levels, ${m.leftMiles} left), conductor ${JSON.stringify(this.data.conductor)} → ${JSON.stringify(m.levels)}`);
+      this.data.wallet.gems = m.gems;
+      this.data.wallet.railMiles = 0;
+      this.data.conductor = m.levels;
+      this.data.gems.moved = true;
+    }
     this.wallet = new Wallet(this.data.wallet, (kind, amount, delta, source) => {
+      this.gems.onWallet(kind, delta, source);
       this.events.emit('currency.changed', { kind, amount, delta, source });
       if (delta > 0) this.analytics.log(EVENTS.currencyEarned, { currency: kind, amount: Math.round(delta), source });
       else if (!source.startsWith('unlock:')) this.analytics.log(EVENTS.currencySpent, { currency: kind, amount: Math.round(-delta), sink: source });
@@ -453,6 +467,8 @@ export class Game implements World {
     });
 
     this.autopilot = new Autopilot(this, (x, y) => (this.input.override = { x, y }));
+    // Gems v2 pacing runs (§8.4): `?adbot=1` makes the autopilot take every capped reward ad.
+    this.autopilot.watchAds = typeof location !== 'undefined' && new URLSearchParams(location.search).get('adbot') === '1';
     this.crowd = new Crowd(this);
     this.staff.init();
     this.station.init();
@@ -643,7 +659,7 @@ export class Game implements World {
 
   fareMultiplier(): number {
     // Phase 3: × the route's fare multiplier (Route 2: ×2).
-    return this.econ.route.fareMultiplier * (1 + this.data.conductor.fareBonus * this.econ.conductor.fareBonus.perLevel) * (1 + this.data.meta.perks.fareBonus + this.stationPerks().fares) * this.venues.boost() * this.stationEvents.fareBoost();
+    return this.econ.route.fareMultiplier * this.gems.faresMul() * (1 + (this.gems.on ? this.gems.effect().fares : this.data.conductor.fareBonus * this.econ.conductor.fareBonus.perLevel)) * (1 + this.data.meta.perks.fareBonus + this.stationPerks().fares) * this.venues.boost() * this.stationEvents.fareBoost();
   }
 
   /** Every tip on the train: perks, smart service cars, station upgrades, and the bar's Happy Hour. */
@@ -808,10 +824,12 @@ export class Game implements World {
     this.fireflies.update(dt, trainSpeed, this.stage.lighting.night, this.stage.renderer.getPixelRatio(), this.scenery.hiddenRegion);
     this.player.update(dt);
     this.footsteps();
+    this.zones.staffScale = this.gems.staffMul();
     this.zones.update(dt, [this.player, ...this.staff.members]);
     this.guests.update(dt);
     this.venues.update(dt);
-    this.staff.update(dt);
+    this.staff.update(dt * this.gems.staffMul());
+    this.gems.update(dt);
     this.crowd.update(dt);
     this.pressSand(dt);
     this.train.update(dt);
@@ -1278,6 +1296,7 @@ export class Game implements World {
       this.ui.toast('Scooter!', 'scooter');
     }
     const reward = this.progression.rewardFor(level);
+    this.gems.grantFree(level);
     this.analytics.log(EVENTS.routeLevelUp, { level, time: Math.round(this.data.route.playSeconds), first: this.firstTime(`level:${level}`) });
     this.events.emit('level.up', { level });
     this.audio.play('levelup');
@@ -1287,7 +1306,9 @@ export class Game implements World {
     const gemCost = this.econ.rewarded.levelUpDouble.gemCost;
     this.ui.showLevelUp(level, reward, gemCost, (choice) => {
       this.collectWithDouble('levelUpDouble', choice, gemCost, (k) => {
-        this.wallet.add('railMiles', reward.railMiles * k, 'levelUp');
+        // Gems v2 (§5): 5 gems a level (10 with the ad), no Rail Miles.
+        if (this.gems.on) this.wallet.add('gems', k > 1 ? this.econ.gems.sources.levelUpAd : this.econ.gems.sources.levelUp, 'levelUp');
+        else this.wallet.add('railMiles', reward.railMiles * k, 'levelUp');
         this.wallet.add('cash', reward.cash * k, 'levelUp');
       });
       this.breaks.request('levelUpClosed');

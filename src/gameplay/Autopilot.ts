@@ -106,7 +106,32 @@ export class Autopilot {
     this.seed = (0x2f6b1 + Math.imul(n, 0x9e3779b1)) | 0;
   }
 
+  /** Gems v2 pacing runs: take every capped reward ad when it is offered (§8.4). */
+  watchAds = false;
+
   constructor(private readonly w: World, private readonly setStick: (x: number, y: number) => void) {}
+
+  private useGems(): void {
+    const g = this.w.gems;
+    let best: 'speed' | 'capacity' | 'fareBonus' | null = null;
+    let cost = Infinity;
+    for (const t of ['fareBonus', 'capacity', 'speed'] as const) {
+      const c = g.nextCost(t);
+      if (c !== null && c < cost) { cost = c; best = t; }
+    }
+    if (best && this.w.wallet.get('gems') >= cost) g.buyConductor(best);
+    if (!this.watchAds) return;
+    const rest = g.payRestOffer();
+    if (rest) {
+      if (rest.free) g.payRest(rest.id);
+      else void g.watchAd('payRest', () => g.payRest(rest.id));
+    }
+    if (g.starBonus > 0) void g.watchAd('starBonus', () => g.takeStarBonus());
+    if (g.mailLeft > 0) void g.watchAd('mailTrain', () => g.takeMail());
+    if (!g.vipDue() && this.w.flow.allows('rush')) void g.watchAd('callVip', () => g.callVip());
+    const hire = g.earningHire();
+    if (hire) void g.watchAd('hireSkip', () => g.skipHire(hire));
+  }
 
   update(dt: number): void {
     if (!this.enabled) return;
@@ -115,8 +140,11 @@ export class Autopilot {
     this.repath -= dt;
     this.clock += dt;
     this.trackIncome(dt);
+    // Gems v2: a free player spends their gems on the conductor (the cheapest next level first); the ads profile takes
+    // every capped reward ad on offer.
+    if (w.gems.on) this.useGems();
     // Like a player who follows the Rail Miles hint: spend them as soon as the Conductor sheet unlocks.
-    if (w.progression.level >= w.econ.progression.unlockLevels.conductorUpgrades) {
+    else if (w.progression.level >= w.econ.progression.unlockLevels.conductorUpgrades) {
       for (const key of ['capacity', 'fareBonus'] as const) if (w.buyConductorUpgrade(key)) break;
     }
     if (this.idleShare > 0 && this.idle(dt)) return;

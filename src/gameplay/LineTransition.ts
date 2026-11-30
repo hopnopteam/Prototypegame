@@ -739,8 +739,8 @@ export class LineTransition {
       // What `payChest` does, through the wallet (its counters and the analytics hear it); the payment and its mark are
       // written together, so a relaunch never pays it twice.
       a.chestPaid = true;
-      w.wallet.add('gems', def.chest.gems, 'lineChest');
-      w.wallet.add('railMiles', def.chest.railMiles, 'lineChest');
+      w.wallet.add('gems', w.gems.on ? w.econ.gems.sources.lineChest : def.chest.gems, 'lineChest');
+      if (!w.gems.on) w.wallet.add('railMiles', def.chest.railMiles, 'lineChest');
       w.save.saveNow();
       log.info('Transition', `line-complete chest paid: ${def.chest.gems} gems, ${def.chest.railMiles} Rail Miles`);
     }

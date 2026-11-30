@@ -38,6 +38,8 @@ import type { Guests } from './Guests';
 import type { Guidance } from './Guidance';
 import type { Meta } from './Meta';
 import type { Monetization } from './Monetization';
+import type { Gems } from './Gems';
+import type { Autopilot } from './Autopilot';
 import type { Player } from './Player';
 import type { Press } from './Press';
 import type { StaffManager } from './Staff';
@@ -96,6 +98,9 @@ export interface World {
   readonly meta: Meta;
   /** Ads, offers and purchases behind the `MONETIZATION_ENABLED` switch, and what is earned instead when it is off. */
   readonly monetization: Monetization;
+  /** Gems v2 (config/gems.ts): the income meter, gem conductor, boosts, the VIP beat, reward-ad caps. */
+  readonly gems: Gems;
+  readonly autopilot: Autopilot;
   readonly press: Press;
   readonly demand: Demand;
   readonly feedback: Feedback;

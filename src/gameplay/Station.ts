@@ -728,8 +728,11 @@ export class Station {
         streakExtra = bonus.extra;
       } else bonusCash = starBonus(full, stars, w.econ.rating.stopBonusShare);
       if (bonusCash > 0) w.cash.add('bonus', bonusCash, this.tmp.set(door.inside.x + 0.5, FLOOR_Y + 1.5, door.inside.z));
+      if (!tutorial) w.gems.offerStarBonus(bonusCash, 6);
     }
     if (clean) {
+      // Gems v2 (§5): a gem for every three-star stop.
+      if (w.gems.on && !tutorial) w.wallet.add('gems', w.econ.gems.sources.perfectStop, 'perfectStop');
       w.addStars(w.econ.stars.cleanStationStop, 'cleanStop', door.inside);
       w.particles.emit('star', door.inside.x, FLOOR_Y + 1.2, door.inside.z, 16, 0.5);
       w.particles.emit('confetti', door.inside.x, FLOOR_Y + 2.2, door.inside.z, 40, 0.8);

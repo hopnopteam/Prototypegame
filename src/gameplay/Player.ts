@@ -92,15 +92,19 @@ export class Player implements Actor {
   }
 
   capacity(): number {
-    return this.w.econ.player.baseCarryCapacity + this.w.data.conductor.capacity * this.w.econ.conductor.capacity.perLevel;
+    const w = this.w;
+    // Gems v2: the conductor's carry steps, and the carry ×2 boost.
+    if (w.gems.on) return Math.round((w.econ.player.baseCarryCapacity + w.gems.effect().carry) * w.gems.carryMul());
+    return w.econ.player.baseCarryCapacity + w.data.conductor.capacity * w.econ.conductor.capacity.perLevel;
   }
 
   speed(): number {
     const w = this.w;
     // The lobby's shoes (session 37); a speed bought with Rail Miles before then still counts.
-    let speed = w.econ.player.moveSpeed * (1 + this.shoesLevel() * w.econ.player.shoes.perLevel) * (1 + w.data.conductor.speed * w.econ.conductor.speed.perLevel) * (1 + w.data.meta.perks.speedBonus);
+    let speed = w.econ.player.moveSpeed * (1 + this.shoesLevel() * w.econ.player.shoes.perLevel) * (1 + (w.gems.on ? w.gems.effect().speed : w.data.conductor.speed * w.econ.conductor.speed.perLevel)) * (1 + w.data.meta.perks.speedBonus);
     if (w.monetization.scooterOwned) speed *= 1 + SCOOTER_SPEED_BONUS;
     if (Date.now() < w.data.monetization.speedBoostUntil) speed *= w.econ.rewarded.speedBoost.multiplier;
+    speed *= w.gems.speedMul();
     // Phase 3: never faster than the cap, so the conductor never overshoots a door or loses the camera.
     return Math.min(speed, this.topSpeed());
   }

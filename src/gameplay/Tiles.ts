@@ -620,6 +620,22 @@ export class Tiles {
     return true;
   }
 
+  /** Gems v2: the tile paid in full at once (gems, or an ad's "pay the rest") and completed, as if the cash ran in. */
+  finishNow(id: string): void {
+    const w = this.w;
+    const owed = w.unlocks.remaining(id);
+    if (owed > 0) w.unlocks.pay(id, owed);
+    const entry = this.entries.get(id);
+    if (entry) this.complete(entry);
+    else if (w.unlocks.complete(id)) w.save.markDirty();
+  }
+
+  /** The tile the conductor is standing on, if any (pay the rest, the tile's gem button). */
+  standingOn(): string | null {
+    for (const [id, e] of this.entries) if (e.zone.playerInside) return id;
+    return null;
+  }
+
   private complete(entry: TileEntry): void {
     const w = this.w;
     const def = entry.def;

@@ -54,7 +54,7 @@ export function sourceStay(w: World, zone: Zone, actor: Actor, dt: number, spec:
     if (actor.isPlayer) zone.progress = 0;
     return false;
   }
-  const dwell = actor.isPlayer ? w.econ.zones.pickupDwellSeconds : w.econ.zones.staffPickupDwellSeconds;
+  const dwell = actor.isPlayer ? w.econ.zones.pickupDwellSeconds * (1 - w.gems.effect().pickup) : w.econ.zones.staffPickupDwellSeconds;
   if (zone.timer < dwell) {
     zone.timer += dt * actor.workMultiplier;
     if (actor.isPlayer) zone.progress = Math.min(1, zone.timer / dwell);

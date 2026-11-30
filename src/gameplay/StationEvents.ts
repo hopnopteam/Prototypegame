@@ -219,6 +219,15 @@ export class StationEvents {
     }
     if (this.vipGuest) this.vipGuest.vip = true;
     else if (def?.kind === 'vip') this.active = null;
+    // Gems v2, the VIP beat (§4): every few minutes of play a VIP boards for the best class with a bed free.
+    if (w.gems.vipDue() && !this.vipGuest) {
+      const vip = this.spawnSpecial('vip', this.bestBookableClass(true) ?? this.bestBookableClass(false));
+      if (vip) {
+        vip.vipBeat = true;
+        w.gems.vipBoarded();
+        w.events.emit('vip.boarding', { guest: vip.id });
+      }
+    }
   }
 
   /** The best class with a bed free this stop (the VIP wants the train's best; the critic any). */

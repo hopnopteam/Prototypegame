@@ -219,6 +219,8 @@ export class Guest {
   dndUntil = 0;
   dndDone = false;
   vip = false;
+  /** Gems v2: the VIP beat's VIP (a crown over them; a big tip if served well). */
+  vipBeat = false;
   critic = false;
   criticTrip = false;
   /** Session 23: what they do while standing about, for how much longer, and when the next one comes. */
@@ -2099,6 +2101,7 @@ export class Guests {
     const stars = guestReview(guest.unmet, guest.grumpy, guest.lateServed, w.econ.rating.review);
     w.addReview(stars);
     w.events.emit('guest.reviewed', { stars, guest: guest.id });
+    if (guest.vipBeat) w.gems.vipTip(guest, stars);
   }
 
   /** Their stop has come and the doors are open. */

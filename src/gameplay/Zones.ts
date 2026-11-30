@@ -236,6 +236,9 @@ export class ZoneSystem {
     return this.zones.find((z) => z.id === id);
   }
 
+  /** Gems v2: staff work this many times faster (the staff ×2 boost). */
+  staffScale = 1;
+
   update(dt: number, actors: readonly Actor[]): void {
     for (const zone of this.zones) {
       zone.occupied = false;
@@ -284,7 +287,7 @@ export class ZoneSystem {
           this.playerZone = best;
         }
         const before = best.progress;
-        const working = best.stay(actor, dt);
+        const working = best.stay(actor, actor.isPlayer ? dt : dt * this.staffScale);
         if (actor.isPlayer && working) {
           this.playerWorking = true;
           if (best.reaches) this.onPlayerWork?.(best, before, best.progress);

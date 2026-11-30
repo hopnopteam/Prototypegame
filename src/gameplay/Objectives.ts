@@ -64,8 +64,9 @@ export class Objectives {
           : !def.filter && def.event !== 'rush' && def.event !== 'perfectStop' && def.event !== 'goodStop' && (this.recent[def.event] ?? 0) >= def.target;
       if (!met) break;
       owed.cash += def.reward.cash ?? 0;
-      owed.gems += def.reward.gems ?? 0;
-      owed.railMiles += def.reward.railMiles ?? 0;
+      // Gems v2: goals pay no gems and no Rail Miles (§5).
+      if (!this.w.gems.on) owed.gems += def.reward.gems ?? 0;
+      if (!this.w.gems.on) owed.railMiles += def.reward.railMiles ?? 0;
       owed.stars += def.stars ?? 0;
       this.state.index++;
       this.state.progress = 0;
@@ -236,8 +237,8 @@ export class Objectives {
     this.doneTimer = NEXT_DELAY_SECONDS;
     const r = def.reward;
     if (r.cash) w.wallet.add('cash', r.cash, `objective:${def.id}`);
-    if (r.gems) w.wallet.add('gems', r.gems, `objective:${def.id}`);
-    if (r.railMiles) w.wallet.add('railMiles', r.railMiles, `objective:${def.id}`);
+    if (r.gems && !w.gems.on) w.wallet.add('gems', r.gems, `objective:${def.id}`);
+    if (r.railMiles && !w.gems.on) w.wallet.add('railMiles', r.railMiles, `objective:${def.id}`);
     const p = w.player.pos;
     if (def.stars) w.addStars(def.stars, 'objective', p);
     w.particles.emit('confetti', p.x, FLOOR_Y + 2.2, p.z - 0.5, 26, 0.7);

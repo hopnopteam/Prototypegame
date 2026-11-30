@@ -1,5 +1,6 @@
 import { applyFraming, CAMERA_STYLE } from './cameraStyle';
 import type { ServiceNeed } from './classes';
+import { GEMS_ECON } from './gems';
 import { ACTIVE_ROUTE, type RouteEconomy } from './routes';
 
 /**
@@ -908,6 +909,9 @@ export const ECONOMY = {
     ] as { cash?: number; gems?: number; railMiles?: number }[],
     questsPerDay: 3,
   },
+
+  /** Gems v2 (config/gems.ts): every gem price and reward, reachable by Remote Config as `gems.…`. */
+  gems: GEMS_ECON,
 };
 
 /**

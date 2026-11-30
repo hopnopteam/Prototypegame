@@ -46,6 +46,12 @@ export interface GameEvents {
   'station.result': StationResult;
   'rush.bonus': { streak: number; cash: number };
   'conductor.upgraded': { key: string; level: number };
+  /** Gems v2: a boost started (an ad or gems). */
+  'boost.started': { id: string; seconds: number };
+  /** Gems v2: a VIP of the VIP beat got off (`share` of the big tip paid). */
+  'vip.left': { guest: number; share: number };
+  'vip.boarding': { guest: number };
+  'mail.arrived': { seconds: number };
   'bathroom.used': { tipped: boolean };
   /** Session 20, the venue carriages: something served at a venue (and what it paid). */
   'venue.served': { kind: VenueKind; item: ItemKind | 'usher' | 'film' | 'show' | 'massage' | 'skim'; amount: number; x: number; z: number; byPlayer: boolean };

@@ -58,8 +58,10 @@ export class Meta {
     if (!quest || quest.claimed || quest.progress < quest.target) return false;
     quest.claimed = true;
     this.w.analytics.log('quest_claimed', { kind: quest.kind });
-    if (quest.reward.gems) this.w.wallet.add('gems', quest.reward.gems, 'quest');
-    if (quest.reward.railMiles) this.w.wallet.add('railMiles', quest.reward.railMiles, 'quest');
+    const v2 = this.w.gems.on;
+    if (v2) this.w.wallet.add('gems', this.w.econ.gems.sources.quest, 'quest');
+    else if (quest.reward.gems) this.w.wallet.add('gems', quest.reward.gems, 'quest');
+    if (quest.reward.railMiles && !v2) this.w.wallet.add('railMiles', quest.reward.railMiles, 'quest');
     this.w.save.markDirty();
     this.w.audio.play('chest');
     return true;
@@ -97,8 +99,9 @@ export class Meta {
     const levelScale = 1 + (this.w.progression.level - 1) * 0.25;
     const granted = {
       cash: base.cash ? Math.round(base.cash * levelScale * k) : undefined,
-      gems: base.gems ? base.gems * k : undefined,
-      railMiles: base.railMiles ? base.railMiles * k : undefined,
+      // Gems v2 (§5): a few gems every day of the calendar, no Rail Miles.
+      gems: this.w.gems.on ? this.w.econ.gems.sources.login[index % this.w.econ.gems.sources.login.length] * k : base.gems ? base.gems * k : undefined,
+      railMiles: base.railMiles && !this.w.gems.on ? base.railMiles * k : undefined,
     };
     if (granted.cash) this.w.wallet.add('cash', granted.cash, 'login');
     if (granted.gems) this.w.wallet.add('gems', granted.gems, 'login');

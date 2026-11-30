@@ -148,6 +148,23 @@ export interface SaveData {
   lineArrival: LineArrival | null;
   staff: Record<string, { level: number }>;
   conductor: { speed: number; capacity: number; fareBonus: number };
+  /** Gems v2 (config/gems.ts): boosts (until, in lifetime seconds), reward-ad counts, the VIP clock and gem buys. */
+  gems: {
+    boosts: { staff: number; speed: number; carry: number; fares: number };
+    ads: Record<string, { day: string | null; used: number; last: number }>;
+    /** When the last reward ad was watched (ms since epoch). */
+    lastRewardAt: number;
+    /** Active seconds since the last VIP of the VIP beat boarded. */
+    vipClock: number;
+    vipCalled: boolean;
+    /** Longer offline earnings bought (0–3 steps). */
+    offlineLevel: number;
+    uniforms: string[];
+    /** The first pay-the-rest is on the house. */
+    firstPayRest: boolean;
+    /** The save was moved onto gems (§1). */
+    moved: boolean;
+  };
   facilities: {
     supplyTowel: number;
     supplyRoll: number;
@@ -276,6 +293,7 @@ export function createDefaultSave(now: number, installId: string): SaveData {
     lineArrival: null,
     staff: {},
     conductor: { speed: 0, capacity: 0, fareBonus: 0 },
+    gems: { boosts: { staff: 0, speed: 0, carry: 0, fares: 0 }, ads: {}, lastRewardAt: 0, vipClock: 0, vipCalled: false, offlineLevel: 0, uniforms: [], firstPayRest: true, moved: false },
     facilities: { supplyTowel: -1, supplyRoll: -1, bathrooms: [] },
     monetization: {
       lastInterstitialAt: null,

@@ -164,7 +164,7 @@ async function run(profile, seed) {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }, seed * 7919 + 13);
-  await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}${ROUTE === 'countryside' ? '' : `&route=${ROUTE}`}${process.env.LOOK ? `&look=${process.env.LOOK}` : ''}`);
+  await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}${ROUTE === 'countryside' ? '' : `&route=${ROUTE}`}${process.env.LOOK ? `&look=${process.env.LOOK}` : ''}${process.env.EXTRA_QUERY ?? ''}`);
   await page.waitForTimeout(600);
   await page.mouse.click(195, 700);
   await page.waitForFunction(() => window.nightExpress?.booted, null, { timeout: 600000 });
@@ -181,6 +181,14 @@ async function run(profile, seed) {
     g.autopilot.idleShare = idle.share;
     g.autopilot.stickySave = idle.sticky;
     // The final audit: CONDUCTOR=speed,capacity,fareBonus starts with the conductor's upgrades a player carries over.
+    // Gems and Rail Miles by source (the gems tables), the VIPs and their tips.
+    window.__cur = new Map();
+    window.__vip = { boarded: 0, tips: 0, shares: [] };
+    const add = g.wallet.add.bind(g.wallet), spend = g.wallet.trySpend.bind(g.wallet);
+    g.wallet.add = (k, a, s) => { if (k !== 'cash' || /^(vip|mail|rewarded|instant)/.test(s)) { const key = `${k}:+${s.split(':')[0]}`; window.__cur.set(key, (window.__cur.get(key) ?? 0) + a); } return add(k, a, s); };
+    g.wallet.trySpend = (k, a, s) => { const ok = spend(k, a, s); if (ok && k !== 'cash') { const key = `${k}:-${s.split(':')[0]}`; window.__cur.set(key, (window.__cur.get(key) ?? 0) + a); } return ok; };
+    g.events.on?.('vip.boarding', () => window.__vip.boarded++);
+    g.events.on?.('vip.left', (e) => window.__vip.shares.push(e.share));
     if (idle.conductor) { const [speed, capacity, fareBonus] = idle.conductor.split(',').map(Number); Object.assign(g.data.conductor, { speed, capacity, fareBonus }); }
   }, { share: IDLE[profile] ?? 0, sticky: SAVE_RULE !== 'old', conductor: process.env.CONDUCTOR ?? '' });
 
@@ -281,6 +289,7 @@ async function run(profile, seed) {
       const affordable = open.some((d) => u.isAvailable(d.id) && u.remaining(d.id) <= cash);
       return {
         t: g.lifetimeSeconds(),
+        income: Math.round(g.gems?.perMinute?.() ?? 0),
         cash: Math.floor(cash),
         level: g.progression.level,
         stars: g.progression.stars,
@@ -325,7 +334,7 @@ async function run(profile, seed) {
     for (const id of snap.unlocked) if (!seen.has(id)) {
       seen.add(id);
       const d = defs[id] ?? { kind: id.startsWith('couple') ? 'couple' : '?', price: 0, label: id };
-      bought.push({ t: now, id, kind: d.kind, price: d.price, label: d.label });
+      bought.push({ t: now, id, kind: d.kind, price: d.price, label: d.label, income: snap.income });
       lastBuyAt = now;
       cashAtLastBuy = snap.cash;
       if (['couple', 'refurb', 'hire', 'staffUpgrade', 'exterior', 'marketing', 'comfort', 'menu', 'station'].includes(d.kind) || id.startsWith('st.')) news.push({ t: now, what: `${d.kind} ${d.label}` });
@@ -392,6 +401,10 @@ async function run(profile, seed) {
       return `${d.id} (${d.kind}, ${d.price}): ${why}`;
     });
   });
+  const gemsInfo = await page.evaluate(() => {
+    const g = window.nightExpress;
+    return { cur: [...(window.__cur ?? new Map())].sort(), vip: window.__vip, conductor: g.data.conductor, gems: g.wallet.get('gems'), miles: g.wallet.get('railMiles'), income: Math.round(g.gems?.perMinute?.() ?? 0) };
+  });
   await page.close();
 
   // ─── Report ───
@@ -445,13 +458,15 @@ async function run(profile, seed) {
   for (const b of bought) {
     gaps.push({ gap: b.t - prev, at: b.t, id: b.id });
     log(`  ${fmt(b.t)}  +${String(Math.round(b.t - prev)).padStart(4)}s  ${b.id.padEnd(22)} ${b.kind.padEnd(12)} ${b.price}`);
-    csv.push(`purchase,${b.id},${(b.t / 60).toFixed(2)},,,${b.kind},${b.price}`);
+    csv.push(`purchase,${b.id},${(b.t / 60).toFixed(2)},${b.income ?? ''},,${b.kind},${b.price}`);
     prev = b.t;
   }
   gaps.sort((a, b) => b.gap - a.gap);
   log('Longest gaps between purchases: ' + gaps.slice(0, 6).map((g) => `${Math.round(g.gap)}s before ${g.id} at ${fmt(g.at)}`).join('; '));
   if (leftover.length) log(`\nTiles left (${leftover.length}):\n  ` + leftover.join('\n  '));
   if (profile === 'average') log(`\nTargets missed: ${misses}`);
+  log(`\nGems: ${gemsInfo.cur.map(([k, v]) => `${k} ${Math.round(v)}`).join(', ') || 'none'}; balance ${gemsInfo.gems} gems, ${gemsInfo.miles} miles; conductor ${JSON.stringify(gemsInfo.conductor)}; income ${gemsInfo.income}/min; VIPs ${gemsInfo.vip?.boarded ?? 0} boarded, tips ${JSON.stringify(gemsInfo.vip?.shares ?? [])}`);
+  for (const [k, v] of gemsInfo.cur) csv.push(`currency,${k},,,,,${Math.round(v)}`);
   if (errors.length) log('\nERRORS:\n' + [...new Set(errors)].slice(0, 12).join('\n'));
   const text = lines.join('\n');
   if (process.env.VERBOSE) console.log(text);

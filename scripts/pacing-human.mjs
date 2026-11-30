@@ -94,6 +94,8 @@ async function person(browser, name, seed, out, maxDays, args) {
   let lastBuyActive = 0;
   let lastCash = 0, lastGems = 0, lastMiles = 0;
   let gemsIn = 0, gemsOut = 0, milesIn = 0, milesOut = 0;
+  const curBy = new Map(); // `gems:+source` → amount
+  const curDay = new Map(); // `day:gems` → amount earned that day
   const seenUnlocks = new Set();
   const seenStops = new Set();
   const milestones = {};
@@ -151,6 +153,14 @@ async function person(browser, name, seed, out, maxDays, args) {
         g.autopilot.seedWith(auto);
         // Every analytics event worth a line in the audit, with the active time it happened at.
         window.__ev = [];
+        // Gems and Rail Miles by source and sink (the gems-per-day table).
+        window.__cur = window.__cur ?? [];
+        if (!g.wallet.__tallied) {
+          g.wallet.__tallied = true;
+          const add = g.wallet.add.bind(g.wallet), spend = g.wallet.trySpend.bind(g.wallet);
+          g.wallet.add = (k, a, s) => { if (k !== 'cash' && a > 0) window.__cur.push([k, s, a]); return add(k, a, s); };
+          g.wallet.trySpend = (k, a, s) => { const ok = spend(k, a, s); if (ok && k !== 'cash' && a > 0) window.__cur.push([k, s, -a]); return ok; };
+        }
         const keep = new Set(['offline_earnings', 'economy_stuck', 'station_watchdog', 'staff_hired', 'carriage_coupled', 'route_level_up', 'route_leave', 'route_unlock', 'session_start', 'interstitial_shown', 'error']);
         const orig = g.analytics.log.bind(g.analytics);
         g.analytics.log = (e, p) => { if (keep.has(e)) window.__ev.push({ t: g.lifetimeSeconds(), e, p }); return orig(e, p); };
@@ -196,8 +206,9 @@ async function person(browser, name, seed, out, maxDays, args) {
         const now = g.time;
         const reqs = g.guests.openRequests();
         const ev = window.__ev.splice(0);
+        const cur = (window.__cur ?? []).splice(0);
         return {
-          t: g.lifetimeSeconds(), card, cash: Math.floor(cash), gems: g.wallet.get('gems'), miles: g.wallet.get('railMiles'),
+          t: g.lifetimeSeconds(), cur, card, cash: Math.floor(cash), gems: g.wallet.get('gems'), miles: g.wallet.get('railMiles'),
           level: g.progression.level, stars: g.progression.stars, carriages: g.train.count, maxCarriages: g.route?.maxCarriages ?? 8,
           staff: g.staff.members.length, unlocked: g.data.route.unlocked.slice(),
           defs: u.defs.map((d) => ({ id: d.id, kind: d.kind, price: d.price, label: d.label })), open: open.length,
@@ -242,6 +253,12 @@ async function person(browser, name, seed, out, maxDays, args) {
         if (seenStops.has(k)) continue;
         seenStops.add(k);
         row('stop', snap.route, (a / 60).toFixed(2), day, sessionNo, '', s.station, s.seconds, `stars ${s.stars}|event ${s.event ?? '-'}|bell ${s.bell}|on ${s.boarded}|off ${s.alighted}|cars ${s.carriages}`);
+      }
+      for (const [k, src, a] of snap.cur ?? []) {
+        const key = `${k}:${a > 0 ? '+' : '-'}${src}`;
+        curBy.set(key, (curBy.get(key) ?? 0) + a);
+        const dk = `${day}:${k}`;
+        if (a > 0) curDay.set(dk, (curDay.get(dk) ?? 0) + a);
       }
       // Currencies in and out (sampled; a rise is earned, a fall is spent).
       if (snap.gems > lastGems) gemsIn += snap.gems - lastGems; else gemsOut += lastGems - snap.gems;
@@ -320,6 +337,8 @@ async function person(browser, name, seed, out, maxDays, args) {
   }
   await ctx.close();
   for (const [k, n] of errors) row('error', '', '', '', '', '', k, n, '');
+  for (const [k, n] of [...curBy].sort()) row('currency', '', '', '', '', '', k, Math.round(n), '');
+  for (const [k, n] of [...curDay].sort()) row('currencyDay', '', '', k.split(':')[0], '', '', k.split(':')[1], Math.round(n), '');
   writeFileSync(`${out}-${name}-s${seed}.csv`, rows.join('\n') + '\n');
   const fmt = (k) => (milestones[k] != null ? (milestones[k] / 60).toFixed(1) : '-');
   const summary = `[${name} s${seed}] ${sessionNo} sessions over ${day + 1} days; R1 complete ${fmt('countryside route complete')}, departure ${departureAt != null ? (departureAt / 60).toFixed(1) : '-'}, Riviera complete ${fmt('riviera route complete')}, everything ${fmt('riviera everything bought')}; gems +${gemsIn}/-${gemsOut}, miles +${milesIn}/-${milesOut}; ${errors.size} distinct errors/warnings`;

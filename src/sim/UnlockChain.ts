@@ -72,7 +72,7 @@ export class UnlockChain {
    * every count is met (session 29).
    */
   workShort(def: UnlockDef): { metric: WorkMetric; done: number; need: number } | null {
-    if (!def.work) return null;
+    if (!def.work || this.flags()[`work_skip_${def.id}`]) return null;
     const done = this.work();
     let worst: { metric: WorkMetric; done: number; need: number } | null = null;
     for (const [metric, need] of Object.entries(def.work) as [WorkMetric, number][]) {

@@ -386,6 +386,8 @@ export class Press {
 
   private rewardFor(item: NewsItem): FrontPageReward {
     const r = FRONT_PAGE_REWARDS[item.trigger as PressTrigger] ?? {};
+    // Gems v2 (§5): only the critic's good review pays gems; no Rail Miles.
+    if (this.w.gems.on) return { cash: (r.cashPerCarriage ?? 0) * item.carriages, gems: item.trigger === 'criticGreat' ? this.w.econ.gems.sources.criticGreat : 0, railMiles: 0 };
     return { cash: (r.cashPerCarriage ?? 0) * item.carriages, gems: r.gems ?? 0, railMiles: r.railMiles ?? 0 };
   }
 
@@ -439,7 +441,7 @@ export class Press {
       const spoils = rival.spoils;
       w.data.meta.perks[spoils.perk.kind] += spoils.perk.amount;
       cash = spoils.cashPerCarriage * w.train.count;
-      gems = spoils.gems ?? 0;
+      gems = w.gems.on ? 0 : spoils.gems ?? 0;
       if (cash > 0) w.wallet.add('cash', cash, 'rival');
       if (gems > 0) w.wallet.add('gems', gems, 'rival');
     }
@@ -742,7 +744,7 @@ export class Press {
     if (!def || p.whistle.won !== index) return;
     p.whistle.won++;
     p.whistle.streak = 0;
-    const reward: FrontPageReward = { cash: def.reward.cashPerCarriage * w.train.count, gems: def.reward.gems, railMiles: def.reward.railMiles };
+    const reward: FrontPageReward = { cash: def.reward.cashPerCarriage * w.train.count, gems: w.gems.on ? 0 : def.reward.gems, railMiles: w.gems.on ? 0 : def.reward.railMiles };
     w.save.markDirty();
     w.analytics.log('award_won', { award: def.id, stops: def.stops, rating: def.minRating, minute: Math.round(w.lifetimeSeconds() / 60) });
     this.ui.showCeremony(def, this.trainName, reward, () => {
