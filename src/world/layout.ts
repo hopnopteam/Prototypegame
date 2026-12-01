@@ -145,7 +145,10 @@ export type PropKind =
   | 'puppetTheatre' | 'freezer' | 'play' | 'pouf' | 'massageTable' | 'robeRack' | 'fountain' | 'pool' | 'lounger' | 'skimmer'
   // The Riviera, second pass: the Beach Lounge's dressing, the Spa's and the Smoothie Bar's (variant says which).
   | 'beachDecor' | 'spaDecor' | 'barDecor'
-  | 'towelCart' | 'lifeguardChair';
+  | 'towelCart' | 'lifeguardChair'
+  // The menu and station tiles' pieces on the coast (world/UpgradeProps.ts): the play car's sundae cart and the puppet
+  // theatre's show dressing, the spa's hot-stone warmers, the pool's cabanas.
+  | 'sundaeCart' | 'puppetDressing' | 'stoneWarmer' | 'cabana';
 
 export interface PropDef {
   kind: PropKind;
@@ -1003,8 +1006,11 @@ function buildCafe(tier: number): CarriageLayout {
   b.prop('espresso', 1.62, 2.72, 2.24, 3.42, 'left', false);
   b.prop('pastryCase', 1.56, 5.75, 2.26, 6.95, 'left', false);
   v.extras.push(
-    { key: 'menu_pastry', props: [b.prop('pastries', 1.66, 5.85, 2.16, 6.85, 'left', false)] },
-    { key: 'station_machine', props: [b.prop('espresso', 1.62, 3.62, 2.24, 4.3, 'left', false)] },
+    // The owner (after the final audit): "they are added… but aren't noticed when bought". The pastries stood inside
+    // the display cases, where nobody saw them; they are on the counter in the gap before the cases now (a tiered
+    // stand and a layer cake), and the second machine is a grand domed lever machine with its grinder, not a copy.
+    { key: 'menu_pastry', props: [b.prop('pastries', 1.52, 4.98, 2.0, 5.68, 'left', false)] },
+    { key: 'station_machine', props: [b.prop('espresso', 1.62, 3.62, 2.24, 4.3, 'left', false, 'second')] },
   );
   // Session 24 (owner: "in the café car they are misaligned and partly hidden"): the camera looks over the counter
   // from the platform side, so a pad right against it was half hidden behind it. The pads stand a step out from the
@@ -1107,7 +1113,7 @@ function buildDining(tier: number): CarriageLayout {
   v.pass = { x: 1.25, z: 4.42 };
   v.extras.push(
     // On the lake side, where the camera sees them whole: a second range and the lobster tank.
-    { key: 'station_range', props: [b.prop('range', -INNER, 1.95, -1.62, 3.45, 'right')] },
+    { key: 'station_range', props: [b.prop('range', -INNER, 1.95, -1.62, 3.45, 'right', true, 'pro')] },
     { key: 'menu_lobster', props: [b.prop('aquarium', -INNER, 0.15, -1.75, 0.85, 'right')] },
   );
   b.node('kitchen', -0.3, 2.3);
@@ -1198,7 +1204,8 @@ function buildBar(tier: number): CarriageLayout {
   v.sign = { x: -1.9, z: 5.4 };
   v.extras.push(
     { key: 'station_piano', props: [b.prop('grandPiano', -INNER, 9.7, -1.3, 11.9)] },
-    { key: 'menu_cocktails', props: [b.prop('bottles', -INNER, 3.0, -2.0, 7.9, 'right', false)] },
+    // The cocktail list: a lit riser of bottles on the back-bar and a cocktail station at the bar's mixing end.
+    { key: 'menu_cocktails', props: [b.prop('bottles', -INNER, 3.0, -2.0, 7.9, 'right', false), b.prop('bottles', -1.95, 2.55, -1.55, 2.98, 'right', false, 'tray')] },
     { key: 'station_jukebox', props: [b.prop('jukebox', LAKE, 12.02, -1.9, 12.78, 'right')] },
   );
   b.node('bar_front', 0.3, 2.3);
@@ -1585,6 +1592,12 @@ function buildKids(tier: number): CarriageLayout {
   b.anchor('tile_up_entertainer', -REAR_TILE_X, REAR_TILE_Z);
   b.anchor('tile_refurb', REAR_TILE_X, REAR_TILE_Z);
   b.anchor('tile_menu', 0.6, 4.55);
+  // The menu's pieces (world/UpgradeProps.ts): a sundae cart in the front corner by the freezer, and the puppet
+  // theatre dressed for a show.
+  v.extras.push(
+    { key: 'menu_sundaes', props: [b.prop('sundaeCart', 1.34, 0.45, INNER - 0.04, 1.55, 'left', true)] },
+    { key: 'menu_puppets', props: [b.prop('puppetDressing', -INNER, 2.3, -1.5, 4.5, 'right', false)] },
+  );
   // The furnishings: crayons and a chalkboard on the front wall, a toy box, cushions; a soft play mat from the Repair,
   // a bright alphabet carpet from the Makeover.
   b.prop('wallBoard', 1.0, WALL, 2.1, WALL + 0.05, 'rear', false, 'kids');
@@ -1653,6 +1666,11 @@ function buildSpa(tier: number): CarriageLayout {
   b.anchor('tile_up_masseur', -REAR_TILE_X, REAR_TILE_Z);
   b.anchor('tile_refurb', REAR_TILE_X, REAR_TILE_Z);
   b.anchor('tile_menu', 1.45, 14.95);
+  // Hot Stones (world/UpgradeProps.ts): a stone warmer at the head of every massage table, against the wall.
+  v.extras.push({
+    key: 'menu_stones',
+    props: SPA_TABLES.flatMap((c) => [-1, 1].map((side) => b.prop('stoneWarmer', side < 0 ? -2.12 : 1.5, c - 1.44, side < 0 ? -1.5 : 2.12, c - 1.1, side < 0 ? 'right' : 'left', true))),
+  });
   // The owner (26 Nov): "on entry walls… disfigured, wrongly put boards". The board hung across the gangway door;
   // it sits on the solid wall beside it now (the gangway is ±GANGWAY_HALF).
   b.prop('wallBoard', -2.2, WALL, -1.1, WALL + 0.05, 'rear', false, 'spa');
@@ -1727,6 +1745,8 @@ function buildPool(tier: number): CarriageLayout {
   b.anchor('tile_up_lifeguard', -REAR_TILE_X, REAR_TILE_Z);
   b.anchor('tile_refurb', REAR_TILE_X, REAR_TILE_Z);
   b.anchor('tile_menu', 1.55, 14.65);
+  // Cabanas (world/UpgradeProps.ts): a striped hood over the head of every lounger, against the wall.
+  v.extras.push({ key: 'menu_cabanas', props: LOUNGERS.map((c) => b.prop('cabana', INNER - 0.56, c - 0.38, INNER - 0.01, c + 0.38, 'left', false)) });
   b.prop('lifeguardChair', 1.72, 13.2, NEAR, 13.95, 'left', true);
   b.prop('wallBoard', -2.2, WALL, -1.1, WALL + 0.05, 'rear', false, 'pool');
   backRoom(b, 'poolstore', 'left', -0.5, 14.95);

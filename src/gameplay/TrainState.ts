@@ -673,7 +673,7 @@ export class TrainState {
         if (animate) this.dressUpMoment();
         break;
       case 'comfort':
-        this.furnish(def.carriage, animate);
+        this.furnish(def.carriage, animate, def.comfort);
         break;
       // The venue carriages (session 20): a table, stool or row; a menu or a station.
       case 'seat':
@@ -868,6 +868,7 @@ export class TrainState {
     this.loco.update(dt, speed);
     this.loco.setNight(w.stage.lighting.night);
 
+    CarriageView.stepScreens(dt);
     for (const view of this.views) view.animate(dt);
     this.teaser.update(dt, this.couplingReady(), w.particles);
     this.tidyShoes();
@@ -1086,26 +1087,34 @@ export class TrainState {
     return true;
   }
 
-  /** A comfort arrives in every room of the carriage at once: each one pops in with a sparkle. */
-  private furnish(index: number, animate: boolean): void {
+  /**
+   * A comfort arrives in every room of the carriage at once: only the new thing pops in, room by room from the one
+   * nearest the conductor, each with a sparkle, and the camera rests on the nearest room for a moment with a chime
+   * (owner, after the final audit: comforts were "added to every room but aren't noticed when bought").
+   */
+  private furnish(index: number, animate: boolean, fresh?: ComfortKey): void {
     const view = this.views[index];
     if (!view) return;
     const keys = this.comfortsOf(index);
     this.setComfortCounts(index, keys, true);
-    const rooms = view.setComforts(keys);
+    const rooms = view.setComforts(keys, animate ? fresh : undefined);
     if (!animate) return;
     const w = this.w;
     const originZ = carriageOriginZ(index);
+    const shown = rooms.filter((r) => r.visible);
+    const dist = (g: THREE.Group): number => Math.abs(originZ + g.position.z - w.player.pos.z) + Math.abs(g.position.x - w.player.pos.x) * 0.5;
+    shown.sort((a, b) => dist(a) - dist(b));
     w.audio.play('pop');
-    rooms.forEach((room, i) => {
-      if (!room.visible) return;
+    const near = shown[0];
+    if (near) w.reveal.focusUpgrade({ x: near.position.x + 0.3, z: originZ + near.position.z + 0.4 });
+    shown.forEach((room, i) => {
       room.scale.setScalar(0.01);
-      w.tweens.run(0.36, (t) => room.scale.setScalar(Math.max(0.01, t)), {
+      w.tweens.run(0.4, (t) => room.scale.setScalar(Math.max(0.01, t)), {
         ease: easeOutBack,
-        delay: 0.1 + i * 0.12,
+        delay: 0.15 + i * 0.12,
         complete: () => {
           room.scale.setScalar(1);
-          w.particles.emit('sparkle', room.position.x, FLOOR_Y + 0.8, originZ + room.position.z, 10, 0.4);
+          w.particles.emit('sparkle', room.position.x, FLOOR_Y + 0.8, originZ + room.position.z, 12, 0.45);
         },
       });
     });

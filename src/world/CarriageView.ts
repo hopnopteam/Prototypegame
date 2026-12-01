@@ -463,8 +463,9 @@ export class CarriageView {
   private readonly spinners: THREE.Object3D[] = [];
 
   /** Comfort props per room (lamps, flowers, radios; soaps, towel rails), rebuilt when one is bought. */
-  private cabinComforts: THREE.Group[] = [];
-  private bathComforts: THREE.Group[] = [];
+  /** Each room's comforts: one group, or two while the comfort just bought still has its own (popping in). */
+  private cabinComforts: THREE.Group[][] = [];
+  private bathComforts: THREE.Group[][] = [];
   /** Each cabin's mess after a guest leaves: pieces that clear away as it is tidied, and floor stains. */
   private readonly mess: CabinMess[] = [];
   /** Each cabin's mat: its own material, so a dirty room's mat dims and brightens back as it is tidied. */
@@ -592,8 +593,7 @@ export class CarriageView {
     const room = this.layout.cabins[cabin]?.room;
     if (room) this.setCover(`cabin:${cabin}`, room, locked);
     if (bed) bed.visible = !locked;
-    const comforts = this.cabinComforts[cabin];
-    if (comforts) comforts.visible = !locked;
+    for (const g of this.cabinComforts[cabin] ?? []) g.visible = !locked;
     const changed = (this.cabinLocked[cabin] ?? false) !== locked;
     this.cabinLocked[cabin] = locked;
     if (changed) this.rebuildDressing();
@@ -614,8 +614,7 @@ export class CarriageView {
     const room = this.layout.bathrooms[bathroom]?.room;
     if (room) this.setCover(`bath:${bathroom}`, room, locked);
     if (fixtures) fixtures.visible = !locked;
-    const comforts = this.bathComforts[bathroom];
-    if (comforts) comforts.visible = !locked;
+    for (const g of this.bathComforts[bathroom] ?? []) g.visible = !locked;
     const door = this.roomDoors.find((d) => d.kind === 'bath' && d.index === bathroom);
     if (door) door.locked = locked;
   }
@@ -1017,21 +1016,25 @@ export class CarriageView {
 
   /**
    * Dresses every room with the comforts bought for this carriage and returns one group per room (each
-   * pivots on its cluster of props, so the gameplay layer can pop them in). Locked rooms stay bare.
+   * pivots on its cluster of props, so the gameplay layer can pop them in). Locked rooms stay bare. With `fresh`, the
+   * comfort just bought is built in groups of its own and only those are returned (owner, after the final audit: only
+   * the new thing pops in, not everything the rooms already had).
    */
-  setComforts(keys: readonly ComfortKey[]): THREE.Group[] {
-    for (const g of [...this.cabinComforts, ...this.bathComforts]) {
+  setComforts(keys: readonly ComfortKey[], fresh?: ComfortKey): THREE.Group[] {
+    for (const g of [...this.cabinComforts.flat(), ...this.bathComforts.flat()]) {
       this.group.remove(g);
       g.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     }
     this.cabinComforts = [];
     this.bathComforts = [];
     if (keys.length === 0) return [];
-    const make = (build: (b: GeoBuilder, glow: GeoBuilder) => void, pivot: { x: number; z: number }, visible: boolean): THREE.Group | null => {
+    const split = fresh !== undefined && keys.includes(fresh);
+    const make = (build: (b: GeoBuilder, glow: GeoBuilder, screens: ScreenQuad[]) => void, pivot: { x: number; z: number }, visible: boolean): THREE.Group | null => {
       const b = new GeoBuilder();
       const glow = new GeoBuilder();
-      build(b, glow);
-      if (b.isEmpty && glow.isEmpty) return null;
+      const screens: ScreenQuad[] = [];
+      build(b, glow, screens);
+      if (b.isEmpty && glow.isEmpty && screens.length === 0) return null;
       const group = new THREE.Group();
       group.position.set(pivot.x, FLOOR_Y, pivot.z);
       for (const [builder, material] of [[b, MATERIALS.solid], [glow, MATERIALS.lamps]] as const) {
@@ -1043,27 +1046,45 @@ export class CarriageView {
         mesh.receiveShadow = true;
         group.add(mesh);
       }
+      if (screens.length) {
+        const mesh = new THREE.Mesh(screenGeometry(screens, pivot), tvScreenMaterial());
+        mesh.renderOrder = 2;
+        group.add(mesh);
+      }
       group.visible = visible;
       this.group.add(group);
       return group;
     };
+    // Which comforts each group draws: everything, or (when one was just bought) all but it, then it alone.
+    const passes: ((k: ComfortKey) => boolean)[] = split ? [(k) => k !== fresh, (k) => k === fresh] : [() => true];
     const out: THREE.Group[] = [];
-    for (const cabin of this.layout.cabins) {
-      const pivot = { x: cabin.bed.x0 - 0.2, z: cabin.room.z0 + 0.2 };
-      const group = make((b, glow) => buildCabinComforts(b, glow, cabin, keys, this.theme, this.tier), pivot, this.cabinBeds[cabin.index]?.visible ?? true);
-      if (!group) continue;
-      this.cabinComforts[cabin.index] = group;
-      out.push(group);
-    }
-    for (const bath of this.layout.bathrooms) {
-      const fixtures = this.layout.props.filter((p) => (p.kind === 'sink' || p.kind === 'bathtub' || p.kind === 'shower') && rectInside(p.rect, bath.room));
-      const pivot = { x: 0, z: bath.room.z0 + 0.3 };
-      const group = make((b) => buildBathComforts(b, bath.room, fixtures, keys, this.theme, this.tier), pivot, this.bathroomFixtures[bath.index]?.visible ?? true);
-      if (!group) continue;
-      this.bathComforts[bath.index] = group;
-      out.push(group);
-    }
+    passes.forEach((emit, pass) => {
+      const returned = !split || pass === 1;
+      for (const cabin of this.layout.cabins) {
+        const pivot = { x: cabin.bed.x0 - 0.2, z: cabin.room.z0 + 0.2 };
+        const group = make((b, glow, screens) => buildCabinComforts(b, glow, cabin, keys, this.theme, this.tier, emit, fresh, screens), pivot, this.cabinBeds[cabin.index]?.visible ?? true);
+        if (!group) continue;
+        (this.cabinComforts[cabin.index] ??= []).push(group);
+        if (returned) out.push(group);
+      }
+      for (const bath of this.layout.bathrooms) {
+        const fixtures = this.layout.props.filter((p) => (p.kind === 'sink' || p.kind === 'bathtub' || p.kind === 'shower') && rectInside(p.rect, bath.room));
+        const pivot = { x: 0, z: bath.room.z0 + 0.3 };
+        const group = make((b, glow) => buildBathComforts(b, glow, bath.room, fixtures, keys, this.theme, this.tier, emit), pivot, this.bathroomFixtures[bath.index]?.visible ?? true);
+        if (!group) continue;
+        (this.bathComforts[bath.index] ??= []).push(group);
+        if (returned) out.push(group);
+      }
+    });
     return out;
+  }
+
+  /** The televisions' picture: a cartoon stepped a frame at a time, the same on every set. */
+  static stepScreens(dt: number): void {
+    if (!tvTexture) return;
+    tvClock += dt;
+    const frame = Math.floor(tvClock * FILM_FPS) % FILM_FRAMES;
+    tvTexture.offset.set((frame % FILM_COLS) / FILM_COLS, 1 - (Math.floor(frame / FILM_COLS) + 1) / FILM_ROWS);
   }
 
   /**
@@ -1443,6 +1464,11 @@ export class CarriageView {
   setVenueDirty(group: number, dirty: boolean): void {
     const g = this.venueDirt[group];
     if (g) g.visible = dirty && !!this.venueSeats?.open[group];
+  }
+
+  /** What a menu or station tile adds (its group, already shown), for its arrival when bought. */
+  venueExtraObject(key: string): THREE.Object3D | undefined {
+    return this.venueExtras.get(key);
   }
 
   /** What has been bought from the menu and station tiles (by unlock key). */
@@ -2634,11 +2660,58 @@ const rectInside = (inner: Rect, outer: Rect): boolean => inner.x0 >= outer.x0 -
  * shades that glow at night.
  */
 
+/** A television's picture, facing +x (toward the bed and the camera): its centre and size. */
+interface ScreenQuad { x: number; y: number; z: number; w: number; h: number }
+
+let tvTexture: THREE.Texture | null = null;
+let tvMaterial: THREE.MeshBasicMaterial | null = null;
+let tvClock = 0;
 /**
- * Cabin comforts, clustered at the head of the bed where the camera sees them: a nightstand with a
- * reading lamp, a vase of flowers and a picture, a wireless on a wall shelf.
+ * The rooms' televisions show the cinema's cartoon (the night train past moonlit hills), each on its own copy of the
+ * sheet so its frame steps whether or not a film is on. The material is the textured, transparent, untoned one the
+ * warm-up compiles (Stage.warmUp), so a television bought compiles nothing.
  */
-function buildCabinComforts(b: GeoBuilder, glow: GeoBuilder, cabin: CabinLayout, keys: readonly ComfortKey[], theme: CarriageTheme, tier: number): void {
+function tvScreenMaterial(): THREE.MeshBasicMaterial {
+  if (tvMaterial) return tvMaterial;
+  tvTexture = filmTexture().clone();
+  tvTexture.needsUpdate = true;
+  tvMaterial = new THREE.MeshBasicMaterial({ map: tvTexture, transparent: true, toneMapped: false });
+  return tvMaterial;
+}
+
+/** The middle of a film frame, a little wider than tall (the frames are a wide strip), on each screen. */
+const TV_FRAME_U0 = 0.33;
+const TV_FRAME_U1 = 0.67;
+function screenGeometry(screens: ScreenQuad[], pivot: { x: number; z: number }): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const index: number[] = [];
+  for (const q of screens) {
+    const n = pos.length / 3;
+    const x = q.x - pivot.x;
+    const y = q.y - FLOOR_Y;
+    const z = q.z - pivot.z;
+    // Facing +x: the picture's left edge (as seen from +x) is at +z.
+    pos.push(x, y - q.h / 2, z + q.w / 2, x, y - q.h / 2, z - q.w / 2, x, y + q.h / 2, z - q.w / 2, x, y + q.h / 2, z + q.w / 2);
+    uv.push(TV_FRAME_U0, 0, TV_FRAME_U1, 0, TV_FRAME_U1, 1, TV_FRAME_U0, 1);
+    index.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
+  return g;
+}
+
+/**
+ * Cabin comforts, clustered at the head of the bed where the camera sees them (owner, after the final audit: "added
+ * to every room but aren't noticed when bought", so each is its real thing at a size that reads): a nightstand with a
+ * lit table lamp (its pleated shade glowing), a vase of roses, a television with a picture on its screen, and a
+ * minibar on a wall shelf, lit inside, its bottles and treats seen through its door. `emit` says which comforts this
+ * group draws (the one just bought pops in on its own); the nightstand belongs to whichever of the lamp and the
+ * flowers was there first.
+ */
+function buildCabinComforts(b: GeoBuilder, glow: GeoBuilder, cabin: CabinLayout, keys: readonly ComfortKey[], _theme: CarriageTheme, tier: number, emit: (k: ComfortKey) => boolean = () => true, fresh?: ComfortKey, screens: ScreenQuad[] = []): void {
   const y = FLOOR_Y;
   const wallZ = cabin.room.z0;
   const wood = tier >= 2 ? PALETTE.walnut : '#A98D6F';
@@ -2647,113 +2720,142 @@ function buildCabinComforts(b: GeoBuilder, glow: GeoBuilder, cabin: CabinLayout,
   const nz0 = wallZ + 0.04;
   const nz1 = nz0 + 0.3;
   const ncx = (nx0 + nx1) / 2;
-  const nightstand = keys.includes('lamp') || keys.includes('flowers');
-  if (nightstand) {
+  const hasLamp = keys.includes('lamp');
+  const hasFlowers = keys.includes('flowers');
+  const standOwner: ComfortKey = hasLamp && hasFlowers ? (fresh === 'lamp' ? 'flowers' : 'lamp') : hasLamp ? 'lamp' : 'flowers';
+  if ((hasLamp || hasFlowers) && emit(standOwner)) {
     b.object('comfort:nightstand');
-    if (MODEL_FURNITURE) {
-      // Session 51: Quaternius's nightstand on tapered legs, a drawer with a brass pull, fitted to the spot.
-      const e = modelEntry('nightstand');
-      b.model('nightstand', ncx, y, (nz0 + nz1) / 2, Math.PI, (nx1 - nx0) / (e.max[0] - e.min[0]), 0.45 / (e.max[1] - e.min[1]), (nz1 - nz0) / (e.max[2] - e.min[2]), { recolor: [key('wood', wood), key('cover', PALETTE.brass)], surface: 'varnish' });
-    } else {
-    b.slab(rect(nx0, nz0, nx1, nz1), y, y + 0.42, wood, 0, 0, { shade: 0.8 });
-    b.slab(rect(nx0, nz0, nx1, nz1), y + 0.42, y + 0.45, PALETTE.walnutDark, 0, -0.012, FLAT);
-    b.box(ncx, y + 0.27, nz1 + 0.006, 0.2, 0.1, 0.01, shadeHex(wood, 1.1), 0, FLAT);
-    b.sphere(ncx, y + 0.27, nz1 + 0.018, 0.016, PALETTE.brass, 0);
-    }
+    // Session 51: Quaternius's nightstand on tapered legs, a drawer with a brass pull, fitted to the spot.
+    const e = modelEntry('nightstand');
+    b.model('nightstand', ncx, y, (nz0 + nz1) / 2, Math.PI, (nx1 - nx0) / (e.max[0] - e.min[0]), 0.45 / (e.max[1] - e.min[1]), (nz1 - nz0) / (e.max[2] - e.min[2]), { recolor: [key('wood', wood), key('cover', PALETTE.brass)], surface: 'varnish' });
   }
-  if (keys.includes('lamp')) {
+  if (hasLamp && emit('lamp')) {
     b.object('comfort:lamp');
     glow.object('comfort:lamp~glow');
-    // Back corner, the vase in the front one: they never touch.
-    const lx = nx0 + 0.085;
-    const lz = nz0 + 0.085;
-    if (MODEL_FURNITURE) {
-      // Session 51: Kenney's table lamp (a brass foot, a pleated shade), a warm bulb glowing in its open top.
-      const e = modelEntry('lamp_table');
-      const sc = 0.26 / (e.max[1] - e.min[1]);
-      b.model('lamp_table', lx, y + 0.45, lz, 0, sc, sc, sc, { recolor: [key('metal', PALETTE.brass), key('cover', PALETTE.lampShade)], surface: 'fabric' });
-      glow.sphere(lx, y + 0.45 + 0.19, lz, 0.03, '#FFD9A0', 1, 1, FLAT);
-    } else {
-    b.cylinder(lx, y + 0.465, lz, 0.04, 0.045, 0.03, PALETTE.brass, 10);
-    b.cylinder(lx, y + 0.56, lz, 0.011, 0.011, 0.16, PALETTE.brass, 6);
-    glow.cylinder(lx, y + 0.68, lz, 0.05, 0.085, 0.1, PALETTE.lampShade, 12, 'y', { shade: 0.9 });
-    }
+    // Back corner, the vase in the front one: they never touch. A turned brass foot and stem, and a pleated drum shade
+    // that glows warm, a finial on top: the lamp is on.
+    const lx = nx0 + 0.08;
+    const lz = nz0 + 0.08;
+    const top = y + 0.45;
+    const metal = tier >= 3 ? PALETTE.gold : PALETTE.brass;
+    b.cylinder(lx, top + 0.012, lz, 0.045, 0.052, 0.024, metal, 14, 'y', { surface: 'brass' });
+    b.sphere(lx, top + 0.05, lz, 0.026, metal, 1, 1, { surface: 'brass' });
+    b.cylinder(lx, top + 0.12, lz, 0.009, 0.011, 0.14, metal, 8, 'y', { surface: 'brass' });
+    glow.add(new THREE.CylinderGeometry(0.052, 0.075, 0.12, 16), PALETTE.lampShade, lx, top + 0.24, lz, 0, 0, 0, { shade: 0.95, pattern: PATTERN.wallpaper, color2: shadeHex(PALETTE.lampShade, -8), scale: 0.02 });
+    b.add(new THREE.TorusGeometry(0.075, 0.004, 4, 20), metal, lx, top + 0.18, lz, Math.PI / 2, 0, 0, { surface: 'brass' });
+    b.sphere(lx, top + 0.315, lz, 0.011, metal, 1, 1, { surface: 'brass' });
+    b.endObject();
+    glow.endObject();
   }
-  if (keys.includes('flowers')) {
+  if (hasFlowers && emit('flowers')) {
     b.object('comfort:flowers');
+    // Roses (the Honeymoon Suites' comfort): a cut-glass vase of red roses, their leaves between them, and a couple of
+    // petals fallen on the nightstand.
     const vx = nx1 - 0.065;
     const vz = nz1 - 0.065;
-    b.cylinder(vx, y + 0.51, vz, 0.03, 0.04, 0.12, theme.deep, 10, 'y', { shade: 0.9 });
-    const blooms = ['#F2A7B5', '#FFD35C', '#F7F2E8'];
-    blooms.forEach((color, i) => {
-      const a = (i / blooms.length) * Math.PI * 2;
-      b.sphere(vx + Math.cos(a) * 0.026, y + 0.62 + (i % 2) * 0.025, vz + Math.sin(a) * 0.026, 0.028, color, 1, 0.9);
+    const top = y + 0.45;
+    b.cylinder(vx, top + 0.08, vz, 0.044, 0.032, 0.16, '#DCEBF0', 12, 'y', { shade: 1, surface: 'glass' });
+    // Eleven roses in two rings and one on top, tight round the vase (the lamp stands in the back corner).
+    const blooms: [number, number, number][] = [[0, 0.235, 0]];
+    for (let i = 0; i < 6; i++) blooms.push([Math.cos(i * 1.047) * 0.034, 0.205, Math.sin(i * 1.047) * 0.034]);
+    for (let i = 0; i < 4; i++) blooms.push([Math.cos(i * 1.571 + 0.78) * 0.018, 0.225, Math.sin(i * 1.571 + 0.78) * 0.018]);
+    blooms.forEach(([dx, dy, dz], i) => {
+      b.sphere(vx + dx, top + dy, vz + dz, 0.027, i % 3 === 0 ? '#B01E35' : '#C8283F', 1, 0.85, { shade: 0.95, surface: 'velvet' });
+      b.sphere(vx + dx, top + dy + 0.014, vz + dz, 0.013, '#7E1426', 1, 0.7, FLAT);
     });
-    b.sphere(vx, y + 0.6, vz + 0.03, 0.02, '#7FA66B', 0, 0.9);
-    // A little picture above, on the wall between the door and the bed (the television stands there once bought).
-    if (!keys.includes('tv')) {
-      b.object('comfort:picture');
-      const fx = cabin.room.x0 + 0.24;
-      b.box(fx, y + PICTURE_Y, wallZ + 0.012, 0.3, 0.2, 0.02, PALETTE.gold, 0, FLAT);
-      b.box(fx, y + PICTURE_Y, wallZ + 0.026, 0.24, 0.14, 0.004, PALETTE.frameCanvas[cabin.index % 4], 0, FLAT);
-    }
+    for (const [dx, dz] of [[0.05, -0.012], [-0.03, 0.03], [0.012, 0.046]]) b.add(new THREE.SphereGeometry(0.024, 8, 5).scale(1, 0.25, 0.5), '#4E7A43', vx + dx, top + 0.175, vz + dz, 0, Math.atan2(dz, dx), 0.5, { shade: 0.9, surface: 'foliage' });
+    for (const [dx, dz] of [[-0.085, 0.035], [-0.05, 0.05]]) b.add(new THREE.SphereGeometry(0.016, 8, 4).scale(1, 0.18, 0.7), '#C8283F', vx + dx, top + 0.005, vz + dz, 0, dx * 20, 0, FLAT);
+    b.endObject();
   }
-  if (keys.includes('tv')) {
+  // A little picture above, on the wall between the door and the bed (the television stands there once bought).
+  if (hasFlowers && !keys.includes('tv') && emit('flowers')) {
+    b.object('comfort:picture');
+    const fx = cabin.room.x0 + 0.24;
+    b.box(fx, y + PICTURE_Y, wallZ + 0.012, 0.3, 0.2, 0.02, PALETTE.gold, 0, FLAT);
+    b.box(fx, y + PICTURE_Y, wallZ + 0.026, 0.24, 0.14, 0.004, PALETTE.frameCanvas[cabin.index % 4], 0, FLAT);
+    b.endObject();
+  }
+  if (keys.includes('tv') && emit('tv')) {
     // Session 38: a little television on a low cabinet in the corner by the corridor wall, before the door, its screen
-    // turned toward the bed (and the camera): a wooden set with a pale blue screen and rabbit-ear aerials.
+    // turned toward the bed (and the camera). Now a walnut set on tapered legs with a cream bezel round a lit screen
+    // playing a cartoon, a speaker grille and dials beside it, and rabbit-ear aerials.
     const tx0 = cabin.room.x0 + 0.03;
     const tz0 = wallZ + 0.05;
-    const tz1 = Math.min(cabin.door[0] - 0.08, tz0 + 0.42);
+    const tz1 = Math.min(cabin.door[0] - 0.08, tz0 + 0.46);
     if (tz1 - tz0 > 0.3) {
       const tzc = (tz0 + tz1) / 2;
       const len = tz1 - tz0;
       b.object('comfort:tv');
-      glow.object('comfort:tv~glow');
       b.slab(rect(tx0, tz0, tx0 + 0.3, tz1), y, y + 0.32, wood, 0, 0, { shade: 0.8 });
       b.slab(rect(tx0, tz0, tx0 + 0.3, tz1), y + 0.32, y + 0.34, PALETTE.walnutDark, 0, -0.01, FLAT);
-      const sw = Math.min(0.32, len - 0.06);
-      if (MODEL_FURNITURE) {
-        // Session 51: Kenney's vintage television (a wooden cabinet, the screen and dials on its face), turned to the bed.
-        const e = modelEntry('tv');
-        const sc = Math.min(0.26 / (e.max[1] - e.min[1]), sw / (e.max[0] - e.min[0]), 0.28 / (e.max[2] - e.min[2]));
-        b.model('tv', tx0 + 0.15, y + 0.34, tzc, -Math.PI / 2, sc, sc, sc, { recolor: [key('wood', tier >= 3 ? PALETTE.walnutDark : '#8C5E3C')], surface: 'varnish' });
-        glow.box(tx0 + 0.15 + (e.max[2] - e.min[2]) * sc / 2 + 0.004, y + 0.34 + 0.13, tzc, 0.006, 0.11, sw * 0.5, '#9CC3D9', 0, { shade: 1 });
-      } else {
-      b.rounded(tx0 + 0.14, y + 0.47, tzc, 0.22, 0.24, sw, 0.03, tier >= 3 ? PALETTE.walnutDark : '#8C5E3C', { shade: 0.85, surface: 'varnish' });
-      glow.box(tx0 + 0.255, y + 0.48, tzc - 0.02, 0.012, 0.16, sw - 0.12, '#9CC3D9', 0, { shade: 1 });
-      b.cylinder(tx0 + 0.256, y + 0.4, tzc + sw / 2 - 0.04, 0.012, 0.012, 0.01, PALETTE.brass, 8, 'x', { surface: 'brass' });
-      b.cylinder(tx0 + 0.256, y + 0.44, tzc + sw / 2 - 0.04, 0.012, 0.012, 0.01, PALETTE.brass, 8, 'x', { surface: 'brass' });
-      for (const lean of [-0.35, 0.35]) b.add(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 4).rotateX(lean), PALETTE.iron, tx0 + 0.12, y + 0.68, tzc + lean * 0.12, 0, 0, 0, { shade: 1 });
-      }
+      const set = tier >= 3 ? PALETTE.walnutDark : '#8C5E3C';
+      const sw = Math.min(0.4, len - 0.04);
+      const sh = 0.28;
+      const sx = tx0 + 0.15;
+      const sy = y + 0.34 + sh / 2 + 0.005;
+      b.rounded(sx, sy, tzc, 0.24, sh, sw, 0.035, set, { shade: 0.85, surface: 'varnish' });
+      const face = sx + 0.12;
+      // The bezel and the screen (on the room side), the grille and two dials beside it.
+      const screenW = sw * 0.62;
+      const screenZ = tzc + sw * 0.13;
+      b.rounded(face + 0.004, sy + 0.005, screenZ, 0.012, 0.2, screenW + 0.04, 0.02, '#EDE4D0', { shade: 1, surface: 'varnish' });
+      screens.push({ x: face + 0.014, y: sy + 0.005, z: screenZ, w: screenW, h: 0.16 });
+      const gz = tzc - sw / 2 + (sw - screenW - 0.04) / 2 - 0.005;
+      b.box(face + 0.003, sy + 0.04, gz, 0.008, 0.12, 0.06, '#C9B48A', 0, { shade: 1, pattern: PATTERN.stripesZ, color2: '#9C8560', scale: 0.012 });
+      for (const dy of [-0.06, -0.1]) b.cylinder(face + 0.01, sy + dy, gz, 0.016, 0.016, 0.014, PALETTE.brass, 10, 'x', { surface: 'brass' });
+      for (const lean of [-0.42, 0.42]) b.add(new THREE.CylinderGeometry(0.0035, 0.0035, 0.22, 4).rotateX(lean), PALETTE.chrome, sx - 0.02, sy + sh / 2 + 0.1, tzc + lean * 0.11, 0, 0, 0, { shade: 1, surface: 'steel' });
+      b.sphere(sx - 0.02, sy + sh / 2 + 0.01, tzc, 0.022, PALETTE.brass, 1, 0.5, { surface: 'brass' });
       b.endObject();
-      glow.endObject();
     }
   }
-  if (keys.includes('minibar')) {
-    // Fix list 4.6: a minibar on a wall shelf beside the picture (where the wireless stood): a little cabinet with a
-    // glass door, a bottle, a chocolate bar and a bag of crisps behind it, a brass handle.
+  if (keys.includes('minibar') && emit('minibar')) {
+    // Fix list 4.6: a minibar on a wall shelf beside the picture (where the wireless stood). Now a little cabinet lit
+    // inside, open at the front behind a brass rim so its shelf shows: a bottle of fizz, a cola, a chocolate bar, crisps.
     const rx = (cabin.room.x0 + 0.42 + nx0) / 2 + 0.04;
     b.object('comfort:minibar');
+    glow.object('comfort:minibar~glow');
     const sy = y + RADIO_SHELF_Y;
-    b.box(rx, sy, wallZ + 0.075, 0.3, 0.02, 0.15, PALETTE.walnutDark, 0, FLAT);
-    b.rounded(rx, sy + 0.1, wallZ + 0.072, 0.26, 0.18, 0.12, 0.02, tier >= 3 ? PALETTE.walnut : '#B5835A', { shade: 0.9 });
-    b.box(rx, sy + 0.1, wallZ + 0.142, 0.2, 0.13, 0.006, '#BFD7E2', 0, { shade: 1, surface: 'glass' });
-    b.cylinder(rx - 0.06, sy + 0.1, wallZ + 0.11, 0.016, 0.016, 0.1, '#5E8C5A', 8, 'y', { shade: 1 });
-    b.box(rx, sy + 0.07, wallZ + 0.115, 0.06, 0.03, 0.02, '#6B4128', 0, FLAT);
-    b.box(rx + 0.055, sy + 0.12, wallZ + 0.115, 0.05, 0.06, 0.02, '#FFD35C', 0, FLAT);
-    b.cylinder(rx + 0.112, sy + 0.1, wallZ + 0.142, 0.008, 0.008, 0.07, PALETTE.brass, 6, 'y');
+    const body = tier >= 3 ? PALETTE.walnut : '#B5835A';
+    const metal = tier >= 3 ? PALETTE.gold : PALETTE.brass;
+    b.box(rx, sy, wallZ + 0.085, 0.34, 0.02, 0.17, PALETTE.walnutDark, 0, FLAT);
+    // The cabinet: back, sides, top and a base, open at the front.
+    const cz0 = wallZ + 0.012;
+    const depth = 0.14;
+    const W = 0.29;
+    const H = 0.21;
+    b.box(rx, sy + 0.01 + H / 2, cz0 + 0.008, W, H, 0.016, body, 0, { shade: 0.85 });
+    for (const s of [-1, 1]) b.box(rx + s * (W / 2 - 0.008), sy + 0.01 + H / 2, cz0 + depth / 2, 0.016, H, depth, body, 0, { shade: 0.85, surface: 'varnish' });
+    b.box(rx, sy + 0.01 + H - 0.008, cz0 + depth / 2, W, 0.016, depth, body, 0, { shade: 0.9, surface: 'varnish' });
+    b.box(rx, sy + 0.018, cz0 + depth / 2, W, 0.016, depth, body, 0, { shade: 0.85, surface: 'varnish' });
+    glow.box(rx, sy + 0.01 + H / 2, cz0 + 0.018, W - 0.04, H - 0.04, 0.004, '#FFF1D0', 0, FLAT);
+    b.box(rx, sy + 0.115, cz0 + depth / 2, W - 0.03, 0.008, depth - 0.02, '#DCEBF0', 0, { shade: 1, surface: 'glass' });
+    // Below the shelf: a bottle of fizz and a cola; above it: a chocolate bar and crisps.
+    b.cylinder(rx - 0.09, sy + 0.065, cz0 + 0.07, 0.018, 0.018, 0.075, '#3F7F5A', 10, 'y', { shade: 1, surface: 'glass' });
+    b.cylinder(rx - 0.09, sy + 0.108, cz0 + 0.07, 0.007, 0.014, 0.02, PALETTE.gold, 8, 'y', { surface: 'brass' });
+    b.cylinder(rx - 0.04, sy + 0.06, cz0 + 0.07, 0.016, 0.016, 0.065, '#B3202E', 10, 'y', { shade: 1, surface: 'glass' });
+    b.box(rx + 0.04, sy + 0.05, cz0 + 0.07, 0.07, 0.05, 0.03, '#2F6FB0', 0, FLAT);
+    b.box(rx - 0.06, sy + 0.14, cz0 + 0.07, 0.08, 0.035, 0.02, '#6B4128', 0, FLAT);
+    b.box(rx - 0.06, sy + 0.14, cz0 + 0.081, 0.05, 0.02, 0.004, '#F6D04D', 0, FLAT);
+    b.box(rx + 0.05, sy + 0.15, cz0 + 0.07, 0.07, 0.055, 0.03, '#FFD35C', 0, FLAT);
+    // A brass rim round the opening.
+    const fz = cz0 + depth + 0.004;
+    for (const dy of [0.018, H + 0.002]) b.box(rx, sy + dy, fz, W + 0.01, 0.012, 0.008, metal, 0, { surface: 'brass' });
+    for (const s of [-1, 1]) b.box(rx + s * (W / 2), sy + 0.01 + H / 2, fz, 0.012, H, 0.008, metal, 0, { surface: 'brass' });
+    b.endObject();
+    glow.endObject();
   }
 }
 
 /**
  * Washroom comforts (session 30, owner: "upgrades like Soap… should have some sort of visible visual"): each reads from
- * the gameplay camera. Soaps: a fluffy bath mat in the room's colour by the basin (or the tub) and a soap tray of
- * coloured bars with a pump bottle on the counter or the tub's rim. Towel Rails: a brass ladder rail standing against
- * the front wall with two thick towels folded over it, and a stack of rolled towels on its foot.
+ * the gameplay camera. Soaps: a fluffy bath mat in the room's colour by the basin (or the tub), a soap tray of
+ * coloured bars with a pump bottle, and a little lit candle and a sprig in a glass on the counter or the tub's rim.
+ * Towel Rails: a polished ladder rail standing against the front wall with two thick towels folded over it, and a
+ * stack of rolled towels on its foot. `emit` says which of the two this group draws.
  */
-function buildBathComforts(b: GeoBuilder, room: Rect, fixtures: PropDef[], keys: readonly ComfortKey[], theme: CarriageTheme, tier: number): void {
+function buildBathComforts(b: GeoBuilder, glow: GeoBuilder, room: Rect, fixtures: PropDef[], keys: readonly ComfortKey[], theme: CarriageTheme, tier: number, emit: (k: ComfortKey) => boolean = () => true): void {
   const y = FLOOR_Y;
-  if (keys.includes('soap')) {
+  if (keys.includes('soap') && emit('soap')) {
     for (const f of fixtures) {
       const r = f.rect;
       const tub = f.kind !== 'sink';
@@ -2765,7 +2867,9 @@ function buildBathComforts(b: GeoBuilder, room: Rect, fixtures: PropDef[], keys:
       const mz1 = tub ? r.z1 - 0.15 : r.z1 + 0.08;
       b.rounded((mx0 + mx1) / 2, y + 0.012, (mz0 + mz1) / 2, mx1 - mx0, 0.016, mz1 - mz0, 0.08, '#FBF6EE', FLAT);
       b.rounded((mx0 + mx1) / 2, y + 0.024, (mz0 + mz1) / 2, mx1 - mx0 - 0.07, 0.01, mz1 - mz0 - 0.07, 0.06, theme.blanket, { shade: 1, surface: 'fabric' });
+      b.endObject();
       b.object(`comfort:soap@${f.kind}`);
+      glow.object(`comfort:soap@${f.kind}~glow`);
       // In the shower the soaps go on its corner shelf (session 53).
       const shower = f.kind === 'shower';
       const top = shower ? y + SHOWER.shelf : tub ? y + 0.5 : y + 0.79;
@@ -2776,23 +2880,35 @@ function buildBathComforts(b: GeoBuilder, room: Rect, fixtures: PropDef[], keys:
       ['#F2A7B5', '#AFCBA7', '#F4D58A'].forEach((c, i) => b.rounded(sx, top + 0.03, sz + 0.01 + i * 0.06, 0.07, 0.028, 0.05, 0.012, c, FLAT));
       b.cylinder(sx, top + 0.075, sz - 0.07, 0.03, 0.03, 0.15, '#F2A7B5', 12, 'y', { shade: 0.9, surface: 'ceramic' });
       b.cylinder(sx, top + 0.165, sz - 0.07, 0.008, 0.008, 0.03, PALETTE.brass, 6, 'y');
+      // A lit candle in a little glass, and a sprig of lavender in a bud vase (not in the shower).
+      if (tub && !shower) {
+        b.cylinder(sx, top + 0.03, sz + 0.24, 0.026, 0.024, 0.06, '#E9DFC8', 12, 'y', { shade: 1, surface: 'glass' });
+        glow.cylinder(sx, top + 0.068, sz + 0.24, 0.006, 0.004, 0.018, '#FFD08A', 6, 'y', FLAT);
+        b.cylinder(sx, top + 0.04, sz - 0.15, 0.014, 0.016, 0.08, '#DCEBF0', 10, 'y', { shade: 1, surface: 'glass' });
+        for (const [dx, dz] of [[0.01, 0.005], [-0.008, -0.006], [0.0, 0.012]]) b.cylinder(sx + dx, top + 0.12, sz - 0.15 + dz, 0.006, 0.004, 0.08, '#8E7BC2', 6, 'y', FLAT);
+      }
+      b.endObject();
+      glow.endObject();
     }
   }
-  if (keys.includes('rail')) {
+  if (keys.includes('rail') && emit('rail')) {
     b.object('comfort:rail');
     // Standing against the front wall between the stock shelf and the toilet.
     const x0 = 0.24;
     const x1 = 0.78;
     const z = room.z0 + 0.1;
     const metal = tier >= 3 ? PALETTE.gold : PALETTE.brass;
-    for (const px of [x0, x1]) b.cylinder(px, y + 0.4, z, 0.018, 0.018, 0.8, metal, 8);
-    for (const py of [0.2, 0.38, 0.56, 0.74]) b.cylinder((x0 + x1) / 2, y + py, z, 0.013, 0.013, x1 - x0, metal, 6, 'x');
-    for (const px of [x0, x1]) b.cylinder(px, y + 0.012, z, 0.04, 0.04, 0.024, metal, 10, 'y');
-    // Two thick towels folded over the bars, each with a stripe.
-    b.rounded((x0 + x1) / 2 - 0.12, y + 0.62, z + 0.03, 0.22, 0.28, 0.05, 0.02, theme.blanket, { shade: 0.95, surface: 'fabric' });
-    b.box((x0 + x1) / 2 - 0.12, y + 0.52, z + 0.057, 0.22, 0.03, 0.006, PALETTE.towelStripe, 0, FLAT);
-    b.rounded((x0 + x1) / 2 + 0.13, y + 0.44, z + 0.03, 0.2, 0.26, 0.05, 0.02, '#FBF6EE', { shade: 0.95, surface: 'fabric' });
-    b.box((x0 + x1) / 2 + 0.13, y + 0.35, z + 0.057, 0.2, 0.03, 0.006, theme.blanket, 0, FLAT);
+    for (const px of [x0, x1]) b.cylinder(px, y + 0.4, z, 0.018, 0.018, 0.8, metal, 8, 'y', { surface: 'brass' });
+    for (const py of [0.2, 0.38, 0.56, 0.74]) b.cylinder((x0 + x1) / 2, y + py, z, 0.013, 0.013, x1 - x0, metal, 6, 'x', { surface: 'brass' });
+    for (const px of [x0, x1]) b.cylinder(px, y + 0.012, z, 0.04, 0.04, 0.024, metal, 10, 'y', { surface: 'brass' });
+    for (const px of [x0, x1]) b.sphere(px, y + 0.81, z, 0.024, metal, 1, 1, { surface: 'brass' });
+    // Two thick towels folded over the bars, each with a stripe, and rolled towels stacked on the foot.
+    b.rounded((x0 + x1) / 2 - 0.12, y + 0.62, z + 0.035, 0.23, 0.3, 0.06, 0.025, theme.blanket, { shade: 0.95, surface: 'fabric' });
+    b.box((x0 + x1) / 2 - 0.12, y + 0.51, z + 0.067, 0.23, 0.03, 0.006, PALETTE.towelStripe, 0, FLAT);
+    b.rounded((x0 + x1) / 2 + 0.13, y + 0.44, z + 0.035, 0.21, 0.28, 0.06, 0.025, '#FBF6EE', { shade: 0.95, surface: 'fabric' });
+    b.box((x0 + x1) / 2 + 0.13, y + 0.34, z + 0.067, 0.21, 0.03, 0.006, theme.blanket, 0, FLAT);
+    for (let i = 0; i < 3; i++) b.cylinder((x0 + x1) / 2 - 0.1 + i * 0.1, y + 0.08 + (i === 1 ? 0.07 : 0), z + 0.02, 0.04, 0.04, 0.12, i === 1 ? theme.blanket : '#FBF6EE', 12, 'z', { shade: 0.95, surface: 'fabric' });
+    b.endObject();
   }
 }
 

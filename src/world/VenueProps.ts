@@ -8,6 +8,7 @@ import { PALETTE, shadeHex, type CarriageTheme } from './palette';
 import { key, modelEntry, type ModelId, type Recolor } from './models/library';
 import { seatModel } from './models/place';
 import { buildRivieraProp } from './RivieraProps';
+import { cabana, charcoalGrill, chefsRange, cocktailBackBar, cocktailTray, decoSpeaker, gelatoStand, juicePress, leverEspresso, pastryDisplay, puppetDressing, stoneWarmer, sundaeCart } from './UpgradeProps';
 
 /**
  * The venue carriages' furniture (session 20), dressed by the refit tier (session 21, owner: "the interiors… should
@@ -190,6 +191,12 @@ export function buildVenueProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, 
     case 'espresso': {
       // An espresso machine on the counter: a stove-top pot when run down, then enamel bodies (cream, the café's
       // green, ivory) with chrome and later brass.
+      // The Coffee Machine tile's second station: a grand lever machine (the coast's: a cold-press juice bar).
+      if (prop.variant === 'second') {
+        if (TROPICAL) juicePress(b, lamps, r, out, Math.max(1, Math.min(3, tier)));
+        else leverEspresso(b, lamps, r, out, theme, tier);
+        return true;
+      }
       const top = Y + 0.95;
       if (tier <= 0) {
         b.cylinder(cx, top + 0.1, cz, 0.12, 0.14, 0.2, '#8F969C', 10, 'y', { surface: 'paint' });
@@ -243,36 +250,9 @@ export function buildVenueProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, 
       return true;
     }
     case 'pastries': {
-      // Croissants on the lower trays and little cakes on the upper ones.
-      const top = Y + 0.95;
-      if (MODEL_VENUE && tier >= 1) {
-        // Session 51: Tiny Treats' cake stands, dressed with cakes, and croissants, cinnamon rolls and muffins on
-        // plates between them.
-        const n = Math.max(2, Math.round(d / 0.4));
-        const span = d / n;
-        const goods: ModelId[] = ['croissant', 'cinnamon_roll', 'muffin'];
-        for (let i = 0; i < n; i++) {
-          const pz = r.z0 + span * (i + 0.5);
-          if (i % 2 === 0) placeModel(b, 'cake_stand', cx, top + 0.035, pz, 0, 0.17, [key('ttWood', tier >= 3 ? PALETTE.gold : '#E9E1D2')], 'ceramic');
-          else {
-            placeModel(b, 'plate', cx, top + 0.035, pz, 0, 0.018, [key('ttBlue', theme.deep)], 'ceramic');
-            for (const [j, dz] of [[0, -0.05], [1, 0.05]] as [number, number][]) placeModel(b, goods[(i + j) % goods.length], cx + (j ? 0.03 : -0.03), top + 0.045, pz + dz, 0, 0.05);
-          }
-        }
-        return true;
-      }
-      const trays = Math.max(2, Math.floor(d / 0.36));
-      const span = (d + 0.2) / trays;
-      for (let i = 0; i < trays; i++) {
-        const pz = r.z0 - 0.1 + span * (i + 0.5);
-        for (const a of [0, 2.1, 4.2]) {
-          const ox = Math.cos(a) * 0.08;
-          const oz = Math.sin(a) * 0.08;
-          b.add(new THREE.TorusGeometry(0.032, 0.017, 6, 10, Math.PI * 1.2), '#D99A4E', cx + ox, top + 0.11, pz + oz, Math.PI / 2, 0, a, { shade: 0.9 });
-        }
-        b.cylinder(cx + 0.03, top + 0.235, pz, 0.035, 0.035, 0.04, i % 2 ? '#F2D6C8' : '#7A4A35', 12, 'y', { shade: 0.95 });
-        b.sphere(cx + 0.03, top + 0.262, pz, 0.012, '#C0485C', 0, 1, FLAT);
-      }
+      // The owner (after the final audit): the menu's pastries in full view on the counter (the coast's: gelato).
+      if (TROPICAL) gelatoStand(b, r, Math.max(1, Math.min(3, tier)));
+      else pastryDisplay(b, r, tier);
       return true;
     }
     case 'beans': {
@@ -401,6 +381,16 @@ export function buildVenueProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, 
     }
     case 'range': {
       // The kitchen range: a black iron stove, then cream enamel, the dining car's colour, then black with brass.
+      // The Second Stove tile's range is a chef's range in full service (the coast's: a charcoal grill).
+      if (prop.variant === 'pro') {
+        if (TROPICAL) {
+          charcoalGrill(b, r, out, tier);
+          return true;
+        }
+        buildVenueProp(b, lamps, { ...prop, variant: undefined }, theme, tier);
+        chefsRange(b, lamps, r, out, tier);
+        return true;
+      }
       const h = 0.88;
       const body = tier <= 0 ? '#5E6168' : tier === 1 ? '#E9E3D6' : tier === 2 ? theme.deep : '#22242B';
       if (MODEL_VENUE && tier >= 1) {
@@ -502,17 +492,9 @@ export function buildVenueProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, 
       buildBar(b, prop, theme, tier, k);
       return true;
     case 'bottles': {
-      // The cocktail list: a crowd of bright bottles on the back-bar and a silver shaker.
-      const bx = (r.x0 + r.x1) / 2;
-      const y = tier >= 3 ? Y + 0.79 : Y + 0.87;
-      const colours = ['#C0485C', '#E5B452', '#6FA8DC', '#8E6A8C', '#4F9591', '#E08A6E'];
-      for (let i = 0, z = r.z0 + 0.2; z < r.z1 - 0.15; z += 0.5, i++) {
-        if (tier >= 3 && i % 3 === 0) continue;
-        const c = colours[i % colours.length];
-        b.cylinder(bx - out * 0.08, y, z, 0.028, 0.028, 0.12, c, 8, 'y', { shade: 0.95, surface: 'glass' });
-        b.cylinder(bx - out * 0.08, y + 0.09, z, 0.01, 0.016, 0.06, c, 6, 'y', { shade: 1, surface: 'glass' });
-      }
-      b.cylinder(bx - out * 0.08, y + 0.03, r.z1 - 0.12, 0.035, 0.03, 0.17, PALETTE.chrome, 10, 'y', { surface: 'steel' });
+      // The cocktail list: a lit riser of bottles on the back-bar, and a cocktail station on the bar (world/UpgradeProps.ts).
+      if (prop.variant === 'tray') cocktailTray(b, r, tier <= 0 ? Y + 1.02 : Y + 1.03);
+      else cocktailBackBar(b, lamps, r, out, tier);
       return true;
     }
     case 'stool': {
@@ -613,7 +595,8 @@ export function buildVenueProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, 
       const cab = 0.48;
       b.box(cx, Y + cab / 2, cz, w - 0.02, cab, d - 0.02, k.woodDark, 0, { shade: 0.75 });
       b.slab(rect(r.x0 + 0.02, r.z0 + 0.02, r.x1 - 0.02, r.z1 - 0.02), Y + cab, Y + cab + 0.03, '#C9B98F', 0, 0, FLAT);
-      lamps.slab(rect(r.x0 + 0.04, r.z0 + 0.04, r.x1 - 0.04, r.z1 - 0.04), Y + cab + 0.03, Y + cab + 0.36, '#4E9BB8', 0, 0, { shade: 0.8 });
+      // The tank's water lit from inside in its own sea blue (it was the lamps' cream, a blinding block at night).
+      b.slab(rect(r.x0 + 0.04, r.z0 + 0.04, r.x1 - 0.04, r.z1 - 0.04), Y + cab + 0.03, Y + cab + 0.36, '#3F8DAE', 0, 0, { shade: 1, surface: { roughness: 0.1, metalness: 0, glow: 0.35 } });
       b.slab(rect(r.x0 + 0.02, r.z0 + 0.02, r.x1 - 0.02, r.z1 - 0.02), Y + cab + 0.37, Y + cab + 0.4, k.metal, 0, 0, { ...FLAT, surface: k.metalSurface });
       b.add(new THREE.SphereGeometry(0.05, 8, 6).scale(1, 0.6, 1.8), '#C8453A', cx, Y + cab + 0.4, cz, 0, 0, 0, FLAT);
       for (const side of [-1, 1]) b.add(new THREE.SphereGeometry(0.03, 6, 4).scale(1, 0.6, 1.6), '#D9583F', cx + side * 0.06, Y + cab + 0.42, cz - 0.1, 0, side * 0.5, 0, FLAT);
@@ -685,18 +668,23 @@ export function buildVenueProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, 
         lamps.add(new THREE.CylinderGeometry(0.075, 0.075, 0.01, 12), '#FFF2C8', cx + out * 0.085, Y + 0.93, cz, 0, 0, -out * 0.9, FLAT);
         return true;
       }
-      // A tall speaker cabinet beside the screen: two cones and a horn on its front.
-      const h = 1.2;
-      const box = tier >= 3 ? LUX.mahogany : '#26252B';
-      b.box(cx, Y + h / 2, cz, w - 0.04, h, d - 0.04, box, 0, { shade: 0.8, surface: 'varnish' });
-      for (const [cy, rad] of [[0.32, 0.17], [0.72, 0.13]] as [number, number][]) {
-        b.cylinder(front + out * 0.012, Y + cy, cz, Math.min(rad, d / 2 - 0.06), Math.min(rad, d / 2 - 0.06), 0.02, '#3A3940', 16, 'x', FLAT);
-        b.cylinder(front + out * 0.02, Y + cy, cz, rad * 0.35, rad * 0.35, 0.02, '#55545C', 10, 'x', FLAT);
-      }
-      b.box(front + out * 0.015, Y + 1.0, cz, 0.03, 0.12, d * 0.6, '#3A3940', 0, FLAT);
-      if (tier >= 3) b.box(cx, Y + h + 0.01, cz, w - 0.02, 0.02, d - 0.02, PALETTE.gold, 0, { ...FLAT, surface: 'brass' });
+      // Art-deco theatre speakers (the Speakers tile).
+      decoSpeaker(b, lamps, prop.rect, out, theme, tier);
       return true;
     }
+    // The coast's menu pieces (world/UpgradeProps.ts).
+    case 'sundaeCart':
+      sundaeCart(b, lamps, r, out, Math.max(1, Math.min(3, tier)));
+      return true;
+    case 'puppetDressing':
+      puppetDressing(b, lamps, r, out);
+      return true;
+    case 'stoneWarmer':
+      stoneWarmer(b, lamps, r, Math.max(1, Math.min(3, tier)));
+      return true;
+    case 'cabana':
+      cabana(b, r, out, Math.max(1, Math.min(3, tier)));
+      return true;
     case 'premiere': {
       // A red carpet from the door to the seats, edged in gold.
       // (Above the thickest carpet a refit lays, so the two never share a face.)

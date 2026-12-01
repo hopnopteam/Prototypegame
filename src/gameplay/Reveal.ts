@@ -37,6 +37,13 @@ export interface CarriageRevealSpec {
 
 /** Light slices along a revealed carriage: they come on one after another, front to back. */
 const CARRIAGE_SLICES = 6;
+/**
+ * A bought upgrade's moment (owner, after the final audit: "they are added… but aren't noticed when bought"): how long
+ * the camera rests on it, how close it comes (under 1 is closer) and when the chime rings (as it lands).
+ */
+const UPGRADE_FOCUS_SECONDS = 2.2;
+const UPGRADE_ZOOM = 0.9;
+const UPGRADE_CHIME_AT = 0.5;
 
 /**
  * Opening a covered room (session 22; session 23, owner: "the reveal of the rooms should be far, far better, more
@@ -262,6 +269,27 @@ export class Reveal {
     w.tweens.delay(start + each * steps.length, () => {
       this.lighting.delete(key);
       dimmer?.set(key, room.x0, room.z0, room.x1, room.z1, 1);
+    });
+  }
+
+  /**
+   * A menu or station upgrade arriving in its venue (the second machine, the pastries, the cocktails…): the camera
+   * eases over to it and a little closer, it drops in with dust, and a chime and a burst of stars as it lands.
+   */
+  upgrade(object: THREE.Object3D | undefined, at: Vec2): void {
+    const w = this.w;
+    this.focusUpgrade(at);
+    if (object) this.furniture(object, at);
+    else w.particles.emit('sparkle', at.x, FLOOR_Y + 1, at.z, 18, 0.6);
+  }
+
+  /** The camera's rest on something just bought, and its chime and stars (comforts pop in on their own). */
+  focusUpgrade(at: Vec2): void {
+    const w = this.w;
+    w.stage.rig.focusOn(new THREE.Vector3(at.x, 0, at.z), UPGRADE_FOCUS_SECONDS, UPGRADE_ZOOM);
+    w.tweens.delay(UPGRADE_CHIME_AT, () => {
+      w.audio.play('chime');
+      w.particles.emit('star', at.x, FLOOR_Y + 1.2, at.z, 10, 0.7);
     });
   }
 

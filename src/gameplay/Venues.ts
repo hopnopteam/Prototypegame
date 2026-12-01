@@ -351,7 +351,7 @@ export class Venues {
     if (animate) {
       const s = extraCentre(venue.plan, key) ?? venue.layout.sign ?? venue.layout.stations[0]?.pad ?? { x: 0, z: 6 };
       const p = venue.world(s);
-      this.w.particles.emit('sparkle', p.x, FLOOR_Y + 1, p.z, 18, 0.6);
+      this.w.reveal.upgrade(this.w.train.views[carriage]?.venueExtraObject(key), p);
       this.w.audio.play('pop');
     }
   }

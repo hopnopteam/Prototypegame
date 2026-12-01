@@ -388,7 +388,10 @@ const HOLDS: Record<string, string[]> = {
   // The venues (session 20): what stands on the café counter, the bar's back-bar, the pass and the tables.
   'prop:counter': ['prop:espresso', 'prop:pastryCase', 'prop:pastries', 'prop:beans', 'prop:barDecor'],
   'prop:pastryCase': ['prop:pastries'],
-  'prop:bar': ['prop:bottles'],
+  'prop:bar': ['prop:bottles', 'prop:bottles~glow'],
+  // The menu tiles' pieces (world/UpgradeProps.ts): the puppet theatre dressed for a show, a cabana over its lounger.
+  'prop:puppetTheatre': ['prop:puppetDressing', 'prop:puppetDressing~glow'],
+  'prop:cabana': ['prop:lounger'],
   'prop:pass': ['venue:passPlate'],
   'prop:diningTable': ['venue:plates'],
   // Session 21: the cinema's popcorn machine stands on its counter.

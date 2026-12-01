@@ -6,6 +6,7 @@ import { PATTERN } from './materials';
 import type { PropDef } from './layout';
 import { modelEntry, type ModelId } from './models/library';
 import type { CarriageTheme } from './palette';
+import { gelatoStand, juicePress } from './UpgradeProps';
 
 /**
  * The Riviera revamp (owner, 24 Nov: "a tropical beach vibe… every carriage… a different upgrade line"; concept art
@@ -369,6 +370,11 @@ export function buildTropicalProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDe
       return true;
     }
     case 'espresso': {
+      // The Second Blender tile: a cold-press juice bar (world/UpgradeProps.ts).
+      if (prop.variant === 'second') {
+        juicePress(b, lamps, r, prop.facing === 'right' ? 1 : -1, look);
+        return true;
+      }
       // The smoothie bar: a row of blenders on a little stand, each a different fruit.
       const n = Math.max(1, Math.min(3, Math.floor(d / 0.22)));
       for (let i = 0; i < n; i++) place(b, 'blender', cx, Y + 0.92, r.z0 + d * ((i + 0.5) / n), Math.min(w, d / n) - 0.03, 0.34);
@@ -402,7 +408,8 @@ export function buildTropicalProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDe
         b.box(cx, Y + h + 0.032, cz, w - 0.06, 0.006, d - 0.04, C.bamboo, 0, { shade: 1, surface: 'wood', detail: 'wood' });
         b.box(back + out * 0.12, Y + h + 0.037, cz, 0.1, 0.006, d - 0.1, C.teal, 0, { shade: 1, surface: 'ceramic' });
         fit(b, 'juice_dispenser', mid, top, r.z0 + d * 0.47, 0.2, 0.52, 0.38, Math.PI / 2);
-        place(b, 'fruit_bowl', mid, top, r.z0 + d * 0.6, 0.36, 0.26);
+        // Toward the back, so the Gelato menu's stand fits in front of it.
+        place(b, 'fruit_bowl', back + out * 0.25, top, r.z0 + d * 0.6, 0.3, 0.22);
         place(b, 'cup_row', mid, top, r.z0 + d * 0.88, 0.36, 0.22, Math.PI / 2);
         if (look >= 3) {
           place(b, 'coconut_drink', mid - out * 0.12, top, r.z0 + d * 0.36, 0.14, 0.18);
@@ -439,10 +446,8 @@ export function buildTropicalProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDe
     }
     case 'pastries': {
       if (type !== 'cafe') return false;
-      // Gelato cones and sundaes stood along the cabinet, ready to hand over.
-      const top = Y + 0.95 + 0.25;
-      const n = Math.max(2, Math.floor(d / 0.28));
-      for (let i = 0; i < n; i++) place(b, i % 2 ? 'sundae' : 'ice_cream', cx, top, r.z0 + d * ((i + 0.5) / n), 0.16, i % 2 ? 0.2 : 0.16);
+      // The Gelato menu (owner, after the final audit: noticed when bought): a cone stand and a sundae on the counter.
+      gelatoStand(b, r, look);
       return true;
     }
     case 'spaDecor': {

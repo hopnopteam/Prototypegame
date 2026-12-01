@@ -70,7 +70,8 @@ trainTypes.map((type) => ({ type })).slice(0, count).forEach((c, i) => {
     const full = params.get('venue') !== '0';
     for (const g of venue.groups) view.setVenueGroupOpen(g.index, full || g.index < venue.openGroups);
     if (full) {
-      view.setVenueExtras(venue.extras.map((e) => e.key));
+      // ?extras=0: every table open but nothing from the menu and station tiles (before/after shots of them).
+      view.setVenueExtras(params.get('extras') === '0' ? [] : venue.extras.map((e) => e.key));
       view.setVenueDirty(1, true);
       view.setVenuePass(2);
       view.setVenueSign('party', 0.6, false);
