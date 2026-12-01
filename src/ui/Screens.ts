@@ -3,7 +3,7 @@ import { linePostcardId } from '../sim/lineTransition';
 import { NEW_LOOK, setLook } from '../config/look';
 import { carryOver } from '../sim/carryOver';
 import { DEBUG_JUMP, setDebugJump } from '../config/debugJump';
-import { SAFE_MODE, setSafeMode } from '../config/safeMode';
+import { SAFE_MODE, SAFE_REASON, setSafeMode } from '../config/safeMode';
 import { ACTIVE_ROUTE, ROUTES, UPCOMING_ROUTES } from '../config/routes';
 import { ANALYTICS } from '../config/analytics';
 import { MockAdService } from '../services/ads';
@@ -910,7 +910,7 @@ export class Screens {
       h('p', { style: { fontSize: '13px', opacity: '0.7' }, text: `Night Express · Session ${g.data.profile.sessionCount} · ${formatDuration(g.lifetimeSeconds())} played` }),
       h('p', {
         style: { fontSize: '12px', opacity: '0.55' },
-        text: `Build ${ANALYTICS.build} · Analytics ${g.analyticsStatus}${DEBUG_JUMP ? ' · DEBUG' : ''}${SAFE_MODE ? ' · Safe mode' : ''}`,
+        text: `Build ${ANALYTICS.build} · Analytics ${g.analyticsStatus}${DEBUG_JUMP ? ' · DEBUG' : ''}${SAFE_MODE ? ` · Safe mode (${SAFE_REASON})` : ''}`,
         onclick: () => {
           if (++buildTaps < DEBUG_TAPS) return;
           buildTaps = 0;

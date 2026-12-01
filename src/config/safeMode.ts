@@ -4,8 +4,7 @@
  * kills the page while it loads, before any error can be caught. So the boot leaves a mark as it starts and clears it
  * once the game is on screen: a launch that finds the mark still there knows the last one died loading and starts in
  * safe mode, which keeps to the plainest features every WebGL 2 device draws (32-bit vertex data, no detail texture
- * array, the Low tier, no canvas antialiasing). Safe mode then stays on for that device (a fast start every time
- * rather than a crash every other launch). `?safe=1` turns it on for a visit, `?safe=0` clears it.
+ * array, the Low tier, no canvas antialiasing). `?safe=1` turns it on for a visit, `?safe=0` clears it.
  */
 const GUARD_KEY = 'nightexpress.bootGuard';
 /**
@@ -16,8 +15,20 @@ const GUARD_KEY = 'nightexpress.bootGuard';
  * is back on full graphics; safe mode now stays on only when the player chooses it, on an emulator, or after two loads
  * in a row died (one alone is a single safe launch, then full graphics again).
  */
-const SAFE_KEY = 'nightexpress.safeMode.v2';
-const DEATHS_KEY = 'nightexpress.bootDeaths';
+/**
+ * Owner (1 Dec, on build 207: "yes it does say safe mode"): even the two-deaths rule caught a phone, since a launch made
+ * safe by one interrupted load never cleared its count, so the next interruption made it stick. A real phone now never
+ * goes into safe mode by itself except after three loads in a row that died (a device that really cannot draw the
+ * game); an emulator is safe for that launch only (never stored); otherwise only the player turns it on. The keys are
+ * new again, so every phone caught before is back on full graphics.
+ */
+const SAFE_KEY = 'nightexpress.safeMode.v3';
+const DEATHS_KEY = 'nightexpress.bootDeaths.v2';
+const OLD_KEYS = ['nightexpress.safeMode', 'nightexpress.safeMode.v2', 'nightexpress.bootDeaths'];
+/** Loads in a row that died before the game was on screen, before a real phone starts safe. */
+const DEATHS_FOR_SAFE = 3;
+
+export type SafeReason = 'chosen' | 'emulator' | 'crash' | null;
 
 function read(key: string): string | null {
   try {
@@ -36,33 +47,32 @@ function write(key: string, value: string | null): void {
   }
 }
 
-function decide(): boolean {
+function decide(): SafeReason {
+  for (const key of OLD_KEYS) write(key, null);
   const param = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('safe') : null;
   if (param === '0') {
     write(SAFE_KEY, null);
     write(GUARD_KEY, null);
-    return false;
+    write(DEATHS_KEY, null);
+    return null;
   }
-  if (param === '1') return true;
-  if (read(SAFE_KEY) === '1') return true;
+  if (param === '1' || read(SAFE_KEY) === '1') return 'chosen';
+  // The player switched it off in the Debug sheet: full graphics, whatever the device says.
+  if (read(SAFE_KEY) === '0') return null;
   // An Android emulator (BlueStacks, LDPlayer, Nox…) reports the PC's graphics card or a software renderer, which no
-  // phone has: it starts safe from the first launch rather than after a crash.
-  if (emulator()) {
-    write(SAFE_KEY, '1');
-    return true;
-  }
-  // The last launch started loading and never finished: this one starts safe; two in a row, and safe mode stays.
+  // phone has. Asked afresh every launch, never stored.
+  if (emulator()) return 'emulator';
+  // Loads that started and never finished: only several in a row mean the device cannot draw the game.
   if (read(GUARD_KEY) !== null) {
     const deaths = Number(read(DEATHS_KEY) ?? '0') + 1;
     write(DEATHS_KEY, String(deaths));
-    if (deaths >= 2) write(SAFE_KEY, '1');
-    return true;
+    if (deaths >= DEATHS_FOR_SAFE) return 'crash';
   }
-  return false;
+  return null;
 }
 
-/** Desktop GPU names and software renderers seen through Android emulators' GL translation. */
-const EMULATOR_GPU = /nvidia|geforce|quadro|radeon|amd |intel\(r\)|intel hd|iris|uhd graphics|direct3d|d3d1[01]|swiftshader|llvmpipe|virgl|vmware|virtualbox|bluestacks|gfxstream|android emulator/i;
+/** Desktop GPU names and software renderers seen through Android emulators' GL translation (no phone GPU's name). */
+const EMULATOR_GPU = /nvidia|geforce|quadro|radeon|intel\(r\)|intel hd|iris|uhd graphics|direct3d|d3d1[01]|swiftshader|llvmpipe|virgl|vmware|virtualbox|bluestacks|gfxstream|android emulator/i;
 
 function emulator(): boolean {
   if (typeof navigator === 'undefined' || !/android/i.test(navigator.userAgent)) return false;
@@ -80,7 +90,9 @@ function emulator(): boolean {
   }
 }
 
-export const SAFE_MODE: boolean = typeof localStorage === 'undefined' ? false : decide();
+/** Why this launch is in safe mode (shown on the Settings build line), or null. */
+export const SAFE_REASON: SafeReason = typeof localStorage === 'undefined' ? null : decide();
+export const SAFE_MODE: boolean = SAFE_REASON !== null;
 
 /** Called as the boot starts: if the page dies before `bootFinished`, the next launch starts safe. */
 export function bootStarted(): void {
@@ -90,9 +102,9 @@ export function bootStarted(): void {
 /** Called once the game is on screen and playing. */
 export function bootFinished(): void {
   write(GUARD_KEY, null);
-  // A full-graphics launch that came through clears the count; a safe one keeps it, so a phone that dies on full graphics
-  // every time settles into safe mode rather than crashing every other launch.
-  if (!SAFE_MODE) write(DEATHS_KEY, null);
+  // A full-graphics launch that came through clears the count; a crash-safe one keeps it, so a device that dies on full
+  // graphics every time stays safe rather than crashing every other launch.
+  if (SAFE_REASON !== 'crash') write(DEATHS_KEY, null);
 }
 
 /** Turns safe mode on for this device and reloads (the error screen's button). */
@@ -104,7 +116,8 @@ export function restartSafe(): void {
 
 /** The Debug sheet's switch: safe mode on or off for this device, then a reload. */
 export function setSafeMode(on: boolean): void {
-  write(SAFE_KEY, on ? '1' : null);
+  write(SAFE_KEY, on ? '1' : '0');
   write(GUARD_KEY, null);
+  if (!on) write(DEATHS_KEY, null);
   location.reload();
 }
