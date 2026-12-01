@@ -25,6 +25,8 @@ const auditPage = () => {
     if (!el.isConnected) return false;
     const style = getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.05) return false;
+    // Opacity does not inherit in computed style: a button in a faded-out rail reads 1 on its own.
+    for (let p = el.parentElement; p && p !== root; p = p.parentElement) if (Number(getComputedStyle(p).opacity) < 0.05) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };

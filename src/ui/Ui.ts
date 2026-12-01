@@ -339,8 +339,15 @@ export class Ui implements GameUi {
     action();
   }
 
+  /**
+   * Cards the game raises while it is still being built (the welcome back of a returning player is raised in the
+   * Game constructor), kept until the UI knows its game: their gem buttons ask the game which ads are ready.
+   */
+  private beforeBind: (() => void)[] = [];
+
   bind(game: Game): void {
     this.game = game;
+    for (const show of this.beforeBind.splice(0)) show();
     this.displayedCash = game.wallet.get('cash');
     this.lastCash = this.displayedCash;
     game.events.on('currency.changed', ({ kind, delta }) => {
@@ -1525,10 +1532,19 @@ export class Ui implements GameUi {
   // ─── Modals the game asks for ───────────────────────────────────────────────
 
   showLevelUp(level: number, reward: { cash: number }, gemCost: number, onCollect: (choice: DoubleChoice) => void): void {
+    if (!this.game) {
+      this.beforeBind.push(() => this.showLevelUp(level, reward, gemCost, onCollect));
+      return;
+    }
     this.screens.levelUp(level, reward, gemCost, onCollect);
   }
 
   showOffline(amount: number, seconds: number, gemCost: number, onCollect: (choice: DoubleChoice) => void): void {
+    // A returning player's welcome back is raised in the Game constructor, before bind (it crashed the launch).
+    if (!this.game) {
+      this.beforeBind.push(() => this.showOffline(amount, seconds, gemCost, onCollect));
+      return;
+    }
     this.screens.offline(amount, seconds, gemCost, onCollect);
   }
 
