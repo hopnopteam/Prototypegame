@@ -30,16 +30,36 @@ const PACK_ART: Record<string, [IconName, number, number, number][]> = {
 
 const BOOSTS: { id: BoostId; icon: IconName; name: string; line: (minutes: number) => string }[] = [
   { id: 'staff', icon: 'person', name: 'Busy staff', line: (m) => `Staff work twice as fast for ${m} minutes` },
-  { id: 'speed', icon: 'skate', name: 'Quick feet', line: (m) => `Walk 20% faster for ${m} minutes` },
+  { id: 'speed', icon: 'skate', name: 'Roller skates', line: (m) => `Walk 20% faster for ${m} minutes` },
   { id: 'carry', icon: 'box', name: 'Big tray', line: (m) => `Carry twice as much for ${m} minutes` },
   { id: 'fares', icon: 'double', name: 'Double fares', line: (m) => `Every fare doubled for ${m} minutes` },
 ];
 
 const TRACKS: { id: ConductorTrack; icon: IconName; name: string }[] = [
   { id: 'speed', icon: 'shoe', name: 'Quick feet' },
-  { id: 'fareBonus', icon: 'ticket', name: 'Charm' },
+  { id: 'fareBonus', icon: 'ticket', name: 'Better fares' },
   { id: 'capacity', icon: 'box', name: 'Strong arms' },
 ];
+
+/** "for …" on the not-enough sheet: the spend's id (`Gems.spend`'s `what`, or a reward spot) in words. */
+function spendWords(what: string, boost: (id: string) => string | undefined, track: (id: string) => string | undefined): string {
+  const [kind, id = ''] = what.split(':');
+  switch (kind) {
+    case 'conductor': return track(id) ?? 'a conductor level';
+    case 'boost': return boost(id) ?? 'a boost';
+    case 'tile': case 'payRest': return 'finishing this';
+    case 'instant': return 'cash now';
+    case 'offline': return id ? 'a longer night shift' : 'double takings';
+    case 'eventReroll': return 'a special stop';
+    case 'livery': return 'a livery';
+    case 'uniform': return 'a uniform';
+    case 'mailTrain': return 'the mail parcel';
+    case 'callVip': return 'a VIP';
+    case 'hireSkip': return 'this hire';
+    case 'starBonus': case 'levelUp': return 'the double';
+    default: return '';
+  }
+}
 
 export class GemsUi {
   /** The bubble over the tile the conductor stands on: "pay the rest", or the tile's own gem button. */
@@ -100,13 +120,20 @@ export class GemsUi {
   }
 
   /** The watch-or-pay pair (§8.3): the green FREE ad button first and bigger, the gem button beside it. */
-  pair(spot: AdSpotId, gems: number, onAd: () => void, onGems: () => void, adNote?: string): HTMLElement {
+  pair(spot: AdSpotId, gems: number, onAd: () => void, onGems: () => void, adNote?: string, gemNote?: string): HTMLElement {
     // Never a button that does nothing (§8): no ad ready (or the day's cap reached), only the gem price.
     const adReady = this.game.gems.adReady(spot);
+    const gemBtn = this.gemButton(gems, onGems);
+    if (gemNote) {
+      // The gem side buys something different (a longer boost): it says so under its price.
+      const main = h('span.gb-main', {}, ...Array.from(gemBtn.childNodes));
+      gemBtn.classList.add('noted');
+      gemBtn.replaceChildren(main, h('small.gb-note', { text: gemNote }));
+    }
     return h('div.ad-pair', {},
       adReady ? h('button.ad-free', { 'aria-label': 'Watch an ad, free', onclick: (e: Event) => { e.stopPropagation(); onAd(); } },
-        icon('ad', 24), h('span.af-words', {}, h('b', { text: 'Free' }), adNote ? h('small', { text: adNote }) : null)) : null,
-      this.gemButton(gems, onGems),
+        icon('ad', 24), h('span.af-words', {}, h('b', { text: 'Free' }), h('small', { text: adNote ? `Watch ad · ${adNote}` : 'Watch ad' }))) : null,
+      gemBtn,
     );
   }
 
@@ -149,6 +176,7 @@ export class GemsUi {
       h(`div.pack${p.badge ? `.${p.badge}` : ''}` as 'div', {},
         p.badge ? h('span.pack-badge', { text: p.badge === 'best' ? 'Best value' : 'Popular' }) : null,
         this.packArt(p.id),
+        h('span.pack-name', { text: p.name }),
         h('div.pack-gems', {}, icon('gem', 22), h('b', { text: formatNumber(p.gems) })),
         (() => {
           const price = this.priceLabel(p.id);
@@ -177,7 +205,7 @@ export class GemsUi {
         this.pair('boost', def.gems,
           () => g.gems.reward('boost', 'ad', 0, (got) => { if (got !== 'none') { g.gems.startBoost(b.id, def.adSeconds); redraw(); } }),
           () => { if (g.gems.buyBoost(b.id)) redraw(); },
-          `${Math.round(def.adSeconds / 60)} min`),
+          `${Math.round(def.adSeconds / 60)} min`, `${Math.round(def.gemSeconds / 60)} min`),
       );
     });
     const vipLeft = g.gems.adsLeft('callVip');
@@ -234,16 +262,17 @@ export class GemsUi {
   }
 
   /** §7: how many gems are missing, the smallest pack that covers it, one button. Never the whole shop. */
-  notEnough(missing: number): void {
+  notEnough(missing: number, what = ''): void {
     const g = this.game;
     const pack = smallestCovering(g.econ.gems.packs, missing);
     const price = this.priceLabel(pack.id);
+    const forWhat = spendWords(what, (id) => BOOSTS.find((b) => b.id === id)?.name, (id) => TRACKS.find((t) => t.id === id)?.name);
     let close: () => void = () => undefined;
     close = this.ui.screens.sheet('Not enough gems', 'gem', [
-      h('div.ne-short', {}, h('span', { text: 'You need' }), h('b', {}, icon('gem', 30), formatNumber(missing)), h('span', { text: 'more gems' })),
-      h('div.ne-pack', {}, this.packArt(pack.id), h('div.pack-gems', {}, icon('gem', 22), h('b', { text: formatNumber(pack.gems) }))),
+      h('div.ne-short', {}, h('span', { text: 'You need' }), h('b', {}, icon('gem', 30), formatNumber(missing)), h('span', { text: forWhat ? `more gems for ${forWhat}` : 'more gems' })),
+      h('div.ne-pack', {}, h('span.ne-label', { text: 'Smallest pack that covers it' }), this.packArt(pack.id), h('span.pack-name', { text: pack.name }), h('div.pack-gems', {}, icon('gem', 22), h('b', { text: formatNumber(pack.gems) }))),
       price && price !== '…'
-        ? h('button.btn.green.ne-buy', { onclick: () => { close(); this.buyPack(pack.id, 'notEnough'); } }, `Get ${formatNumber(pack.gems)} for ${price}`)
+        ? h('button.btn.gold.ne-buy', { onclick: () => { close(); this.buyPack(pack.id, 'notEnough'); } }, `Get ${formatNumber(pack.gems)} for ${price}`)
         : h('button.btn.ne-buy', { disabled: true }, price === '…' ? 'Asking the store…' : 'Store unavailable'),
     ], { center: true, className: 'ne-sheet' });
   }
@@ -259,7 +288,7 @@ export class GemsUi {
       close = this.ui.screens.sheet('Test store', 'bag', [
         h('div.ne-pack', {}, this.packArt(id), h('div.pack-gems', {}, icon('gem', 22), h('b', { text: formatNumber(pack?.gems ?? 0) }))),
         h('p.test-note', { text: `${price}. A test purchase: nothing is charged.` }),
-        h('button.btn.green.ne-buy', { onclick: () => answer('purchased') }, 'Buy'),
+        h('button.btn.gold.ne-buy', { onclick: () => answer('purchased') }, 'Buy'),
         h('div.test-outcomes', {},
           h('button.btn', { onclick: () => answer('pending') }, 'Pending'),
           h('button.btn', { onclick: () => answer('failed') }, 'Fail'),
@@ -392,8 +421,9 @@ export class GemsUi {
         this.bubble.className = 'gem-bubble payrest';
         this.bubble.replaceChildren(
           h('i.gb-ring'),
-          h('div.gb-title', {}, 'Get ', icon('cash', 20), h('b', { text: formatNumber(Math.ceil(offer.owed)) }), ` and finish ${tile.label}`),
+          h('div.gb-title', {}, h('b.gb-name', { text: `Finish ${tile.label}` })),
           bar,
+          h('span.gb-sub', {}, icon('cash', 16), h('b', { text: formatNumber(Math.ceil(offer.owed)) }), ' still to pay'),
           offer.free
             ? h('div.ad-pair', {}, h('button.ad-free.first', { onclick: (e: Event) => { e.stopPropagation(); finish(); } }, h('span.af-words', {}, h('b', { text: 'Finish free' }), h('small', { text: 'First one’s on us' }))))
             : this.pair('payRest', g.econ.gems.ads.payRest.gems, () => g.gems.reward('payRest', 'ad', 0, (got) => { if (got !== 'none') finish(); }), () => g.gems.reward('payRest', 'gems', g.econ.gems.ads.payRest.gems, (got) => { if (got !== 'none') finish(); })),

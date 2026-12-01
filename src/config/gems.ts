@@ -68,7 +68,9 @@ export const GEMS_ECON = {
 
   /**
    * Paying a tile with gems (§3): from the third carriage, the cash still owed as minutes of income × `perMinute`,
-   * rounded up to 5, at least `min`; couplings and refits dearer than `dearMinutes` of income cost `dearMultiplier`.
+   * rounded up to 5, at least `min`; a tile owing more than `dearMinutes` of income costs `dearMultiplier` times that,
+   * a refit `refitMultiplier` times (at least `refitMin`) and a coupling `couplingMultiplier` times (at least
+   * `couplingMin`), so new carriages and the big refits stay clearly dear in gems.
    */
   tilePay: { fromCarriages: 3, perMinute: 15, round: 5, min: 10, dearMinutes: 20, dearMultiplier: 1.5, refitMultiplier: 3, refitMin: 60, couplingMultiplier: 4, couplingMin: 200 },
 

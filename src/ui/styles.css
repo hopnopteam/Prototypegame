@@ -1413,7 +1413,7 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
 
 /* Buttons: plain ones white on a blue lip; the coloured ones keep the session 37 gloss, in the rounded face. */
 .sheet .btn { font-family: var(--mph-font); font-weight: 600; letter-spacing: 0.01em; border: 3px solid var(--mph-line); border-radius: 16px; }
-.sheet .btn:not(.green):not(.primary):not(.danger):not(.gem):not(.gt-board) {
+.sheet .btn:not(.green):not(.primary):not(.danger):not(.gem):not(.gold):not(.gt-board) {
   color: var(--mph-blue-text); background: linear-gradient(#FFFFFF, #EEF6FF 55%, #D6E8FA); box-shadow: 0 3px 0 #6E9BD0, 0 6px 0 var(--mph-line), inset 0 2px 0 #FFFFFF;
 }
 .sheet .quest button, .sheet .livery .buy, .sheet .product .buy { font-family: var(--mph-font); font-weight: 600; border: 2.5px solid var(--mph-line); }
@@ -1531,8 +1531,13 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
 .pack-gems { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mph-font); font-size: 23px; color: var(--mph-blue-text); }
 .pack-gems b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .pack-buy { width: 100%; min-height: 44px; padding: 0 6px; border: 3px solid var(--mph-line); border-radius: 14px; cursor: pointer; color: #FFFFFF; font-family: var(--mph-font); font-size: 18px; font-weight: 600;
-  text-shadow: var(--outline-thin); background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%), linear-gradient(#8EE05A, #4DB82A 55%, #34951A); box-shadow: 0 3px 0 #23700F, 0 5px 0 var(--mph-line);
+  text-shadow: var(--outline-thin); background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%), linear-gradient(#FFD45E, #F5AE1F 55%, #DE8F0C); box-shadow: 0 3px 0 #A8650A, 0 5px 0 var(--mph-line);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pack-name { font-family: var(--mph-font); font-size: 14px; font-weight: 600; color: var(--mph-blue-text); opacity: 0.85; line-height: 1; }
+.ne-label { font-size: 12px; font-weight: 700; color: var(--mph-blue-text); opacity: 0.8; margin-bottom: 2px; }
+.gem-btn.noted { flex-direction: column; gap: 0; line-height: 1; }
+.gem-btn .gb-main { display: inline-flex; align-items: center; gap: 4px; }
+.gem-btn .gb-note { font-size: 12px; font-weight: 600; opacity: 0.95; margin-top: 2px; text-shadow: none; }
 
 .shop-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 2.5px solid var(--mph-card-line); border-radius: 16px; background: #FFFFFF; box-shadow: var(--mph-card); flex-wrap: wrap; }
 .shop-row > .ico { flex: none; }
@@ -1620,3 +1625,10 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
 .test-outcomes .btn { min-height: 44px; font-size: 15px; }
 .liveries .bonus { display: block; font-size: 12px; font-weight: 800; color: #2F7D50; margin: -2px 0 4px; }
 .day small { display: block; font-size: 11px; font-weight: 700; opacity: 0.8; }
+
+/* Gems v2: real money is gold everywhere (packs, the not-enough sheet, the test store), so it never reads as the green free ad. */
+.btn.gold { color: #FFFFFF; text-shadow: var(--outline-thin); background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%), linear-gradient(#FFD45E, #F5AE1F 55%, #DE8F0C);
+  box-shadow: 0 3px 0 #A8650A, 0 6px 0 var(--mph-line); }
+.gem-bubble .gb-sub { display: inline-flex; align-items: center; justify-content: center; gap: 3px; align-self: center; }
+.gem-bubble .gb-sub b { color: #2F7D50; font-variant-numeric: tabular-nums; }
+.gem-bubble .gb-name { color: #17325E; }

@@ -417,7 +417,7 @@ export class Gems {
 
   private notEnough(missing: number, what: string): void {
     this.w.analytics.log('gems_not_enough', { for: what, missing: Math.round(missing) });
-    this.w.ui.notEnoughGems(missing);
+    this.w.ui.notEnoughGems(missing, what);
   }
 
   /** An offer of `spot` came on screen (counted once a showing). */

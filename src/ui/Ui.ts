@@ -84,6 +84,7 @@ const TILE_TAG_RANGE = 2.6;
 const TILE_TAG_POINTER = 6;
 /** Gems v2: how far above the conductor's head (px) the gem bubble's tail sits, clear of the Rush chip. */
 const GEM_BUBBLE_ABOVE_HEAD = 30;
+const GEM_BUBBLE_BELOW_FEET = 14;
 /** Coach labels float above the guidance arrow. */
 const GUIDE_HEIGHT = 2.55;
 const TOAST_SECONDS = 2.2;
@@ -945,10 +946,33 @@ export class Ui implements GameUi {
     }
     const half = size.w / 2;
     const x = Math.min(Math.max(this.screen.x, r.left + half), r.right - half);
-    const bottom = Math.max(r.top + size.h, this.screen.y - GEM_BUBBLE_ABOVE_HEAD);
+    let bottom = Math.max(r.top + size.h, this.screen.y - GEM_BUBBLE_ABOVE_HEAD);
+    // A card on screen (the stop's result, a banner, a toast) keeps it: the bubble drops below the conductor's feet,
+    // and waits unseen if that is covered too.
+    if (this.coversBox(x - half, bottom - size.h, x + half, bottom)) {
+      this.tmp.set(pp.x, 0, pp.z);
+      const feet = g.stage.project(this.tmp, this.screen) ? this.screen.y : bottom;
+      bottom = Math.min(r.bottom, feet + GEM_BUBBLE_BELOW_FEET + size.h);
+      if (this.coversBox(x - half, bottom - size.h, x + half, bottom)) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        this.tileTagBox = null;
+        return;
+      }
+    }
     el.style.opacity = '1';
+    el.style.pointerEvents = '';
     el.style.transform = `translate(${x}px, ${bottom}px) translate(-50%, -100%)`;
     this.tileTagBox = { x0: x - half, x1: x + half, y0: bottom - size.h, y1: bottom };
+  }
+
+  /** Whether a pop-up measured this frame overlaps a box in the root's own coordinates. */
+  private coversBox(x0: number, y0: number, x1: number, y1: number): boolean {
+    const o = this.frame.root;
+    for (const p of this.popupRects) {
+      if (p.right - o.left > x0 - POPUP_MARGIN && p.left - o.left < x1 + POPUP_MARGIN && p.bottom - o.top > y0 - POPUP_MARGIN && p.top - o.top < y1 + POPUP_MARGIN) return true;
+    }
+    return false;
   }
 
   /** Names the nearest tile and says what it does, so nothing is bought blind. */
@@ -1267,8 +1291,8 @@ export class Ui implements GameUi {
     this.chestBtn.dataset.key = '';
   }
 
-  notEnoughGems(missing: number): void {
-    this.gemsUi.notEnough(missing);
+  notEnoughGems(missing: number, what = ''): void {
+    this.gemsUi.notEnough(missing, what);
   }
 
   toast(text: string, iconName?: IconName): void {

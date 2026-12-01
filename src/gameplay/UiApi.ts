@@ -16,7 +16,7 @@ export interface UiApi {
   objectiveDone(def: ObjectiveDef): void;
   toast(text: string, icon?: IconName): void;
   /** Gems v2 (§7): how many gems are missing and the smallest pack that covers them. */
-  notEnoughGems(missing: number): void;
+  notEnoughGems(missing: number, what?: string): void;
   /** The station's name on arrival, in that station's own colours (session 43: name only). */
   stationBanner(title: string, stationId?: string): void;
   /** A station's postcard was collected: its stamp slides in beside the toasts (tap for the album). */
