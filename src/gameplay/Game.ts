@@ -987,6 +987,7 @@ export class Game implements World {
     if (draw) {
       this.updateWideShot();
       this.characters.sync(this.stage.rig.camera, blend ? alpha : 1);
+      this.station.view.setViewer(this.stage.rig.camera.position, realDt);
       if (NEW_LOOK) this.syncStaticShadow();
       this.stage.render(realDt);
       this.perfOverlay?.update(realDt, () => this.perfReport());

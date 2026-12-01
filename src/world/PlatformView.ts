@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FLOOR_Y } from './CarriageView';
-import { buildLampPost } from './LampPost';
+import { buildLampPost, LAMP_HEIGHT } from './LampPost';
+import { WET_MAX_LAMPS, wetDeck, wetDeckMaterial } from './WetDeck';
 import { compactGeometry, weldSteps, GeoBuilder, mergePlanes, splitAlongZ } from './geo';
 import { carriageOriginZ, DOOR_Z0, DOOR_Z1, LOCOMOTIVE_LENGTH, PLATFORM_WIDTH, PLATFORM_X0 } from './layout';
 import { STATION_UPGRADES } from '../config/content';
@@ -185,61 +186,45 @@ export class PlatformView {
   private wetMesh: THREE.Mesh | null = null;
 
   /**
-   * Wet stone without real-time reflections (ART_BIBLE.md, "Fake the expensive things"): a lamp seen in wet stone shows
-   * as a soft vertical streak below it on screen. On the ground that streak runs from the lamp's foot toward the camera,
-   * so each lamp gets one additive decal laid along the camera's ground direction. One draw, no shader of its own.
+   * Wet stone (owner, 1 Dec: "the lamp reflection… looks static… strict movement and pattern… something natural that
+   * flows on the floor very lightly… the station road… too flat"). One plane over the deck with a shader of its own
+   * (`wetDeckMaterial`): puddles that lie still on the flags, and in them each lamp's reflection where a mirror would
+   * put it for the camera (stretched toward the viewer, sharp in standing water, smeared on damp stone), drifting a
+   * little as slow ripples cross the water; soft warm pools round the lamps' feet; the night sky's cool sheen in the
+   * puddles, which are a shade darker than the stone round them. Drawn once, compiled at the warm-up.
    */
-  private buildWetStreaks(anchors: readonly LampAnchor[]): void {
+  private buildWetDeck(): void {
     if (this.wetMesh) {
       this.group.remove(this.wetMesh);
       this.wetMesh.geometry.dispose();
       this.wetMesh = null;
     }
-    this.buildDeskLight(anchors.find((a) => a.desk));
-    anchors = anchors.filter((a) => !a.desk);
-    if (!anchors.length) return;
-    const yaw = (VISUALS.camera.trainYawDeg * Math.PI) / 180;
-    // Toward the camera along the ground (the camera stands on the +x, +z side of the train).
-    const dx = Math.sin(yaw);
-    const dz = Math.cos(yaw);
-    const L = WET_STONE.streakLength;
-    const planes: THREE.BufferGeometry[] = [];
-    for (const a of anchors) {
-      const g = new THREE.PlaneGeometry(WET_STONE.streakWidth, L);
-      g.rotateX(-Math.PI / 2);
-      g.rotateY(Math.atan2(dx, dz));
-      g.translate(a.x + 0.7 + dx * (L / 2 - 0.15), FLOOR_Y + 0.004, a.z + dz * (L / 2 - 0.15));
-      planes.push(g);
-    }
-    const material = (PlatformView.wetMaterial ??= new THREE.MeshBasicMaterial({
-      map: streakMap(),
-      color: new THREE.Color('#FFB868').multiplyScalar(WET_STONE.streakStrength * PlatformView.wetNight),
-      ...ADD_GLOW,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    }));
-    // Owner (24 Nov): "real lamp pools… strong, warm, like ref 1": a soft warm disc on the flags round each lamp's foot,
-    // added over the baked light (which fades out at the deck's own height), drawn in the same merged mesh.
-    const R = WET_STONE.poolRadius;
-    for (const a of anchors) {
-      const g = new THREE.PlaneGeometry(R * 2 * a.strength, R * 2 * a.strength);
-      g.rotateX(-Math.PI / 2);
-      g.translate(a.x + 0.35, FLOOR_Y + 0.007, a.z);
-      // The pool's uvs point at the right-hand half of the texture (the streak uses the left half).
-      const uv = g.getAttribute('uv') as THREE.BufferAttribute;
-      for (let i = 0; i < uv.count; i++) uv.setX(i, 0.5 + uv.getX(i) * 0.5);
-      planes.push(g);
-    }
-    for (const g of planes.slice(0, anchors.length)) {
-      const uv = g.getAttribute('uv') as THREE.BufferAttribute;
-      for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.5);
-    }
-    this.wetMesh = new THREE.Mesh(mergePlanes(planes), material);
+    const span = this.deckSpan;
+    if (!span) return;
+    const material = wetDeckMaterial();
+    const lamps = material.uniforms.uLamps.value as THREE.Vector4[];
+    const heads = this.lampHeads.slice(0, WET_MAX_LAMPS);
+    heads.forEach((h, i) => lamps[i].set(h.x, LAMP_HEIGHT.tall - 0.15, h.z, 1));
+    material.uniforms.uCount.value = heads.length;
+    const g = new THREE.PlaneGeometry(span.x1 - span.x0, span.z1 - span.z0);
+    g.rotateX(-Math.PI / 2);
+    g.translate((span.x0 + span.x1) / 2, FLOOR_Y + 0.004, (span.z0 + span.z1) / 2);
+    this.wetMesh = new THREE.Mesh(g, material);
     this.wetMesh.renderOrder = 1;
+    this.wetMesh.userData.noAudit = true;
     this.group.add(this.wetMesh);
   }
-  private static wetMaterial: THREE.MeshBasicMaterial | undefined;
+
+  /** The wet deck's view of things this frame: the camera (in the platform's own space) and the clock. */
+  setViewer(camera: THREE.Vector3, dt: number): void {
+    const m = wetDeck();
+    if (!m || !this.wetMesh) return;
+    m.uniforms.uTime.value += dt;
+    m.uniforms.uLinear.value = GLOW_OUTPUT.direct ? 0 : 1;
+    m.uniforms.uCam.value.set(camera.x - this.group.position.x, camera.y - this.group.position.y - FLOOR_Y, camera.z - this.group.position.z);
+  }
+  private lampHeads: { x: number; z: number }[] = [];
+  private deckSpan: { x0: number; x1: number; z0: number; z1: number } | null = null;
   private deskMeshes: THREE.Mesh[] = [];
   private static deskPool: THREE.MeshBasicMaterial | undefined;
   private static deskTop: THREE.MeshBasicMaterial | undefined;
@@ -601,6 +586,7 @@ export class PlatformView {
    */
   *buildSteps(trainRearZ: number, supplyCarIndex: number | null, _luggageCarIndex: number | null): Generator<void, void> {
     const anchors: LampAnchor[] = [];
+    const heads: { x: number; z: number }[] = [];
     const solids: Rect[] = [];
     const block = (x: number, z: number, hw: number, hd = hw): void => {
       solids.push({ x0: x - hw, z0: z - hd, x1: x + hw, z1: z + hd });
@@ -683,6 +669,7 @@ export class PlatformView {
       if (blockedZ(z, 0.6)) continue;
       lampZs.push(z);
       platformLamp(props, lamps, lampX, z);
+      heads.push({ x: lampX, z });
       block(lampX, z, LAMP_FOOT);
       anchors.push({ x: lampX - 0.7, y: FLOOR_Y + 2.1, z, strength: 1 });
       const tubZ = z + LAMP_STEP / 2;
@@ -697,6 +684,7 @@ export class PlatformView {
     // Session 57: a step further out and ahead, clear of the booking office's roof.
     const standLamp = { x: PLATFORM.counter.x1 + 0.5, z: PLATFORM.counter.z0 - 0.55 };
     platformLamp(props, lamps, standLamp.x, standLamp.z);
+    heads.push({ x: standLamp.x, z: standLamp.z });
     block(standLamp.x, standLamp.z, LAMP_FOOT);
     anchors.push({ x: standLamp.x - 0.6, y: FLOOR_Y + 2.1, z: standLamp.z + 0.6, strength: 1 });
     // The desk lamp on the counter (new look): its own small, soft pool round the stand (owner, 1 Dec: "way too harsh and
@@ -777,6 +765,8 @@ export class PlatformView {
     this.length = length;
     this.lampAnchors.length = 0;
     this.lampAnchors.push(...anchors);
+    this.lampHeads = heads;
+    this.deckSpan = { x0: x0 + 0.4, x1: x1 - 0.05, z0, z1 };
     this.solids.length = 0;
     this.solids.push(...solids);
     this.solidsVersion++;
@@ -809,8 +799,10 @@ export class PlatformView {
     this.group.add(this.lampMesh);
     // Owner (1 Dec): the wet flags' lamp reflections and pools are back on the night station, exactly as before session 62;
     // the Riviera (in the sun) keeps De-Slop B5's soft pools.
-    if (NEW_LOOK && NIGHT_STATION) this.buildWetStreaks(this.lampAnchors);
-    else this.buildLampPools();
+    if (NEW_LOOK && NIGHT_STATION) {
+      this.buildDeskLight(this.lampAnchors.find((a) => a.desk));
+      this.buildWetDeck();
+    } else this.buildLampPools();
     // Wet stone and lamp pools are the night station's (ref 1); the Riviera's platforms stand in the sun.
     if (supplyCarIndex !== null) {
       this.vendor = buildVendor(carriageOriginZ(supplyCarIndex));
@@ -861,12 +853,13 @@ export class PlatformView {
     const n = Math.max(0, Math.min(1, (night - 0.2) / 0.6));
     LAMP_POOL_MATERIAL.color.copy(LAMP_POOL_COLOR).multiplyScalar(n * n * (3 - 2 * n));
     PlatformView.wetNight = n * n * (3 - 2 * n);
-    PlatformView.wetMaterial?.color.set('#FFB868').multiplyScalar(WET_STONE.streakStrength * PlatformView.wetNight);
+    const wet = wetDeck();
+    if (wet) wet.uniforms.uNight.value = PlatformView.wetNight;
     PlatformView.deskPool?.color.copy(DESK_LAMP.poolColor).multiplyScalar(PlatformView.wetNight);
     PlatformView.deskTop?.color.copy(DESK_LAMP.topColor).multiplyScalar(PlatformView.wetNight);
     // The gradient read to suit how the frame is drawn (`GLOW_OUTPUT`); the map swap compiles nothing (hardware decode).
     const map = streakMap();
-    for (const m of [PlatformView.wetMaterial, PlatformView.deskPool, PlatformView.deskTop]) if (m && m.map !== map) m.map = map;
+    for (const m of [PlatformView.deskPool, PlatformView.deskTop]) if (m && m.map !== map) m.map = map;
   }
 
   /** The two seeing someone off by the railing; the two on the bench behind the train (hidden if there is none). */

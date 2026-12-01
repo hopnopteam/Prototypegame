@@ -1,5 +1,6 @@
 import { SAFE_MODE } from '../config/safeMode';
 import * as THREE from 'three';
+import { wetDeckMaterial } from './WetDeck';
 import { VISUALS, type QualityTier, type TierSettings } from '../config/visuals';
 import { CameraRig } from './CameraRig';
 import { Lighting } from './Lighting';
@@ -361,6 +362,8 @@ export class Stage {
     const materials: THREE.Material[] = [
       ...Object.values(MATERIALS),
       ...clippedClones(),
+      // The night station's wet deck (its own shader).
+      wetDeckMaterial(),
       new THREE.MeshLambertMaterial({ map: texture }),
       // Posters and billboards before their picture arrives (session 19: compiled mid-game otherwise).
       new THREE.MeshLambertMaterial({ color: '#ffffff' }),
