@@ -1632,3 +1632,11 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
 .gem-bubble .gb-sub { display: inline-flex; align-items: center; justify-content: center; gap: 3px; align-self: center; }
 .gem-bubble .gb-sub b { color: #2F7D50; font-variant-numeric: tabular-nums; }
 .gem-bubble .gb-name { color: #17325E; }
+/* The Blender pack pictures sit on the card's floor, growing with the pack. */
+.pack-art { height: 94px; display: flex; align-items: flex-end; justify-content: center; }
+.pack-art .pack-pic { display: block; filter: drop-shadow(0 4px 0 rgba(23, 50, 94, 0.18)); }
+.ne-pack .pack-art { height: 98px; }
+/* The stop's card spans the width under the top bar: the rail (boosts, the mail train) steps aside while it is up. */
+.side { transition: opacity 0.2s ease; }
+.has-ticket .side { opacity: 0; pointer-events: none; }
+@media (max-width: 340px) { .db-collect { font-size: 15px; padding: 0 3px; } }

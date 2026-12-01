@@ -32,7 +32,8 @@ const auditPage = () => {
     currency: '.hud-top .pill',
     level: '.hud-top .level',
     journey: '.hud-top .journey',
-    rail: '.side button',
+    // Direct children only: the boost badges in the rail are buttons too, and are checked as `boost`.
+    rail: '.side > button',
     menu: '.hud-row .menu-btn',
     ticket: '.ticket',
     objective: '.objective',

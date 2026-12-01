@@ -11,6 +11,7 @@ import { nextLevelWords, smallestCovering } from '../sim/gems';
 import type { AdSpotId } from '../gameplay/Gems';
 import type { PurchaseOutcome } from '../services/billing';
 import { h, icon } from './dom';
+import { drawUi3d } from './iconImages';
 import type { IconName } from './icons';
 import type { Ui } from './Ui';
 
@@ -74,7 +75,7 @@ export class GemsUi {
   constructor(private readonly ui: Ui) {
     this.bubble = h('div.gem-bubble', { hidden: true });
     const ring = h('i.mt-ring');
-    this.mailTrain = h('button.mail-train', { hidden: true, 'aria-label': 'The mail train: a parcel of cash', onclick: () => this.mailCard() }, ring, icon('carriage', 34), h('span.mt-env', {}, icon('news', 18)));
+    this.mailTrain = h('button.mail-train', { hidden: true, 'aria-label': 'The mail train: a parcel of cash', onclick: () => this.mailCard() }, ring, icon('carriage', 40));
     this.boostTray = h('button.boost-tray', { 'aria-label': 'Boosts', title: 'Boosts', onclick: () => this.shop('boosts') }, icon('bolt', 26));
   }
 
@@ -300,6 +301,21 @@ export class GemsUi {
   }
 
   private packArt(id: string): HTMLElement {
+    // The Blender picture (a gem, a heap, a velvet pouch, a crate, a chest, the crowned vault), drawn a little bigger
+    // for each bigger pack so the art grows with it; the layered drawn icons stand in if the sheet failed to load.
+    const packs = this.game.econ.gems.packs;
+    const rank = Math.max(0, packs.findIndex((p) => p.id === id));
+    const css = Math.round(58 + (rank / Math.max(1, packs.length - 1)) * 34);
+    const px = Math.round(css * Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1))));
+    const art = document.createElement('canvas');
+    art.width = px;
+    art.height = px;
+    art.className = 'pack-pic';
+    art.style.width = `${css}px`;
+    art.style.height = `${css}px`;
+    const ctx = art.getContext('2d');
+    ctx?.scale(px / 100, px / 100);
+    if (ctx && drawUi3d(ctx, id.replace('gems_', 'pack_'))) return h('div.pack-art', {}, art);
     return h('div.pack-art', {}, ...(PACK_ART[id] ?? PACK_ART.gems_200).map(([ic, x, y, s]) => {
       const el = icon(ic, s);
       el.style.left = `${x}%`;

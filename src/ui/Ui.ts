@@ -713,7 +713,13 @@ export class Ui implements GameUi {
         f.el.style.opacity = '0';
         continue;
       }
-      const half = sizeOf(f.el).w / 2 + EDGE;
+      const w = sizeOf(f.el).w;
+      // Not measured yet (its first frame): unseen, so it never shows unclamped over the rail.
+      if (w === 0) {
+        f.el.style.opacity = '0';
+        continue;
+      }
+      const half = w / 2 + EDGE;
       // Kept whole inside the play rect; anything that would drift under the HUD fades out instead.
       const x = Math.min(Math.max(this.screen.x, r.left + half), r.right - half);
       const y = this.screen.y;
