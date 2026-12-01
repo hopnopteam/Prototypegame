@@ -86,6 +86,20 @@ describe('Phase 3: carry-over to the next route', () => {
     // The save passed in is untouched.
     expect(save.wallet.cash).toBe(5400);
   });
+
+  it('keeps what gems bought, the delivered purchases and the day\'s ad caps (gems v2)', () => {
+    const save = createDefaultSave(1000, 'install-1');
+    save.gems = { ...save.gems, uniforms: ['forest', 'royal'], offlineLevel: 2, delivered: ['tok-1'], firstPayRest: false, incomeRate: 640, vipClock: 200, ads: { hireSkip: { day: '2026-12-01', used: 2, last: 50 } } };
+    const { data } = carryOver(save, 'riviera', 2000);
+    expect(data.gems.uniforms).toEqual(['forest', 'royal']);
+    expect(data.gems.offlineLevel).toBe(2);
+    expect(data.gems.delivered).toEqual(['tok-1']);
+    expect(data.gems.firstPayRest).toBe(false);
+    expect(data.gems.ads.hireSkip.used).toBe(2);
+    // The new route's own income and VIP clock start afresh.
+    expect(data.gems.incomeRate).toBe(0);
+    expect(data.gems.vipClock).toBe(0);
+  });
 });
 
 import { stuckBucket, translate } from '../src/services/gaMapping';

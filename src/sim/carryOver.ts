@@ -10,7 +10,7 @@ export interface CarryOverResult {
 }
 
 /**
- * Phase 3: starts the next route from a finished one. Carries over the gems and the conductor's
+ * Phase 3: starts the next route from a finished one. Carries over the gems (and what they bought) and the conductor's
  * upgrades (and everything that belongs to the player rather than the train: the profile, settings, postcards, login
  * calendar, quests, permanent perks, cosmetics, the press's name for the train and the ad history). Resets the cash, the
  * carriages and their unlocks (the shoes among them), the staff, the station upgrades of the new route, the route level
@@ -28,6 +28,9 @@ export function carryOver(from: SaveData, nextRouteId: string, now: number, unbo
   data.press = src.press;
   data.conductor = { ...src.conductor };
   data.wallet = { cash: 0, gems: src.wallet.gems };
+  // Gems v2: what gems bought is the player's for good (uniforms, the longer night shift), the delivered purchase tokens
+  // and the day's ad caps go with them; only the new route's own income and its VIP clock start afresh.
+  data.gems = { ...src.gems, incomeRate: 0, vipClock: 0, vipCalled: false };
   // Station upgrades are per route: the finished route keeps its own (for coming back); the new one starts bare.
   data.station.owned = { ...src.station.owned, [nextRouteId]: [] };
   data.station.critic = { ...src.station.critic };

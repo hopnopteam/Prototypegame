@@ -56,6 +56,8 @@ export class Gems {
       while (this.buckets.length > keep) this.buckets.shift();
       this.current = 0;
       this.bucketAt = now;
+      // A full window is remembered in the save: the next session's prices start from it, not from nothing.
+      if (this.buckets.length >= keep) this.state.incomeRate = Math.round(this.measured());
     }
     // The VIP beat counts active play only.
     if (this.w.flow.allows('rush')) this.state.vipClock += dt;
@@ -143,11 +145,20 @@ export class Gems {
 
   /** Fares earned per minute of active play, over the last few minutes (never below `income.minPerMinute`). */
   perMinute(): number {
-    const n = this.buckets.length;
-    const seconds = n * BUCKET;
+    // The part of the window not measured yet this session (the meter starts empty on every launch) is filled with
+    // the rate remembered from the last full window, so gem prices never jump at the start of a session.
+    const window = Math.max(BUCKET, this.cfg.income.windowSeconds);
+    const seconds = Math.min(window, this.buckets.length * BUCKET);
     const total = this.buckets.reduce((a, b) => a + b, 0);
-    const rate = seconds >= 60 ? (total / seconds) * 60 : 0;
+    const missing = window - seconds;
+    const rate = ((total + ((this.state.incomeRate ?? 0) * missing) / 60) / window) * 60;
     return Math.max(this.cfg.income.minPerMinute, rate);
+  }
+
+  /** The meter's own reading over the buckets it holds (Fares a minute). */
+  private measured(): number {
+    const seconds = this.buckets.length * BUCKET;
+    return seconds > 0 ? (this.buckets.reduce((a, b) => a + b, 0) / seconds) * 60 : 0;
   }
 
   // ─── The conductor ────────────────────────────────────────────────────────

@@ -163,6 +163,8 @@ export interface SaveData {
     firstPayRest: boolean;
     /** Purchase tokens already delivered (each real-money pack is delivered exactly once, §6). */
     delivered: string[];
+    /** The income meter's last full reading (Fares a minute), so a new session's gem prices start from it. */
+    incomeRate: number;
   };
   facilities: {
     supplyTowel: number;
@@ -292,7 +294,7 @@ export function createDefaultSave(now: number, installId: string): SaveData {
     lineArrival: null,
     staff: {},
     conductor: { speed: 0, capacity: 0, fareBonus: 0 },
-    gems: { boosts: { staff: 0, speed: 0, carry: 0, fares: 0 }, ads: {}, lastRewardAt: 0, vipClock: 0, vipCalled: false, offlineLevel: 0, uniforms: [], firstPayRest: true, delivered: [] },
+    gems: { boosts: { staff: 0, speed: 0, carry: 0, fares: 0 }, ads: {}, lastRewardAt: 0, vipClock: 0, vipCalled: false, offlineLevel: 0, uniforms: [], firstPayRest: true, delivered: [], incomeRate: 0 },
     facilities: { supplyTowel: -1, supplyRoll: -1, bathrooms: [] },
     monetization: {
       lastInterstitialAt: null,
