@@ -187,7 +187,7 @@ export class Screens {
     // Session 26 (owner: "feels like a prototype"): a celebration, not a list. The star with the new level in it over a
     // burst of rays, what the level opens as icon tiles, the reward, one button.
     const perks = levelPerkItems(level);
-    close = this.sheet(`Route level ${level}`, 'star', [
+    close = this.sheet(`Level ${level}`, 'star', [
       h('div.lvup', {},
         h('div.lvup-burst', { 'aria-hidden': 'true' }),
         h('div.lvup-star', {}, h('b', { text: String(level) })),
@@ -268,24 +268,31 @@ export class Screens {
       fn();
     };
     const dailyCount = g.meta.claimableQuests() + (g.meta.canClaimLogin() ? 1 : 0);
-    const row = (iconName: IconName, label: string, detail: string, onclick: () => void, badge = 0): HTMLElement =>
-      h('button.menu-row', { onclick },
-        icon(iconName, 34),
-        h('span.text', {}, h('b', { text: label }), h('small', { text: detail })),
-        badge > 0 ? h('span.count', { text: String(badge) }) : h('span.chev', { text: '›' }),
+    // Session 75 (owner: "the menus… dedicated aesthetic and art that pops and has depth… less AI slop"; "we don't need
+    // route level, we don't need route map"): a grid of coloured tiles, each with its own big picture, instead of a list.
+    const tile = (tone: string, iconName: IconName, label: string, detail: string, onclick: () => void, badge = 0, wide = false): HTMLElement =>
+      h(`button.menu-tile.${tone}${wide ? '.wide' : ''}` as 'button', { onclick },
+        h('span.mt-art', {}, icon(iconName, wide ? 64 : 56)),
+        h('span.mt-text', {}, h('b', { text: label }), h('small', { text: detail })),
+        badge > 0 ? h('span.count', { text: String(badge) }) : null,
       );
     const standing = g.press.standing;
     const upgrades = this.affordableUpgrades();
-    close = this.sheet('Menu', 'menu', [
-      RIVALS_ENABLED ? row('trophy', 'League', `#${standing.rank} of ${standing.total}`, go(() => this.leagueSheet())) : null,
-      row('star', 'Route level', `Level ${g.progression.level}`, go(() => this.progress())),
-      row('map', 'Route map', ACTIVE_ROUTE.name, go(() => this.routeMap())),
-      g.objectives.visible ? row(g.objectives.visible.icon, 'Goal', `${g.objectives.visible.text} · ${Math.min(g.objectives.shown.progress, g.objectives.shown.target)}/${g.objectives.shown.target}`, go(() => this.goal())) : null,
-      g.progression.isFeatureUnlocked('conductorUpgrades') ? row('conductor', 'Conductor', 'Upgrades and outfits', go(() => this.upgrades()), upgrades) : null,
-      MONETIZATION_ENABLED ? null : row('paint', 'Paint Shop', 'Liveries for your train', go(() => this.paintSheet())),
-      g.meta.questsUnlocked() || g.meta.loginUnlocked() ? row('calendar', 'Daily', 'Calendar and quests', go(() => this.daily()), dailyCount) : null,
-      row('album', 'Postcards', `${g.data.meta.postcards.length} collected`, go(() => this.album())),
-      row('gear', 'Settings', 'Sound, vibration, more', go(() => this.settings())),
+    const goal = g.objectives.visible;
+    const tiles = [
+      goal ? tile('t-goal', goal.icon, 'Goal', `${goal.text} · ${Math.min(g.objectives.shown.progress, g.objectives.shown.target)}/${g.objectives.shown.target}`, go(() => this.goal()), 0, true) : null,
+      g.progression.isFeatureUnlocked('conductorUpgrades') ? tile('t-conductor', 'conductor', 'Conductor', 'Upgrades and outfits', go(() => this.upgrades()), upgrades) : null,
+      MONETIZATION_ENABLED ? null : tile('t-paint', 'paint', 'Paint Shop', 'Liveries', go(() => this.paintSheet())),
+      g.meta.questsUnlocked() || g.meta.loginUnlocked() ? tile('t-daily', 'calendar', 'Daily', 'Calendar and quests', go(() => this.daily()), dailyCount) : null,
+      tile('t-album', 'album', 'Postcards', `${g.data.meta.postcards.length} collected`, go(() => this.album())),
+      RIVALS_ENABLED ? tile('t-league', 'trophy', 'League', `#${standing.rank} of ${standing.total}`, go(() => this.leagueSheet())) : null,
+      tile('t-settings', 'gear', 'Settings', 'Sound and more', go(() => this.settings())),
+    ].filter((t): t is HTMLElement => t !== null);
+    // An odd number of small tiles: the last one runs the whole row (no hole in the grid).
+    const small = tiles.filter((t) => !t.classList.contains('wide'));
+    if (small.length % 2 === 1) small[small.length - 1].classList.add('wide');
+    close = this.sheet(g.data.press.trainName || 'Menu', 'menu', [
+      h('div.menu-grid', {}, ...tiles),
     ], { className: 'menu-sheet' });
   }
 
@@ -405,7 +412,7 @@ export class Screens {
     const perks = p.isMaxLevel ? [] : levelPerks(next);
     const reward = p.isMaxLevel ? null : p.rewardFor(next);
     const pct = Math.round(lp.fraction * 100);
-    this.sheet(`Route level ${p.level}`, 'star', [
+    this.sheet(`Level ${p.level}`, 'star', [
       h('p.lead', { text: `${g.press.trainName} · ${g.currentLivery().name} livery` }),
       p.isMaxLevel
         ? h('p', { text: 'Countryside Local is at its top level: the finest train on the line.' })

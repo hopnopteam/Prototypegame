@@ -219,7 +219,7 @@ export class Ui implements GameUi {
     // count lives on the progress sheet, a tap away.
     const levelBadge = h('div.badge', { text: '1' });
     const levelCount = h('span.lv-count', { hidden: true });
-    const level = h('button.level', { title: 'Route level', 'aria-label': 'Route level', onclick: () => this.tap(() => this.screens.progress()) }, h('div.lv-star', {}, levelBadge));
+    const level = h('button.level', { title: 'Level', 'aria-label': 'Level', onclick: () => this.tap(() => this.screens.progress()) }, h('div.lv-star', {}, levelBadge));
     // The route line: a thin rail with the train on it; at a stop it drains toward departure with a clock.
     const journeyTrain = h('div.train', {}, icon('carriage', 18));
     const journeyFill = h('i.fill');
@@ -488,7 +488,7 @@ export class Ui implements GameUi {
     hud.level.classList.toggle('max', p.isMaxLevel);
     // Nearly there: the star glows (what the next level brings is one tap away, on the progress sheet).
     hud.level.classList.toggle('near', !p.isMaxLevel && lp.fraction >= LEVEL_TEASE_AT);
-    const label = p.isMaxLevel ? `Route level ${p.level}, max` : `Route level ${p.level}: ${lp.current} of ${lp.needed} stars`;
+    const label = p.isMaxLevel ? `Level ${p.level}, max` : `Level ${p.level}: ${lp.current} of ${lp.needed} stars`;
     if (hud.level.title !== label) {
       hud.level.title = label;
       hud.level.setAttribute('aria-label', label);
