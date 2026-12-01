@@ -79,6 +79,8 @@ export interface LampAnchor {
   strength: number;
   /** How far its pool reaches (the bake's usual radius when absent). */
   radius?: number;
+  /** A desk lamp under a shade (the ticket counter's): a small warm pool where it falls, no long reflection on wet stone. */
+  desk?: boolean;
 }
 
 /**

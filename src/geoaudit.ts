@@ -352,9 +352,9 @@ const HOLDS: Record<string, string[]> = {
   'platform:fruitStall': ['platform:fruitStallGoods', 'character:keeper'],
   // Session 57: the booking office stands round its counter (and the parcels office round its own); a market umbrella's
   // canopy reaches over its barrow and keeper; the goods lie on their barrows; a letter lies on a bench.
-  'platform:bookingOffice': ['platform:ticketStand', 'platform:till', 'platform:ticketRack', 'platform:deskLamp', 'platform:deskLamp~glow', 'platform:parcelsCounter', 'character:keeper-parcels', 'character:clerk', 'platform:worksCounter', 'character:painter', 'platform:worksSignPosts'],
+  'platform:bookingOffice': ['platform:ticketStand', 'platform:till', 'platform:ticketRack', 'platform:deskLamp', 'platform:deskLamp~glow', 'platform:deskMug', 'platform:parcelsCounter', 'character:keeper-parcels', 'character:clerk', 'platform:worksCounter', 'character:painter', 'platform:worksSignPosts'],
   // The Riviera: the low ticket kiosk wraps the stand and what stands on it.
-  'platform:ticketKiosk': ['platform:ticketStand', 'platform:till', 'platform:ticketRack', 'platform:deskLamp', 'platform:deskLamp~glow', 'character:clerk'],
+  'platform:ticketKiosk': ['platform:ticketStand', 'platform:till', 'platform:ticketRack', 'platform:deskLamp', 'platform:deskLamp~glow', 'platform:deskMug', 'character:clerk'],
   // The coast's decor: candles and string lights glow inside their own pieces; an umbrella shades its loungers; a back-bar stands at the counter's back; a parent's pouf by the ship's palm; the class's champagne on ice by the ottoman.
   'prop:spaDecor': ['prop:spaDecor~glow'],
   'prop:beachDecor': ['prop:beachDecor~glow', 'prop:lounger'],
@@ -395,7 +395,7 @@ const HOLDS: Record<string, string[]> = {
   'prop:concession': ['prop:popcornMachine'],
   // Session 23, the platform: what stands on the ticket stand, the station house's lit windows and lanterns on its
   // face, a lamp post's lanterns.
-  'platform:ticketStand': ['platform:ticketRack', 'platform:till', 'platform:ticketSignPost', 'platform:deskLamp', 'platform:deskLamp~glow'],
+  'platform:ticketStand': ['platform:ticketRack', 'platform:till', 'platform:ticketSignPost', 'platform:deskLamp', 'platform:deskLamp~glow', 'platform:deskMug'],
   'platform:stationHouse': ['platform:houseWindow~glow', 'platform:doorLantern~glow'],
   'platform:lampPost': ['platform:lampPost~glow'],
   'forecourt:lamp': ['forecourt:lamp~glow'],

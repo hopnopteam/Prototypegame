@@ -9,7 +9,7 @@ import { installGradedToneMapping } from './toneMap';
 import { installAtmosphericFog, SkyDome } from './Atmosphere';
 import type { Particles } from './Particles';
 import { PostFx } from './PostFx';
-import { clippedClones, createFillMaterial, MATERIALS, setLiteShading } from './materials';
+import { clippedClones, createFillMaterial, GLOW_OUTPUT, MATERIALS, setLiteShading } from './materials';
 import { detectTier, lowerTier, tierSettings, type QualitySetting } from './Quality';
 
 /** A tiny triangle with every vertex attribute the game's materials read (stand-ins for the warm-up). */
@@ -214,6 +214,7 @@ export class Stage {
       const tierForFx = s.msaa > 0 || s.fxaa ? s : { ...s, fxaa: true };
       this.fx = new PostFx(this.renderer, this.scene, this.rig.camera, tierForFx, this.width, this.height, this.pixelRatio);
     }
+    GLOW_OUTPUT.direct = this.fx === null;
     for (const listen of this.tierListeners) listen(s);
     this.resize();
   }

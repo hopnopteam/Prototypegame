@@ -125,7 +125,7 @@ export function platformLightInput(lampAnchors: readonly LampAnchor[], z0: numbe
     texel: 0.12,
     // One "room": the deck, the gap and the train's side facing it, all lit by the same lamps.
     rooms: [{ rect: { x0, z0, x1, z1 }, ambient: [0, 0, 0] }],
-    lamps: lampAnchors.map((a) => ({ x: a.x, z: a.z, strength: a.strength * P.intensity, radius: P.radius, color: linearColor(P.color) })),
+    lamps: lampAnchors.map((a) => ({ x: a.x, z: a.z, strength: a.strength * P.intensity, radius: a.radius ?? P.radius, color: linearColor(P.color) })),
     occluders: [],
     spills: [],
   };

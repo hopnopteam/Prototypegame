@@ -214,6 +214,8 @@ function flatDetailTexture(): THREE.DataArrayTexture {
 
 /** Heights in the light map are measured from the train's floor. */
 const LIGHT_FLOOR_Y = 0.55;
+/** How much of the platform's baked lamp light reaches things a metre and more above the flags (see `nxBaked`). */
+const PLATFORM_LIGHT_HIGH = 0.3;
 
 interface LitOptions {
   /** Painted patterns (aColor2 / aPattern). */
@@ -277,6 +279,10 @@ vec4 nxBaked(vec3 p) {
   vec4 a = texture2D(uNxLightMap, p.xz * uNxLightBox.xz + uNxLightBox.yw);
   a.rgb *= texture2D(uNxDimMap, p.xz * uNxDimBox.xz + uNxDimBox.yw).r;
   vec4 b = texture2D(uNxPlatMap, p.xz * uNxPlatBox.xz + uNxPlatBox.yw);
+  // Owner (1 Dec: the ticket counter's light "way too harsh"): the platform's lamp light is baked for the flags; at full
+  // strength a metre up it turned the counter top and the guests beside a lamp flat orange. The flags keep all of it,
+  // things standing on them a share that eases off from the knee to counter height (the train's own light is unchanged).
+  b.rgb *= mix(1.0, ${PLATFORM_LIGHT_HIGH.toFixed(2)}, smoothstep(0.25, 1.0, p.y - ${LIGHT_FLOOR_Y.toFixed(2)}));
   return vec4(a.rgb + b.rgb, a.a * b.a);
 }
 #endif
@@ -786,6 +792,13 @@ export function glowTexture(width: number, height: number, cx: number, cy: numbe
   glowTextures.set(key, t);
   return t;
 }
+
+/**
+ * Whether the frame is drawn straight to the screen (Low and Medium: no post-processing). There each material's colour is
+ * gamma-encoded before it is added, so an added glow's faint tail is lifted into a wide wash that ends in a visible ring
+ * where its 8-bit gradient reaches zero; glows read their gradient as sRGB there (see `PlatformView`). Set by `Stage`.
+ */
+export const GLOW_OUTPUT = { direct: false };
 
 /** Blending settings for `glowTexture` glows: added as they are (brightness through `color`, not opacity). */
 export const ADD_GLOW = {

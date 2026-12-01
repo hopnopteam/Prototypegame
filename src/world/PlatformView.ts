@@ -13,7 +13,7 @@ const PLATFORM_PIECE = 20;
 /** The new look's night station dressing (wet flags, lamp pools) is for the routes held at night. */
 const NIGHT_STATION = ACTIVE_ROUTE.id !== 'riviera';
 import { BAYS, PLATFORM } from './platformLayout';
-import { ADD_GLOW, glowTexture, MATERIALS, PATTERN } from './materials';
+import { ADD_GLOW, GLOW_OUTPUT, glowTexture, MATERIALS, PATTERN } from './materials';
 import { NEW_LOOK, WET_STONE } from '../config/look';
 import { VISUALS } from '../config/visuals';
 import { PALETTE } from './palette';
@@ -136,6 +136,29 @@ const KIOSK_POS = PLATFORM.kiosk;
  * departs.
  */
 /** De-Slop B5: the warm pool under each platform lamp (radius in metres, colour at full night). */
+/** The ticket counter's height (Tiny Treats' counter, scaled to it). */
+const COUNTER_TOP = 0.98;
+/**
+ * The banker's lamp on the ticket counter (owner, 1 Dec: its light was "way too harsh and weird"; it had a tall lamp post's
+ * 2.6 m reflection streak and wide pool). Its light now falls where a shaded desk lamp's would: a warm patch on the counter
+ * top under the shade and a small soft pool on the flags round the stand, both fading with the night like the wet sheen.
+ */
+const DESK_LAMP = {
+  x: (): number => (PLATFORM.counter.x0 + PLATFORM.counter.x1) / 2 - 0.12,
+  z: (): number => PLATFORM.counter.z1 - 0.2,
+  /** The baked light's share and reach (a lamp post is 1 and 3.4 m). */
+  bake: 0.22,
+  bakeRadius: 1.7,
+  /** The soft pool on the flags: its radius and its warm colour. */
+  poolRadius: 1.05,
+  poolColor: new THREE.Color('#FF9A52').multiplyScalar(0.34),
+  /** The lit patch on the counter top: how far it reaches from the lamp, and its colour. */
+  topReach: 0.5,
+  topColor: new THREE.Color('#FFB066').multiplyScalar(0.28),
+  /** The shade: amber glass lit from inside, its glow under the bloom threshold (the old shade flared into a white blot). */
+  shade: '#E39A52',
+  shadeGlow: 0.34,
+};
 const LAMP_POOL_RADIUS = 2.2;
 const LAMP_POOL_COLOR = new THREE.Color('#FFB46A').multiplyScalar(0.42);
 const LAMP_POOL_MATERIAL = new THREE.MeshBasicMaterial({
@@ -172,6 +195,8 @@ export class PlatformView {
       this.wetMesh.geometry.dispose();
       this.wetMesh = null;
     }
+    this.buildDeskLight(anchors.find((a) => a.desk));
+    anchors = anchors.filter((a) => !a.desk);
     if (!anchors.length) return;
     const yaw = (VISUALS.camera.trainYawDeg * Math.PI) / 180;
     // Toward the camera along the ground (the camera stands on the +x, +z side of the train).
@@ -187,7 +212,7 @@ export class PlatformView {
       planes.push(g);
     }
     const material = (PlatformView.wetMaterial ??= new THREE.MeshBasicMaterial({
-      map: streakTexture(),
+      map: streakMap(),
       color: new THREE.Color('#FFB868').multiplyScalar(WET_STONE.streakStrength * PlatformView.wetNight),
       ...ADD_GLOW,
       polygonOffset: true,
@@ -215,6 +240,52 @@ export class PlatformView {
     this.group.add(this.wetMesh);
   }
   private static wetMaterial: THREE.MeshBasicMaterial | undefined;
+  private deskMeshes: THREE.Mesh[] = [];
+  private static deskPool: THREE.MeshBasicMaterial | undefined;
+  private static deskTop: THREE.MeshBasicMaterial | undefined;
+
+  /**
+   * The desk lamp's light (`DESK_LAMP`): a warm patch on the counter top, brightest under the shade and stopping at the
+   * counter's edges, and a small soft pool on the flags round the stand. Added glows like the wet sheen (the same shader).
+   */
+  private buildDeskLight(a: LampAnchor | undefined): void {
+    for (const m of this.deskMeshes) {
+      this.group.remove(m);
+      m.geometry.dispose();
+    }
+    this.deskMeshes.length = 0;
+    if (!a) return;
+    const glow = (color: THREE.Color): THREE.MeshBasicMaterial =>
+      new THREE.MeshBasicMaterial({ map: streakMap(), color: color.clone().multiplyScalar(PlatformView.wetNight), ...ADD_GLOW, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const pool = (PlatformView.deskPool ??= glow(DESK_LAMP.poolColor));
+    const top = (PlatformView.deskTop ??= glow(DESK_LAMP.topColor));
+    /** A flat rectangle at height y whose texture is the pool's gradient centred on the lamp, `reach` to its edge. */
+    const patch = (x0: number, x1: number, z0: number, z1: number, y: number, reach: number): THREE.BufferGeometry => {
+      const g = new THREE.BufferGeometry();
+      const u = (x: number): number => 0.5 + ((x - a.x) / (2 * reach) + 0.5) * 0.5;
+      const v = (z: number): number => (z - a.z) / (2 * reach) + 0.5;
+      g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1], 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute([u(x0), v(z0), u(x1), v(z0), u(x1), v(z1), u(x0), v(z1)], 2));
+      g.setIndex([0, 2, 1, 0, 3, 2]);
+      return g;
+    };
+    const R = DESK_LAMP.poolRadius;
+    const c = PLATFORM.counter;
+    const T = DESK_LAMP.topReach;
+    const parts: [THREE.BufferGeometry, THREE.MeshBasicMaterial][] = [
+      [patch(a.x - R, a.x + R, a.z - R, a.z + R, FLOOR_Y + 0.0105, R), pool],
+      // The counter top, inset a little from its edges so nothing hangs in the air.
+      [patch(c.x0 + 0.03, c.x1 - 0.03, Math.max(c.z0 + 0.03, a.z - T), Math.min(c.z1 - 0.03, a.z + T), FLOOR_Y + COUNTER_TOP + 0.004, T), top],
+    ];
+    for (const [geometry, material] of parts) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.renderOrder = 1;
+      mesh.userData.object = 'platform:deskLamp~glow';
+      this.deskMeshes.push(mesh);
+      this.group.add(mesh);
+    }
+  }
   /** How much of the wet sheen shows (follows the night, `setNight`): at full night it is the original look. */
   private static wetNight = 1;
   private vendor: THREE.Group | null = null;
@@ -628,8 +699,9 @@ export class PlatformView {
     platformLamp(props, lamps, standLamp.x, standLamp.z);
     block(standLamp.x, standLamp.z, LAMP_FOOT);
     anchors.push({ x: standLamp.x - 0.6, y: FLOOR_Y + 2.1, z: standLamp.z + 0.6, strength: 1 });
-    // The desk lamp on the counter (new look): its own small pool round the stand.
-    if (NEW_LOOK) anchors.push({ x: (PLATFORM.counter.x0 + PLATFORM.counter.x1) / 2 - 0.12, y: FLOOR_Y + 1.3, z: PLATFORM.counter.z1 - 0.2, strength: 0.4 });
+    // The desk lamp on the counter (new look): its own small, soft pool round the stand (owner, 1 Dec: "way too harsh and
+    // weird… more natural and lived in"): a short reach and a gentle strength, so it warms the stand without washing the flags.
+    if (NEW_LOOK) anchors.push({ x: DESK_LAMP.x(), y: FLOOR_Y + COUNTER_TOP + 0.25, z: DESK_LAMP.z(), strength: DESK_LAMP.bake, radius: DESK_LAMP.bakeRadius, desk: true });
     // Session 55: no lamp by the barrow any more (it stood between the camera and the bags, then in the walkway);
     // the railing's lamps and the ticket stand's light the work lane.
     props.endObject();
@@ -790,6 +862,11 @@ export class PlatformView {
     LAMP_POOL_MATERIAL.color.copy(LAMP_POOL_COLOR).multiplyScalar(n * n * (3 - 2 * n));
     PlatformView.wetNight = n * n * (3 - 2 * n);
     PlatformView.wetMaterial?.color.set('#FFB868').multiplyScalar(WET_STONE.streakStrength * PlatformView.wetNight);
+    PlatformView.deskPool?.color.copy(DESK_LAMP.poolColor).multiplyScalar(PlatformView.wetNight);
+    PlatformView.deskTop?.color.copy(DESK_LAMP.topColor).multiplyScalar(PlatformView.wetNight);
+    // The gradient read to suit how the frame is drawn (`GLOW_OUTPUT`); the map swap compiles nothing (hardware decode).
+    const map = streakMap();
+    for (const m of [PlatformView.wetMaterial, PlatformView.deskPool, PlatformView.deskTop]) if (m && m.map !== map) m.map = map;
   }
 
   /** The two seeing someone off by the railing; the two on the bench behind the train (hidden if there is none). */
@@ -1414,7 +1491,7 @@ function faceCamera(sign: THREE.Object3D): void {
   sign.rotation.x = -0.32;
 }
 
-function buildTicketStand(b: GeoBuilder, lamps: GeoBuilder, dz = 0, office = false): void {
+function buildTicketStand(b: GeoBuilder, _lamps: GeoBuilder, dz = 0, office = false): void {
   const c = PLATFORM.counter;
   const r = { x0: c.x0, z0: c.z0 + dz, x1: c.x1, z1: c.z1 + dz };
   const cx = (r.x0 + r.x1) / 2;
@@ -1424,7 +1501,7 @@ function buildTicketStand(b: GeoBuilder, lamps: GeoBuilder, dz = 0, office = fal
   const y = FLOOR_Y;
   let top: number;
   b.object('platform:ticketStand');
-  top = y + 0.98;
+  top = y + COUNTER_TOP;
   // Tiny Treats' counter (2 × 1.5 × 1 m) turned along the platform.
   b.model('counter', cx, y, cz, Math.PI / 2, d / 2, 0.98, w / 1.5, { recolor: [key('ttWood', '#B98A5E'), key('ttLight', PALETTE.navy), key('ttMid', PALETTE.navyDark)], surface: 'varnish', shade: 0.85 });
   b.endObject();
@@ -1443,20 +1520,23 @@ function buildTicketStand(b: GeoBuilder, lamps: GeoBuilder, dz = 0, office = fal
   const colors = ['#F4EBD6', '#F2B8B0', '#BFD8B5', '#F4EBD6', '#C9D6EA', '#F2D58C'];
   colors.forEach((col, i) => b.box(cx + (i % 2) * 0.1, top + 0.16, r.z0 + 0.17 + Math.floor(i / 2) * 0.08, 0.08, 0.04, 0.06, col, 0, { shade: 1 }));
   b.endObject();
-  // Visual overhaul (owner, 24 Nov: "add the lamp on the ticket booth", ref 1): a brass desk lamp at the counter's back
-  // end, its shade lit, so the stand glows in its own pool.
+  // Visual overhaul (owner, 24 Nov: "add the lamp on the ticket booth", ref 1): a lamp at the counter's back end. Owner (1 Dec:
+  // "way too harsh and weird… more natural and lived in"): a brass foot and stem under a dim amber glass shade with a
+  // brass finial; its light is where it falls (`DESK_LAMP`, `buildDeskLight`). A mug
+  // of tea beside it: someone works here.
   if (NEW_LOOK) {
     const lx = cx - 0.12;
     const lz = r.z1 - 0.2;
     b.object('platform:deskLamp');
-    b.cylinder(lx, top + 0.015, lz, 0.07, 0.08, 0.03, PALETTE.brass, 12, 'y', { shade: 1, surface: 'brass' });
-    b.cylinder(lx, top + 0.17, lz, 0.012, 0.012, 0.3, PALETTE.brass, 8, 'y', { shade: 1, surface: 'brass' });
+    b.cylinder(lx, top + 0.012, lz, 0.07, 0.08, 0.024, PALETTE.brass, 14, 'y', { shade: 1, surface: 'brass' });
+    b.cylinder(lx, top + 0.125, lz, 0.011, 0.011, 0.21, PALETTE.brass, 8, 'y', { shade: 1, surface: 'brass' });
+    // The shade glows by its own colour (the lamp material's glow is one bright cream for every lamp, which bloomed).
+    b.cylinder(lx, top + 0.258, lz, 0.034, 0.09, 0.07, DESK_LAMP.shade, 16, 'y', { shade: 1, surface: { roughness: 0.35, metalness: 0, glow: DESK_LAMP.shadeGlow } });
+    b.sphere(lx, top + 0.302, lz, 0.016, PALETTE.brass, 1, 1, { shade: 1, surface: 'brass' });
     b.endObject();
-    lamps.object('platform:deskLamp~glow');
-    // Session 62: a smaller shade in a dimmer cream (on High and Ultra the full lamp glow bloomed into a white blot
-    // over the guests at the window).
-    lamps.cylinder(lx, top + 0.32, lz, 0.045, 0.085, 0.1, '#B98E62', 12, 'y');
-    lamps.endObject();
+    b.object('platform:deskMug');
+    fitModel(b, 'mug', cx + 0.13, top, lz + 0.02, 0.08, 2.2, [], 'matte');
+    b.endObject();
   }
   // The "Tickets" board's post at the counter's front end (the board itself is a painted plane, see PlatformView); with
   // the kiosk it stands just outside its front wall.
@@ -1726,6 +1806,21 @@ function buildForecourt(flat: GeoBuilder, b: GeoBuilder, lamps: GeoBuilder, x1: 
 
 
 /** A lamp's reflection in wet stone: brightest at the lamp's end (the top of the texture), a long soft tail. */
+let streakMaps: { linear: THREE.CanvasTexture; srgb: THREE.CanvasTexture } | null = null;
+/**
+ * The wet sheen's gradient for the way the frame is drawn: as drawn (linear) where it is post-processed, read as sRGB where
+ * it goes straight to the screen (`GLOW_OUTPUT`), so it fades to nothing there too instead of a wide wash and a ring.
+ */
+function streakMap(): THREE.CanvasTexture {
+  if (!streakMaps) {
+    const linear = streakTexture();
+    const srgb = new THREE.CanvasTexture(linear.image as HTMLCanvasElement);
+    srgb.colorSpace = THREE.SRGBColorSpace;
+    streakMaps = { linear, srgb };
+  }
+  return GLOW_OUTPUT.direct ? streakMaps.srgb : streakMaps.linear;
+}
+
 function streakTexture(): THREE.CanvasTexture {
   // Left half: a lamp's streak on wet stone (bright at the lamp, long toward the camera). Right half: its pool of light.
   const c = document.createElement('canvas');
