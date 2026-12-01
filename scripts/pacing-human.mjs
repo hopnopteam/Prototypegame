@@ -287,8 +287,9 @@ async function person(browser, name, seed, out, maxDays, args) {
         // The clock was paused for the lockstep: the reloaded page needs it running to load (as a new session's does).
         await page.clock.resume();
         info = await boot();
-        // The fast path skips the arrival's chest; a player gets it (config/lineTransition.ts).
-        await page.evaluate(() => { const g = window.nightExpress; g.wallet.add('gems', 120, 'line'); g.wallet.add('railMiles', 10, 'line'); });
+        // The fast path skips the arrival's chest; a player gets it (config/lineTransition.ts: 150 gems since gems v2,
+        // when Rail Miles went; was 120 gems and 10 Rail Miles).
+        await page.evaluate(() => { const g = window.nightExpress; g.wallet.add('gems', 150, 'line'); });
         wall += DEPARTURE_WATCH;
         routeCompleteAt = null;
         lastCarriages = 0; lastLevel = 0;
