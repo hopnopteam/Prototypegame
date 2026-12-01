@@ -634,11 +634,11 @@ export class Screens {
         resolve(result);
       };
       const overlay = h('div.mock-ad', { role: 'dialog', 'aria-label': 'Mock advertisement' },
-        h('span.tag', { text: kind === 'rewarded' ? 'MOCK REWARDED AD' : 'MOCK AD' }),
+        h('span.tag', { text: kind === 'rewarded' ? 'TEST AD' : 'MOCK AD' }),
         h('h2', { text: 'Your ad here' }),
         h('p', { text: `Placement: ${placement}` }),
         count,
-        kind === 'rewarded' ? h('button.skip', { onclick: () => done('skipped') }, 'Skip (no reward)') : null,
+        kind === 'rewarded' ? h('button.skip', { onclick: () => done('skipped') }, 'Close (no reward)') : null,
       );
       this.ui.root.appendChild(overlay);
       const timer = window.setInterval(() => {

@@ -18,7 +18,7 @@ const BUCKET = 10;
 /** Cash that is income: anything but rewards, buys, gifts and refunds (they never count toward a gem price). */
 const NOT_INCOME = /^(levelUp|press|objective|login|quest|chest|dev|creative|god|iap|rewarded|gems|instant|mail|offline|lineChest|refund|migration|exchange|vip|rival)/;
 
-export type AdSpotId = 'payRest' | 'mailTrain' | 'callVip' | 'hireSkip' | 'starBonus' | 'offline' | 'levelUp';
+export type AdSpotId = 'payRest' | 'mailTrain' | 'callVip' | 'hireSkip' | 'starBonus' | 'offline' | 'levelUp' | 'boost' | 'eventReroll';
 
 
 export class Gems {

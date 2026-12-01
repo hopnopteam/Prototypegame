@@ -174,8 +174,8 @@ export class GemsUi {
         icon(b.icon, 40),
         h('div.sr-text', {}, h('b', { text: b.name }), h('span', { text: b.line(Math.round(def.gemSeconds / 60)) }),
           left > 0 ? h('span.sr-clock', {}, icon('clock', 16), formatClock(left)) : null),
-        this.pair('levelUp', def.gems,
-          () => void g.gems.watchAd('levelUp', () => { g.gems.startBoost(b.id, def.adSeconds); redraw(); }),
+        this.pair('boost', def.gems,
+          () => g.gems.reward('boost', 'ad', 0, (got) => { if (got !== 'none') { g.gems.startBoost(b.id, def.adSeconds); redraw(); } }),
           () => { if (g.gems.buyBoost(b.id)) redraw(); },
           `${Math.round(def.adSeconds / 60)} min`),
       );

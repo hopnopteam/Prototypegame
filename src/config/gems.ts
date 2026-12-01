@@ -112,6 +112,10 @@ export const GEMS_ECON = {
     starBonus: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
     offline: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
     levelUp: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
+    /** The boosts' ad (no cap: the player still has to play, §8.1). */
+    boost: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
+    /** The special stop is gems only (no ad); listed so its analytics share the spots' names. */
+    eventReroll: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
     /** Pay the rest (§8.2): shown only while all of these hold. */
     payRestRule: { minPaidShare: 0.4, maxMinutes: 2, sessionSeconds: 40, ringSeconds: 30 },
     /** The mail train (§8.2): cash for `minutes` of income, on screen `seconds`, never in a session's first 40 s. */
