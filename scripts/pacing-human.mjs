@@ -142,7 +142,7 @@ async function person(browser, name, seed, out, maxDays, args) {
       }
       const loaded = await page.evaluate(() => Date.now());
       await page.clock.pauseAt(loaded + 1000);
-      return page.evaluate(({ human, idle, auto }) => {
+      return page.evaluate(({ human, idle, auto, ads }) => {
         const g = window.nightExpress;
         window.__nxReseed();
         g.skipIntro?.();
@@ -151,6 +151,8 @@ async function person(browser, name, seed, out, maxDays, args) {
         g.autopilot.idleShare = idle;
         g.autopilot.human = human;
         g.autopilot.seedWith(auto);
+        // Gems v2 (§8.4): ADS=1 is a player who takes every capped reward ad on offer.
+        g.autopilot.watchAds = ads;
         // Every analytics event worth a line in the audit, with the active time it happened at.
         window.__ev = [];
         // Gems and Rail Miles by source and sink (the gems-per-day table).
@@ -167,7 +169,7 @@ async function person(browser, name, seed, out, maxDays, args) {
         // What the boot itself logged before the hook (the offline return).
         for (const h of g.analytics.history) if (h.event === 'offline_earnings') window.__ev.push({ t: g.lifetimeSeconds(), e: h.event, p: h.params });
         return { route: g.route?.id ?? 'countryside' };
-      }, { human: prof.human, idle: prof.idle, auto: seed * 1000 + sessionNo });
+      }, { human: prof.human, idle: prof.idle, auto: seed * 1000 + sessionNo, ads: process.env.ADS === '1' });
     };
     await page.goto(`file://${resolve(process.env.PAGE ?? 'dist/index.html')}?seed=${seed}&sim=1&quality=${QUALITY}${process.env.EXTRA_QUERY ?? ''}`, { timeout: 300000 });
     let info = await boot();

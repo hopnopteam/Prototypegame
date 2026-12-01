@@ -636,6 +636,12 @@ export class Tiles {
     return null;
   }
 
+  /** Where the tile the conductor stands on is, and its name (the gem bubble hangs where its marker would). */
+  standingTile(): { id: string; label: string; x: number; z: number } | null {
+    for (const [id, e] of this.entries) if (e.zone.playerInside) return { id, label: e.def.label, x: e.pos.x, z: e.pos.z };
+    return null;
+  }
+
   private complete(entry: TileEntry): void {
     const w = this.w;
     const def = entry.def;

@@ -1,4 +1,5 @@
 import type { PostcardArt } from '../config/content';
+import { hasStampPainting, loadStampPainting, stampPainting } from './stampArt';
 
 /**
  * Postcards as vintage stamps (session 43, owner, with references of painted travel stamps: "aesthetically pleasing
@@ -70,9 +71,10 @@ export function paintPostcard(canvas: HTMLCanvasElement, art: PostcardArt, text:
     drawn.set(key, c);
     copy(c);
   };
-  if (fontsReady()) return keep();
+  const painted = !hasStampPainting(art.scene) || stampPainting(art.scene) !== null;
+  if (fontsReady() && painted) return keep();
   drawPostcard(canvas, art, text);
-  void postcardFontsReady().then(() => { if (!drawn.has(key)) keep(); else copy(drawn.get(key) as HTMLCanvasElement); });
+  void Promise.all([postcardFontsReady(), loadStampPainting(art.scene)]).then(() => { if (!drawn.has(key)) keep(); else copy(drawn.get(key) as HTMLCanvasElement); });
 }
 
 /** Draws a collected postcard. */
@@ -90,7 +92,9 @@ export function drawPostcard(canvas: HTMLCanvasElement, art: PostcardArt, text: 
   ctx.beginPath();
   ctx.rect(FRAME + 1, FRAME + 1, W - 2 * FRAME - 2, SCENE_BOTTOM - FRAME - 1);
   ctx.clip();
-  paintScene(ctx, art, rng(hash(art.scene + text.name)));
+  const painting = stampPainting(art.scene);
+  if (painting) paintedScene(ctx, painting);
+  else paintScene(ctx, art, rng(hash(art.scene + text.name)));
   // A warm printed tint ties the painted colours together, like the references' aged ink.
   ctx.fillStyle = 'rgba(236, 214, 170, 0.14)';
   ctx.fillRect(0, 0, W, H);
@@ -208,11 +212,18 @@ function frameAndLettering(ctx: CanvasRenderingContext2D, art: PostcardArt, text
     ctx.fillText(name, W / 2, FRAME + 64 + oneLine * 0.72);
     nameBottom = FRAME + 64 + oneLine * 0.72;
   } else {
-    const longest = words.reduce((a, b) => (ctx.measureText(a).width > ctx.measureText(b).width ? a : b));
-    const size = Math.floor(Math.min(92, (100 * maxW) / ctx.measureText(longest).width));
+    // Two lines split where the wider of the two is narrowest ("Old Mill / Junction", not "Old / Mill Junction",
+    // whose second line was sized for "Junction" alone and ran off the stamp).
+    let best = 1;
+    let bestW = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const wide = Math.max(ctx.measureText(words.slice(0, i).join(' ')).width, ctx.measureText(words.slice(i).join(' ')).width);
+      if (wide < bestW) { bestW = wide; best = i; }
+    }
+    const size = Math.floor(Math.min(92, (100 * maxW) / bestW));
     ctx.font = `700 ${size}px ${SERIF}`;
-    ctx.fillText(words[0], W / 2, FRAME + 58 + size * 0.72);
-    ctx.fillText(words.slice(1).join(' '), W / 2, FRAME + 58 + size * 1.62);
+    ctx.fillText(words.slice(0, best).join(' '), W / 2, FRAME + 58 + size * 0.72);
+    ctx.fillText(words.slice(best).join(' '), W / 2, FRAME + 58 + size * 1.62);
     nameBottom = FRAME + 58 + size * 1.62;
   }
   ctx.restore();
@@ -284,6 +295,27 @@ function paintScene(ctx: CanvasRenderingContext2D, art: PostcardArt, rand: Rand)
     case 'coral': return coral(ctx, art, rand);
     case 'villa': return villa(ctx, art, rand);
   }
+}
+
+/**
+ * A painted scene (stampArt): the painting covers the picture area from the top of the picture down to the footer's
+ * rule, and its sky fades in from the paper behind the name, as the drawn scenes' skies do.
+ */
+function paintedScene(ctx: CanvasRenderingContext2D, img: HTMLImageElement): void {
+  const x0 = FRAME + 1;
+  const w = W - 2 * FRAME - 2;
+  const h = SCENE_BOTTOM - SCENE_TOP;
+  const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const sw = w / scale;
+  const sh = h / scale;
+  // Keep the bottom of the painting (the train and the foreground); any crop comes off the sky.
+  ctx.drawImage(img, (img.naturalWidth - sw) / 2, img.naturalHeight - sh, sw, sh, x0, SCENE_TOP, w, h);
+  const fade = ctx.createLinearGradient(0, SCENE_TOP, 0, SKY_FADE_TO);
+  fade.addColorStop(0, rgba('#F6EDD8', 1));
+  fade.addColorStop(0.35, rgba('#F6EDD8', 0.78));
+  fade.addColorStop(1, rgba('#F6EDD8', 0));
+  ctx.fillStyle = fade;
+  ctx.fillRect(x0, SCENE_TOP - 1, w, SKY_FADE_TO - SCENE_TOP + 1);
 }
 
 /** The sky fades in from the paper behind the name down to the horizon, with streaky painted clouds. */

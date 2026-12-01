@@ -189,8 +189,10 @@ async function run(profile, seed) {
     g.wallet.trySpend = (k, a, s) => { const ok = spend(k, a, s); if (ok && k !== 'cash') { const key = `${k}:-${s.split(':')[0]}`; window.__cur.set(key, (window.__cur.get(key) ?? 0) + a); } return ok; };
     g.events.on?.('vip.boarding', () => window.__vip.boarded++);
     g.events.on?.('vip.left', (e) => window.__vip.shares.push(e.share));
+    // Gems v2 (§8.4): ADS=1 plays a player who takes every capped reward ad on offer.
+    g.autopilot.watchAds = idle.ads;
     if (idle.conductor) { const [speed, capacity, fareBonus] = idle.conductor.split(',').map(Number); Object.assign(g.data.conductor, { speed, capacity, fareBonus }); }
-  }, { share: IDLE[profile] ?? 0, sticky: SAVE_RULE !== 'old', conductor: process.env.CONDUCTOR ?? '' });
+  }, { share: IDLE[profile] ?? 0, sticky: SAVE_RULE !== 'old', conductor: process.env.CONDUCTOR ?? '', ads: process.env.ADS === '1' });
 
   const lines = [];
   const log = (s) => { lines.push(s); };

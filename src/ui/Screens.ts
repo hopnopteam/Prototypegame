@@ -11,6 +11,7 @@ import { CARRIAGE_CATALOGUE, CARRIAGE_ORDER, GEM_EXCHANGE, PRODUCTS, STATIONS, t
 import { CLASSES } from '../config/classes';
 import { AUDIO } from '../config/audio';
 import { ECONOMY, MONETIZATION_ENABLED } from '../config/economy';
+import { GEMS_V2 } from '../config/gems';
 import { formatDuration, formatNumber } from '../core/math';
 import type { DoubleChoice, NextLineInfo } from '../gameplay/GameUi';
 import { INTERVIEWS, RIVALS_ENABLED } from '../config/press';
@@ -195,8 +196,13 @@ export class Screens {
         h('div.lvup-sub', { text: this.game.press.trainName }),
       ),
       perks.length > 0 ? h('div.lvup-perks', {}, ...perks.map((p, i) => h('div.lvup-perk', { style: { animationDelay: `${0.35 + i * 0.12}s` } }, icon(p.icon, 34), h('span', { text: p.text })))) : null,
-      h('div.reward', {}, h('span', {}, icon('miles', 30), `+${reward.railMiles}`), h('span', {}, icon('cash', 30), `+${formatNumber(reward.cash)}`)),
-      this.doubleButtons(gemCost, finish),
+      // Gems v2 (§8.1): no Rail Miles; 5 gems and the level's cash, or 10 gems and double the cash for an ad.
+      ...(GEMS_V2 ? [this.ui.gemsUi.doubles(
+        h('span.db-stack', {}, h('span', {}, icon('cash', 24), `+${formatNumber(reward.cash)}`), h('span', {}, icon('gem', 22), `+${this.game.econ.gems.sources.levelUp}`)),
+        h('span.db-stack', {}, h('span', {}, icon('cash', 26), `+${formatNumber(reward.cash * 2)}`), h('span', {}, icon('gem', 24), `+${this.game.econ.gems.sources.levelUpAd}`)),
+        'levelUp', this.game.econ.gems.sources.levelUpGems.pay, finish)] : [
+        h('div.reward', {}, h('span', {}, icon('miles', 30), `+${reward.railMiles}`), h('span', {}, icon('cash', 30), `+${formatNumber(reward.cash)}`)),
+        this.doubleButtons(gemCost, finish)]),
     ], { closable: false, center: true, className: 'levelup-sheet' });
   }
 
@@ -455,9 +461,16 @@ export class Screens {
       h('div.wb-sub', { text: `Your staff ran the train for ${formatDuration(seconds)}` }),
       h('div.wb-pile', {}, ...bills),
       h('div.wb-amount', {}, icon('cash', 34), '+', amountEl),
-      OFFLINE_DOUBLE_ENABLED ? this.doubleButtons(gemCost, (choice) => { collected = true; scrim.remove(); this.setOpen(-1); onCollect(choice); }) : h('div.wb-tap', { text: 'Tap to collect' }),
+      GEMS_V2
+        // Gems v2 (§8.1): both amounts side by side, the pair under the doubled one; no auto-collect.
+        ? this.ui.gemsUi.doubles(
+          h('span', {}, icon('cash', 22), `+${formatNumber(amount)}`),
+          h('span', {}, icon('cash', 24), `+${formatNumber(amount * 2)}`),
+          'offline', this.game.econ.gems.offlineDouble,
+          (choice) => { if (choice === 'none') { collect(); return; } collected = true; scrim.remove(); this.setOpen(-1); onCollect(choice); })
+        : OFFLINE_DOUBLE_ENABLED ? this.doubleButtons(gemCost, (choice) => { collected = true; scrim.remove(); this.setOpen(-1); onCollect(choice); }) : h('div.wb-tap', { text: 'Tap to collect' }),
     );
-    const scrim = h('div.scrim.center.welcome-back', { onclick: () => collect() }, card);
+    const scrim = h('div.scrim.center.welcome-back', { onclick: () => { if (!GEMS_V2) collect(); } }, card);
     this.present(scrim);
     // The count-up and the auto-collect start once the screen is really up (it may wait behind the loading screen).
     let start = 0;
@@ -467,7 +480,7 @@ export class Screens {
       if (!start) start = now;
       const t = Math.min(1, (now - start) / WB_COUNT_MS);
       amountEl.textContent = formatNumber(Math.round(amount * (1 - (1 - t) ** 3)));
-      if (now - start >= WB_AUTO_MS && !OFFLINE_DOUBLE_ENABLED) { collect(); return; }
+      if (now - start >= WB_AUTO_MS && !OFFLINE_DOUBLE_ENABLED && !GEMS_V2) { collect(); return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -579,7 +592,7 @@ export class Screens {
   }
 
   /** Liveries: earned ones by reputation, premium ones for gems. Cosmetic only. */
-  private paintShop(refresh: () => void): HTMLElement {
+  paintShop(refresh: () => void): HTMLElement {
     const g = this.game;
     const current = g.currentLivery();
     const following = g.data.cosmetics.livery === null;

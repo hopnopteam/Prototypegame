@@ -17,9 +17,12 @@ import { forgetSize, h, icon, replayClass, setText, setVisible, sizeOf, watchTex
 import type { IconName } from './icons';
 import { PressScreens } from './PressScreens';
 import { drawPostcard, postcardFontsReady } from './postcard';
+import { loadStampPainting } from './stampArt';
 import { drawOwnerPortrait, ownerPortrait } from './portraits';
 import { Screens } from './Screens';
 import { TrainMapUi } from './TrainMapUi';
+import { GemsUi } from './GemsUi';
+import { GEMS_V2 } from '../config/gems';
 import { TILE_MARKER_ASPECT, TILE_MARKER_TIP, TILE_MARKER_WIDTH } from '../world/sprites';
 import { TILE_MARKER_Y } from '../world/ZoneViews';
 
@@ -79,6 +82,8 @@ const BURST_HOLD_SECONDS = 0.35;
 const TILE_TAG_RANGE = 2.6;
 /** The close-up label's pointer below its box (the CSS ::after), so its tip lands on the marker's tip. */
 const TILE_TAG_POINTER = 6;
+/** Gems v2: how far above the conductor's head (px) the gem bubble's tail sits, clear of the Rush chip. */
+const GEM_BUBBLE_ABOVE_HEAD = 30;
 /** Coach labels float above the guidance arrow. */
 const GUIDE_HEIGHT = 2.55;
 const TOAST_SECONDS = 2.2;
@@ -146,6 +151,8 @@ export class Ui implements GameUi {
   game!: Game;
   readonly screens: Screens;
   readonly pressScreens: PressScreens;
+  /** Gems v2 on screen (GEMS_V2): the shop, the pay-the-rest bubble, the mail train, running boosts. */
+  readonly gemsUi: GemsUi;
   private readonly floats: Floating[] = [];
   private readonly floatLayer: HTMLElement;
   private readonly toastLayer: HTMLElement;
@@ -209,11 +216,12 @@ export class Ui implements GameUi {
     watchTextFit(root);
     this.screens = new Screens(this);
     this.pressScreens = new PressScreens(this.screens, this);
+    this.gemsUi = new GemsUi(this);
 
     const cashVal = h('span.val', { text: '0' });
     const gemsVal = h('span.val', { text: '0' });
     const cash = h('div.pill.cash', { 'aria-label': 'Fares' }, icon('cash', 28), cashVal);
-    const gems = h('div.pill.gems', { 'aria-label': 'Gems' }, icon('gem', 28), gemsVal);
+    const gems = h('div.pill.gems', { 'aria-label': 'Gems' }, icon('gem', 28), gemsVal, this.gemsUi.plusButton());
     // Session 26 (owner: "the bar for level upgrade we don't need that, just a star inside saying level is good
     // enough"): a gold star with the level in it. Stars still fly into it and it glows when the next level is near; the
     // count lives on the progress sheet, a tap away.
@@ -246,7 +254,7 @@ export class Ui implements GameUi {
     // conductor's upgrades sit beside the menu.
     const shop = MONETIZATION_ENABLED ? button('bag', 'Shop', () => this.screens.store()) : button('paint', 'Paint Shop', () => this.screens.paintSheet());
     const conductorDot = h('span.dot', { hidden: true });
-    const conductor = button('conductor', 'Conductor: upgrades and outfits', () => this.screens.upgrades());
+    const conductor = button('conductor', 'Conductor: upgrades and outfits', () => (GEMS_V2 ? this.gemsUi.shop('conductor') : this.screens.upgrades()));
     conductor.classList.add('menu-btn', 'conductor-btn');
     conductor.appendChild(conductorDot);
     const top = h('div.hud-top', {}, h('div.hud-row', {}, level, cash, gems, conductor, menu), journey);
@@ -268,7 +276,7 @@ export class Ui implements GameUi {
     // Phase 4: once the route is complete, the way on to the next line (the player chooses when).
     this.nextLineBtn = button('map', 'Open the next line', () => this.game.routeLine.offer());
     this.nextLineBtn.classList.add('nextline', 'glow');
-    const side = h('div.side', {}, MONETIZATION_ENABLED ? shop : null, this.nextLineBtn, this.chestBtn, this.boostLayer);
+    const side = h('div.side', {}, MONETIZATION_ENABLED ? shop : null, this.nextLineBtn, this.chestBtn, GEMS_V2 ? this.gemsUi.boostTray : null, GEMS_V2 ? this.gemsUi.mailTrain : null, this.boostLayer);
 
     this.floatLayer = h('div.floats');
     this.burst.value = h('span', { text: '+0' });
@@ -314,7 +322,7 @@ export class Ui implements GameUi {
         h('div.rb-body', {}, h('span.rb-you', { text: 'You' }), rivalMine, h('div.rb-track', {}, rivalFill), rivalTheirs), rivalPrize),
       face: rivalFace, mine: rivalMine, theirs: rivalTheirs, fill: rivalFill, prize: rivalPrize, key: '', rival: '',
     };
-    root.append(this.floatLayer, this.tileTag.el, this.rushChip.el, this.guide.el, top, this.objective.el, side, this.trainMap.el, this.offerLayer, this.toastLayer, this.gesture, this.pointerEl);
+    root.append(this.floatLayer, this.tileTag.el, this.gemsUi.bubble, this.rushChip.el, this.guide.el, top, this.objective.el, side, this.trainMap.el, this.offerLayer, this.toastLayer, this.gesture, this.pointerEl);
     // Rival Watch is switched off (config: RIVALS_ENABLED); its bar only joins the page when it is on.
     if (RIVALS_ENABLED) root.insertBefore(this.rivalBar.el, this.offerLayer);
 
@@ -553,10 +561,11 @@ export class Ui implements GameUi {
     // Happy Hour in the bar lounge (session 20): tips and fares up on the whole train for a while.
     const happy = g.venues.happyLeft;
     const scooterLeft = g.monetization.scooterLeft;
-    const boostKey = `${boostLeft > 0 ? Math.ceil(boostLeft) : 0}|${doubled}|${happy > 0 ? Math.ceil(happy) : 0}|${Math.ceil(scooterLeft)}`;
+    this.gemsUi.update();
+    const boostKey = `${boostLeft > 0 ? Math.ceil(boostLeft) : 0}|${doubled}|${happy > 0 ? Math.ceil(happy) : 0}|${Math.ceil(scooterLeft)}|${this.gemsUi.boostKey()}`;
     if (this.boostLayer.dataset.key !== boostKey) {
       this.boostLayer.dataset.key = boostKey;
-      this.boostLayer.replaceChildren();
+      this.boostLayer.replaceChildren(...this.gemsUi.boostBadges());
       if (happy > 0) this.boostLayer.append(h('div.badge.happy', { title: 'Happy Hour' }, icon('party', 24), h('span', { text: formatClock(happy) })));
       if (scooterLeft > 0) this.boostLayer.append(h('div.badge', { title: 'Scooter' }, icon('scooter', 24), h('span', { text: formatClock(scooterLeft) })));
       if (boostLeft > 0) this.boostLayer.append(h('div.badge', { title: 'Roller skates' }, icon('skate', 24), h('span', { text: formatClock(boostLeft) })));
@@ -913,10 +922,41 @@ export class Ui implements GameUi {
     el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
   }
 
+  /**
+   * The gem bubble stands above the conductor's cap (they are on the tile, so it hangs over both), kept whole inside
+   * the play rect; it is interactive, so it never sits under the HUD.
+   */
+  private placeGemBubble(el: HTMLElement): void {
+    const g = this.game;
+    const pp = g.player.pos;
+    const r = this.rect;
+    const size = sizeOf(el);
+    this.tmp.set(pp.x, RUSH_HEAD_HEIGHT, pp.z);
+    if (size.w === 0 || !g.stage.project(this.tmp, this.screen)) {
+      el.style.opacity = '0';
+      return;
+    }
+    const half = size.w / 2;
+    const x = Math.min(Math.max(this.screen.x, r.left + half), r.right - half);
+    const bottom = Math.max(r.top + size.h, this.screen.y - GEM_BUBBLE_ABOVE_HEAD);
+    el.style.opacity = '1';
+    el.style.transform = `translate(${x}px, ${bottom}px) translate(-50%, -100%)`;
+    this.tileTagBox = { x0: x - half, x1: x + half, y0: bottom - size.h, y1: bottom };
+  }
+
   /** Names the nearest tile and says what it does, so nothing is bought blind. */
   private updateTileTag(): void {
     const g = this.game;
     const guideOn = !this.guide.el.hidden;
+    // Gems v2: standing on a tile, its gem bubble (pay the rest, or the tile's gem button) hangs over the conductor.
+    const bubble = this.hidden ? null : this.gemsUi.tileBubble();
+    if (bubble) {
+      this.tileTagBox = null;
+      this.placeGemBubble(bubble.el);
+      if (!this.tileTag.el.hidden) setVisible(this.tileTag.el, false);
+      this.tileTag.key = '';
+      return;
+    }
     const tag = this.hidden || guideOn ? null : g.tiles.nearTag(g.player.pos, TILE_TAG_RANGE);
     if (this.hidden || guideOn) g.tiles.clearTag();
     const t = this.tileTag;
@@ -1325,7 +1365,7 @@ export class Ui implements GameUi {
     const station = STATIONS[index];
     // After the arrival banner has had the screen to itself.
     // The stamp's serif is loaded while the banner shows (canvas text never waits for a font).
-    const fonts = postcardFontsReady();
+    const fonts = Promise.all([postcardFontsReady(), loadStampPainting(station.postcard.scene)]);
     window.setTimeout(() => void fonts.then(() => {
       const canvas = h('canvas', {});
       // A third of the album's size is plenty for a 34 px stamp, and quick to draw in the middle of a stop.
@@ -1403,14 +1443,26 @@ export class Ui implements GameUi {
     },
       h('div.res-head', {}, stars, h('h3', { text: headline }), bonus),
       chips,
+      // Gems v2 (§8.1, star bonus ×2): the bonus again for an ad or 30 gems, both amounts side by side.
+      GEMS_V2 && result.bonusCash > 0 ? this.gemsUi.doubles(
+        h('span', {}, icon('chest', 20), `+${formatNumber(result.bonusCash)}`),
+        h('span', {}, icon('chest', 22), `+${formatNumber(result.bonusCash * 2)}`),
+        'starBonus', this.game.econ.gems.ads.starBonus.gems,
+        (choice) => {
+          const g = this.game;
+          if (choice === 'ad') void g.gems.watchAd('starBonus', () => g.gems.takeStarBonus());
+          else if (choice === 'gems' && g.wallet.trySpend('gems', g.econ.gems.ads.starBonus.gems, 'gems:starBonus')) g.gems.takeStarBonus();
+          this.dismissResult();
+        }, 'Close') : null,
     );
     // The card replaces this stop's arrival banner if it is somehow still up (they share the middle column).
     this.root.querySelectorAll('.banner').forEach((b) => b.remove());
     this.root.appendChild(el);
     this.root.classList.add('has-ticket');
     this.resultEl = el;
-    this.resultTimer = RESULT_SECONDS;
-    this.resultUntil = (this.game?.time ?? 0) + RESULT_SECONDS;
+    const shown = GEMS_V2 && result.bonusCash > 0 ? Math.max(RESULT_SECONDS, this.game.econ.gems.ads.starBonusSeconds) : RESULT_SECONDS;
+    this.resultTimer = shown;
+    this.resultUntil = (this.game?.time ?? 0) + shown;
     this.rectTimer = 0;
   }
 

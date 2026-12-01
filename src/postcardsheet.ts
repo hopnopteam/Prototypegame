@@ -5,6 +5,7 @@
 import { STATIONS } from './config/content';
 import { ACTIVE_ROUTE } from './config/routes';
 import { drawBlankStamp, drawPostcard, postcardFontsReady } from './ui/postcard';
+import { loadStampPainting } from './ui/stampArt';
 
 document.body.innerHTML = '';
 document.documentElement.style.cssText = 'overflow:auto;height:auto;background:#6B4F34';
@@ -13,7 +14,7 @@ const grid = document.createElement('div');
 grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,240px);gap:18px;padding:18px';
 document.body.appendChild(grid);
 const times: number[] = [];
-void postcardFontsReady().then(() => {
+void Promise.all([postcardFontsReady(), ...STATIONS.map((s) => loadStampPainting(s.postcard.scene))]).then(() => {
   STATIONS.forEach((s, i) => {
     const c = document.createElement('canvas');
     const t0 = performance.now();

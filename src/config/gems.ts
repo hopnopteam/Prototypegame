@@ -110,6 +110,8 @@ export const GEMS_ECON = {
   /** Reward-ad spots (§8). */
   ads: {
     testAdSeconds: 5,
+    /** The stop's card offers its bonus again (×2) for this long. */
+    starBonusSeconds: 8,
     payRest: { gems: 30, perDay: 5, gapSeconds: 180 } as AdSpot,
     mailTrain: { gems: 30, perDay: 3, gapSeconds: 0 } as AdSpot,
     callVip: { gems: 30, perDay: 3, gapSeconds: 0 } as AdSpot,
