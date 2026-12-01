@@ -1,3 +1,5 @@
+import { Recovery } from './gameplay/Recovery';
+import { flatDetailTexture, LIGHT_UNIFORMS } from './world/materials';
 import { Game, RouteReload, SAVE_KEY } from './gameplay/Game';
 import { ACTIVE_ROUTE } from './config/routes';
 import { TUNNEL_KEY } from './gameplay/RouteLine';
@@ -84,6 +86,8 @@ async function boot(): Promise<void> {
   // Session 58: the My Perfect Hotel camera build's tuning panel.
   if (CAMERA_STYLE !== 'default') new CameraTuner(document.body, game.stage.rig, game.econ.camera);
   (window as unknown as { nightExpress: Game }).nightExpress = game;
+  // Session 76: coming back always works: an unclean return starts again from the save (gameplay/Recovery.ts).
+  if (!SIM_DRIVEN && !CAPTURE) (window as unknown as { nightExpressRecovery: Recovery }).nightExpressRecovery = new Recovery(game);
   const app = connectNative({
     pause: () => game.toBackground(),
     resume: () => game.toForeground(),
@@ -93,7 +97,12 @@ async function boot(): Promise<void> {
   await nextPaint();
 
   await loadDetailTextures();
-  game.stage.restoreListeners.push(() => void loadDetailTextures());
+  // The sheet's pixels were let go once on the GPU: until it is decoded again the flat layer stands in (an emptied
+  // texture would be drawn incomplete). Only reached when Recovery could not start the page again.
+  game.stage.restoreListeners.push(() => {
+    LIGHT_UNIFORMS.uNxDetail.value = flatDetailTexture();
+    void loadDetailTextures();
+  });
   await game.stage.warmUp();
   loader.progress(0.66);
   if (!game.skippedEarly) await Promise.race([game.audio.ready(), new Promise((done) => setTimeout(done, AUDIO_WAIT_MS))]);

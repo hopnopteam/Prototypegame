@@ -41,6 +41,14 @@ export class Input {
       this.keys.clear();
       this.release();
     });
+    // Session 76: a finger that was down as the app went away often never gets its pointerup or pointercancel on
+    // Android, so the stick stayed held by a pointer that no longer exists and every new touch was ignored (the
+    // owner's "fails to perform anything" on coming back). Leaving always lets go.
+    document.addEventListener('visibilitychange', () => {
+      this.keys.clear();
+      this.release();
+    });
+    window.addEventListener('pagehide', () => this.release());
   }
 
   /** Stick direction with keyboard fallback, in screen space (x right, y down), length ≤ 1. */
@@ -78,7 +86,10 @@ export class Input {
 
   private readonly onDown = (e: PointerEvent): void => {
     this.firstInteraction();
-    if (!this.enabled || this.pointerId !== null) return;
+    if (!this.enabled) return;
+    // A primary pointer starts a new touch: whatever pointer still held the stick has gone without telling us. A second
+    // finger (not primary) leaves the stick with the first.
+    if (this.pointerId !== null && !e.isPrimary) return;
     this.pointerId = e.pointerId;
     const rect = this.surface.getBoundingClientRect();
     this.originX = e.clientX - rect.left;

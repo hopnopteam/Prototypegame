@@ -511,7 +511,10 @@ export class Game implements World {
     // One zero-length step places everything before the first frame (the title card starts paused).
     this.step(0);
     document.addEventListener('visibilitychange', () => this.onVisibility());
-    window.addEventListener('pagehide', () => this.save.saveNow());
+    // Not while away or restarting (session 76): the save on the way out holds when the player left, for offline time.
+    window.addEventListener('pagehide', () => {
+      if (!this.reloading && !this.inBackground) this.save.saveNow();
+    });
     window.addEventListener('resize', () => this.stage.resize());
   }
 
@@ -731,12 +734,34 @@ export class Game implements World {
     }
     this.framing = true;
     requestAnimationFrame(this.frameLoop);
-    if (now - this.lastFrame < this.stage.minFrameMs) return;
+    if (this.reloading || now - this.lastFrame < this.stage.minFrameMs) return;
     this.perfStats.sample(now - this.lastFrame);
     const real = Math.min(0.25, (now - this.lastFrame) / 1000);
     this.lastFrame = now;
-    this.frame(real);
+    // Session 76: a frame that throws never stops the loop (the next one is already asked for); a run of them starts
+    // the page again from the save (Recovery.ts).
+    try {
+      this.frame(real);
+      this.failedFrames = 0;
+      this.framesDrawn++;
+      this.onFrameDrawn?.();
+    } catch (error) {
+      this.failedFrames++;
+      if (this.onFrameFailure) this.onFrameFailure(error, this.failedFrames);
+      else throw error;
+    }
   };
+
+  // ─── Coming back (session 76, Recovery.ts) ──────────────────────────────────
+  /** Frames drawn by the loop so far (a return with none drawn after it is a stuck page). */
+  framesDrawn = 0;
+  private failedFrames = 0;
+  /** The page is starting again from the save: nothing more is drawn or saved. */
+  reloading = false;
+  /** Asked first as the game comes back; true means the page is starting again instead. */
+  onReturn: ((awaySeconds: number) => boolean) | null = null;
+  onFrameDrawn: (() => void) | null = null;
+  onFrameFailure: ((error: unknown, inARow: number) => void) | null = null;
 
   /**
    * Behind the loading screen (session 26): the game draws its first frames unseen, with a big work budget, so the
@@ -1208,11 +1233,13 @@ export class Game implements World {
     else this.toForeground();
   }
 
-  private inBackground = false;
+  /** The app (or tab) is away (`toBackground` until `toForeground`). */
+  inBackground = false;
 
   /** The app (or tab) went away: save now, end the session, pause and quiet everything. */
   toBackground(): void {
-    if (this.inBackground) return;
+    // A restart under way writes nothing more: the save on the way out holds the time away (Recovery.ts).
+    if (this.inBackground || this.reloading) return;
     // A full-screen ad (MAX opens its own activity, session 46) hides the game without the player leaving: save, but
     // keep the session going, so an ad never splits a GameAnalytics session or counts as a return.
     if (this.adPlaying) {
@@ -1221,6 +1248,8 @@ export class Game implements World {
     }
     this.inBackground = true;
     this.hiddenAt = Date.now();
+    // A finger down as the app left may never get its touch end (Input.ts): let go of the stick.
+    this.input.release();
     this.reportStuck();
     this.analytics.log(EVENTS.sessionEnd, { session_number: this.data.profile.sessionCount, session_seconds: Math.round(this.sessionSeconds) });
     this.analytics.pause();
@@ -1231,10 +1260,14 @@ export class Game implements World {
 
   /** Back again: resume (a long time away starts a new session, with offline earnings). */
   toForeground(): void {
-    if (!this.inBackground) return;
-    this.inBackground = false;
-    this.analytics.resume();
+    if (!this.inBackground || this.reloading) return;
     const away = (Date.now() - this.hiddenAt) / 1000;
+    // Session 76: a return that is not clean (a lost context, a long time away in the app) starts the page again from
+    // the save written on the way out instead (Recovery.ts); the game stays paused until it goes.
+    if (this.onReturn?.(away)) return;
+    this.inBackground = false;
+    this.input.release();
+    this.analytics.resume();
     this.paused = this.ui.sheetOpen;
     this.audio.setPaused(false);
     this.lastFrame = performance.now();

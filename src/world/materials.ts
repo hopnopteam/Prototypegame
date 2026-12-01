@@ -204,7 +204,7 @@ export const LIGHT_UNIFORMS = {
 };
 
 /** A neutral detail array (every texel 0.5, which multiplies by 1) for before the real one has loaded, and for tests. */
-function flatDetailTexture(): THREE.DataArrayTexture {
+export function flatDetailTexture(): THREE.DataArrayTexture {
   const n = DETAIL_LAYERS.length;
   const data = new Uint8Array(4 * n).fill(128);
   const tex = new THREE.DataArrayTexture(data, 1, 1, n);
