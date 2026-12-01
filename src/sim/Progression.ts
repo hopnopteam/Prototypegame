@@ -1,6 +1,5 @@
 export interface ProgressionConfig {
   levelThresholds: number[];
-  levelRailMiles: number[];
   levelCash: number[];
   unlockLevels: Record<string, number>;
 }
@@ -55,9 +54,9 @@ export class Progression {
     return { current, needed, fraction: Math.min(1, current / needed) };
   }
 
-  rewardFor(level: number): { railMiles: number; cash: number } {
-    const i = Math.min(level - 1, this.config.levelRailMiles.length - 1);
-    return { railMiles: this.config.levelRailMiles[i] ?? 0, cash: this.config.levelCash[i] ?? 0 };
+  rewardFor(level: number): { cash: number } {
+    const i = Math.min(level - 1, this.config.levelCash.length - 1);
+    return { cash: this.config.levelCash[i] ?? 0 };
   }
 
   isFeatureUnlocked(feature: string): boolean {

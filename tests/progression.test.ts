@@ -11,7 +11,7 @@ import { Wallet } from '../src/sim/Wallet';
 describe('Wallet', () => {
   it('adds, spends and reports every change with its source', () => {
     const changes: [string, number, string][] = [];
-    const wallet = new Wallet({ cash: 0, gems: 0, railMiles: 0 }, (kind, _amount, delta, source) => changes.push([kind, delta, source]));
+    const wallet = new Wallet({ cash: 0, gems: 0 }, (kind, _amount, delta, source) => changes.push([kind, delta, source]));
     wallet.add('cash', 20, 'fare');
     expect(wallet.trySpend('cash', 30, 'tile')).toBe(false);
     expect(wallet.trySpend('cash', 5, 'tile')).toBe(true);
@@ -25,7 +25,7 @@ describe('Wallet', () => {
   });
 
   it('ignores non-positive additions', () => {
-    const wallet = new Wallet({ cash: 0, gems: 0, railMiles: 0 });
+    const wallet = new Wallet({ cash: 0, gems: 0 });
     wallet.add('gems', -5, 'x');
     wallet.add('gems', Number.NaN, 'x');
     expect(wallet.get('gems')).toBe(0);

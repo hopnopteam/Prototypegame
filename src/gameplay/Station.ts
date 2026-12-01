@@ -732,7 +732,7 @@ export class Station {
     }
     if (clean) {
       // Gems v2 (§5): a gem for every three-star stop.
-      if (w.gems.on && !tutorial) w.wallet.add('gems', w.econ.gems.sources.perfectStop, 'perfectStop');
+      if (!tutorial) w.wallet.add('gems', w.econ.gems.sources.perfectStop, 'perfectStop');
       w.addStars(w.econ.stars.cleanStationStop, 'cleanStop', door.inside);
       w.particles.emit('star', door.inside.x, FLOOR_Y + 1.2, door.inside.z, 16, 0.5);
       w.particles.emit('confetti', door.inside.x, FLOOR_Y + 2.2, door.inside.z, 40, 0.8);

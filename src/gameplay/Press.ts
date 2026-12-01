@@ -35,7 +35,6 @@ import type { World } from './World';
 export interface FrontPageReward {
   cash: number;
   gems: number;
-  railMiles: number;
 }
 
 /** What the press needs from the UI. Each of these is a sheet, which pauses the game like every other. */
@@ -292,7 +291,6 @@ export class Press {
       const w = this.w;
       if (reward.cash > 0) w.wallet.add('cash', reward.cash, 'press');
       if (reward.gems > 0) w.wallet.add('gems', reward.gems, 'press');
-      if (reward.railMiles > 0) w.wallet.add('railMiles', reward.railMiles, 'press');
       if (reward.cash > 0) w.ui.toast(`+${reward.cash}`, 'news');
     }
   }
@@ -368,7 +366,6 @@ export class Press {
       w.collectWithDouble('frontPageDouble', choice, w.econ.rewarded.levelUpDouble.gemCost, (k) => {
         if (reward.cash > 0) w.wallet.add('cash', reward.cash * k, 'press');
         if (reward.gems > 0) w.wallet.add('gems', reward.gems * k, 'press');
-        if (reward.railMiles > 0) w.wallet.add('railMiles', reward.railMiles * k, 'press');
         w.audio.play('chest');
         w.particles.emit('confetti', w.player.pos.x, 2.6, w.player.pos.z, 60, 1.5);
       });
@@ -380,15 +377,13 @@ export class Press {
     const w = this.w;
     if (reward.cash > 0) w.wallet.add('cash', reward.cash, 'press');
     if (reward.gems > 0) w.wallet.add('gems', reward.gems, 'press');
-    if (reward.railMiles > 0) w.wallet.add('railMiles', reward.railMiles, 'press');
-    if (reward.cash > 0 || reward.gems > 0 || reward.railMiles > 0) w.audio.play('coin', { volume: 0.7 });
+    if (reward.cash > 0 || reward.gems > 0) w.audio.play('coin', { volume: 0.7 });
   }
 
   private rewardFor(item: NewsItem): FrontPageReward {
     const r = FRONT_PAGE_REWARDS[item.trigger as PressTrigger] ?? {};
-    // Gems v2 (§5): only the critic's good review pays gems; no Rail Miles.
-    if (this.w.gems.on) return { cash: (r.cashPerCarriage ?? 0) * item.carriages, gems: item.trigger === 'criticGreat' ? this.w.econ.gems.sources.criticGreat : 0, railMiles: 0 };
-    return { cash: (r.cashPerCarriage ?? 0) * item.carriages, gems: r.gems ?? 0, railMiles: r.railMiles ?? 0 };
+    // §5: of the press, only the critic's good review pays gems.
+    return { cash: (r.cashPerCarriage ?? 0) * item.carriages, gems: item.trigger === 'criticGreat' ? this.w.econ.gems.sources.criticGreat : 0 };
   }
 
   private showFrontPage(id: number): void {
@@ -402,7 +397,6 @@ export class Press {
     this.ui.showFrontPage(item, reward, gemCost, (choice) => w.collectWithDouble('frontPageDouble', choice, gemCost, (k) => {
       if (reward.cash > 0) w.wallet.add('cash', reward.cash * k, 'press');
       if (reward.gems > 0) w.wallet.add('gems', reward.gems * k, 'press');
-      if (reward.railMiles > 0) w.wallet.add('railMiles', reward.railMiles * k, 'press');
       w.audio.play('chest');
       w.particles.emit('confetti', w.player.pos.x, 2.6, w.player.pos.z, 50, 1.4);
     }));
@@ -441,7 +435,6 @@ export class Press {
       const spoils = rival.spoils;
       w.data.meta.perks[spoils.perk.kind] += spoils.perk.amount;
       cash = spoils.cashPerCarriage * w.train.count;
-      gems = w.gems.on ? 0 : spoils.gems ?? 0;
       if (cash > 0) w.wallet.add('cash', cash, 'rival');
       if (gems > 0) w.wallet.add('gems', gems, 'rival');
     }
@@ -451,7 +444,7 @@ export class Press {
         headline: `${this.trainName} passes ${rival.name}!`,
         icon: 'trophy',
         rival,
-        reward: cash > 0 || gems > 0 ? { cash, gems, railMiles: 0 } : null,
+        reward: cash > 0 ? { cash, gems: 0 } : null,
         tone: 'win',
         kicker: `Front page · now #${rank}`,
         note: `${rival.spoils.what}: ${rival.spoils.perk.label}`,
@@ -600,10 +593,10 @@ export class Press {
         p.dares.won++;
         const cash = DARE_REWARD.cashPerCarriage * w.train.count;
         w.addStars(DARE_REWARD.stars, 'dare');
-        this.pay({ cash, gems: 0, railMiles: 0 });
+        this.pay({ cash, gems: 0 });
         this.ui.wire({
           headline: fillTemplate(DARE_WON_HEADLINE, { train: this.trainName, rival: rival.owner.name }),
-          icon: 'news', rival, reward: { cash, gems: 0, railMiles: 0 }, tone: 'win', kicker: 'Front page',
+          icon: 'news', rival, reward: { cash, gems: 0 }, tone: 'win', kicker: 'Front page',
         });
         w.audio.play('chest');
         w.analytics.log('rival_dare', { result: 'won', rival: rival.name });
@@ -744,7 +737,7 @@ export class Press {
     if (!def || p.whistle.won !== index) return;
     p.whistle.won++;
     p.whistle.streak = 0;
-    const reward: FrontPageReward = { cash: def.reward.cashPerCarriage * w.train.count, gems: w.gems.on ? 0 : def.reward.gems, railMiles: w.gems.on ? 0 : def.reward.railMiles };
+    const reward: FrontPageReward = { cash: def.reward.cashPerCarriage * w.train.count, gems: 0 };
     w.save.markDirty();
     w.analytics.log('award_won', { award: def.id, stops: def.stops, rating: def.minRating, minute: Math.round(w.lifetimeSeconds() / 60) });
     this.ui.showCeremony(def, this.trainName, reward, () => {

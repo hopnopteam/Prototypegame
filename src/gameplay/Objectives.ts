@@ -55,7 +55,7 @@ export class Objectives {
    */
   private wake(): void {
     this.awake = true;
-    const owed = { cash: 0, gems: 0, railMiles: 0, stars: 0 };
+    const owed = { cash: 0, stars: 0 };
     for (let def = this.current; def; def = this.current) {
       const met = def.event === 'level'
         ? this.w.progression.level >= def.target
@@ -64,19 +64,14 @@ export class Objectives {
           : !def.filter && def.event !== 'rush' && def.event !== 'perfectStop' && def.event !== 'goodStop' && (this.recent[def.event] ?? 0) >= def.target;
       if (!met) break;
       owed.cash += def.reward.cash ?? 0;
-      // Gems v2: goals pay no gems and no Rail Miles (§5).
-      if (!this.w.gems.on) owed.gems += def.reward.gems ?? 0;
-      if (!this.w.gems.on) owed.railMiles += def.reward.railMiles ?? 0;
       owed.stars += def.stars ?? 0;
       this.state.index++;
       this.state.progress = 0;
     }
     const w = this.w;
     if (owed.cash > 0) w.wallet.add('cash', owed.cash, 'objective:catchup');
-    if (owed.gems > 0) w.wallet.add('gems', owed.gems, 'objective:catchup');
-    if (owed.railMiles > 0) w.wallet.add('railMiles', owed.railMiles, 'objective:catchup');
     if (owed.stars > 0) w.addStars(owed.stars, 'objective', w.player.pos);
-    if (owed.cash + owed.gems + owed.railMiles > 0) {
+    if (owed.cash > 0) {
       const p = w.player.pos;
       w.particles.emit('sparkle', p.x, FLOOR_Y + 1.6, p.z, 14, 0.6);
       w.audio.play('cash', { volume: 0.7 });
@@ -237,8 +232,6 @@ export class Objectives {
     this.doneTimer = NEXT_DELAY_SECONDS;
     const r = def.reward;
     if (r.cash) w.wallet.add('cash', r.cash, `objective:${def.id}`);
-    if (r.gems && !w.gems.on) w.wallet.add('gems', r.gems, `objective:${def.id}`);
-    if (r.railMiles && !w.gems.on) w.wallet.add('railMiles', r.railMiles, `objective:${def.id}`);
     const p = w.player.pos;
     if (def.stars) w.addStars(def.stars, 'objective', p);
     w.particles.emit('confetti', p.x, FLOOR_Y + 2.2, p.z - 0.5, 26, 0.7);

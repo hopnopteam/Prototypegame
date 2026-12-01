@@ -52,6 +52,10 @@ export interface GameEvents {
   'vip.left': { guest: number; share: number };
   'vip.boarding': { guest: number };
   'mail.arrived': { seconds: number };
+  /** Gems v2: gems spent on something (the counter's fly-out, §7). */
+  'gems.spent': { amount: number; sink: string };
+  /** A gem pack was delivered (the gems pour into the counter). */
+  'gems.bought': { id: string; gems: number };
   'bathroom.used': { tipped: boolean };
   /** Session 20, the venue carriages: something served at a venue (and what it paid). */
   'venue.served': { kind: VenueKind; item: ItemKind | 'usher' | 'film' | 'show' | 'massage' | 'skim'; amount: number; x: number; z: number; byPlayer: boolean };

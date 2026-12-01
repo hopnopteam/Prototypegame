@@ -72,7 +72,7 @@ export const COACH_HINTS: CoachLineDef[] = [
   { id: 'spa', icon: 'lotus', text: 'Give a massage' },
   { id: 'pool', icon: 'pool', text: 'Pool time' },
   { id: 'map', icon: 'dash', text: 'Tap to dash' },
-  { id: 'miles', icon: 'miles', text: 'Upgrades' },
+  { id: 'miles', icon: 'gem', text: 'Upgrades' },
 ];
 
 /** While the walkthrough waits for enough cash to build, the coach names what the arrow points at. */
@@ -116,7 +116,7 @@ export const COACH_REST_SECONDS = 2.2;
  * all at once"): the player gets to enjoy what they just learnt before the next thing is pointed out.
  */
 export const COACH_LESSON_GAP_SECONDS = 9;
-/** Lessons about optional conveniences (the train map, Rail Miles) retire after this long on screen. */
+/** Lessons about optional conveniences (the train map, conductor upgrades) retire after this long on screen. */
 export const COACH_OPTIONAL_SECONDS = 8;
 /** The walk gesture only appears if the player has not moved for this long. */
 export const COACH_GESTURE_DELAY = 1.2;

@@ -741,7 +741,6 @@ export const ECONOMY = {
      */
     // Session 30: levels 3 and up about 30% further apart (owner: "each step of the game should feel earned and longer").
     levelThresholds: [0, 75, 230, 470, 780, 1365, 2600, 4160],
-    levelRailMiles: [0, 3, 4, 5, 6, 8, 10, 12],
     levelCash: [0, 80, 150, 300, 550, 900, 1400, 2200],
     /** Feature gates by route level (§9: introduce each layer after the one below is understood). */
     unlockLevels: {
@@ -899,14 +898,15 @@ export const ECONOMY = {
 
   daily: {
     loginRewards: [
+      // Gems v2 (§5): every day also pays its gems (`gems.sources.login`); these are the cash days.
       { cash: 100 },
-      { gems: 10 },
-      { railMiles: 2 },
+      {},
+      {},
       { cash: 250 },
-      { gems: 20 },
-      { railMiles: 4 },
-      { gems: 50, railMiles: 5 },
-    ] as { cash?: number; gems?: number; railMiles?: number }[],
+      {},
+      {},
+      {},
+    ] as { cash?: number }[],
     questsPerDay: 3,
   },
 
@@ -934,7 +934,6 @@ export function applyRouteEconomy(e: typeof ECONOMY, r: RouteEconomy): void {
   e.player.maxDashMultiplier = r.maxDashMultiplier;
   for (const role of Object.values(e.staff)) if (typeof role === 'object' && role && 'speed' in role) role.speed = Math.round(role.speed * r.staffSpeed * 100) / 100;
   e.progression.levelThresholds = [...r.levels.thresholds];
-  e.progression.levelRailMiles = [...r.levels.railMiles];
   e.progression.levelCash = [...r.levels.cash];
   Object.assign(e.money, r.money);
   e.offline.efficiency = r.offline.efficiency;

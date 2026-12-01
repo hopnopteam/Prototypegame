@@ -142,11 +142,7 @@ export class Autopilot {
     this.trackIncome(dt);
     // Gems v2: a free player spends their gems on the conductor (the cheapest next level first); the ads profile takes
     // every capped reward ad on offer.
-    if (w.gems.on) this.useGems();
-    // Like a player who follows the Rail Miles hint: spend them as soon as the Conductor sheet unlocks.
-    else if (w.progression.level >= w.econ.progression.unlockLevels.conductorUpgrades) {
-      for (const key of ['capacity', 'fareBonus'] as const) if (w.buyConductorUpgrade(key)) break;
-    }
+    this.useGems();
     if (this.idleShare > 0 && this.idle(dt)) return;
     const target = w.guidance.bestTarget(true);
     if (this.human && this.humanGate(target, dt)) return;

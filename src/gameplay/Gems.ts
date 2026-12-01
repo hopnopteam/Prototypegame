@@ -4,12 +4,14 @@
  * paying a tile with gems, instant cash, the VIP beat and the reward-ad spots' daily caps. Everything is off unless
  * `GEMS_V2` is (`?gems=1`), so the live game is unchanged until the owner approves the numbers.
  */
-import { GEMS_V2, type BoostId, type ConductorTrack } from '../config/gems';
+import type { BoostId, ConductorTrack } from '../config/gems';
 import { FLOOR_Y } from '../world/CarriageView';
 import { adAllowed, adCountToday, adUsed, conductorEffect, conductorGemCost, incomeCash, tileGemPrice, type AdCount, type ConductorEffect } from '../sim/gems';
 import { dayKey } from '../sim/meta';
 import type { Guest } from './Guests';
 import type { World } from './World';
+import type { AdService } from '../services/ads';
+import { STORE_BUILD } from '../config/god';
 
 /** Seconds of play in each income bucket. */
 const BUCKET = 10;
@@ -18,10 +20,8 @@ const NOT_INCOME = /^(levelUp|press|objective|login|quest|chest|dev|creative|god
 
 export type AdSpotId = 'payRest' | 'mailTrain' | 'callVip' | 'hireSkip' | 'starBonus' | 'offline' | 'levelUp';
 
-const NONE: ConductorEffect = { speed: 0, fares: 0, carry: 0, pickup: 0 };
 
 export class Gems {
-  readonly on = GEMS_V2;
   private readonly buckets: number[] = [];
   private bucketAt = 0;
   private current = 0;
@@ -37,7 +37,7 @@ export class Gems {
   starBonus = 0;
   starBonusLeft = 0;
 
-  constructor(private readonly w: World) {}
+  constructor(private readonly w: World, private readonly testAds: AdService) {}
 
   private get cfg() {
     return this.w.econ.gems;
@@ -57,7 +57,6 @@ export class Gems {
       this.current = 0;
       this.bucketAt = now;
     }
-    if (!this.on) return;
     // The VIP beat counts active play only.
     if (this.w.flow.allows('rush')) this.state.vipClock += dt;
     this.updateMail(dt);
@@ -74,8 +73,7 @@ export class Gems {
    * than two minutes of income owed, the session is 40 s old and the day's ads (5, three minutes apart) allow it.
    */
   payRestOffer(): { id: string; owed: number; free: boolean } | null {
-    if (!this.on) return null;
-    const w = this.w;
+        const w = this.w;
     const id = w.tiles.standingOn();
     if (!id) return null;
     const def = w.unlocks.defs.find((d) => d.id === id);
@@ -114,7 +112,7 @@ export class Gems {
 
   /** A stop's bonus was paid: the result card offers it again for an ad or gems while it shows. */
   offerStarBonus(amount: number, seconds: number): void {
-    if (!this.on || amount <= 0) return;
+    if (amount <= 0) return;
     this.starBonus = Math.round(amount);
     this.starBonusLeft = seconds;
   }
@@ -155,7 +153,7 @@ export class Gems {
   // ─── The conductor ────────────────────────────────────────────────────────
 
   effect(): ConductorEffect {
-    return this.on ? conductorEffect(this.w.data.conductor, this.cfg.conductor) : NONE;
+    return conductorEffect(this.w.data.conductor, this.cfg.conductor);
   }
 
   nextCost(track: ConductorTrack): number | null {
@@ -164,14 +162,13 @@ export class Gems {
 
   buyConductor(track: ConductorTrack): boolean {
     const cost = this.nextCost(track);
-    if (cost === null || !this.w.wallet.trySpend('gems', cost, `conductor:${track}`)) return false;
+    if (cost === null || !this.spend(cost, `conductor:${track}`, `conductor:${track}`)) return false;
     this.levelUp(track);
     return true;
   }
 
   /** Level 1 of each track, given by play at its route level (§2's fix). */
   grantFree(level: number): void {
-    if (!this.on) return;
     for (const [track, at] of Object.entries(this.cfg.conductor.freeAt) as [ConductorTrack, number][]) {
       const flag = `free_conductor_${track}`;
       if (level < at || this.w.data.profile.flags[flag]) continue;
@@ -192,7 +189,7 @@ export class Gems {
   // ─── Boosts ───────────────────────────────────────────────────────────────
 
   boostLeft(id: BoostId): number {
-    return this.on ? Math.max(0, this.state.boosts[id] - this.w.lifetimeSeconds()) : 0;
+    return Math.max(0, this.state.boosts[id] - this.w.lifetimeSeconds());
   }
 
   /** Starts (or extends) a boost for `seconds` of active play. */
@@ -206,7 +203,7 @@ export class Gems {
   /** The boost's gem button. */
   buyBoost(id: BoostId): boolean {
     const b = this.cfg.boosts[id];
-    if (!this.w.wallet.trySpend('gems', b.gems, `boost:${id}`)) return false;
+    if (!this.spend(b.gems, `boost:${id}`, `boost:${id}`)) return false;
     this.startBoost(id, b.gemSeconds);
     return true;
   }
@@ -225,7 +222,7 @@ export class Gems {
   /** Gems to pay what is still owed on a tile now (null when gems cannot pay it: before the third carriage). */
   tilePrice(id: string): number | null {
     const w = this.w;
-    if (!this.on || w.train.count < this.cfg.tilePay.fromCarriages || !w.unlocks.isAvailable(id)) return null;
+    if (w.train.count < this.cfg.tilePay.fromCarriages || !w.unlocks.isAvailable(id)) return null;
     const def = w.unlocks.defs.find((d) => d.id === id);
     if (!def) return null;
     return tileGemPrice(w.unlocks.remaining(id), this.perMinute(), def.kind === 'couple', this.cfg.tilePay);
@@ -233,7 +230,7 @@ export class Gems {
 
   payTile(id: string): boolean {
     const price = this.tilePrice(id);
-    if (price === null || !this.w.wallet.trySpend('gems', price, `tile:${id}`)) return false;
+    if (price === null || !this.spend(price, 'tile', `tile:${id}`)) return false;
     this.w.tiles.finishNow(id);
     return true;
   }
@@ -245,7 +242,7 @@ export class Gems {
   buyCash(index: number): boolean {
     const pack = this.cfg.instantCash[index];
     const amount = this.instantCashAmount(index);
-    if (!this.w.wallet.trySpend('gems', pack.gems, `instant:${pack.id}`)) return false;
+    if (!this.spend(pack.gems, `instant:${pack.id}`, `instant:${pack.id}`)) return false;
     this.payCash(amount, `instant:${pack.id}`);
     return true;
   }
@@ -256,11 +253,58 @@ export class Gems {
     this.w.cash.payDirect(amount, p.x, p.z, source);
   }
 
+  // ─── Longer night shifts, uniforms, special stops ─────────────────────────
+
+  /** How many hours of offline earnings the night shift covers now (the route's own cap, or the steps bought). */
+  offlineHours(): number {
+    const level = this.state.offlineLevel;
+    const base = this.w.econ.offline.capSeconds / 3600;
+    return level > 0 ? Math.max(base, this.cfg.longerOffline[Math.min(level, this.cfg.longerOffline.length) - 1].hours) : base;
+  }
+
+  /** The next longer-night-shift step on sale (null once all are bought). */
+  nextOfflineStep(): { gems: number; hours: number } | null {
+    return this.cfg.longerOffline[this.state.offlineLevel] ?? null;
+  }
+
+  buyOfflineStep(): boolean {
+    const step = this.nextOfflineStep();
+    if (!step || !this.spend(step.gems, 'offline:shift', `offline:shift${this.state.offlineLevel + 1}`)) return false;
+    this.state.offlineLevel++;
+    this.w.save.markDirty();
+    this.w.audio.play('unlock');
+    return true;
+  }
+
+  /** The uniforms' bonus of a kind, summed over every uniform owned (§3). */
+  uniformBonus(kind: 'tips' | 'fares' | 'speed'): number {
+    const owned = this.w.data.cosmetics.outfits;
+    let sum = 0;
+    for (const u of this.cfg.uniforms) if (u.kind === kind && owned.includes(u.id)) sum += u.amount;
+    return sum;
+  }
+
+  /** §3: the next stop becomes a special stop (30 gems). The event's title, or null when none suits the train. */
+  rerollEvent(): string | null {
+    const w = this.w;
+    if (w.journey.phase === 'stationStop' || w.station.prologue) return null;
+    if (w.stationEvents.nextForced) return w.stationEvents.nextForced;
+    if (!this.spend(this.cfg.eventReroll, 'eventReroll', 'gems:eventReroll')) return null;
+    const title = w.stationEvents.rerollNext(() => w.rng.next());
+    if (!title) {
+      // Nothing suits the train yet: the gems go back.
+      w.wallet.add('gems', this.cfg.eventReroll, 'refund:eventReroll');
+      return null;
+    }
+    w.analytics.log('rewarded_spot', { spot: 'eventReroll', step: 'PaidGems' });
+    return title;
+  }
+
   // ─── The VIP beat ─────────────────────────────────────────────────────────
 
   /** A VIP boards at this stop (every `vip.everySeconds` of active play, or called with gems or an ad). */
   vipDue(): boolean {
-    return this.on && (this.state.vipCalled || this.state.vipClock >= this.cfg.vip.everySeconds);
+    return (this.state.vipCalled || this.state.vipClock >= this.cfg.vip.everySeconds);
   }
 
   vipBoarded(): void {
@@ -304,18 +348,103 @@ export class Gems {
    */
   async watchAd(spot: AdSpotId, grant: () => void): Promise<boolean> {
     const w = this.w;
-    if (!this.adOk(spot)) return false;
-    w.analytics.log('rewarded_watch', { spot });
+    if (!this.adOk(spot)) {
+      this.track(spot, 'CapReached');
+      return false;
+    }
     if (w.autopilot.enabled) {
       this.adUse(spot);
+      this.track(spot, 'Watched');
       grant();
       return true;
     }
-    const result = await w.ads.showRewarded(spot);
-    if (result !== 'completed') return false;
+    const service = this.adService(spot);
+    if (!service || this.adPlaying) {
+      this.track(spot, 'NoFill');
+      w.ui.toast('No video right now', 'ad');
+      return false;
+    }
+    this.adPlaying = true;
+    const result = await service.showRewarded(spot);
+    this.adPlaying = false;
+    if (result !== 'completed') {
+      // §8.3: closed early or failed, one short line and nothing given.
+      this.track(spot, result === 'skipped' ? 'ClosedEarly' : 'NoFill');
+      w.ui.toast(result === 'skipped' ? 'Ad closed early: no reward' : 'No video right now', 'ad');
+      return false;
+    }
     this.adUse(spot);
+    this.track(spot, 'Watched');
     grant();
     return true;
+  }
+
+  /**
+   * The watch-or-pay choice every reward screen ends with (§8): `none` takes the plain reward, `ad` watches one (the
+   * plain reward if it was closed early), `gems` pays (the not-enough sheet if short, and then nothing more).
+   * `grant` gets what was actually paid for.
+   */
+  reward(spot: AdSpotId, choice: 'none' | 'ad' | 'gems', gems: number, grant: (got: 'none' | 'ad' | 'gems') => void): void {
+    const w = this.w;
+    if (choice === 'none') {
+      this.track(spot, 'Ignored');
+      grant('none');
+      return;
+    }
+    if (choice === 'gems') {
+      if (w.wallet.trySpend('gems', gems, `gems:${spot}`)) {
+        this.track(spot, 'PaidGems');
+        grant('gems');
+        return;
+      }
+      this.notEnough(gems - w.wallet.get('gems'), spot);
+      grant('none');
+      return;
+    }
+    void this.watchAd(spot, () => grant('ad')).then((ok) => { if (!ok) grant('none'); });
+  }
+
+  /** Pays `cost` gems for `what`, or opens the not-enough sheet (§7: never a silent failure). */
+  spend(cost: number, what: string, sink: string): boolean {
+    const w = this.w;
+    if (w.wallet.trySpend('gems', cost, sink)) {
+      w.events.emit('gems.spent', { amount: cost, sink });
+      return true;
+    }
+    this.notEnough(cost - w.wallet.get('gems'), what);
+    return false;
+  }
+
+  private notEnough(missing: number, what: string): void {
+    this.w.analytics.log('gems_not_enough', { for: what, missing: Math.round(missing) });
+    this.w.ui.notEnoughGems(missing);
+  }
+
+  /** An offer of `spot` came on screen (counted once a showing). */
+  offered(spot: AdSpotId): void {
+    this.track(spot, 'Offered');
+  }
+
+  private track(spot: AdSpotId, step: 'Offered' | 'Watched' | 'PaidGems' | 'Ignored' | 'CapReached' | 'NoFill' | 'ClosedEarly'): void {
+    this.w.analytics.log('rewarded_spot', { spot, step });
+  }
+
+  private adPlaying = false;
+
+  /**
+   * The ad to show for a spot: the real network's when it has one ready; otherwise the 5-second test ad, except in
+   * the Google Play build (no reward network there yet: the ad button is hidden and only gems are offered).
+   */
+  adService(spot: AdSpotId): AdService | null {
+    const w = this.w;
+    if (w.ads.real && w.ads.isRewardedReady(spot)) return w.ads;
+    if (!STORE_BUILD && this.testAds.isRewardedReady(spot)) return this.testAds;
+    return null;
+  }
+
+  /** Whether the ad button can be shown for a spot now (never a button that does nothing, §8). */
+  adReady(spot: AdSpotId): boolean {
+    return this.adOk(spot) && (this.w.autopilot.enabled || this.adService(spot) !== null);
   }
 
   // ─── Reward-ad spots ──────────────────────────────────────────────────────
@@ -331,13 +460,19 @@ export class Gems {
   /** Whether the spot may be offered now (its daily cap and its gap between offers). */
   adOk(spot: AdSpotId): boolean {
     const s = this.cfg.ads[spot];
-    return this.on && adAllowed(this.count(spot), this.today(), this.w.lifetimeSeconds(), s.perDay, s.gapSeconds);
+    return adAllowed(this.count(spot), this.today(), this.w.lifetimeSeconds(), s.perDay, s.gapSeconds);
   }
 
   /** "3 left today" (null for spots without a cap). */
   adsLeft(spot: AdSpotId): number | null {
     const s = this.cfg.ads[spot];
     return s.perDay > 0 ? Math.max(0, s.perDay - adCountToday(this.count(spot), this.today())) : null;
+  }
+
+  /** Debug: today's reward-ad counts start again (the caps can be tested without waiting for midnight). */
+  resetAdCaps(): void {
+    this.state.ads = {};
+    this.w.save.markDirty();
   }
 
   adUse(spot: AdSpotId): void {

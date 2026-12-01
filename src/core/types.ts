@@ -44,7 +44,7 @@ export type ItemKind =
 export const isBag = (kind: ItemKind): boolean => kind === 'luggage' || kind === 'surfboard';
 export const bagPlaces = (kind: ItemKind): number => (kind === 'surfboard' ? 2 : 1);
 
-export type CurrencyKind = 'cash' | 'gems' | 'railMiles';
+export type CurrencyKind = 'cash' | 'gems';
 
 export type StaffRole = 'attendant' | 'porter' | 'runner' | 'barista' | 'chef' | 'waiter' | 'bartender' | 'host' | 'projectionist'
   // Phase 4, the Riviera's new carriages: the Kids' Play Car, the Spa Car and the Pool Car.

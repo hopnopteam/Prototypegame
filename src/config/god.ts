@@ -17,9 +17,8 @@ export const GOD = {
   cash: 999_999,
   /** Stars count this many times over, so route levels (and the classes they open) come quickly too. */
   starMultiplier: 4,
-  /** Gems and Rail Miles kept at least this high (conductor upgrades, liveries). */
+  /** Gems kept at least this high (conductor upgrades, liveries). */
   gems: 9_999,
-  railMiles: 9_999,
   /** Its own save, so a recording session never overwrites normal play (web; the APK also has its own app id). */
   saveSuffix: '.god',
 };

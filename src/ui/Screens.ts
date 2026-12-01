@@ -7,15 +7,15 @@ import { SAFE_MODE, SAFE_REASON, setSafeMode } from '../config/safeMode';
 import { ACTIVE_ROUTE, ROUTES, UPCOMING_ROUTES } from '../config/routes';
 import { ANALYTICS } from '../config/analytics';
 import { MockAdService } from '../services/ads';
+import { setTestStore, testStoreOn } from '../services/billing';
 import { CARRIAGE_CATALOGUE, CARRIAGE_ORDER, GEM_EXCHANGE, PRODUCTS, STATIONS, type PostcardArt, type ProductDef } from '../config/content';
 import { CLASSES } from '../config/classes';
 import { AUDIO } from '../config/audio';
 import { ECONOMY, MONETIZATION_ENABLED } from '../config/economy';
-import { GEMS_V2 } from '../config/gems';
+import { STORE_BUILD } from '../config/god';
 import { formatDuration, formatNumber } from '../core/math';
 import type { DoubleChoice, NextLineInfo } from '../gameplay/GameUi';
 import { INTERVIEWS, RIVALS_ENABLED } from '../config/press';
-import { conductorCost } from '../sim/meta';
 import { LIVERIES, liveryFor } from '../world/palette';
 import { OUTFITS, type OutfitDef } from '../config/wardrobe';
 import { QUALITY_TIERS, VISUALS } from '../config/visuals';
@@ -167,19 +167,7 @@ export class Screens {
 
   // ─── Rewards ────────────────────────────────────────────────────────────────
 
-  private doubleButtons(gemCost: number, finish: (choice: DoubleChoice) => void): HTMLElement {
-    // Monetization off: no ×2 for an ad or gems, just collect.
-    if (!MONETIZATION_ENABLED) return h('button.btn.green', { 'data-default': '', onclick: () => finish('none') }, 'Collect');
-    return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
-      h('div.btn-row', {},
-        h('button.btn.primary', { onclick: () => finish('ad') }, icon('ad', 24), '×2 Free'),
-        h('button.btn.gem', { onclick: () => finish('gems'), disabled: this.game.wallet.get('gems') < gemCost }, icon('gem', 22), `×2 for ${gemCost}`),
-      ),
-      h('button.btn', { onclick: () => finish('none') }, 'Collect'),
-    );
-  }
-
-  levelUp(level: number, reward: { railMiles: number; cash: number }, gemCost: number, onCollect: (choice: DoubleChoice) => void): void {
+  levelUp(level: number, reward: { cash: number }, _gemCost: number, onCollect: (choice: DoubleChoice) => void): void {
     let close: () => void = () => undefined;
     const finish = (choice: DoubleChoice): void => {
       close();
@@ -196,13 +184,11 @@ export class Screens {
         h('div.lvup-sub', { text: this.game.press.trainName }),
       ),
       perks.length > 0 ? h('div.lvup-perks', {}, ...perks.map((p, i) => h('div.lvup-perk', { style: { animationDelay: `${0.35 + i * 0.12}s` } }, icon(p.icon, 34), h('span', { text: p.text })))) : null,
-      // Gems v2 (§8.1): no Rail Miles; 5 gems and the level's cash, or 10 gems and double the cash for an ad.
-      ...(GEMS_V2 ? [this.ui.gemsUi.doubles(
+      // §8.1: 5 gems and the level's cash, or for an ad 10 gems and double the cash (20 gems and double for 30 gems).
+      this.ui.gemsUi.doubles(
         h('span.db-stack', {}, h('span', {}, icon('cash', 24), `+${formatNumber(reward.cash)}`), h('span', {}, icon('gem', 22), `+${this.game.econ.gems.sources.levelUp}`)),
         h('span.db-stack', {}, h('span', {}, icon('cash', 26), `+${formatNumber(reward.cash * 2)}`), h('span', {}, icon('gem', 24), `+${this.game.econ.gems.sources.levelUpAd}`)),
-        'levelUp', this.game.econ.gems.sources.levelUpGems.pay, finish)] : [
-        h('div.reward', {}, h('span', {}, icon('miles', 30), `+${reward.railMiles}`), h('span', {}, icon('cash', 30), `+${formatNumber(reward.cash)}`)),
-        this.doubleButtons(gemCost, finish)]),
+        'levelUp', this.game.econ.gems.sources.levelUpGems.pay, finish),
     ], { closable: false, center: true, className: 'levelup-sheet' });
   }
 
@@ -305,7 +291,7 @@ export class Screens {
   /** Session 37: the current goal, its progress and reward (goals no longer sit on the play screen). */
   /**
    * Phase 4, the offer to open the next line (owner: "players choose when to press it… warn them before they leave
-   * that unbought upgrades will be lost"): what goes along (gems, Rail Miles, the conductor), what stays behind with the
+   * that unbought upgrades will be lost"): what goes along (gems, the conductor), what stays behind with the
    * route's train, and how many upgrades are still unbought. "Not yet" keeps the player on the route; the right rail's
    * button brings the offer back.
    */
@@ -328,7 +314,6 @@ export class Screens {
       h('div.gt-keep-title', { text: 'You keep' }),
       h('div.gt-keeps', {},
         keepChip('gem', formatNumber(info.gems), 'Gems'),
-        keepChip('miles', formatNumber(info.railMiles), 'Rail Miles'),
         keepChip('conductor', level > 0 ? `+${level}` : '0', 'Conductor'),
       ),
       h('div.gt-stays', {}, icon('carriage', 22), h('span', { text: 'Your train, Fares and shoes stay here' })),
@@ -389,7 +374,7 @@ export class Screens {
     const { progress, target } = g.objectives.shown;
     const pct = Math.round((Math.min(progress, target) / target) * 100);
     const r = def.reward;
-    const reward = r.cash ? `${formatNumber(r.cash)} Fares` : r.gems ? `${r.gems} gems` : r.railMiles ? `${r.railMiles} Rail Miles` : '';
+    const reward = r.cash ? `${formatNumber(r.cash)} Fares` : '';
     this.sheet('Goal', def.icon, [
       h('div.quest', {}, icon(def.icon, 30), h('div.info', {}, `${def.text} · ${Math.min(progress, target)} / ${target}`, h('div.bar', {}, h('i', { style: { width: `${pct}%` } })))),
       reward ? h('p', { text: `Reward: ${reward}` }) : null,
@@ -424,7 +409,7 @@ export class Screens {
         ? h('p', { text: 'Countryside Local is at its top level: the finest train on the line.' })
         : h('div.quest', {}, icon('star', 30), h('div.info', {}, `${lp.current} / ${lp.needed} stars to level ${next}`, h('div.bar', {}, h('i', { style: { width: `${pct}%` } })))),
       reward ? h('div.section-title', { text: `Level ${next} brings` }) : null,
-      reward ? h('ul.perks', {}, ...[`+${reward.railMiles} Rail Miles and +${formatNumber(reward.cash)} Fares`, ...perks].map((t) => h('li', { text: t }))) : null,
+      reward ? h('ul.perks', {}, ...[`+${g.econ.gems.sources.levelUp} gems and +${formatNumber(reward.cash)} Fares`, ...perks].map((t) => h('li', { text: t }))) : null,
       ...this.whistleGoal(),
       RIVALS_ENABLED ? h('div.section-title', { text: 'Countryside League' }) : null,
       RIVALS_ENABLED ? h('p', { text: standing.next ? `Overtake ${standing.next.owner.name}'s ${standing.next.name} in ${formatNumber(standing.next.reputation - g.data.route.stars)} stars.` : 'Number one: the best sleeper on the line.' }) : null,
@@ -461,16 +446,14 @@ export class Screens {
       h('div.wb-sub', { text: `Your staff ran the train for ${formatDuration(seconds)}` }),
       h('div.wb-pile', {}, ...bills),
       h('div.wb-amount', {}, icon('cash', 34), '+', amountEl),
-      GEMS_V2
-        // Gems v2 (§8.1): both amounts side by side, the pair under the doubled one; no auto-collect.
-        ? this.ui.gemsUi.doubles(
-          h('span', {}, icon('cash', 22), `+${formatNumber(amount)}`),
-          h('span', {}, icon('cash', 24), `+${formatNumber(amount * 2)}`),
-          'offline', this.game.econ.gems.offlineDouble,
-          (choice) => { if (choice === 'none') { collect(); return; } collected = true; scrim.remove(); this.setOpen(-1); onCollect(choice); })
-        : OFFLINE_DOUBLE_ENABLED ? this.doubleButtons(gemCost, (choice) => { collected = true; scrim.remove(); this.setOpen(-1); onCollect(choice); }) : h('div.wb-tap', { text: 'Tap to collect' }),
+      // §8.1: both amounts side by side, the pair under the doubled one; never collected by itself.
+      this.ui.gemsUi.doubles(
+        h('span', {}, icon('cash', 22), `+${formatNumber(amount)}`),
+        h('span', {}, icon('cash', 24), `+${formatNumber(amount * 2)}`),
+        'offline', gemCost,
+        (choice) => { if (choice === 'none') { collect(); return; } collected = true; scrim.remove(); this.setOpen(-1); onCollect(choice); }),
     );
-    const scrim = h('div.scrim.center.welcome-back', { onclick: () => { if (!GEMS_V2) collect(); } }, card);
+    const scrim = h('div.scrim.center.welcome-back', { onclick: () => { /* §8: only the buttons collect */ } }, card);
     this.present(scrim);
     // The count-up and the auto-collect start once the screen is really up (it may wait behind the loading screen).
     let start = 0;
@@ -480,7 +463,7 @@ export class Screens {
       if (!start) start = now;
       const t = Math.min(1, (now - start) / WB_COUNT_MS);
       amountEl.textContent = formatNumber(Math.round(amount * (1 - (1 - t) ** 3)));
-      if (now - start >= WB_AUTO_MS && !OFFLINE_DOUBLE_ENABLED && !GEMS_V2) { collect(); return; }
+      if (now - start >= WB_AUTO_MS && !OFFLINE_DOUBLE_ENABLED) { /* never auto-collected: the double is on offer */ }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -515,7 +498,7 @@ export class Screens {
         icon('ticket', 56),
         h('div.info', {},
           h('b', { text: 'No forced ads, ever' }),
-          h('span', { text: 'Plus 300 gems and 10 Rail Miles. Rewarded bonuses stay available whenever you want them.' }),
+          h('span', { text: 'Plus 300 gems. Rewarded bonuses stay available whenever you want them.' }),
         ),
       ),
       h('button.btn.green', {
@@ -612,17 +595,15 @@ export class Screens {
       if (available) action = h('button.buy', { disabled: painted, onclick: () => { g.chooseLivery(l.id); refresh(); } }, painted ? 'Painted' : 'Paint');
       else if (l.minLevel !== undefined) action = h('button.buy', { disabled: true }, `Level ${l.minLevel}`);
       else {
-        const cost = l.gems ?? 0;
-        action = h('button.buy.gem', {
-          disabled: g.wallet.get('gems') < cost,
-          onclick: () => {
-            if (!g.wallet.trySpend('gems', cost, `livery:${l.id}`)) return;
-            g.data.cosmetics.owned.push(l.id);
-            g.analytics.log('iap_offer_purchased', { product: `livery:${l.id}`, currency: 'gems', amount: cost });
-            g.chooseLivery(l.id);
-            refresh();
-          },
-        }, icon('gem', 16), String(cost));
+        // Gems v2 (§3): the gem liveries at 300–500 (`gems.liveries`, in the palette's order).
+        const cost = g.econ.gems.liveries[LIVERIES.filter((x) => x.gems !== undefined).indexOf(l)] ?? l.gems ?? 0;
+        action = this.ui.gemsUi.gemButton(cost, () => {
+          if (!g.gems.spend(cost, `livery:${l.id}`, `livery:${l.id}`)) return;
+          g.data.cosmetics.owned.push(l.id);
+          g.analytics.log('iap_offer_purchased', { product: `livery:${l.id}`, currency: 'gems', amount: cost });
+          g.chooseLivery(l.id);
+          refresh();
+        }, undefined, true);
       }
       cards.push(card(l.id, l.name, l.body, l.trim, action));
     }
@@ -668,92 +649,53 @@ export class Screens {
     });
   }
 
-  // ─── Conductor upgrades (Rail Miles) ───────────────────────────────────────
+  // ─── The conductor (gems v2, §2) ─────────────────────────────────────────────
 
+  /** Conductor levels the player can buy with the gems they have now (the menu's and HUD's badge). */
   affordableUpgrades(): number {
     const g = this.game;
-    const miles = g.wallet.get('railMiles');
     let n = 0;
-    for (const key of ['capacity', 'fareBonus'] as const) {
-      const cost = conductorCost(g.econ.conductor[key], g.data.conductor[key]);
-      if (cost !== null && cost <= miles) n++;
+    for (const key of ['speed', 'capacity', 'fareBonus'] as const) {
+      const cost = g.gems.nextCost(key);
+      if (cost !== null && cost <= g.wallet.get('gems')) n++;
     }
     return n;
   }
 
+  /** The conductor's page: the shop's Conductor tab (levels, uniforms, liveries). */
   upgrades(): void {
-    const g = this.game;
-    let close: () => void = () => undefined;
-    const base = g.econ.player;
-    const describe = (key: 'speed' | 'capacity' | 'fareBonus', level: number): string => {
-      const track = g.econ.conductor[key];
-      if (key === 'capacity') return `${base.baseCarryCapacity + level * track.perLevel} items`;
-      if (key === 'speed') return `${(base.moveSpeed * (1 + level * track.perLevel)).toFixed(1)} m/s`;
-      return `+${Math.round(level * track.perLevel * 100)}%`;
-    };
-    // Session 37: walking speed is bought in the lobby (the Shoes tiles), not with Rail Miles.
-    const rows = ([
-      ['capacity', 'Strong arms', 'Carry at once', 'box'],
-      ['fareBonus', 'Charm', 'Every fare', 'ticket'],
-    ] as const).map(([key, name, desc, iconName]) => {
-      const track = g.econ.conductor[key];
-      const level = g.data.conductor[key];
-      const cost = conductorCost(track, level);
-      const pips = h('div.pips', {}, ...Array.from({ length: track.maxLevel }, (_, i) => h(`i.pip${i < level ? '.on' : ''}` as 'i')));
-      const change = cost === null
-        ? h('p.change', {}, `${desc}: `, h('b', { text: describe(key, level) }))
-        : h('p.change', {}, `${desc}: ${describe(key, level)} → `, h('b', { text: describe(key, level + 1) }));
-      return h('div.upgrade', {},
-        icon(iconName, 40),
-        h('div.info', {}, h('b', { text: name }), change, pips),
-        h('button.btn.primary', {
-          style: { height: '44px', fontSize: '16px' },
-          disabled: cost === null || g.wallet.get('railMiles') < cost,
-          onclick: () => {
-            if (!g.buyConductorUpgrade(key)) return;
-            close();
-            this.upgrades();
-          },
-        }, cost === null ? 'Max' : h('span', {}, icon('miles', 20), ` ${cost}`)),
-      );
-    });
-    close = this.sheet('Conductor', 'conductor', [
-      h('div.miles-line', {}, icon('miles', 22), h('b', { text: formatNumber(g.wallet.get('railMiles')) }), h('span', { text: 'Rail Miles follow you on every route. You can see every upgrade on the conductor.' })),
-      ...rows,
-      h('div.section-title', { text: 'Wardrobe' }),
-      this.wardrobe(() => { close(); this.upgrades(); }),
-    ]);
+    this.ui.gemsUi.shop('conductor');
   }
 
-  /** Outfits: earned by route level or bought with gems. Cosmetic only. */
-  private wardrobe(refresh: () => void): HTMLElement {
+  /**
+   * The wardrobe: outfits earned by route level, and uniforms bought with gems, each with its small bonus for as
+   * long as it is owned (gems v2, §3; prices and bonuses in `gems.uniforms`).
+   */
+  wardrobe(refresh: () => void): HTMLElement {
     const g = this.game;
     const worn = g.player.outfit();
     const cards = OUTFITS.map((o) => {
+      const uniform = g.econ.gems.uniforms.find((u) => u.id === o.id);
       const earned = o.minLevel !== undefined ? g.progression.level >= o.minLevel : g.data.cosmetics.outfits.includes(o.id);
       const portrait = h('canvas', { width: 120, height: 120 });
       drawConductorPortrait(portrait, o);
       let action: HTMLElement;
       if (worn.id === o.id) action = h('button.buy', { disabled: true }, 'Wearing');
       else if (earned) action = h('button.buy', { onclick: () => { g.data.cosmetics.outfit = o.id; g.save.markDirty(); g.audio.play('sparkle'); g.player.view.bounce(1); refresh(); } }, 'Wear');
-      else if (o.minLevel !== undefined) action = h('button.buy', { disabled: true }, `Level ${o.minLevel}`);
+      else if (o.minLevel !== undefined || !uniform) action = h('button.buy', { disabled: true }, `Level ${o.minLevel ?? 1}`);
       else {
-        const cost = o.gems ?? 0;
-        action = h('button.buy.gem', {
-          disabled: g.wallet.get('gems') < cost,
-          onclick: () => {
-            if (!g.wallet.trySpend('gems', cost, `outfit:${o.id}`)) return;
-            g.data.cosmetics.outfits.push(o.id);
-            g.data.cosmetics.outfit = o.id;
-            g.save.markDirty();
-            g.audio.play('unlock');
-            g.analytics.log('iap_offer_purchased', { product: `outfit:${o.id}`, currency: 'gems', amount: cost });
-            g.player.view.bounce(1);
-            refresh();
-          },
-        }, icon('gem', 16), String(cost));
+        action = this.ui.gemsUi.gemButton(uniform.gems, () => {
+          if (!g.gems.spend(uniform.gems, `uniform:${o.id}`, `outfit:${o.id}`)) return;
+          g.data.cosmetics.outfits.push(o.id);
+          g.data.cosmetics.outfit = o.id;
+          g.save.markDirty();
+          g.audio.play('unlock');
+          g.analytics.log('iap_offer_purchased', { product: `outfit:${o.id}`, currency: 'gems', amount: uniform.gems });
+          g.player.view.bounce(1);
+          refresh();
+        }, undefined, true);
       }
-      return h(`div.livery${worn.id === o.id ? '.on' : ''}` as 'div', {}, portrait, h('b', { text: o.name }), action);
+      return h(`div.livery${worn.id === o.id ? '.on' : ''}` as 'div', {}, portrait, h('b', { text: o.name }), uniform ? h('small.bonus', { text: uniform.words }) : null, action);
     });
     return h('div.liveries.outfits', {}, ...cards);
   }
@@ -835,8 +777,9 @@ export class Screens {
       parts.push(h('div.calendar', {}, ...rewards.map((r, i) => {
         const done = i < next && !(!canClaim && i === next);
         const cls = i === next && canClaim ? '.today' : done || (!canClaim && i < next) ? '.done' : '';
-        const iconName: IconName = r.gems ? 'gem' : r.railMiles ? 'miles' : 'cash';
-        return h(`div.day${cls}` as 'div', {}, `Day ${i + 1}`, icon(iconName, 26), String(r.gems ?? r.railMiles ?? r.cash ?? ''));
+        // Every day pays its gems (§5); the cash days add their Fares.
+        const gems = g.econ.gems.sources.login[i % g.econ.gems.sources.login.length];
+        return h(`div.day${cls}` as 'div', {}, `Day ${i + 1}`, icon('gem', 26), String(gems), r.cash ? h('small', {}, `+${formatNumber(r.cash)}`) : null);
       })));
       if (canClaim) {
         const gemCost = g.econ.rewarded.loginDouble.gemCost;
@@ -856,9 +799,9 @@ export class Screens {
       meta.quests().forEach((q, i) => {
         const pct = Math.round((q.progress / q.target) * 100);
         parts.push(h('div.quest', {},
-          icon(q.reward.gems ? 'gem' : 'miles', 30),
+          icon('gem', 30),
           h('div.info', {}, `${q.label} ${q.progress}/${q.target}`, h('div.bar', {}, h('i', { style: { width: `${pct}%` } }))),
-          h('button', { disabled: q.claimed || q.progress < q.target, onclick: () => { meta.claimQuest(i); reopen(); } }, q.claimed ? 'Done' : `+${q.reward.gems ?? q.reward.railMiles}`),
+          h('button', { disabled: q.claimed || q.progress < q.target, onclick: () => { meta.claimQuest(i); reopen(); } }, q.claimed ? 'Done' : `+${g.econ.gems.sources.quest}`),
         ));
       });
     }
@@ -915,10 +858,12 @@ export class Screens {
       toggle('Vibration', s.haptics, (v) => (s.haptics = v)),
       this.qualityPicker(),
       s.devTools ? h('button.btn.primary', { onclick: () => { close(); this.devPanel(); } }, icon('wrench', 24), 'Open developer tools') : null,
-      !MONETIZATION_ENABLED ? null : h('button.btn', {
+      // §6: anything the store still holds (a payment that cleared later, a pack never delivered) is delivered now.
+      // The packs are consumable, so this matters most for the permanent products to come.
+      h('button.btn', {
         onclick: async () => {
-          const owned = await g.iap.restore();
-          g.ui.toast(owned.length ? `Restored: ${owned.length} purchase${owned.length > 1 ? 's' : ''}` : 'Nothing to restore', 'check');
+          const held = await g.purchases.restore();
+          g.ui.toast(held > 0 ? `Restored ${held} purchase${held > 1 ? 's' : ''}` : 'Nothing to restore', 'check');
         },
       }, 'Restore purchases'),
       resetButton,
@@ -1007,6 +952,10 @@ export class Screens {
     const safe = h(`button.switch${SAFE_MODE ? '.on' : ''}` as 'button', { role: 'switch', 'aria-checked': String(SAFE_MODE), 'aria-label': 'Safe mode' });
     safe.addEventListener('click', () => setSafeMode(!SAFE_MODE));
     classic.addEventListener('click', () => setLook(NEW_LOOK ? 'classic' : 'new'));
+    // §6: the test store (fake purchases) in every build but the Google Play one; off shows "store unavailable".
+    const testOn = testStoreOn();
+    const testStore = h(`button.switch${testOn && !STORE_BUILD ? '.on' : ''}` as 'button', { role: 'switch', 'aria-checked': String(testOn && !STORE_BUILD), 'aria-label': 'Test store', disabled: STORE_BUILD });
+    testStore.addEventListener('click', () => { setTestStore(!testOn); location.reload(); });
 
     this.sheet('Debug', 'wrench', [
       h('div.debug-card', {},
@@ -1038,6 +987,11 @@ export class Screens {
         ),
         h('div.debug-switch', {}, h('span', { text: 'Classic look (reloads)' }), classic),
         h('div.debug-switch', {}, h('span', { text: 'Safe mode (reloads)' }), safe),
+        h('div.debug-switch', {}, h('span', { text: STORE_BUILD ? 'Test store (not in the Play build)' : 'Test store (reloads)' }), testStore),
+        h('div.debug-pair', {},
+          h('button.btn.debug-go', { onclick: () => { this.game.wallet.add('gems', 1000, 'dev'); } }, '+1,000 gems'),
+          h('button.btn.debug-go', { onclick: () => { this.game.gems.resetAdCaps(); this.game.ui.toast('Ad caps reset', 'ad'); } }, 'Reset ad caps'),
+        ),
       ),
     ], { guardMs: DEBUG_GUARD_MS });
   }
@@ -1062,7 +1016,6 @@ export class Screens {
     walk('priceCurve', e.priceCurve);
     walk('progression.levelThresholds', e.progression.levelThresholds);
     walk('progression.levelCash', e.progression.levelCash);
-    walk('progression.levelRailMiles', e.progression.levelRailMiles);
     for (const k of ['baseFare', 'alightTip', 'luggageTip', 'requestTip', 'bathroomTip', 'stationBonusCash'] as const) rows.push([`money.${k}`, e.money[k]]);
     for (const k of ['efficiency', 'capSeconds'] as const) rows.push([`offline.${k}`, e.offline[k]]);
     rows.push(['station.kiosk.offlinePerMinute', e.station.kiosk.offlinePerMinute]);
@@ -1090,7 +1043,6 @@ export class Screens {
       h('p', { style: { fontSize: '12px', opacity: '0.7' }, text: 'A dry run: what finishing this route would carry to the next one. Nothing is changed.' }),
       h('div.section-title', { text: 'Kept' }),
       line('Gems', String(kept.gems)),
-      line('Rail Miles', String(kept.railMiles)),
       line('Conductor', `speed ${kept.conductor.speed}, carry ${kept.conductor.capacity}, fares ${kept.conductor.fareBonus}`),
       line('Postcards', String(data.meta.postcards.length)),
       h('div.section-title', { text: 'Reset' }),
@@ -1165,7 +1117,7 @@ export class Screens {
       h('label', { style: { fontSize: '13px', fontWeight: '700' } }, 'Time of day', timeSlider),
       h('div.section-title', { text: 'Economy' }),
       h('div.grid-3', {},
-        b('+500 fares', () => g.wallet.add('cash', 500, 'dev')), b('+100 gems', () => g.wallet.add('gems', 100, 'dev')), b('+10 miles', () => g.wallet.add('railMiles', 10, 'dev')),
+        b('+500 fares', () => g.wallet.add('cash', 500, 'dev')), b('+100 gems', () => g.wallet.add('gems', 100, 'dev')), b('+1,000 gems', () => g.wallet.add('gems', 1000, 'dev')),
         b('+50 stars', () => g.devAddStars(50)), b('Fund next tile', () => g.devCompleteNextTile()), b('Press moment now', () => { close(); g.press.flushPending(); }),
       ),
       h('div.section-title', { text: 'Recording' }),
@@ -1232,7 +1184,7 @@ export function levelPerkItems(level: number): { icon: IconName; text: string }[
 export function levelPerks(level: number): string[] {
   const perks: string[] = [];
   const features: Record<number, string> = {
-    2: ECONOMY.chest.enabled ? 'Conductor upgrades with Rail Miles, the daily calendar and quests, and the Station Master\'s Chest' : 'Conductor upgrades with Rail Miles, the daily calendar and quests',
+    2: ECONOMY.chest.enabled ? 'Conductor upgrades, the daily calendar and quests, and the Station Master\'s Chest' : 'Conductor upgrades, the daily calendar and quests',
   };
   if (features[level]) perks.push(features[level]);
   // Monetization off: what used to be an ad or a purchase is a level's reward (config: perks).

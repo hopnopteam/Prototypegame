@@ -93,15 +93,14 @@ export class Player implements Actor {
 
   capacity(): number {
     const w = this.w;
-    // Gems v2: the conductor's carry steps, and the carry ×2 boost.
-    if (w.gems.on) return Math.round((w.econ.player.baseCarryCapacity + w.gems.effect().carry) * w.gems.carryMul());
-    return w.econ.player.baseCarryCapacity + w.data.conductor.capacity * w.econ.conductor.capacity.perLevel;
+    // The conductor's carry steps (gems), and the carry ×2 boost.
+    return Math.round((w.econ.player.baseCarryCapacity + w.gems.effect().carry) * w.gems.carryMul());
   }
 
   speed(): number {
     const w = this.w;
-    // The lobby's shoes (session 37); a speed bought with Rail Miles before then still counts.
-    let speed = w.econ.player.moveSpeed * (1 + this.shoesLevel() * w.econ.player.shoes.perLevel) * (1 + (w.gems.on ? w.gems.effect().speed : w.data.conductor.speed * w.econ.conductor.speed.perLevel)) * (1 + w.data.meta.perks.speedBonus);
+    // The lobby's shoes (session 37) and the conductor's speed levels (gems).
+    let speed = w.econ.player.moveSpeed * (1 + this.shoesLevel() * w.econ.player.shoes.perLevel) * (1 + w.gems.effect().speed + w.gems.uniformBonus('speed')) * (1 + w.data.meta.perks.speedBonus);
     if (w.monetization.scooterOwned) speed *= 1 + SCOOTER_SPEED_BONUS;
     if (Date.now() < w.data.monetization.speedBoostUntil) speed *= w.econ.rewarded.speedBoost.multiplier;
     speed *= w.gems.speedMul();

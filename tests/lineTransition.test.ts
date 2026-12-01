@@ -14,7 +14,7 @@ function finished(): SaveData {
   s.route.id = 'countryside';
   s.route.level = 8;
   s.route.carriages = ['lobby', 'cafe', 'sleeper', 'bathroom', 'bar', 'dining', 'familySleeper', 'cinema'];
-  s.wallet = { cash: 4321, gems: 55, railMiles: 21 };
+  s.wallet = { cash: 4321, gems: 55 };
   s.profile.flags.grand_countryside = true;
   return s;
 }
@@ -69,7 +69,7 @@ describe('The Grand Departure: save safety (killing the app at every beat)', () 
       const back = relaunch(stored);
       expect(back.route.id).toBe('countryside');
       expect(arrivalOnBoot(back, 'countryside')).toBe('none');
-      expect(back.wallet).toEqual({ cash: 4321, gems: 55, railMiles: 21 });
+      expect(back.wallet).toEqual({ cash: 4321, gems: 55 });
       expect(back.profile.flags.grand_countryside).toBe(true);
       expect(back.lineArrival).toBeNull();
     });
@@ -93,7 +93,6 @@ describe('The Grand Departure: save safety (killing the app at every beat)', () 
       stored = relaunch(stored);
       expect(arrivalOnBoot(stored, 'riviera')).toBe('none');
       expect(stored.wallet.gems).toBe(55 + CHEST.gems);
-      expect(stored.wallet.railMiles).toBe(21 + CHEST.railMiles);
       expect(stored.wallet.cash).toBe(0);
       expect(stored.meta.postcards.filter((p) => p === linePostcardId('countryside'))).toHaveLength(1);
       expect(stored.completedRoutes).toEqual(['countryside']);

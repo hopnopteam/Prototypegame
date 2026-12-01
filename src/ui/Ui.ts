@@ -22,7 +22,7 @@ import { drawOwnerPortrait, ownerPortrait } from './portraits';
 import { Screens } from './Screens';
 import { TrainMapUi } from './TrainMapUi';
 import { GemsUi } from './GemsUi';
-import { GEMS_V2 } from '../config/gems';
+import type { PurchaseOutcome } from '../services/billing';
 import { TILE_MARKER_ASPECT, TILE_MARKER_TIP, TILE_MARKER_WIDTH } from '../world/sprites';
 import { TILE_MARKER_Y } from '../world/ZoneViews';
 
@@ -254,7 +254,7 @@ export class Ui implements GameUi {
     // conductor's upgrades sit beside the menu.
     const shop = MONETIZATION_ENABLED ? button('bag', 'Shop', () => this.screens.store()) : button('paint', 'Paint Shop', () => this.screens.paintSheet());
     const conductorDot = h('span.dot', { hidden: true });
-    const conductor = button('conductor', 'Conductor: upgrades and outfits', () => (GEMS_V2 ? this.gemsUi.shop('conductor') : this.screens.upgrades()));
+    const conductor = button('conductor', 'Conductor: upgrades and outfits', () => this.gemsUi.shop('conductor'));
     conductor.classList.add('menu-btn', 'conductor-btn');
     conductor.appendChild(conductorDot);
     const top = h('div.hud-top', {}, h('div.hud-row', {}, level, cash, gems, conductor, menu), journey);
@@ -276,7 +276,7 @@ export class Ui implements GameUi {
     // Phase 4: once the route is complete, the way on to the next line (the player chooses when).
     this.nextLineBtn = button('map', 'Open the next line', () => this.game.routeLine.offer());
     this.nextLineBtn.classList.add('nextline', 'glow');
-    const side = h('div.side', {}, MONETIZATION_ENABLED ? shop : null, this.nextLineBtn, this.chestBtn, GEMS_V2 ? this.gemsUi.boostTray : null, GEMS_V2 ? this.gemsUi.mailTrain : null, this.boostLayer);
+    const side = h('div.side', {}, MONETIZATION_ENABLED ? shop : null, this.nextLineBtn, this.chestBtn, this.gemsUi.boostTray, this.gemsUi.mailTrain, this.boostLayer);
 
     this.floatLayer = h('div.floats');
     this.burst.value = h('span', { text: '+0' });
@@ -343,9 +343,16 @@ export class Ui implements GameUi {
     this.displayedCash = game.wallet.get('cash');
     this.lastCash = this.displayedCash;
     game.events.on('currency.changed', ({ kind, delta }) => {
-      if (delta <= 0 || kind === 'railMiles') return;
+      if (delta <= 0) return;
       replayClass(kind === 'cash' ? this.hud.cash : this.hud.gems, ['bump']);
     });
+    // §7: a bought pack pours into the counter; a spend sends a few gems out of it. Short, and the player is back at once.
+    game.events.on('gems.bought', ({ gems }) => {
+      this.gemsUi.flyGems(Math.min(18, 8 + Math.round(Math.log10(Math.max(10, gems)) * 2)), 'in');
+      game.audio.play('chest');
+      game.haptics.success();
+    });
+    game.events.on('gems.spent', ({ amount }) => this.gemsUi.flyGems(Math.min(8, 3 + Math.round(amount / 60)), 'out'));
   }
 
   // ─── Per-frame ──────────────────────────────────────────────────────────────
@@ -1058,7 +1065,7 @@ export class Ui implements GameUi {
     o.fill.style.transform = `scaleX(${Math.min(1, progress / target).toFixed(3)})`;
     setText(o.count, `${Math.min(progress, target)}/${target}`);
     const r = def.reward;
-    o.reward.replaceChildren(...(r.cash ? [icon('cash', 18), document.createTextNode(String(r.cash))] : r.gems ? [icon('gem', 16), document.createTextNode(String(r.gems))] : r.railMiles ? [icon('miles', 16), document.createTextNode(String(r.railMiles))] : []));
+    o.reward.replaceChildren(...(r.cash ? [icon('cash', 18), document.createTextNode(String(r.cash))] : []));
     if (fresh) {
       replayClass(o.el, ['pop', 'open'], ['pop']);
       o.words = GOAL_WORDS_SECONDS;
@@ -1260,6 +1267,10 @@ export class Ui implements GameUi {
     this.chestBtn.dataset.key = '';
   }
 
+  notEnoughGems(missing: number): void {
+    this.gemsUi.notEnough(missing);
+  }
+
   toast(text: string, iconName?: IconName): void {
     const el = h('div.toast', {}, iconName ? icon(iconName, 22) : null, h('span', { text }));
     this.toastLayer.appendChild(el);
@@ -1297,7 +1308,6 @@ export class Ui implements GameUi {
     const chips: HTMLElement[] = [];
     if (reward?.cash) chips.push(h('span.pay', {}, icon('cash', 16), h('b', { text: `+${formatNumber(reward.cash)}` })));
     if (reward?.gems) chips.push(h('span.pay', {}, icon('gem', 16), h('b', { text: `+${reward.gems}` })));
-    if (reward?.railMiles) chips.push(h('span.pay', {}, icon('miles', 16), h('b', { text: `+${reward.railMiles}` })));
     const league = news.league?.length ? h('ol.np-league', {}, ...news.league.map((row) => this.leagueLine(row))) : null;
     // Session 23 (owner: "better the design language of the newspaper and rivals"): a slip of the Rail Gazette,
     // its masthead over a double rule, the story in a serif, and the league round your place when it is league
@@ -1444,14 +1454,13 @@ export class Ui implements GameUi {
       h('div.res-head', {}, stars, h('h3', { text: headline }), bonus),
       chips,
       // Gems v2 (§8.1, star bonus ×2): the bonus again for an ad or 30 gems, both amounts side by side.
-      GEMS_V2 && result.bonusCash > 0 ? this.gemsUi.doubles(
+      result.bonusCash > 0 ? this.gemsUi.doubles(
         h('span', {}, icon('chest', 20), `+${formatNumber(result.bonusCash)}`),
         h('span', {}, icon('chest', 22), `+${formatNumber(result.bonusCash * 2)}`),
         'starBonus', this.game.econ.gems.ads.starBonus.gems,
         (choice) => {
           const g = this.game;
-          if (choice === 'ad') void g.gems.watchAd('starBonus', () => g.gems.takeStarBonus());
-          else if (choice === 'gems' && g.wallet.trySpend('gems', g.econ.gems.ads.starBonus.gems, 'gems:starBonus')) g.gems.takeStarBonus();
+          g.gems.reward('starBonus', choice, g.econ.gems.ads.starBonus.gems, (got) => { if (got !== 'none') g.gems.takeStarBonus(); });
           this.dismissResult();
         }, 'Close') : null,
     );
@@ -1460,7 +1469,7 @@ export class Ui implements GameUi {
     this.root.appendChild(el);
     this.root.classList.add('has-ticket');
     this.resultEl = el;
-    const shown = GEMS_V2 && result.bonusCash > 0 ? Math.max(RESULT_SECONDS, this.game.econ.gems.ads.starBonusSeconds) : RESULT_SECONDS;
+    const shown = result.bonusCash > 0 ? Math.max(RESULT_SECONDS, this.game.econ.gems.ads.starBonusSeconds) : RESULT_SECONDS;
     this.resultTimer = shown;
     this.resultUntil = (this.game?.time ?? 0) + shown;
     this.rectTimer = 0;
@@ -1485,7 +1494,7 @@ export class Ui implements GameUi {
 
   // ─── Modals the game asks for ───────────────────────────────────────────────
 
-  showLevelUp(level: number, reward: { railMiles: number; cash: number }, gemCost: number, onCollect: (choice: DoubleChoice) => void): void {
+  showLevelUp(level: number, reward: { cash: number }, gemCost: number, onCollect: (choice: DoubleChoice) => void): void {
     this.screens.levelUp(level, reward, gemCost, onCollect);
   }
 
@@ -1573,6 +1582,11 @@ export class Ui implements GameUi {
 
   confirm(product: ProductDef, priceLabel: string): Promise<boolean> {
     return this.screens.mockStore(product, priceLabel);
+  }
+
+  /** The test store's purchase sheet (§6): the tester picks the outcome. */
+  testPurchase(id: string, price: string): Promise<PurchaseOutcome> {
+    return this.gemsUi.testPurchase(id, price);
   }
 }
 

@@ -274,22 +274,22 @@ export const HEADLINES: Record<PressTrigger, HeadlineDef[]> = {
 }
 
 /** What each front page pays when you read it (cash scales with the train's length). */
-export const FRONT_PAGE_REWARDS: Record<PressTrigger, { gems?: number; railMiles?: number; cashPerCarriage?: number }> = {
-  routeComplete: { gems: 30, railMiles: 5 },
-  criticGreat: { gems: 10 },
+export const FRONT_PAGE_REWARDS: Record<PressTrigger, { cashPerCarriage?: number }> = {
+  routeComplete: {},
+  criticGreat: {},
   criticMixed: { cashPerCarriage: 40 },
   criticPoor: {},
   venue: { cashPerCarriage: 20 },
-  happyHour: { gems: 2 },
-  named: { gems: 5 },
+  happyHour: {},
+  named: {},
   coupling: { cashPerCarriage: 30 },
-  refurb3: { gems: 10 },
-  firstClass: { gems: 12 },
-  royal: { gems: 20, railMiles: 3 },
-  livery: { railMiles: 2 },
-  topThree: { gems: 10 },
-  champion: { gems: 25 },
-  guests100: { gems: 10 },
+  refurb3: {},
+  firstClass: {},
+  royal: {},
+  livery: {},
+  topThree: {},
+  champion: {},
+  guests100: {},
 };
 
 /** The debut interview's level key (it comes with the naming, after the first stop). */
@@ -364,7 +364,7 @@ export interface AwardDef {
   hint: string;
   stat: AwardStat;
   target: number;
-  reward: { gems: number; railMiles: number };
+  reward: { gems: number };
 }
 
 export interface CeremonyDef {
@@ -379,17 +379,17 @@ export const CEREMONIES: CeremonyDef[] = [
     level: 5,
     title: 'The Golden Whistle Awards',
     awards: [
-      { id: 'newcomer', name: 'Best Newcomer', hint: 'Just keep going.', stat: 'always', target: 0, reward: { gems: 20, railMiles: 4 } },
-      { id: 'spotless', name: 'Spotless Service', hint: 'Make 6 perfect station stops.', stat: 'perfectStops', target: 6, reward: { gems: 15, railMiles: 3 } },
-      { id: 'welcome', name: 'Warmest Welcome', hint: 'Bring guests 40 things they asked for.', stat: 'requests', target: 40, reward: { gems: 15, railMiles: 3 } },
+      { id: 'newcomer', name: 'Best Newcomer', hint: 'Just keep going.', stat: 'always', target: 0, reward: { gems: 20 } },
+      { id: 'spotless', name: 'Spotless Service', hint: 'Make 6 perfect station stops.', stat: 'perfectStops', target: 6, reward: { gems: 15 } },
+      { id: 'welcome', name: 'Warmest Welcome', hint: 'Bring guests 40 things they asked for.', stat: 'requests', target: 40, reward: { gems: 15 } },
     ],
   },
   {
     level: 8,
     title: 'Golden Whistle: Grand Final',
     awards: [
-      { id: 'popular', name: 'People\'s Favourite', hint: 'Carry 250 guests.', stat: 'guests', target: 250, reward: { gems: 25, railMiles: 5 } },
-      { id: 'sleeper', name: 'Sleeper Train of the Year', hint: 'Top the Countryside League.', stat: 'rankOne', target: 0, reward: { gems: 40, railMiles: 8 } },
+      { id: 'popular', name: 'People\'s Favourite', hint: 'Carry 250 guests.', stat: 'guests', target: 250, reward: { gems: 25 } },
+      { id: 'sleeper', name: 'Sleeper Train of the Year', hint: 'Top the Countryside League.', stat: 'rankOne', target: 0, reward: { gems: 40 } },
     ],
   },
 ];
@@ -405,13 +405,13 @@ export interface WhistleDef {
   name: string;
   minRating: number;
   stops: number;
-  reward: { cashPerCarriage: number; railMiles: number; gems: number };
+  reward: { cashPerCarriage: number };
 }
 
 export const GOLDEN_WHISTLES: WhistleDef[] = [
-  { id: 'rising', name: 'Rising Star', minRating: 4.3, stops: 8, reward: { cashPerCarriage: 60, railMiles: 6, gems: 20 } },
-  { id: 'service', name: 'Service of the Year', minRating: 4.6, stops: 12, reward: { cashPerCarriage: 120, railMiles: 10, gems: 40 } },
-  { id: 'grand', name: 'Sleeper Train of the Year', minRating: 4.8, stops: 16, reward: { cashPerCarriage: 250, railMiles: 16, gems: 80 } },
+  { id: 'rising', name: 'Rising Star', minRating: 4.3, stops: 8, reward: { cashPerCarriage: 60 } },
+  { id: 'service', name: 'Service of the Year', minRating: 4.6, stops: 12, reward: { cashPerCarriage: 120 } },
+  { id: 'grand', name: 'Sleeper Train of the Year', minRating: 4.8, stops: 16, reward: { cashPerCarriage: 250 } },
 ];
 
 /** Route level at which the nomination is announced (a promise the player can see coming). */

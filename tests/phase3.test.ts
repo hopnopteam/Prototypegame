@@ -59,9 +59,9 @@ import { carryOver } from '../src/sim/carryOver';
 import { createDefaultSave } from '../src/save/SaveData';
 
 describe('Phase 3: carry-over to the next route', () => {
-  it('keeps gems, Rail Miles and the conductor; resets cash, carriages, unlocks, staff, station upgrades and the level', () => {
+  it('keeps gems and the conductor; resets cash, carriages, unlocks, staff, station upgrades and the level', () => {
     const save = createDefaultSave(1000, 'install-1');
-    save.wallet = { cash: 5400, gems: 37, railMiles: 21 };
+    save.wallet = { cash: 5400, gems: 37 };
     save.conductor = { speed: 2, capacity: 3, fareBonus: 1 };
     save.route = { ...save.route, level: 8, stars: 9000, carriages: ['lobby', 'cafe', 'sleeper', 'bathroom', 'bar', 'dining', 'familySleeper', 'cinema'], unlocked: ['c0.open', 'c0.shoes_1', 'couple_1'], partial: { 'c0.refurb_5': 300 } };
     save.staff = { attendant: { level: 2 } } as unknown as typeof save.staff;
@@ -69,7 +69,7 @@ describe('Phase 3: carry-over to the next route', () => {
     save.meta.postcards = ['millbrook'];
     save.profile.lifetimePlaySeconds = 9600;
     const { data, kept, cashLeft } = carryOver(save, 'riviera', 2000);
-    expect(kept).toEqual({ gems: 37, railMiles: 21, conductor: { speed: 2, capacity: 3, fareBonus: 1 } });
+    expect(kept).toEqual({ gems: 37, conductor: { speed: 2, capacity: 3, fareBonus: 1 } });
     expect(data.wallet.cash).toBe(0);
     expect(cashLeft).toBe(5400);
     expect(data.route.id).toBe('riviera');

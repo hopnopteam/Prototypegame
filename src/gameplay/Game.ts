@@ -23,7 +23,9 @@ import { BrowserSaveStorage } from '../save/SaveStorage';
 import { forgetSave, mirrorSave, platform as nativePlatform } from '../services/native';
 import { ANALYTICS } from '../config/analytics';
 import { GameAnalyticsService, gameAnalyticsWanted } from '../services/gameAnalytics';
-import { GOD, GOD_MODE, GOD_WORK } from '../config/god';
+import { GOD, GOD_MODE, GOD_WORK, STORE_BUILD } from '../config/god';
+import { NoStore, PlayStore, playBillingAvailable, TestStore, testStoreOn } from '../services/billing';
+import { Purchases } from './Purchases';
 import { DEBUG_JUMP, DEBUG_JUMP_KEY, type DebugJump } from '../config/debugJump';
 import { REAL_SAVE_KEY, ROUTE_PARAM, SAVE_KEY } from '../config/saveKey';
 import { CARRIAGE_ORDER } from '../config/content';
@@ -37,7 +39,7 @@ import { applyOverrides, flattenRemote, LocalRemoteConfig, readRemoteCache, writ
 import { AdPolicy } from '../sim/AdPolicy';
 import { Autopilot } from './Autopilot';
 import { Journey } from '../sim/Journey';
-import { offlineEarnings, conductorCost } from '../sim/meta';
+import { offlineEarnings } from '../sim/meta';
 import { Progression } from '../sim/Progression';
 import { ratingEffect, reviewRating } from '../sim/stationResult';
 import { StationEvents } from './StationEvents';
@@ -77,7 +79,6 @@ import { Input } from './Input';
 import { Meta } from './Meta';
 import { Monetization } from './Monetization';
 import { Gems } from './Gems';
-import { moveToGems } from '../sim/gems';
 import { Player } from './Player';
 import { Press } from './Press';
 import { RouteLine } from './RouteLine';
@@ -219,6 +220,7 @@ export class Game implements World {
   readonly demand: Demand;
   readonly monetization: Monetization;
   readonly gems: Gems;
+  readonly purchases: Purchases;
   readonly input: Input;
   readonly autopilot: Autopilot;
   readonly needs: TrainNeeds;
@@ -373,16 +375,11 @@ export class Game implements World {
     this.iap = new MockIapService(PRODUCTS, ui);
     this.adPolicy = new AdPolicy(() => this.econ.ads, this.data.monetization);
 
-    this.gems = new Gems(this);
-    // Gems v2 (§1): an older save moves onto gems once (Rail Miles and the old conductor levels into gems and new levels).
-    if (this.gems.on && !this.data.gems.moved) {
-      const m = moveToGems(this.data.wallet.gems, this.data.wallet.railMiles, this.data.conductor, this.econ.gems.conductor, this.econ.gems.migration);
-      if (this.data.wallet.gems > 0 || this.data.wallet.railMiles > 0 || m.bought > 0) log.info('Gems', `moved: gems ${this.data.wallet.gems} → ${m.gems}, miles ${this.data.wallet.railMiles} (${m.bought} old levels, ${m.leftMiles} left), conductor ${JSON.stringify(this.data.conductor)} → ${JSON.stringify(m.levels)}`);
-      this.data.wallet.gems = m.gems;
-      this.data.wallet.railMiles = 0;
-      this.data.conductor = m.levels;
-      this.data.gems.moved = true;
-    }
+    // The test ad (§8): a 5-second fake video with a close button, used for reward ads when no real one is ready.
+    this.gems = new Gems(this, new MockAdService(ui, this.econ.gems.ads.testAdSeconds, 0));
+    // §6: Google Play Billing in the Play build; the test store everywhere else (unless switched off in Debug).
+    const prices = Object.fromEntries(this.econ.gems.packs.map((p) => [p.id, p.usd]));
+    this.purchases = new Purchases(this, STORE_BUILD && playBillingAvailable() ? new PlayStore() : !STORE_BUILD && testStoreOn() ? new TestStore(ui, prices) : new NoStore());
     this.wallet = new Wallet(this.data.wallet, (kind, amount, delta, source) => {
       this.gems.onWallet(kind, delta, source);
       this.events.emit('currency.changed', { kind, amount, delta, source });
@@ -472,6 +469,7 @@ export class Game implements World {
     this.crowd = new Crowd(this);
     this.staff.init();
     this.station.init();
+    this.purchases.init();
     this.stationEvents.init();
     this.rush.init();
     this.handWork.init();
@@ -606,7 +604,7 @@ export class Game implements World {
   /** Phase 3, debug: a dry run of the carry-over to the next route (`nightExpress.debugCarryOver()` in the console). */
   debugCarryOver(nextRoute = 'next-route'): ReturnType<typeof carryOver> {
     const result = carryOver(this.data, nextRoute, Date.now());
-    log.info('CarryOver', `kept gems ${result.kept.gems}, Rail Miles ${result.kept.railMiles}, conductor ${JSON.stringify(result.kept.conductor)}; cash left behind ${Math.floor(result.cashLeft)}`);
+    log.info('CarryOver', `kept gems ${result.kept.gems}, conductor ${JSON.stringify(result.kept.conductor)}; cash left behind ${Math.floor(result.cashLeft)}`);
     return result;
   }
 
@@ -662,13 +660,13 @@ export class Game implements World {
 
   fareMultiplier(): number {
     // Phase 3: × the route's fare multiplier (Route 2: ×2).
-    return this.econ.route.fareMultiplier * this.gems.faresMul() * (1 + (this.gems.on ? this.gems.effect().fares : this.data.conductor.fareBonus * this.econ.conductor.fareBonus.perLevel)) * (1 + this.data.meta.perks.fareBonus + this.stationPerks().fares) * this.venues.boost() * this.stationEvents.fareBoost();
+    return this.econ.route.fareMultiplier * this.gems.faresMul() * (1 + this.gems.effect().fares + this.gems.uniformBonus('fares')) * (1 + this.data.meta.perks.fareBonus + this.stationPerks().fares) * this.venues.boost() * this.stationEvents.fareBoost();
   }
 
   /** Every tip on the train: perks, smart service cars, station upgrades, and the bar's Happy Hour. */
   tipMultiplier(): number {
     const r = this.econ.rating.tips;
-    return this.econ.route.fareMultiplier * (1 + this.data.meta.perks.tipBonus + this.train.trainTipBonus() + this.stationPerks().tips) * this.venues.boost() * ratingEffect(this.trainRating(), r.low, r.high) * this.stationEvents.tipBoost();
+    return this.econ.route.fareMultiplier * (1 + this.data.meta.perks.tipBonus + this.train.trainTipBonus() + this.stationPerks().tips + this.gems.uniformBonus('tips')) * this.venues.boost() * ratingEffect(this.trainRating(), r.low, r.high) * this.stationEvents.tipBoost();
   }
 
   /** The Train Rating, 1..5 stars, from the recent station stops (fix list 4.2; config: rating). */
@@ -885,7 +883,6 @@ export class Game implements World {
     const w = this.wallet;
     if (w.get('cash') < GOD.cash / 2) w.add('cash', GOD.cash - w.get('cash'), 'dev');
     if (w.get('gems') < GOD.gems / 2) w.add('gems', GOD.gems - w.get('gems'), 'dev');
-    if (w.get('railMiles') < GOD.railMiles / 2) w.add('railMiles', GOD.railMiles - w.get('railMiles'), 'dev');
   }
 
   /** Passengers and crew sway with the train's pull and braking (the rear of the train is +z). */
@@ -1205,14 +1202,15 @@ export class Game implements World {
   private offerOfflineEarnings(secondsAway: number): void {
     const staff = this.staff.countsByRole();
     const kioskPerMinute = this.stationPerks().kiosk ? this.econ.station.kiosk.offlinePerMinute : 0;
-    const earned = offlineEarnings(secondsAway, { openCabins: this.train.openCabinCount(), staff, kioskPerMinute }, this.econ.offline);
+    const earned = offlineEarnings(secondsAway, { openCabins: this.train.openCabinCount(), staff, kioskPerMinute }, { ...this.econ.offline, capSeconds: this.gems.offlineHours() * 3600 });
     if (earned.amount <= 0) return;
-    const gemCost = this.econ.rewarded.offlineDouble.gemCost;
+    const gemCost = this.econ.gems.offlineDouble;
     this.analytics.log('offline_earnings', { amount: earned.amount, minutes: Math.round(earned.seconds / 60) });
     // Phase 3: how long they were away (whole hours, the cap's hours shown as N+) and what they collected.
     this.analytics.log('offline_return', { hours: Math.floor(secondsAway / 3600), amount: earned.amount });
-    this.ui.showOffline(earned.amount, earned.seconds, gemCost, (choice) => this.collectWithDouble('offlineDouble', choice, gemCost, (k) => {
-      this.wallet.add('cash', earned.amount * k, 'offline');
+    // §8: the return's ×2 for an ad or 30 gems (once per return: the screen offers it once).
+    this.ui.showOffline(earned.amount, earned.seconds, gemCost, (choice) => this.gems.reward('offline', choice, gemCost, (got) => {
+      this.wallet.add('cash', earned.amount * (got === 'none' ? 1 : 2), 'offline');
       this.audio.play('cash');
     }));
   }
@@ -1337,12 +1335,12 @@ export class Game implements World {
     this.haptics.success();
     this.particles.emit('confetti', this.player.pos.x, FLOOR_Y + 2.5, this.player.pos.z, 70, 1.2);
     if (level === 2) this.ftue('route_level_2');
-    const gemCost = this.econ.rewarded.levelUpDouble.gemCost;
-    this.ui.showLevelUp(level, reward, gemCost, (choice) => {
-      this.collectWithDouble('levelUpDouble', choice, gemCost, (k) => {
-        // Gems v2 (§5): 5 gems a level (10 with the ad), no Rail Miles.
-        if (this.gems.on) this.wallet.add('gems', k > 1 ? this.econ.gems.sources.levelUpAd : this.econ.gems.sources.levelUp, 'levelUp');
-        else this.wallet.add('railMiles', reward.railMiles * k, 'levelUp');
+    const src = this.econ.gems.sources;
+    this.ui.showLevelUp(level, reward, src.levelUpGems.pay, (choice) => {
+      // §5: 5 gems and the level's cash; 10 gems and double the cash for an ad; 20 gems and double the cash for 30 gems.
+      this.gems.reward('levelUp', choice, src.levelUpGems.pay, (got) => {
+        const k = got === 'none' ? 1 : 2;
+        this.wallet.add('gems', got === 'ad' ? src.levelUpAd : got === 'gems' ? src.levelUpGems.get : src.levelUp, 'levelUp');
         this.wallet.add('cash', reward.cash * k, 'levelUp');
       });
       this.breaks.request('levelUpClosed');
@@ -1499,16 +1497,9 @@ export class Game implements World {
 
   // ─── Dev tools ──────────────────────────────────────────────────────────────
 
-  /** Spends Rail Miles on the next level of a conductor upgrade (the Conductor sheet and the autopilot). */
+  /** Buys the next level of a conductor track with gems (the shop's Conductor tab and the autopilot). */
   buyConductorUpgrade(key: 'speed' | 'capacity' | 'fareBonus'): boolean {
-    const cost = conductorCost(this.econ.conductor[key], this.data.conductor[key]);
-    if (cost === null || !this.wallet.trySpend('railMiles', cost, `conductor:${key}`)) return false;
-    this.data.conductor[key]++;
-    this.save.markDirty();
-    this.events.emit('conductor.upgraded', { key, level: this.data.conductor[key] });
-    this.audio.play('unlock');
-    this.particles.emit('star', this.player.pos.x, 1.8, this.player.pos.z, 12, 0.4);
-    return true;
+    return this.gems.buyConductor(key);
   }
 
   setAutopilot(on: boolean): void {
@@ -1612,7 +1603,7 @@ function reloadOnceFor(routeId: string): boolean {
 /**
  * Phase 4, debug (`?route=<id>` on a fresh save): the route starts as it would after finishing the one before it on
  * an average run: the tutorial and the opening behind the player, the train named, and the conductor's upgrades an
- * average Route 1 finish affords with its Rail Miles (about 48: two tracks full, the third at level 2).
+ * average Route 1 finish owned (on the gem conductor).
  */
 function seedRouteStart(data: SaveData): void {
   const flags = data.profile.flags;
@@ -1620,8 +1611,8 @@ function seedRouteStart(data: SaveData): void {
   // A player who finished a route has long since collected a fare: no first-passengers tutorial (Coach, `tut_v32`).
   data.profile.ftue.first_cash ??= 1;
   for (const step of ['walk', 'tickets', 'cash', 'tile', 'key', 'room', 'serve', 'tip', 'key2', 'serve2', 'tip2']) flags[`coach_${step}`] = true;
-  data.conductor = { speed: 3, capacity: 3, fareBonus: 2 };
-  data.wallet.railMiles = 1;
+  // What an average Route 1 finish owned (three old levels of speed and carry, two of fares), on the gem conductor.
+  data.conductor = { speed: 8, capacity: 7, fareBonus: 4 };
   data.press.trainName ??= 'The Night Owl';
   data.completedRoutes = ROUTES.slice(0, Math.max(0, ROUTES.findIndex((r) => r.id === data.route.id))).map((r) => r.id);
 }
@@ -1693,7 +1684,6 @@ function endOfTheLine(data: SaveData): void {
   route.legsCompleted = Math.max(route.legsCompleted, 12);
   data.wallet.cash = Math.max(data.wallet.cash, 6400);
   data.wallet.gems = Math.max(data.wallet.gems, 40);
-  data.wallet.railMiles = Math.max(data.wallet.railMiles, 18);
   const flags = data.profile.flags;
   flags.coach_done = true;
   for (const key of [`grand_${ACTIVE_ROUTE.id}`, `route_done_${ACTIVE_ROUTE.id}`, 'transition_seen']) delete flags[key];

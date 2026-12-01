@@ -74,7 +74,6 @@ export class PressScreens {
     const chips: HTMLElement[] = [];
     if (reward.cash > 0) chips.push(h('span', {}, icon('cash', 26), `+${formatNumber(reward.cash)}`));
     if (reward.gems > 0) chips.push(h('span', {}, icon('gem', 24), `+${reward.gems}`));
-    if (reward.railMiles > 0) chips.push(h('span', {}, icon('miles', 24), `+${reward.railMiles}`));
     const shades = ['#3A2E5C', '#463868', '#33284F', '#51406F'];
     const crowd = h('div.crowd', { 'aria-hidden': 'true' }, ...Array.from({ length: 18 }, (_, i) => h(`i${i % 3 === 1 ? '.arms' : ''}` as 'i', {
       style: { '--d': `${((i * 0.173) % 0.5).toFixed(2)}s`, '--h': `${46 + ((i * 37) % 28)}px`, background: shades[i % shades.length], color: shades[i % shades.length] },
@@ -122,7 +121,6 @@ export class PressScreens {
     const chips: HTMLElement[] = [];
     if (reward.cash > 0) chips.push(h('span', {}, icon('cash', 26), `+${formatNumber(reward.cash)}`));
     if (reward.gems > 0) chips.push(h('span', {}, icon('gem', 24), `+${reward.gems}`));
-    if (reward.railMiles > 0) chips.push(h('span', {}, icon('miles', 24), `+${reward.railMiles}`));
     let done = false;
     const finish = (choice: DoubleChoice): void => {
       if (done) return;

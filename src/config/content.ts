@@ -938,15 +938,15 @@ export interface QuestDef {
   kind: QuestKind;
   label: string;
   target: number;
-  reward: { gems?: number; railMiles?: number };
+  reward: { gems?: number };
 }
 
 export const QUEST_POOL: QuestDef[] = [
-  { kind: 'serveGuests', label: 'Check in guests', target: 12, reward: { railMiles: 2 } },
+  { kind: 'serveGuests', label: 'Check in guests', target: 12, reward: { gems: 2 } },
   { kind: 'cleanCabins', label: 'Clean cabins', target: 8, reward: { gems: 10 } },
-  { kind: 'fulfilRequests', label: 'Fulfil requests', target: 10, reward: { railMiles: 2 } },
+  { kind: 'fulfilRequests', label: 'Fulfil requests', target: 10, reward: { gems: 2 } },
   { kind: 'loadLuggage', label: 'Load luggage', target: 10, reward: { gems: 10 } },
-  { kind: 'cleanStops', label: 'Perfect station stops', target: 2, reward: { railMiles: 3 } },
+  { kind: 'cleanStops', label: 'Perfect station stops', target: 2, reward: { gems: 2 } },
 ];
 
 export interface ProductDef {
@@ -956,14 +956,14 @@ export interface ProductDef {
   price: string;
   discountPrice?: string;
   description: string;
-  grants: { gems?: number; railMiles?: number; noForcedAds?: boolean; scooter?: boolean };
+  grants: { gems?: number; noForcedAds?: boolean; scooter?: boolean };
 }
 
 export const PRODUCTS: ProductDef[] = [
   {
     id: 'first_class_ticket', name: 'First Class Ticket', kind: 'nonConsumable', price: '$4.99', discountPrice: '$2.99',
-    description: 'No forced ads, ever, on every route. Plus 300 gems and 10 Rail Miles.',
-    grants: { noForcedAds: true, gems: 300, railMiles: 10 },
+    description: 'No forced ads, ever, on every route. Plus 300 gems.',
+    grants: { noForcedAds: true, gems: 300 },
   },
   {
     id: 'conductor_scooter', name: "Conductor's Scooter", kind: 'nonConsumable', price: '$6.99',

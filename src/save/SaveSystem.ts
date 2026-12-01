@@ -1,6 +1,8 @@
 import { RENAMED_UNLOCKS } from '../config/content';
 import { legacyCarriages, migrateLegacyId } from '../sim/unlockPlan';
 import { migrateRoute } from '../sim/routeMigration';
+import { moveToGems } from '../sim/gems';
+import { GEMS_ECON } from '../config/gems';
 import { capConductor } from '../sim/meta';
 import { log } from '../core/log';
 import { createDefaultSave, mergeDefaults, SAVE_VERSION, type SaveData } from './SaveData';
@@ -135,6 +137,25 @@ export const SAVE_MIGRATIONS: SaveMigration[] = [
       if (route && typeof route.playSeconds !== 'number') route.playSeconds = profile?.lifetimePlaySeconds ?? 0;
       raw.routes ??= {};
       raw.completedRoutes ??= [];
+    },
+  },
+  {
+    // v8 → v9 (gems, the shop and reward ads, §1): Rail Miles are gone. Gems are rescaled to the new scale (×3);
+    // unspent Rail Miles first buy the old conductor levels they could have, every old level becomes the new level of
+    // at least the same effect, and any miles still left are paid as gems. Nobody can buy less than before.
+    from: 8,
+    apply(raw) {
+      const wallet = (raw.wallet ?? (raw.wallet = {})) as { gems?: number; railMiles?: number };
+      const conductor = (raw.conductor ?? (raw.conductor = {})) as { speed?: number; capacity?: number; fareBonus?: number };
+      const gemsState = raw.gems as { moved?: boolean } | undefined;
+      // A save that already moved in the Stage A preview (?gems=1) keeps what it has.
+      if (!gemsState?.moved) {
+        const m = moveToGems(wallet.gems ?? 0, wallet.railMiles ?? 0, { speed: conductor.speed ?? 0, capacity: conductor.capacity ?? 0, fareBonus: conductor.fareBonus ?? 0 }, GEMS_ECON.conductor, GEMS_ECON.migration);
+        wallet.gems = m.gems;
+        Object.assign(conductor, m.levels);
+      }
+      delete wallet.railMiles;
+      if (gemsState) delete gemsState.moved;
     },
   },
 ];

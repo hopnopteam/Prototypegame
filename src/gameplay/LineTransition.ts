@@ -715,7 +715,7 @@ export class LineTransition {
     this.ui.caption(null);
     this.sound('whoosh');
     const c = w.data.conductor;
-    this.ui.chest(def, { gems: w.wallet.get('gems'), railMiles: w.wallet.get('railMiles'), conductor: `speed ${c.speed}, carry ${c.capacity}, fares ${c.fareBonus}` }, this.preview, () => this.collectChest());
+    this.ui.chest(def, { gems: w.wallet.get('gems'), conductor: `speed ${c.speed}, carry ${c.capacity}, fares ${c.fareBonus}` }, this.preview, () => this.collectChest());
   }
 
   /** The chest's sounds, in time with its card (TransitionUi.chest's CSS delays): the drop, the shake, the burst, the rewards. */
@@ -739,10 +739,9 @@ export class LineTransition {
       // What `payChest` does, through the wallet (its counters and the analytics hear it); the payment and its mark are
       // written together, so a relaunch never pays it twice.
       a.chestPaid = true;
-      w.wallet.add('gems', w.gems.on ? w.econ.gems.sources.lineChest : def.chest.gems, 'lineChest');
-      if (!w.gems.on) w.wallet.add('railMiles', def.chest.railMiles, 'lineChest');
+      w.wallet.add('gems', def.chest.gems, 'lineChest');
       w.save.saveNow();
-      log.info('Transition', `line-complete chest paid: ${def.chest.gems} gems, ${def.chest.railMiles} Rail Miles`);
+      log.info('Transition', `line-complete chest paid: ${def.chest.gems} gems`);
     }
     this.startPostcard();
   }

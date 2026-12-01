@@ -246,8 +246,8 @@ export interface RouteEconomy {
   maxDashMultiplier: number;
   /** Every helper's walking speed × this. */
   staffSpeed: number;
-  /** Stars to reach each route level (index 0 = level 1), and each level's Rail Miles and cash. */
-  levels: { thresholds: number[]; railMiles: number[]; cash: number[] };
+  /** Stars to reach each route level (index 0 = level 1), and each level's cash. */
+  levels: { thresholds: number[]; cash: number[] };
   /** The fare and tip base values. */
   money: { baseFare: number; alightTip: number; luggageTip: number; requestTip: number; bathroomTip: number; stationBonusCash: number };
   /** Away earnings: the share of automated income paid, its cap (seconds), and the kiosk's rate (per minute). */
@@ -389,7 +389,6 @@ export const COUNTRYSIDE_EXPRESS: RouteDef = {
     staffSpeed: 0.9,
     levels: {
       thresholds: [0, 40, 120, 290, 580, 1300, 2500, 4600],
-      railMiles: [0, 3, 4, 5, 6, 8, 10, 12],
       cash: [0, 80, 150, 300, 550, 900, 1400, 2200],
     },
     money: { baseFare: 15, alightTip: 12, luggageTip: 4, requestTip: 9, bathroomTip: 3, stationBonusCash: 18 },

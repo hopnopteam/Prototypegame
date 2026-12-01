@@ -36,7 +36,7 @@ describe('Phase 4: more than one route', () => {
     save.route.level = 8;
     save.route.carriages = ['lobby', 'cafe'];
     save.route.playSeconds = 9000;
-    save.wallet = { cash: 777, gems: 40, railMiles: 12 };
+    save.wallet = { cash: 777, gems: 40 };
     save.conductor = { speed: 3, capacity: 2, fareBonus: 1 };
     save.press.stats.guests = 420;
     save.profile.handWork = { rooms: 40 };
@@ -46,7 +46,7 @@ describe('Phase 4: more than one route', () => {
     expect(cashLeft).toBe(777);
     expect(data.route.id).toBe('riviera');
     expect(data.route.level).toBe(1);
-    expect(data.wallet).toEqual({ cash: 0, gems: 40, railMiles: 12 });
+    expect(data.wallet).toEqual({ cash: 0, gems: 40 });
     expect(data.conductor).toEqual({ speed: 3, capacity: 2, fareBonus: 1 });
     expect(data.staff).toEqual({});
     expect(data.profile.handWork).toEqual({});

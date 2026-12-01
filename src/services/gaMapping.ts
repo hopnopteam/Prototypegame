@@ -11,7 +11,7 @@ import type { AnalyticsParams } from './analytics';
  * - **Design** (anything else, up to five `:`-separated parts, with an optional value): the first-session beats in
  *   order (`FTUE:05_first_key`, value the second it happened), unlocks, hires, objectives, each station's result, the
  *   daily chest and calendar, press, awards, perks, performance.
- * - **Resource** (the economy): every source and sink of Fares, Gems and Rail Miles, sorted into the declared item
+ * - **Resource** (the economy): every source and sink of Fares and Gems, sorted into the declared item
  *   types (`ANALYTICS.itemTypes`) with the precise origin as the item id; summed by the service before sending.
  * - **Ad** and **Business** events for rewarded ads, interstitials and real purchases (while monetization is on).
  *
@@ -56,7 +56,7 @@ export function resourceItem(flow: 'source' | 'sink', source: string): { itemTyp
   if (head === 'pile') {
     const pile = rest;
     if (pile === 'booth') return { itemType: 'Tickets', itemId: 'stand' };
-    if (pile === 'desk') return { itemType: 'Desk', itemId: 'booking' };
+    if (pile === 'desk') return { itemType: 'Tickets', itemId: 'booking' };
     if (pile === 'bonus') return { itemType: 'StationBonus', itemId: 'perfect' };
     if (pile === 'venue') return { itemType: 'Venues', itemId: 'venue' };
     if (pile === 'cabin' || pile === 'bath' || pile === 'floor') return { itemType: 'Tips', itemId: pile };
@@ -64,6 +64,16 @@ export function resourceItem(flow: 'source' | 'sink', source: string): { itemTyp
   }
   switch (head) {
     case 'objective': return { itemType: 'Objective', itemId: id('goal') };
+    // Gems v2: what gems buy, and the free gems.
+    case 'boost': return { itemType: 'Boost', itemId: id('boost') };
+    case 'instant': return { itemType: 'Shop', itemId: id('cash') };
+    case 'tile': return { itemType: 'Unlock', itemId: id('tile') };
+    case 'gems': return { itemType: 'Ad', itemId: id('spot') };
+    case 'uniform': return { itemType: 'Cosmetic', itemId: part(`uniform_${tail}`) };
+    case 'mail': return { itemType: 'Ad', itemId: 'mailTrain' };
+    case 'vip': return { itemType: 'Tips', itemId: 'vip' };
+    case 'perfectStop': return { itemType: 'StationBonus', itemId: 'perfect' };
+    case 'lineChest': return { itemType: 'Press', itemId: 'lineChest' };
     case 'levelUp': return { itemType: 'LevelUp', itemId: 'level' };
     case 'login': case 'quest': case 'chest': return { itemType: 'Daily', itemId: head };
     case 'press': case 'rival': return { itemType: 'Press', itemId: head };
@@ -71,16 +81,16 @@ export function resourceItem(flow: 'source' | 'sink', source: string): { itemTyp
     case 'venue': return { itemType: 'Venues', itemId: id('venue') };
     // The on-time bonus for ringing the bell early (session 33).
     case 'bell': return { itemType: 'StationBonus', itemId: 'bell' };
-    case 'offline': return { itemType: 'Offline', itemId: 'away' };
     case 'rush': return { itemType: 'Rush', itemId: 'streak' };
     case 'refund': return { itemType: 'Refund', itemId: id('refund') };
-    case 'exchange': return { itemType: 'Exchange', itemId: 'gems' };
+    case 'exchange': return { itemType: 'Shop', itemId: 'exchange' };
     case 'iap': return { itemType: 'Iap', itemId: id('product') };
     case 'rewarded': return { itemType: 'Ad', itemId: id('rewarded') };
     case 'dev': case 'creative': return { itemType: 'Debug', itemId: head };
     case 'unlock': return { itemType: 'Unlock', itemId: id('tile') };
     case 'conductor': return { itemType: 'Conductor', itemId: id('upgrade') };
     case 'livery': case 'outfit': return { itemType: 'Cosmetic', itemId: part(`${head}_${tail}`) };
+    case 'offline': return flow === 'sink' ? { itemType: 'Shop', itemId: id('shift') } : { itemType: 'Offline', itemId: 'away' };
     case 'luggageRefund': return { itemType: 'Penalty', itemId: 'lost_bags' };
     default: return { itemType: flow === 'source' ? 'Press' : 'Penalty', itemId: part(head) };
   }
@@ -258,6 +268,25 @@ export function translate(event: string, p: AnalyticsParams = {}): GaCall[] {
         : [{ kind: 'ad', action: 'reward', adType: 'rewarded', placement: part(p.placement) }];
     case 'interstitial_shown':
       return [{ kind: 'ad', action: 'show', adType: 'interstitial', placement: part(p.placement) }];
+    // Gems v2 (§6, §8.5): the shop, the not-enough sheet, the reward-ad spots, real purchases.
+    case 'shop_opened':
+      return [{ kind: 'design', id: `Shop:Opened:${part(p.from)}` }];
+    case 'shop_pack_tapped':
+      return [{ kind: 'design', id: `Shop:PackTapped:${part(p.id)}` }];
+    case 'gems_not_enough':
+      return [{ kind: 'design', id: `Gems:NotEnough:${part(p.for)}`, value: num(p.missing) }];
+    case 'rewarded_spot': {
+      const step = part(p.step);
+      const spot = part(p.spot);
+      const design: GaCall = { kind: 'design', id: `Rewarded:${step}:${spot}` };
+      if (step === 'Watched') return [design, { kind: 'ad', action: 'reward', adType: 'rewarded', placement: spot }];
+      if (step === 'Offered') return [design, { kind: 'ad', action: 'show', adType: 'rewarded', placement: spot }];
+      return [design];
+    }
+    case 'iap_purchase':
+      return [{ kind: 'business', currency: String(p.currency ?? 'USD').toUpperCase().slice(0, 3), cents: Math.max(0, Math.round(num(p.cents))), itemType: 'Gems', itemId: part(p.product), cart: 'Shop' }];
+    case 'iap_outcome':
+      return [{ kind: 'design', id: `Shop:Purchase:${part(p.outcome)}:${part(p.id)}` }];
     case 'iap_offer_shown':
       return [{ kind: 'design', id: `Shop:Offer:${part(p.product)}` }];
     case 'iap_offer_purchased': {

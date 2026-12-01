@@ -22,6 +22,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // The game's own native plugins are registered before the bridge starts (session 46: MAX interstitials).
         registerPlugin(MaxAdsPlugin.class);
+        // Gems v2: Google Play Billing for the gem packs.
+        registerPlugin(PlayBillingPlugin.class);
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         WindowManager.LayoutParams attributes = getWindow().getAttributes();

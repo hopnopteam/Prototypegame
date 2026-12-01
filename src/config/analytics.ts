@@ -42,16 +42,16 @@ export const ANALYTICS = {
   /** At most this many error events per session (a broken frame loop must not flood the dashboard). */
   maxErrorsPerSession: 10,
   /**
-   * Resource currencies (letters only). Fares are the soft cash, Gems the hard currency, Rail Miles the permanent one.
+   * Resource currencies (letters only). Fares are the soft cash (per route), Gems the hard currency.
    */
-  currencies: { cash: 'Fares', gems: 'Gems', railMiles: 'RailMiles' } as Record<string, string>,
+  currencies: { cash: 'Fares', gems: 'Gems' } as Record<string, string>,
   /**
    * Resource item types (GameAnalytics allows 20, each up to 32 characters): where currency comes from and goes to.
    * The game's source and sink names are sorted into these by `services/gaMapping.ts`.
    */
   itemTypes: [
-    'Tickets', 'Tips', 'Venues', 'Desk', 'StationBonus', 'Objective', 'LevelUp', 'Daily', 'Press', 'Offline',
-    'Rush', 'Refund', 'Exchange', 'Iap', 'Ad', 'Debug', 'Unlock', 'Conductor', 'Cosmetic', 'Penalty',
+    'Tickets', 'Tips', 'Venues', 'Boost', 'StationBonus', 'Objective', 'LevelUp', 'Daily', 'Press', 'Offline',
+    'Rush', 'Refund', 'Shop', 'Iap', 'Ad', 'Debug', 'Unlock', 'Conductor', 'Cosmetic', 'Penalty',
   ],
   /**
    * Custom dimensions (each up to 20 values): every event carries the player's route level, the train's size and the

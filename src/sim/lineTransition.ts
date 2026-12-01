@@ -38,7 +38,6 @@ export function payChest(data: SaveData, chest: LineTransitionDef['chest']): boo
   if (!a || a.chestPaid) return false;
   a.chestPaid = true;
   data.wallet.gems += Math.max(0, Math.floor(chest.gems));
-  data.wallet.railMiles += Math.max(0, Math.floor(chest.railMiles));
   return true;
 }
 

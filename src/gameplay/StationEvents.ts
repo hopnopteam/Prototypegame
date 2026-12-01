@@ -132,6 +132,25 @@ export class StationEvents {
     this.forced = id;
   }
 
+  /**
+   * Gems v2 (§3, "reroll a station event"): the next stop becomes a special stop, picked again from the route's
+   * events that suit the train (never the last one, nor the one already coming). Its title, or null when none suits.
+   */
+  rerollNext(random: () => number): string | null {
+    const w = this.w;
+    const s = this.save;
+    const choices = this.rules.events.filter((e) => (e.station === undefined || e.station === w.journey.stationIndex) && (e.minCarriages ?? 0) <= w.train.count && e.id !== s.lastEvent && e.id !== this.forced);
+    if (choices.length === 0) return null;
+    const pick = choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
+    this.forced = pick.id;
+    return pick.title;
+  }
+
+  /** The special stop already chosen for the next stop (by a reroll or a debug switch). */
+  get nextForced(): string | null {
+    return this.rules.events.find((e) => e.id === this.forced)?.title ?? null;
+  }
+
   /** The critic boards at the next stop. */
   forceCritic(): void {
     delete this.save.critic[ACTIVE_ROUTE.id];

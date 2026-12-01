@@ -1,5 +1,6 @@
 import type { MockAdPresenter } from '../services/ads';
 import type { MockStorePresenter } from '../services/iap';
+import type { TestStorePresenter } from '../services/billing';
 import type { PressUi } from './Press';
 import type { UiApi } from './UiApi';
 
@@ -13,7 +14,6 @@ export interface NextLineInfo {
   unbought: number;
   conductor: { speed: number; capacity: number; fareBonus: number };
   gems: number;
-  railMiles: number;
   /** The Grand Departure: the golden ticket's title and button (the route's transition). */
   ticket?: { title: string; button: string };
   /** A Debug-sheet preview (nothing is carried over). */
@@ -21,9 +21,9 @@ export interface NextLineInfo {
 }
 
 /** Everything the game needs from the UI layer: world feedback, presenters for mocks, and modals. */
-export interface GameUi extends UiApi, MockAdPresenter, MockStorePresenter, PressUi {
+export interface GameUi extends UiApi, MockAdPresenter, MockStorePresenter, TestStorePresenter, PressUi {
   update(dt: number): void;
-  showLevelUp(level: number, reward: { railMiles: number; cash: number }, gemCost: number, onCollect: (choice: DoubleChoice) => void): void;
+  showLevelUp(level: number, reward: { cash: number }, gemCost: number, onCollect: (choice: DoubleChoice) => void): void;
   showOffline(amount: number, seconds: number, gemCost: number, onCollect: (choice: DoubleChoice) => void): void;
   showFirstClassOffer(discounted: boolean, price: string, onBuy: () => void, onClose: () => void): void;
   setHidden(hidden: boolean): void;

@@ -156,7 +156,7 @@ export class RouteLine {
     const next = this.next;
     if (!next || !this.complete) return;
     const t = this.transition;
-    w.ui.showNextLine({ from: ACTIVE_ROUTE.name, to: next.name, unbought: this.unbought(), conductor: { ...w.data.conductor }, gems: w.wallet.get('gems'), railMiles: w.wallet.get('railMiles'), ticket: t ? t.ticket : undefined }, () => this.open());
+    w.ui.showNextLine({ from: ACTIVE_ROUTE.name, to: next.name, unbought: this.unbought(), conductor: { ...w.data.conductor }, gems: w.wallet.get('gems'), ticket: t ? t.ticket : undefined }, () => this.open());
   }
 
   /** Into the tunnel: the save carries over to the next route, and the game loads again on it. */
@@ -172,7 +172,7 @@ export class RouteLine {
     // The Grand Departure: the save that carries the player over also marks the arrival as waiting, so a relaunch at any
     // moment after it plays (or skips) the arrival and pays the chest once (sim/lineTransition.ts).
     markArrival(result.data, ACTIVE_ROUTE.id, next.id);
-    log.info('Route', `opening ${next.name}: kept ${result.kept.gems} gems, ${result.kept.railMiles} Rail Miles; ${unbought} upgrades and ${Math.floor(result.cashLeft)} cash stay behind`);
+    log.info('Route', `opening ${next.name}: kept ${result.kept.gems} gems; ${unbought} upgrades and ${Math.floor(result.cashLeft)} cash stay behind`);
     const dark = (): void => {
       try {
         sessionStorage.setItem(TUNNEL_KEY, next.id);
@@ -232,7 +232,7 @@ export class RouteLine {
     const def = TRANSITIONS[defId];
     if (!def || w.lineTransition.running) return;
     w.lineTransition.hero(() => {
-      w.ui.showNextLine({ from: ACTIVE_ROUTE.name, to: def.toName, unbought: this.unbought(), conductor: { ...w.data.conductor }, gems: w.wallet.get('gems'), railMiles: w.wallet.get('railMiles'), ticket: def.ticket, preview: true }, () => {
+      w.ui.showNextLine({ from: ACTIVE_ROUTE.name, to: def.toName, unbought: this.unbought(), conductor: { ...w.data.conductor }, gems: w.wallet.get('gems'), ticket: def.ticket, preview: true }, () => {
         w.lineTransition.depart(() => {
           try {
             sessionStorage.setItem(PREVIEW_KEY, defId);

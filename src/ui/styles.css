@@ -1613,3 +1613,10 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
 .ticket.result .ad-free b { font-size: 17px; }
 .shop-row .sr-head { display: flex; align-items: baseline; gap: 8px; }
 .shop-row .sr-head .sr-lv { flex: none; padding: 1px 8px; border-radius: 10px; background: #DCEBFB; font-family: var(--mph-font); font-size: 14px; font-weight: 600; color: var(--mph-blue-text); }
+.gem-fly { position: absolute; z-index: 60; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(23, 50, 94, 0.35)); }
+.gem-bubble .gb-sub { text-align: center; font-size: 13px; font-weight: 700; color: var(--mph-blue-text); margin-top: -4px; }
+.uniforms-note, .test-note { text-align: center; font-size: 13px; font-weight: 700; color: var(--mph-blue-text); margin: 0; }
+.test-outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.test-outcomes .btn { min-height: 44px; font-size: 15px; }
+.liveries .bonus { display: block; font-size: 12px; font-weight: 800; color: #2F7D50; margin: -2px 0 4px; }
+.day small { display: block; font-size: 11px; font-weight: 700; opacity: 0.8; }

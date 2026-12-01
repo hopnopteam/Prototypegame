@@ -144,7 +144,7 @@ export class TransitionUi {
    * light and confetti, the two rewards popping out of it one after the other, then the Collect button. What came
    * along stays as one quiet line. The timings are CSS delays (`CHEST_*`), so the capture steps them frame by frame.
    */
-  chest(def: LineTransitionDef, brought: { gems: number; railMiles: number; conductor: string }, preview: boolean, onCollect: () => void): void {
+  chest(def: LineTransitionDef, brought: { gems: number; conductor: string }, preview: boolean, onCollect: () => void): void {
     const stage = el('div', 'gd-chest-stage');
     stage.append(el('div', 'gd-chest-rays'), el('div', 'gd-chest-glow'));
     const ribbon = el('div', 'gd-chest-ribbon', def.captions.chest ?? 'Line complete');
@@ -164,14 +164,14 @@ export class TransitionUi {
     }
     box.appendChild(confetti);
     const gains = el('div', 'gd-chest-gains');
-    const gain = (iconName: 'gem' | 'miles', value: number, label: string, cls: string): HTMLElement => {
+    const gain = (iconName: 'gem', value: number, label: string, cls: string): HTMLElement => {
       const chip = el('div', `gd-gain ${cls}`);
       chip.append(icon(iconName, 44), el('b', '', `+${value}`), el('span', '', label));
       return chip;
     };
-    gains.append(gain('gem', def.chest.gems, 'Gems', 'gem'), gain('miles', def.chest.railMiles, 'Rail Miles', 'miles'));
-    const hint = el('div', 'gd-chest-hint', 'Enough for a new livery and a conductor upgrade');
-    const carried = el('div', 'gd-chest-carried', `Carried over: ${brought.gems} gems · ${brought.railMiles} Rail Miles`);
+    gains.append(gain('gem', def.chest.gems, 'Gems', 'gem'));
+    const hint = el('div', 'gd-chest-hint', 'Enough for a conductor level and a boost');
+    const carried = el('div', 'gd-chest-carried', `Carried over: ${brought.gems} gems and your conductor`);
     const card = el('div', 'gd-chest');
     card.append(ribbon, box, gains, hint, carried);
     if (preview) card.append(el('div', 'gd-preview', 'Preview: nothing is paid'));

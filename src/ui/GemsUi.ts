@@ -5,10 +5,11 @@
  * bubble over the tile the conductor stands on, the tile's own gem button, the mail train, running boosts on the HUD
  * and the doubles on the level-up, return and stop screens. Everything here exists only while `GEMS_V2` is on.
  */
-import { GEMS_V2, type BoostId, type ConductorTrack } from '../config/gems';
+import type { BoostId, ConductorTrack } from '../config/gems';
 import { formatClock, formatNumber } from '../core/math';
 import { nextLevelWords, smallestCovering } from '../sim/gems';
 import type { AdSpotId } from '../gameplay/Gems';
+import type { PurchaseOutcome } from '../services/billing';
 import { h, icon } from './dom';
 import type { IconName } from './icons';
 import type { Ui } from './Ui';
@@ -23,7 +24,7 @@ const PACK_ART: Record<string, [IconName, number, number, number][]> = {
   gems_1400: [['bag', 50, 50, 64], ['gem', 30, 72, 30], ['gem', 70, 72, 30]],
   gems_3200: [['bag', 40, 50, 66], ['gem', 72, 44, 32], ['gem', 76, 70, 34], ['gem', 22, 74, 30]],
   gems_5500: [['crate', 50, 56, 66], ['gem', 34, 26, 30], ['gem', 66, 26, 30], ['gem', 50, 18, 34]],
-  gems_9000: [['chest', 50, 56, 72], ['gem', 28, 30, 28], ['gem', 72, 30, 28], ['gem', 50, 20, 34]],
+  gems_9500: [['chest', 50, 56, 72], ['gem', 28, 30, 28], ['gem', 72, 30, 28], ['gem', 50, 20, 34]],
   gems_20000: [['chest', 50, 58, 76], ['crown', 50, 16, 34], ['gem', 22, 34, 28], ['gem', 78, 34, 28], ['gem', 36, 26, 24], ['gem', 64, 26, 24]],
 };
 
@@ -46,6 +47,8 @@ export class GemsUi {
   readonly mailTrain: HTMLButtonElement;
   readonly boostTray: HTMLButtonElement;
   private bubbleKey = '';
+  /** The tile a pay-the-rest offer was last counted for (one "offered" a showing). */
+  private offeredFor = '';
   private mailKey = '';
 
   constructor(private readonly ui: Ui) {
@@ -53,47 +56,53 @@ export class GemsUi {
     const ring = h('i.mt-ring');
     this.mailTrain = h('button.mail-train', { hidden: true, 'aria-label': 'The mail train: a parcel of cash', onclick: () => this.mailCard() }, ring, icon('carriage', 34), h('span.mt-env', {}, icon('news', 18)));
     this.boostTray = h('button.boost-tray', { 'aria-label': 'Boosts', title: 'Boosts', onclick: () => this.shop('boosts') }, icon('bolt', 26));
-    if (!GEMS_V2) this.boostTray.hidden = true;
   }
 
   private get game() {
     return this.ui.game;
   }
 
-  get on(): boolean {
-    return GEMS_V2;
-  }
-
   /** The "+" on the HUD gem counter: tapping it opens the shop. */
   plusButton(): HTMLElement | null {
-    if (!GEMS_V2) return null;
     return h('button.gem-plus', { 'aria-label': 'Get gems', onclick: (e: Event) => { e.stopPropagation(); this.game.audio.play('click'); this.shop('gems'); } }, '+');
   }
 
   // ─── One price style, one pair ────────────────────────────────────────────
 
-  /** A gem price: the gem icon and the number, the same button everywhere. Short of gems, it opens "not enough". */
-  gemButton(cost: number, onPaid: () => void, label?: string, small = false): HTMLButtonElement {
+  /**
+   * A gem price: the gem icon and the number, the same button everywhere (§7). `onTap` does the buying (through
+   * `Gems.spend`, which opens "not enough gems" when short). A price of `confirmFrom` or more asks first, when the
+   * player can pay it; anything smaller is one tap.
+   */
+  gemButton(cost: number, onTap: () => void, label?: string, small = false, what = ''): HTMLButtonElement {
     return h(`button.gem-btn${small ? '.small' : ''}` as 'button', {
       'aria-label': `${label ? `${label} for ` : ''}${cost} gems`,
-      onclick: (e: Event) => { e.stopPropagation(); this.spend(cost, onPaid); },
+      onclick: (e: Event) => {
+        e.stopPropagation();
+        const g = this.game;
+        g.audio.play('click');
+        if (cost >= g.econ.gems.confirmFrom && g.wallet.get('gems') >= cost) this.confirm(cost, what || label || 'this', onTap);
+        else onTap();
+      },
     }, label ? h('span.gb-word', { text: label }) : null, icon('gem', small ? 18 : 22), h('b', { text: formatNumber(cost) }));
   }
 
-  /** Spends gems, or says how many are missing and offers the smallest pack that covers it (§7). */
-  spend(cost: number, onPaid: () => void): void {
-    const g = this.game;
-    const have = g.wallet.get('gems');
-    if (have < cost) {
-      this.notEnough(cost - have);
-      return;
-    }
-    onPaid();
+  /** §7: a spend of 100 gems or more is confirmed once. */
+  private confirm(cost: number, what: string, onYes: () => void): void {
+    let close: () => void = () => undefined;
+    close = this.ui.screens.sheet('Spend gems?', 'gem', [
+      h('div.ne-short', {}, h('b', {}, icon('gem', 30), formatNumber(cost)), h('span', { text: `for ${what}` })),
+      h('div.btn-row', {},
+        h('button.btn', { onclick: () => close() }, 'Not now'),
+        h('button.btn.green', { onclick: () => { close(); onYes(); } }, 'Spend'),
+      ),
+    ], { center: true, className: 'ne-sheet' });
   }
 
   /** The watch-or-pay pair (§8.3): the green FREE ad button first and bigger, the gem button beside it. */
   pair(spot: AdSpotId, gems: number, onAd: () => void, onGems: () => void, adNote?: string): HTMLElement {
-    const adReady = this.game.ads.isRewardedReady(spot) || !this.game.ads.real;
+    // Never a button that does nothing (§8): no ad ready (or the day's cap reached), only the gem price.
+    const adReady = this.game.gems.adReady(spot);
     return h('div.ad-pair', {},
       adReady ? h('button.ad-free', { 'aria-label': 'Watch an ad, free', onclick: (e: Event) => { e.stopPropagation(); onAd(); } },
         icon('ad', 24), h('span.af-words', {}, h('b', { text: 'Free' }), adNote ? h('small', { text: adNote }) : null)) : null,
@@ -106,6 +115,7 @@ export class GemsUi {
    * pair under the bigger.
    */
   doubles(now: Node, doubled: Node, spot: AdSpotId, gems: number, pick: (choice: 'none' | 'ad' | 'gems') => void, collectWord = 'Collect'): HTMLElement {
+    this.game.gems.offered(spot);
     return h('div.doubles', {},
       h('div.db-col', {}, h('div.db-amt', {}, now), h('button.btn.db-collect', { onclick: (e: Event) => { e.stopPropagation(); pick('none'); } }, collectWord)),
       h('div.db-col.big', {}, h('div.db-amt', {}, doubled), this.pair(spot, gems, () => pick('ad'), () => pick('gems'))),
@@ -114,7 +124,7 @@ export class GemsUi {
 
   // ─── The shop ─────────────────────────────────────────────────────────────
 
-  shop(tab: ShopTab = 'gems'): void {
+  shop(tab: ShopTab = 'gems', from = 'hud'): void {
     const g = this.game;
     let current = tab;
     const balance = h('div.shop-balance', {}, icon('gem', 26), h('b', { text: formatNumber(g.wallet.get('gems')) }));
@@ -127,8 +137,10 @@ export class GemsUi {
       (balance.lastChild as HTMLElement).textContent = formatNumber(g.wallet.get('gems'));
     };
     draw();
+    // Prices come from the store; a shop opened before it answered redraws once it has.
+    if (!g.purchases.loaded) void g.purchases.refresh().then(() => { if (current === 'gems') draw(); });
     this.ui.screens.sheet('Shop', 'bag', [balance, tabs, body], { className: 'shop-sheet' });
-    g.analytics.log('iap_offer_shown', { product: 'shop', trigger: tab });
+    g.analytics.log('shop_opened', { from: `${from}:${tab}` });
   }
 
   private gemsTab(redraw: () => void): HTMLElement[] {
@@ -136,14 +148,12 @@ export class GemsUi {
     const packs = g.econ.gems.packs.map((p) =>
       h(`div.pack${p.badge ? `.${p.badge}` : ''}` as 'div', {},
         p.badge ? h('span.pack-badge', { text: p.badge === 'best' ? 'Best value' : 'Popular' }) : null,
-        h('div.pack-art', {}, ...(PACK_ART[p.id] ?? PACK_ART.gems_200).map(([ic, x, y, s]) => {
-          const c = icon(ic, s);
-          c.style.left = `${x}%`;
-          c.style.top = `${y}%`;
-          return c;
-        })),
+        this.packArt(p.id),
         h('div.pack-gems', {}, icon('gem', 22), h('b', { text: formatNumber(p.gems) })),
-        h('button.pack-buy', { onclick: () => this.buyPack(p.id) }, h('span', { text: `$${p.usd.toFixed(2)}` })),
+        (() => {
+          const price = this.priceLabel(p.id);
+          return h('button.pack-buy', { disabled: !price || price === '…', onclick: () => this.buyPack(p.id, 'shop', redraw) }, h('span', { text: price ?? 'Unavailable' }));
+        })(),
       ));
     const cash = g.econ.gems.instantCash.map((c, i) =>
       h('div.shop-row', {},
@@ -174,9 +184,15 @@ export class GemsUi {
     const vip = h('div.shop-row', {},
       icon('crown', 40),
       h('div.sr-text', {}, h('b', { text: 'Call a VIP' }), h('span', { text: 'A VIP boards at the next stop and tips big' }), vipLeft !== null ? h('small.sr-left', { text: `${vipLeft} left today` }) : null),
-      this.pair('callVip', cfg.callVip, () => void g.gems.watchAd('callVip', () => { g.gems.callVip(); redraw(); }), () => { if (g.wallet.trySpend('gems', cfg.callVip, 'vip:call')) { g.gems.callVip(); redraw(); } }),
+      this.pair('callVip', cfg.callVip, () => g.gems.reward('callVip', 'ad', cfg.callVip, (got) => { if (got !== 'none') { g.gems.callVip(); redraw(); } }), () => g.gems.reward('callVip', 'gems', cfg.callVip, (got) => { if (got !== 'none') { g.gems.callVip(); redraw(); } })),
     );
-    return [...rows, vip];
+    const coming = g.stationEvents.nextForced;
+    const reroll = h('div.shop-row', {},
+      icon('flag', 40),
+      h('div.sr-text', {}, h('b', { text: 'Special stop' }), h('span', { text: coming ? `Next stop: ${coming}` : 'Make the next stop a special one: a rush, a festival, a market…' })),
+      coming ? h('span.sr-max', { text: 'Booked' }) : this.gemButton(cfg.eventReroll, () => { const title = g.gems.rerollEvent(); if (title) { g.ui.toast(title, 'flag'); redraw(); } }, undefined, false, 'a special stop'),
+    );
+    return [...rows, vip, reroll];
   }
 
   private conductorTab(redraw: () => void): HTMLElement[] {
@@ -191,43 +207,76 @@ export class GemsUi {
           h('div.sr-head', {}, h('b', { text: t.name }), h('span.sr-lv', { text: `${level}/${c.costs.length}` })),
           h('div.pips10', {}, ...c.costs.map((_, i) => h(`i${i < level ? '.on' : ''}` as 'i'))),
           h('span', { text: cost === null ? 'Top level' : `Next: ${nextLevelWords(t.id, level, c)}` })),
-        cost === null ? h('span.sr-max', { text: 'Max' }) : this.gemButton(cost, () => { if (g.gems.buyConductor(t.id)) redraw(); }),
+        cost === null ? h('span.sr-max', { text: 'Max' }) : this.gemButton(cost, () => { if (g.gems.buyConductor(t.id)) redraw(); }, undefined, false, `${t.name} level ${level + 1}`),
       );
     });
-    const uniforms = g.econ.gems.uniforms.map((u) =>
-      h('div.uniform', {}, icon('conductor', 44), h('b', { text: u.name }), h('span', { text: u.bonus }), this.gemButton(u.gems, () => undefined, undefined, true)));
-    const shifts = g.econ.gems.longerOffline[0];
+    const step = g.gems.nextOfflineStep();
     return [
       ...rows,
-      h('div.shop-row', {}, icon('zzz', 40), h('div.sr-text', {}, h('b', { text: 'Longer night shift' }), h('span', { text: `Staff earn while you're away for ${shifts.hours} hours` })), this.gemButton(shifts.gems, () => undefined)),
+      h('div.shop-row', {}, icon('zzz', 40),
+        h('div.sr-text', {}, h('b', { text: 'Longer night shift' }),
+          h('span', { text: step ? `Staff earn while you're away for ${step.hours} hours (now ${g.gems.offlineHours()})` : `Staff earn while you're away for ${g.gems.offlineHours()} hours` })),
+        step ? this.gemButton(step.gems, () => { if (g.gems.buyOfflineStep()) redraw(); }, undefined, false, 'a longer night shift') : h('span.sr-max', { text: 'Max' })),
       h('div.section-title', { text: 'Uniforms' }),
-      h('div.uniforms', {}, ...uniforms),
+      this.ui.screens.wardrobe(redraw),
       h('div.section-title', { text: 'Liveries' }),
       this.ui.screens.paintShop(redraw),
     ];
   }
 
-  private buyPack(id: string): void {
-    void this.game.monetization.purchase(id, false);
+  private buyPack(id: string, from: string, after?: () => void): void {
+    void this.game.purchases.buy(id, from).then(() => after?.());
+  }
+
+  /** The store's own price for a pack ("…" while it answers; null when it cannot sell it). */
+  private priceLabel(id: string): string | null {
+    return this.game.purchases.available ? this.game.purchases.price(id) : null;
   }
 
   /** §7: how many gems are missing, the smallest pack that covers it, one button. Never the whole shop. */
   notEnough(missing: number): void {
     const g = this.game;
     const pack = smallestCovering(g.econ.gems.packs, missing);
+    const price = this.priceLabel(pack.id);
     let close: () => void = () => undefined;
     close = this.ui.screens.sheet('Not enough gems', 'gem', [
       h('div.ne-short', {}, h('span', { text: 'You need' }), h('b', {}, icon('gem', 30), formatNumber(missing)), h('span', { text: 'more gems' })),
-      h('div.ne-pack', {},
-        h('div.pack-art', {}, ...(PACK_ART[pack.id] ?? PACK_ART.gems_200).map(([ic, x, y, s]) => {
-          const el = icon(ic, s);
-          el.style.left = `${x}%`;
-          el.style.top = `${y}%`;
-          return el;
-        })),
-        h('div.pack-gems', {}, icon('gem', 22), h('b', { text: formatNumber(pack.gems) }))),
-      h('button.btn.green.ne-buy', { onclick: () => { close(); this.buyPack(pack.id); } }, `Get ${formatNumber(pack.gems)} for $${pack.usd.toFixed(2)}`),
+      h('div.ne-pack', {}, this.packArt(pack.id), h('div.pack-gems', {}, icon('gem', 22), h('b', { text: formatNumber(pack.gems) }))),
+      price && price !== '…'
+        ? h('button.btn.green.ne-buy', { onclick: () => { close(); this.buyPack(pack.id, 'notEnough'); } }, `Get ${formatNumber(pack.gems)} for ${price}`)
+        : h('button.btn.ne-buy', { disabled: true }, price === '…' ? 'Asking the store…' : 'Store unavailable'),
     ], { center: true, className: 'ne-sheet' });
+  }
+
+  /** The test store's purchase sheet (§6): the same flow as the real store, every outcome a button. */
+  testPurchase(id: string, price: string): Promise<PurchaseOutcome> {
+    const g = this.game;
+    const pack = g.econ.gems.packs.find((p) => p.id === id);
+    return new Promise((resolve) => {
+      let answered = false;
+      let close: () => void = () => undefined;
+      const answer = (o: PurchaseOutcome): void => { answered = true; close(); resolve(o); };
+      close = this.ui.screens.sheet('Test store', 'bag', [
+        h('div.ne-pack', {}, this.packArt(id), h('div.pack-gems', {}, icon('gem', 22), h('b', { text: formatNumber(pack?.gems ?? 0) }))),
+        h('p.test-note', { text: `${price}. A test purchase: nothing is charged.` }),
+        h('button.btn.green.ne-buy', { onclick: () => answer('purchased') }, 'Buy'),
+        h('div.test-outcomes', {},
+          h('button.btn', { onclick: () => answer('pending') }, 'Pending'),
+          h('button.btn', { onclick: () => answer('failed') }, 'Fail'),
+          h('button.btn', { onclick: () => answer('offline') }, 'No network'),
+          h('button.btn', { onclick: () => answer('cancelled') }, 'Cancel'),
+        ),
+      ], { center: true, className: 'ne-sheet', onClose: () => { if (!answered) resolve('cancelled'); } });
+    });
+  }
+
+  private packArt(id: string): HTMLElement {
+    return h('div.pack-art', {}, ...(PACK_ART[id] ?? PACK_ART.gems_200).map(([ic, x, y, s]) => {
+      const el = icon(ic, s);
+      el.style.left = `${x}%`;
+      el.style.top = `${y}%`;
+      return el;
+    }));
   }
 
   // ─── The mail train (§8.3) ────────────────────────────────────────────────
@@ -241,20 +290,49 @@ export class GemsUi {
     close = this.ui.screens.sheet('Mail train', 'carriage', [
       h('p.lead', { text: 'A parcel of fares for the Night Express' }),
       h('div.mail-amount', {}, icon('cash', 40), h('b', { text: `+${formatNumber(amount)}` })),
-      this.pair('mailTrain', g.econ.gems.ads.mailTrain.gems, () => void g.gems.watchAd('mailTrain', take), () => { if (g.wallet.trySpend('gems', g.econ.gems.ads.mailTrain.gems, 'gems:mail')) take(); }),
+      this.pair('mailTrain', g.econ.gems.ads.mailTrain.gems, () => g.gems.reward('mailTrain', 'ad', 0, (got) => { if (got !== 'none') take(); }), () => g.gems.reward('mailTrain', 'gems', g.econ.gems.ads.mailTrain.gems, (got) => { if (got !== 'none') take(); })),
       left !== null ? h('small.left-today', { text: `${left} left today` }) : null,
     ], { center: true, className: 'mail-sheet' });
+  }
+
+  /** Gems flying into the counter from the middle of the screen (`in`), or out of it (`out`). */
+  flyGems(count: number, dir: 'in' | 'out'): void {
+    const root = this.ui.root;
+    const pill = root.querySelector('.pill.gems')?.getBoundingClientRect();
+    const r = root.getBoundingClientRect();
+    if (!pill) return;
+    const px = pill.left + 22 - r.left;
+    const py = pill.top + pill.height / 2 - r.top;
+    const cx = r.width / 2;
+    const cy = r.height * 0.45;
+    for (let i = 0; i < count; i++) {
+      const gem = icon('gem', 26, 'ico gem-fly');
+      const ang = (i / count) * Math.PI * 2 + 0.4;
+      const spread = dir === 'in' ? 90 : 38;
+      const midX = (dir === 'in' ? cx : px) + Math.cos(ang) * spread;
+      const midY = (dir === 'in' ? cy : py + 40) + Math.sin(ang) * spread * 0.7;
+      const [x0, y0, x1, y1] = dir === 'in' ? [cx, cy, px, py] : [px, py, midX, midY + 60];
+      gem.style.left = `${x0}px`;
+      gem.style.top = `${y0}px`;
+      root.appendChild(gem);
+      const frames = dir === 'in'
+        ? [{ transform: 'translate(-50%, -50%) scale(0.3)', opacity: 0 }, { transform: `translate(calc(${midX - x0}px - 50%), calc(${midY - y0}px - 50%)) scale(1.1)`, opacity: 1, offset: 0.4 }, { transform: `translate(calc(${x1 - x0}px - 50%), calc(${y1 - y0}px - 50%)) scale(0.6)`, opacity: 0.9 }]
+        : [{ transform: 'translate(-50%, -50%) scale(0.7)', opacity: 1 }, { transform: `translate(calc(${midX - x0}px - 50%), calc(${midY - y0}px - 50%)) scale(1)`, opacity: 1, offset: 0.45 }, { transform: `translate(calc(${x1 - x0}px - 50%), calc(${y1 - y0}px - 50%)) scale(0.4)`, opacity: 0 }];
+      gem.animate(frames, { duration: (dir === 'in' ? 720 : 520) + i * 22, easing: 'cubic-bezier(.3,.7,.4,1)' }).onfinish = () => gem.remove();
+    }
   }
 
   // ─── Per frame ────────────────────────────────────────────────────────────
 
   /** The mail train at the rail, and the HUD's running boosts (added to the boost key and layer by the Ui). */
   update(): void {
-    if (!GEMS_V2) return;
     const g = this.game;
     const left = g.gems.mailLeft;
     const show = left > 0;
-    if (this.mailTrain.hidden === show) this.mailTrain.hidden = !show;
+    if (this.mailTrain.hidden === show) {
+      this.mailTrain.hidden = !show;
+      if (show) g.gems.offered('mailTrain');
+    }
     if (show) {
       const key = (left / g.econ.gems.ads.mailTrainRule.seconds).toFixed(2);
       if (key !== this.mailKey) {
@@ -266,7 +344,6 @@ export class GemsUi {
 
   /** The running boosts, as HUD badges with their countdown (§7). */
   boostBadges(): HTMLElement[] {
-    if (!GEMS_V2) return [];
     const g = this.game;
     const nodes: HTMLElement[] = [];
     for (const b of BOOSTS) {
@@ -278,7 +355,6 @@ export class GemsUi {
 
   /** What the boost badges show, in whole seconds (the HUD redraws them only when it changes). */
   boostKey(): string {
-    if (!GEMS_V2) return '';
     const g = this.game;
     let key = '';
     for (const b of BOOSTS) {
@@ -293,12 +369,13 @@ export class GemsUi {
    * tile's own gem button once gems can pay tiles. Null when neither applies (the plain close-up label shows).
    */
   tileBubble(): { el: HTMLElement; x: number; z: number } | null {
-    if (!GEMS_V2) return null;
     const g = this.game;
     const tile = g.tiles.standingTile();
     if (!tile) return this.hideBubble();
     const def = g.unlocks.defs.find((d) => d.id === tile.id);
     if (!def) return this.hideBubble();
+    // §3, §8.1: a helper still being earned by hand can be made ready now (an ad, two a day, or 30 gems).
+    if (def.kind === 'hire' && g.unlocks.workShort(def)) return this.skipBubble(tile, def.label);
     const paidShare = Math.min(1, g.unlocks.paid(tile.id) / Math.max(1, def.price));
     const offer = g.gems.payRestOffer();
     const gemPrice = g.gems.tilePrice(tile.id);
@@ -309,6 +386,7 @@ export class GemsUi {
       this.bubbleKey = key;
       const bar = h('div.gb-bar', {}, h('i.gb-paid', { style: { width: `${(paidShare * 100).toFixed(1)}%` } }), offer ? h('i.gb-ghost', { style: { left: `${(paidShare * 100).toFixed(1)}%`, width: `${((1 - paidShare) * 100).toFixed(1)}%` } }) : null);
       if (offer) {
+        if (!offer.free && this.offeredFor !== tile.id) { this.offeredFor = tile.id; g.gems.offered('payRest'); }
         const left = g.gems.adsLeft('payRest');
         const finish = (): void => g.gems.payRest(tile.id);
         this.bubble.className = 'gem-bubble payrest';
@@ -318,7 +396,7 @@ export class GemsUi {
           bar,
           offer.free
             ? h('div.ad-pair', {}, h('button.ad-free.first', { onclick: (e: Event) => { e.stopPropagation(); finish(); } }, h('span.af-words', {}, h('b', { text: 'Finish free' }), h('small', { text: 'First one’s on us' }))))
-            : this.pair('payRest', g.econ.gems.ads.payRest.gems, () => void g.gems.watchAd('payRest', finish), () => { if (g.wallet.trySpend('gems', g.econ.gems.ads.payRest.gems, 'gems:payRest')) finish(); }),
+            : this.pair('payRest', g.econ.gems.ads.payRest.gems, () => g.gems.reward('payRest', 'ad', 0, (got) => { if (got !== 'none') finish(); }), () => g.gems.reward('payRest', 'gems', g.econ.gems.ads.payRest.gems, (got) => { if (got !== 'none') finish(); })),
           h('small.left-today', { text: !offer.free && left !== null ? `${left} left today` : '' }),
         );
       } else {
@@ -335,9 +413,33 @@ export class GemsUi {
     return { el: this.bubble, x: tile.x, z: tile.z };
   }
 
+  /** The hire-skip bubble over a helper's tile while its hand-work count is still running. */
+  private skipBubble(tile: { id: string; x: number; z: number }, label: string): { el: HTMLElement; x: number; z: number } {
+    const g = this.game;
+    const left = g.gems.adsLeft('hireSkip');
+    const key = `skip|${tile.id}|${left}|${g.gems.adReady('hireSkip')}`;
+    if (key !== this.bubbleKey) {
+      this.bubbleKey = key;
+      g.gems.offered('hireSkip');
+      const cost = g.econ.gems.hireSkip;
+      const skip = (got: 'none' | 'ad' | 'gems'): void => { if (got !== 'none') g.gems.skipHire(tile.id); };
+      this.bubble.className = 'gem-bubble payrest skip';
+      this.bubble.replaceChildren(
+        h('div.gb-title', {}, h('b', { text: `${label} ready now` })),
+        h('span.gb-sub', { text: 'Skip the hand-work count' }),
+        this.pair('hireSkip', cost, () => g.gems.reward('hireSkip', 'ad', 0, skip), () => g.gems.reward('hireSkip', 'gems', cost, skip)),
+        h('small.left-today', { text: left !== null ? `${left} left today` : '' }),
+      );
+    }
+    this.bubble.style.setProperty('--p', '1');
+    this.bubble.hidden = false;
+    return { el: this.bubble, x: tile.x, z: tile.z };
+  }
+
   private hideBubble(): null {
     if (!this.bubble.hidden) this.bubble.hidden = true;
     this.bubbleKey = '';
+    this.offeredFor = '';
     return null;
   }
 }

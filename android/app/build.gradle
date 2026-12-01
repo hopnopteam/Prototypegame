@@ -93,6 +93,8 @@ dependencies {
     implementation "com.google.android.gms:play-services-ads-identifier:18.2.0"
     // AppLovin MAX (interstitials; its own exchange, no mediated networks yet).
     implementation "com.applovin:applovin-sdk:13.7.0"
+    // Gems v2 (§6): Google Play Billing for the gem packs (PlayBillingPlugin.java).
+    implementation "com.android.billingclient:billing:7.1.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

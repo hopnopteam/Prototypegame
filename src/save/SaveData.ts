@@ -6,7 +6,7 @@ import { ACTIVE_ROUTE } from '../config/routes';
  * - Adding a field: give it a default in createDefaultSave(); loading deep-merges defaults, no version bump.
  * - Renaming, removing or changing the meaning of a field: bump SAVE_VERSION and add a migration.
  */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export interface QuestState {
   kind: string;
@@ -14,7 +14,7 @@ export interface QuestState {
   target: number;
   progress: number;
   claimed: boolean;
-  reward: { gems?: number; railMiles?: number };
+  reward: { gems?: number };
 }
 
 /** A story in the Rail Gazette, with what the train looked like that day (for its photo). */
@@ -97,7 +97,6 @@ export interface SaveData {
   wallet: {
     cash: number;
     gems: number;
-    railMiles: number;
   };
   route: {
     id: string;
@@ -162,8 +161,8 @@ export interface SaveData {
     uniforms: string[];
     /** The first pay-the-rest is on the house. */
     firstPayRest: boolean;
-    /** The save was moved onto gems (§1). */
-    moved: boolean;
+    /** Purchase tokens already delivered (each real-money pack is delivered exactly once, §6). */
+    delivered: string[];
   };
   facilities: {
     supplyTowel: number;
@@ -285,7 +284,7 @@ export function createDefaultSave(now: number, installId: string): SaveData {
     lastActiveAt: now,
     profile: { installId, sessionCount: 0, lifetimePlaySeconds: 0, ftue: {}, flags: {}, handWork: {}, staffWork: {}, gaSent: {} },
     settings: { sound: true, music: true, haptics: true, devTools: false, quality: 'auto', qualityAuto: null, renderScale: {}, qualityPolicy: 0, hapticsPolicy: 0, sfxVolume: 0.8 },
-    wallet: { cash: 0, gems: 0, railMiles: 0 },
+    wallet: { cash: 0, gems: 0 },
     station: { owned: {}, sinceEvent: 0, eventGap: 0, lastEvent: null, eventsSeen: 0, boosts: [], critic: {} },
     route: { id: ACTIVE_ROUTE.id, stars: 0, level: 1, carriages: ['lobby'], unlocked: [], partial: {}, stationIndex: 0, legsCompleted: 0, stopsCompleted: 0, perfectStreak: 0, recentStops: [], reviews: [], floorCash: 0, prologueSold: 0, migrationRefund: 0, playSeconds: 0 },
     routes: {},
@@ -293,7 +292,7 @@ export function createDefaultSave(now: number, installId: string): SaveData {
     lineArrival: null,
     staff: {},
     conductor: { speed: 0, capacity: 0, fareBonus: 0 },
-    gems: { boosts: { staff: 0, speed: 0, carry: 0, fares: 0 }, ads: {}, lastRewardAt: 0, vipClock: 0, vipCalled: false, offlineLevel: 0, uniforms: [], firstPayRest: true, moved: false },
+    gems: { boosts: { staff: 0, speed: 0, carry: 0, fares: 0 }, ads: {}, lastRewardAt: 0, vipClock: 0, vipCalled: false, offlineLevel: 0, uniforms: [], firstPayRest: true, delivered: [] },
     facilities: { supplyTowel: -1, supplyRoll: -1, bathrooms: [] },
     monetization: {
       lastInterstitialAt: null,

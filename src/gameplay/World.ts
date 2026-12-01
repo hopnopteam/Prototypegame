@@ -38,6 +38,7 @@ import type { Guests } from './Guests';
 import type { Guidance } from './Guidance';
 import type { Meta } from './Meta';
 import type { Monetization } from './Monetization';
+import type { Purchases } from './Purchases';
 import type { Gems } from './Gems';
 import type { Autopilot } from './Autopilot';
 import type { Player } from './Player';
@@ -100,6 +101,8 @@ export interface World {
   readonly monetization: Monetization;
   /** Gems v2 (config/gems.ts): the income meter, gem conductor, boosts, the VIP beat, reward-ad caps. */
   readonly gems: Gems;
+  /** Gem packs for real money: the store's prices, purchases and their delivery (§6). */
+  readonly purchases: Purchases;
   readonly autopilot: Autopilot;
   readonly press: Press;
   readonly demand: Demand;
@@ -130,6 +133,6 @@ export interface World {
   /** The livery the train is wearing now (Paint Shop pick or best earned). */
   currentLivery(): Livery;
   scenerySpanChanged(): void;
-  /** Spends Rail Miles on a conductor upgrade; false if it is maxed or unaffordable. */
+  /** Buys the next conductor level with gems; false if it is maxed or unaffordable. */
   buyConductorUpgrade(key: 'speed' | 'capacity' | 'fareBonus'): boolean;
 }
