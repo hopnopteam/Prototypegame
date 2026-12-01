@@ -35,9 +35,9 @@ describe('gems v2', () => {
 
   it('tile prices: minutes of income, rounded to 5, at least 10, couplings dearer', () => {
     const t = GEMS_ECON.tilePay;
-    expect(tileGemPrice(100, 100, false, t)).toBe(15);
-    expect(tileGemPrice(5, 100, false, t)).toBe(10);
-    expect(tileGemPrice(1000, 100, true, t)).toBe(225);
+    expect(tileGemPrice(100, 100, 'other', t)).toBe(15);
+    expect(tileGemPrice(5, 100, 'other', t)).toBe(10);
+    expect(tileGemPrice(1000, 100, 'couple', t)).toBe(600);
   });
 
   it('daily caps reset at midnight, never by moving the clock back, and keep their gap', () => {

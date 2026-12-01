@@ -12,7 +12,7 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 const file = resolve('dist/index.html');
 if (!existsSync(file)) { console.error('dist/index.html missing: run npm run build first.'); process.exit(1); }
 // Phones from the smallest in use, plus the Claude desktop app's artifact panel (letterboxed, ~337×600).
-const SIZES = process.env.SIZES ? process.env.SIZES.split(',').map((s) => s.split('x').map(Number)) : [[320, 568], [337, 600], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932]];
+const SIZES = process.env.SIZES ? process.env.SIZES.split(',').map((s) => s.split('x').map(Number)) : [[320, 568], [337, 600], [360, 640], [375, 667], [390, 844], [412, 915], [430, 932], [768, 1024], [820, 1180], [1024, 1366]];
 
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const problems = [];
@@ -142,8 +142,11 @@ for (const [width, height] of SIZES) {
     const g = window.nightExpress;
     g.paused = true;
     g.wallet.add('cash', 9_999_999, 'audit');
-    g.wallet.add('gems', 99_999, 'audit');
-    g.wallet.add('railMiles', 9_999, 'audit');
+    // Gems v2 (§7): a big gem number, and running boosts on the HUD.
+    g.wallet.add('gems', 1_234_567, 'audit');
+    g.gems.startBoost('staff', 540);
+    g.gems.startBoost('fares', 200);
+    g.gems.mailLeft = 20;
     g.devAddStars(120);
     for (const b of document.querySelectorAll('.scrim .btn')) if (b.textContent.trim() === 'Collect') b.click();
     g.journey.stationIndex = 7;
@@ -185,20 +188,27 @@ for (const [width, height] of SIZES) {
     ['shop', "const b = document.querySelector('.side button[aria-label=\"Shop\"]'); if (b) b.click(); else window.nightExpress.ui.screens.paintSheet();"],
     ['settings', 'window.nightExpress.ui.screens.settings()'],
     ['menu', 'window.nightExpress.ui.screens.menu()'],
-    ['front page', "const g = window.nightExpress; g.data.press.trainName = 'The Moonlight Limited'; const item = g.press.print('refurb3', { carriage: 'Sleeper Car II' }); g.ui.showFrontPage(item, { cash: 0, gems: 10, railMiles: 2 }, 10, () => {})"],
+    ['front page', "const g = window.nightExpress; g.data.press.trainName = 'The Moonlight Limited'; const item = g.press.print('refurb3', { carriage: 'Sleeper Car II' }); g.ui.showFrontPage(item, { cash: 0, gems: 10 }, 10, () => {})"],
     ['upgrades', 'window.nightExpress.ui.screens.upgrades()'],
     ['daily', 'window.nightExpress.ui.screens.daily()'],
     ['album', 'window.nightExpress.ui.screens.album()'],
     ['first class', "window.nightExpress.ui.showFirstClassOffer(true, '$2.99', () => {}, () => {})"],
-    ['level up', "window.nightExpress.ui.showLevelUp(8, { railMiles: 12, cash: 1200 }, 10, () => {})"],
+    ['level up', "window.nightExpress.ui.showLevelUp(8, { cash: 1200 }, 30, () => {})"],
+    // Gems v2 (§7): every shop screen, with the longest prices a store returns (rupees, rupiah) and big gem numbers.
+    ['shop gems', "const g = window.nightExpress; const long = ['₹ 8,900.00', 'Rp 1.599.000', '₹ 899.00', 'Rp 169.000']; g.econ.gems.packs.forEach((p, i) => g.purchases.prices.set(p.id, { id: p.id, price: long[i % long.length], micros: 1, currency: 'INR' })); g.purchases.loaded = true; g.ui.gemsUi.shop('gems')"],
+    ['shop boosts', "window.nightExpress.ui.gemsUi.shop('boosts')"],
+    ['shop conductor', "window.nightExpress.ui.gemsUi.shop('conductor')"],
+    ['not enough gems', "const g = window.nightExpress; g.purchases.prices.set('gems_20000', { id: 'gems_20000', price: 'Rp 1.599.000', micros: 1, currency: 'IDR' }); g.ui.gemsUi.notEnough(1234567)"],
+    ['test store', "window.nightExpress.ui.gemsUi.testPurchase('gems_20000', 'Rp 1.599.000')"],
+    ['mail train', "window.nightExpress.ui.gemsUi.mailCard()"],
     ['offline', "window.nightExpress.ui.showOffline(123456, 7200, 10, () => {})"],
     ['dev', 'window.nightExpress.ui.screens.devPanel()'],
     ['progress', 'window.nightExpress.ui.screens.progress()'],
     ['naming', "window.nightExpress.ui.showNaming(['The Night Owl', 'Silver Swallow', 'Moonlight Limited', 'The Dandelion', 'Lucky Clover', 'The Starling'], () => {})"],
     ['interview', "window.nightExpress.ui.showInterview({ level: 4, show: 'tv', question: 'The Orient Belle calls you \"a local line with ideas\". Your reply?', answers: [{ text: 'See you at the Golden Whistles.', perk: { kind: 'fareBonus', amount: 0.06, label: 'Fares +6%' } }, { text: 'Our passengers would disagree.', perk: { kind: 'tipBonus', amount: 0.08, label: 'Tips +8%' } }, { text: 'Local, and proud of it.', perk: { kind: 'speedBonus', amount: 0.06, label: 'Walk +6%' } }] }, 'The Moonlight Limited', () => {})"],
-    ['gazette news', "window.nightExpress.ui.wire({ headline: 'The Night Owl Grows a Carriage!', icon: 'news', rival: null, reward: { cash: 60, gems: 0, railMiles: 0 }, tone: 'news', kicker: 'Late edition' })"],
+    ['gazette news', "window.nightExpress.ui.wire({ headline: 'The Night Owl Grows a Carriage!', icon: 'news', rival: null, reward: { cash: 60, gems: 0 }, tone: 'news', kicker: 'Late edition' })"],
     ['gazette interview', "window.nightExpress.ui.showInterview({ level: 0, show: 'gazette', question: 'A new sleeper on the country line! What makes a good night train?', answers: [{ text: 'Tea, served before you ask.', perk: { kind: 'tipBonus', amount: 0.06, label: 'Tips +6%' } }, { text: 'Fair fares for a fine bed.', perk: { kind: 'fareBonus', amount: 0.05, label: 'Fares +5%' } }, { text: 'A conductor who never stops moving.', perk: { kind: 'speedBonus', amount: 0.05, label: 'Walk +5%' } }] }, 'The Moonlight Limited', () => {})"],
-    ['ceremony', "const a = [{ id: 'popular', name: 'People\\'s Favourite', hint: 'Carry 250 guests.', stat: 'guests', target: 250, reward: { gems: 25, railMiles: 5 } }, { id: 'sleeper', name: 'Sleeper Train of the Year', hint: 'Top the Countryside League.', stat: 'rankOne', target: 0, reward: { gems: 40, railMiles: 8 } }, { id: 'spotless', name: 'Spotless Service', hint: 'Make 6 perfect station stops.', stat: 'perfectStops', target: 6, reward: { gems: 15, railMiles: 3 } }]; window.nightExpress.ui.showCeremony({ level: 8, title: 'Golden Whistle: Grand Final', awards: a }, [{ award: a[0], won: true, fresh: true, have: 250, need: 250 }, { award: a[1], won: true, fresh: true, have: 1, need: 1 }, { award: a[2], won: false, fresh: false, have: 4, need: 6 }], 'The Moonlight Limited', () => {})"],
+    ['ceremony', "const a = [{ id: 'popular', name: 'People\\'s Favourite', hint: 'Carry 250 guests.', stat: 'guests', target: 250, reward: { gems: 25 } }, { id: 'sleeper', name: 'Sleeper Train of the Year', hint: 'Top the Countryside League.', stat: 'rankOne', target: 0, reward: { gems: 40 } }, { id: 'spotless', name: 'Spotless Service', hint: 'Make 6 perfect station stops.', stat: 'perfectStops', target: 6, reward: { gems: 15 } }]; window.nightExpress.ui.showCeremony({ level: 8, title: 'Golden Whistle: Grand Final', awards: a }, [{ award: a[0], won: true, fresh: true, have: 250, need: 250 }, { award: a[1], won: true, fresh: true, have: 1, need: 1 }, { award: a[2], won: false, fresh: false, have: 4, need: 6 }], 'The Moonlight Limited', () => {})"],
   ];
   for (const [label, script] of menus) {
     await page.evaluate((s) => {

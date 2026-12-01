@@ -109,11 +109,58 @@ change to the game, `npm run app:sync` again. The app icon and launch screen are
 
 ## Purchases and ads
 
-The game talks to ads, purchases, analytics and remote config only through the interfaces in
-`src/services/` (with mocks today). For the stores, swap in plugins behind the same interfaces, for example
-RevenueCat (`@revenuecat/purchases-capacitor`) for purchases and AdMob (`@capacitor-community/admob`) for
-rewarded and interstitial ads; the ad rules (`src/sim/AdPolicy.ts`) and placements stay as they are.
-Real SDKs wait until a publisher signs (CLAUDE.md, decisions pending).
+The game talks to ads, purchases, analytics and remote config only through the interfaces in `src/services/`.
+
+### Gem packs on Google Play (gems v2)
+
+The Play build (`io.heseri.night`, the `store` job) sells gems through the app's own Capacitor plugin,
+`android/app/src/main/java/com/hopnop/nightexpress/PlayBillingPlugin.java`, on Google Play Billing Library 7.1.1
+(`com.android.billingclient:billing:7.1.1` in `android/app/build.gradle`). Why our own plugin rather than a library
+such as RevenueCat or `@capgo/native-purchases`: it is about 250 lines, follows the same pattern as the MAX plugin
+already in the app, needs no outside account, and keeps the "deliver exactly once" rule in our own tested code
+(`src/sim/purchases.ts`, `src/gameplay/Purchases.ts`). Every other build (the web game, the Artifact, the test,
+god and preview APKs) uses the test store: the same flow with fake purchases, switched in Settings → Debug → Test
+store. The Play build never offers the test store.
+
+**Products to create in the Play Console** (Monetise → Products → In-app products). Every one is a one-time
+**consumable** ("managed product", consumed by the game after delivery). Set the US price below and let Play
+convert the rest, or set local prices by hand; the game shows the store's own price in the player's currency.
+
+| Product ID | Name | Gems | US price |
+|---|---|---|---|
+| `gems_200` | Handful of Gems | 200 | $1.99 |
+| `gems_600` | Pile of Gems | 600 | $4.99 |
+| `gems_950` | Stash of Gems | 950 | $6.99 |
+| `gems_1400` | Bag of Gems | 1,400 | $9.99 |
+| `gems_3200` | Sack of Gems | 3,200 | $19.99 |
+| `gems_5500` | Crate of Gems | 5,500 | $29.99 |
+| `gems_9500` | Chest of Gems | 9,500 | $49.99 |
+| `gems_20000` | Vault of Gems | 20,000 | $99.99 |
+
+(The brief's Chest was 9,000; at 9,000 it gave fewer gems per dollar than the Crate, so it is 9,500.)
+
+Testing real purchases: add the testers' Google accounts under Settings → License testing in the Play Console and
+install the app from an internal testing track; their purchases use test cards and are never charged.
+
+**Every outcome is handled.** Bought: the gems are added, the purchase token is written to the save at once, then
+Play is told to consume it. Pending (a cash payment, a slow card): nothing is given yet; the gems arrive when Play
+reports it paid, while the game runs or at the next launch. Cancelled: nothing happens. Failed or no network: one
+short line, nothing charged. A purchase that finished while the app was closed, or one whose consume never reached
+Play, is reported again at the next launch (and on returning to the app); its token is already in the save, so it
+is only consumed, never delivered twice. Settings → Restore purchases asks Play again on demand.
+
+**What cannot be verified without a server.** The game trusts the purchase Play reports on the device. A modified
+app could fake one. Checking a purchase token for real needs the Play Developer API (purchases.products.get) called
+from a server with a service account. Recommendation: before a paid user-acquisition campaign, add a small receipt
+check (a cloud function that verifies the token and returns the gems to grant), and send each purchase's token to
+GameAnalytics' business event for its receipt validation as well.
+
+### Ads
+
+Interstitials come from AppLovin MAX (`MaxAdsPlugin.java`). Reward ads use the same interface; until a reward ad
+unit is set, the game's own 5-second test ad stands in everywhere except the Play build, where the ad buttons are
+simply hidden and only the gem price is offered. The ad rules (`src/sim/AdPolicy.ts`) and the reward spots and
+their daily caps (`src/config/gems.ts`) stay as they are when the real network plugs in.
 
 ## Performance on phones
 

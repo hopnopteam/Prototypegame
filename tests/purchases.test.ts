@@ -73,10 +73,13 @@ describe('the test store', () => {
 describe('gem prices', () => {
   it('a 2-minute wait costs about one ad (30 gems); couplings and dear tiles cost more', () => {
     const tp = GEMS_ECON.tilePay;
-    expect(tileGemPrice(200, 100, false, tp)).toBe(30);
-    expect(tileGemPrice(5, 100, false, tp)).toBe(tp.min);
-    expect(tileGemPrice(200, 100, true, tp)).toBe(45);
-    expect(tileGemPrice(100 * 40, 100, false, tp)).toBeGreaterThanOrEqual(900);
+    expect(tileGemPrice(200, 100, 'other', tp)).toBe(30);
+    expect(tileGemPrice(5, 100, 'other', tp)).toBe(tp.min);
+    // A coupling is hundreds of gems however quickly it would be earned; a refit three times a tile's price.
+    expect(tileGemPrice(200, 100, 'couple', tp)).toBe(tp.couplingMin);
+    expect(tileGemPrice(500, 100, 'couple', tp)).toBe(300);
+    expect(tileGemPrice(300, 100, 'refit', tp)).toBe(135);
+    expect(tileGemPrice(100 * 40, 100, 'other', tp)).toBeGreaterThanOrEqual(900);
   });
 
   it('the not-enough sheet offers the smallest pack that covers the shortfall', () => {

@@ -225,7 +225,7 @@ export class Gems {
     if (w.train.count < this.cfg.tilePay.fromCarriages || !w.unlocks.isAvailable(id)) return null;
     const def = w.unlocks.defs.find((d) => d.id === id);
     if (!def) return null;
-    return tileGemPrice(w.unlocks.remaining(id), this.perMinute(), def.kind === 'couple', this.cfg.tilePay);
+    return tileGemPrice(w.unlocks.remaining(id), this.perMinute(), def.kind === 'couple' ? 'couple' : def.kind === 'refurb' ? 'refit' : 'other', this.cfg.tilePay);
   }
 
   payTile(id: string): boolean {

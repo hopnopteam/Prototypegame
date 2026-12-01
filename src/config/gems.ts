@@ -70,7 +70,7 @@ export const GEMS_ECON = {
    * Paying a tile with gems (§3): from the third carriage, the cash still owed as minutes of income × `perMinute`,
    * rounded up to 5, at least `min`; couplings and refits dearer than `dearMinutes` of income cost `dearMultiplier`.
    */
-  tilePay: { fromCarriages: 3, perMinute: 15, round: 5, min: 10, dearMinutes: 20, dearMultiplier: 1.5 },
+  tilePay: { fromCarriages: 3, perMinute: 15, round: 5, min: 10, dearMinutes: 20, dearMultiplier: 1.5, refitMultiplier: 3, refitMin: 60, couplingMultiplier: 4, couplingMin: 200 },
 
   hireSkip: 30,
   callVip: 30,
