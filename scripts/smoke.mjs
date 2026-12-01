@@ -217,14 +217,34 @@ check(door.walkable && door.moved > 0.5, `a doorway shutting never traps the con
 // The save must survive a reload with progress intact.
 // Counted at the moment of saving: the doorway test above runs more of the sim, and a tile can finish in it.
 const before = await page.evaluate(() => { const g = window.nightExpress; g.setAutopilot(false); g.save.saveNow(); return g.data.route.unlocked.length; });
-// The reload is an ordinary launch (real time, not held in lockstep), so the draw-call check below sees play.
+// The reload is an ordinary launch (real time, not held in lockstep), so the draw-call check below sees play. It comes
+// three hours later, as a returning player's does: the welcome back with its doubles is raised while the game starts
+// (gems v2 shipped a crash there: the card asked the game for its ads before the UI knew the game).
+const leftAt = await page.evaluate(() => Date.now());
+await page.goto('about:blank');
+await page.clock.pauseAt(leftAt + 3 * 3600e3);
 await page.clock.resume();
 await page.goto(`file://${file}`);
-await page.waitForFunction(() => !!window.nightExpress?.data, null, { timeout: 15000 });
+const booted = await page.waitForFunction(() => !!window.nightExpress?.data, null, { timeout: 30000 }).then(() => true, () => false);
+check(booted, 'a returning player\'s launch, three hours later, boots');
+if (!booted) {
+  await browser.close();
+  console.log(`\n${failures.length} check(s) failed.`);
+  process.exit(1);
+}
 await page.waitForTimeout(300);
 const after = await page.evaluate(() => ({ unlocked: window.nightExpress.data.route.unlocked.length, cabins: window.nightExpress.train.openCabinCount() }));
 check(after.unlocked === before, `save survives a reload (${after.unlocked}/${before} unlocks)`);
 check(after.cabins === snap.openCabins, `cabins bought are still open after a reload (${after.cabins}/${snap.openCabins})`);
+// The welcome back waits behind the loading screen (sheets are held until the game is settled), so wait for that first.
+await page.waitForFunction(() => window.nightExpress?.booted, null, { timeout: 180000 }).catch(() => undefined);
+const offline = await page.evaluate(() => window.nightExpress.analytics.history.find((h) => h.event === 'offline_earnings')?.params?.amount ?? 0);
+const welcome = await page.waitForSelector('.welcome-back .db-collect', { timeout: 60000 }).then(() => true, () => false);
+const cashBefore = await page.evaluate(() => window.nightExpress.wallet.get('cash'));
+if (welcome) await page.click('.welcome-back .db-collect');
+await page.waitForTimeout(1500);
+const cashAfter = await page.evaluate(() => window.nightExpress.wallet.get('cash'));
+check(offline > 0 && welcome && cashAfter > cashBefore, `the welcome back shows and Collect pays (${offline} earned away, ${cashBefore} → ${cashAfter})`);
 
 // Draw calls in play, not in the loading screen's warm-up (it draws every layer once, culling off, on purpose).
 await page.waitForFunction(() => { const g = window.nightExpress; return !g.loading && !g.paused; }, null, { timeout: 30000 });

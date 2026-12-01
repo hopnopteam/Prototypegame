@@ -73,7 +73,7 @@ export class Gems {
    * than two minutes of income owed, the session is 40 s old and the day's ads (5, three minutes apart) allow it.
    */
   payRestOffer(): { id: string; owed: number; free: boolean } | null {
-        const w = this.w;
+    const w = this.w;
     const id = w.tiles.standingOn();
     if (!id) return null;
     const def = w.unlocks.defs.find((d) => d.id === id);
