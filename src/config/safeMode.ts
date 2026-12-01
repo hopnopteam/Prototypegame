@@ -8,27 +8,23 @@
  */
 const GUARD_KEY = 'nightexpress.bootGuard';
 /**
- * Owner (1 Dec: "you changed a lot of graphics… don't mess it up"): the first version switched a phone into safe mode for
- * good after ONE load that never finished, and a phone that reloads the game in the background (Android reclaiming the
- * web view's memory) can leave that mark without any crash at all: from then on it drew the plainest graphics (no wood
- * grain, no flagstones, the Low tier) with nothing on screen saying so. The key is new, so every phone caught that way
- * is back on full graphics; safe mode now stays on only when the player chooses it, on an emulator, or after two loads
- * in a row died (one alone is a single safe launch, then full graphics again).
- */
-/**
- * Owner (1 Dec, on build 207: "yes it does say safe mode"): even the two-deaths rule caught a phone, since a launch made
- * safe by one interrupted load never cleared its count, so the next interruption made it stick. A real phone now never
- * goes into safe mode by itself except after three loads in a row that died (a device that really cannot draw the
- * game); an emulator is safe for that launch only (never stored); otherwise only the player turns it on. The keys are
- * new again, so every phone caught before is back on full graphics.
+ * Owner (1 Dec: "you changed a lot of graphics… don't mess it up"): earlier versions put a real phone into safe mode by
+ * themselves (after one or two interrupted loads, which Android's background reloads cause without any crash, or by
+ * mistaking its graphics chip for an emulator's), and it stayed there. Now safe mode comes on only by the player's
+ * choice or after three loads in a row that died; the keys are new, so every phone caught before is on full graphics.
  */
 const SAFE_KEY = 'nightexpress.safeMode.v3';
 const DEATHS_KEY = 'nightexpress.bootDeaths.v2';
 const OLD_KEYS = ['nightexpress.safeMode', 'nightexpress.safeMode.v2', 'nightexpress.bootDeaths'];
-/** Loads in a row that died before the game was on screen, before a real phone starts safe. */
+/** Loads in a row that died before the game was on screen, before a device starts safe. */
 const DEATHS_FOR_SAFE = 3;
 
-export type SafeReason = 'chosen' | 'emulator' | 'crash' | null;
+/**
+ * Owner (1 Dec, build 208 on their phone: "Safe mode (emulator)"): guessing an emulator from the graphics chip's name
+ * caught a real phone, so nothing guesses any more. Safe mode comes on only when the player chooses it or after three
+ * loads in a row died (an emulator that cannot draw the game gets there by itself).
+ */
+export type SafeReason = 'chosen' | 'crash' | null;
 
 function read(key: string): string | null {
   try {
@@ -59,9 +55,6 @@ function decide(): SafeReason {
   if (param === '1' || read(SAFE_KEY) === '1') return 'chosen';
   // The player switched it off in the Debug sheet: full graphics, whatever the device says.
   if (read(SAFE_KEY) === '0') return null;
-  // An Android emulator (BlueStacks, LDPlayer, Nox…) reports the PC's graphics card or a software renderer, which no
-  // phone has. Asked afresh every launch, never stored.
-  if (emulator()) return 'emulator';
   // Loads that started and never finished: only several in a row mean the device cannot draw the game.
   if (read(GUARD_KEY) !== null) {
     const deaths = Number(read(DEATHS_KEY) ?? '0') + 1;
@@ -69,25 +62,6 @@ function decide(): SafeReason {
     if (deaths >= DEATHS_FOR_SAFE) return 'crash';
   }
   return null;
-}
-
-/** Desktop GPU names and software renderers seen through Android emulators' GL translation (no phone GPU's name). */
-const EMULATOR_GPU = /nvidia|geforce|quadro|radeon|intel\(r\)|intel hd|iris|uhd graphics|direct3d|d3d1[01]|swiftshader|llvmpipe|virgl|vmware|virtualbox|bluestacks|gfxstream|android emulator/i;
-
-function emulator(): boolean {
-  if (typeof navigator === 'undefined' || !/android/i.test(navigator.userAgent)) return false;
-  if (/bluestacks|ldplayer|nox|memu/i.test(navigator.userAgent)) return true;
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2') ?? document.createElement('canvas').getContext('webgl');
-    if (!gl) return false;
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-    const vendor = String(info ? gl.getParameter(info.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR));
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return EMULATOR_GPU.test(`${renderer} ${vendor}`);
-  } catch {
-    return false;
-  }
 }
 
 /** Why this launch is in safe mode (shown on the Settings build line), or null. */
