@@ -1606,8 +1606,8 @@ export class Ui implements GameUi {
     this.pressScreens.frontPage(item, reward, gemCost, onCollect);
   }
 
-  showNextLine(info: NextLineInfo, onBoard: () => void): void {
-    this.screens.nextLine(info, onBoard);
+  showNextLine(info: NextLineInfo, onBoard: () => void, onStay?: () => void): void {
+    this.screens.nextLine(info, onBoard, onStay);
   }
 
   /**

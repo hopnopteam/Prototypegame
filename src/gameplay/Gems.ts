@@ -13,6 +13,16 @@ import type { World } from './World';
 import type { AdService } from '../services/ads';
 import { STORE_BUILD } from '../config/god';
 
+/** The Debug sheet's "Test reward ads": the 5-second test ad even in the Android app (never in the Play build). */
+export const TEST_REWARD_ADS_KEY = 'nightexpress.testRewardAds';
+export function testRewardAdsOn(): boolean {
+  try {
+    return localStorage.getItem(TEST_REWARD_ADS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** Seconds of play in each income bucket. */
 const BUCKET = 10;
 /** Cash that is income: anything but rewards, buys, gifts and refunds (they never count toward a gem price). */
@@ -335,6 +345,7 @@ export class Gems {
     }
     if (w.autopilot.enabled) {
       this.adUse(spot);
+      w.monetization.rewardedWatched();
       this.track(spot, 'Watched');
       grant();
       return true;
@@ -355,6 +366,7 @@ export class Gems {
       return false;
     }
     this.adUse(spot);
+    this.w.monetization.rewardedWatched();
     this.track(spot, 'Watched');
     grant();
     return true;
@@ -407,19 +419,22 @@ export class Gems {
   }
 
   private track(spot: AdSpotId, step: 'Offered' | 'Watched' | 'PaidGems' | 'Ignored' | 'CapReached' | 'NoFill' | 'ClosedEarly'): void {
-    this.w.analytics.log('rewarded_spot', { spot, step });
+    // The network the ad came from (`max` in the app, `test` for the 5-second test ad).
+    const sdk = this.w.ads.real && !testRewardAdsOn() ? this.w.ads.network : 'test';
+    this.w.analytics.log('rewarded_spot', { spot, step, sdk });
   }
 
   private adPlaying = false;
 
   /**
-   * The ad to show for a spot: the real network's when it has one ready; otherwise the 5-second test ad, except in
-   * the Google Play build (no reward network there yet: the ad button is hidden and only gems are offered).
+   * The ad to show for a spot: the real network's when it has one ready. Without a real network (the web build, the
+   * preview) the 5-second test ad stands in. In the Android app a spot with no ad loaded has no ad button (the gem
+   * button stays): never a test ad in place of a real one, unless the Debug sheet's "Test reward ads" is on.
    */
   adService(spot: AdSpotId): AdService | null {
     const w = this.w;
     if (w.ads.real && w.ads.isRewardedReady(spot)) return w.ads;
-    if (!STORE_BUILD && this.testAds.isRewardedReady(spot)) return this.testAds;
+    if (!STORE_BUILD && (!w.ads.real || testRewardAdsOn()) && this.testAds.isRewardedReady(spot)) return this.testAds;
     return null;
   }
 

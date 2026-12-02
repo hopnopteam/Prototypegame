@@ -307,9 +307,12 @@ async function person(browser, name, seed, out, maxDays, args) {
       const listed = u.defs.filter((d) => !u.isUnlocked(d.id) && u.isAvailable(d.id)).map((d) => ({ label: d.label, kind: d.kind, left: Math.round(u.remaining(d.id) - cash) })).sort((a, b) => a.left - b.left);
       const couple = g.tiles.coupling?.();
       const r = { t: g.lifetimeSeconds(), cash: Math.floor(cash), income: g.autopilot.incomeRate, affordable: listed.filter((x) => x.left <= 0).length, next: listed.find((x) => x.left > 0) ?? null, couple: couple ? Math.round(u.remaining(couple.def.id) - cash) : null, level: g.progression.level, phase: g.journey.phase };
+      // "Ads and tracking": every departure's forced-ad decision this session (the shadow rules: no real network here).
+      r.ads = g.monetization.forcedLog.map((x) => ({ ...x }));
       g.toBackground();
       return r;
     });
+    for (const d of end.ads) row('ad', routeId, (d.life / 60).toFixed(2), day, sessionNo, '', d.verdict === 'ok' && d.result !== 'playerBusy' ? 'shown' : 'skipped', d.session, `departure ${d.departure}|${d.verdict}${d.result ? `|${d.result}` : ''}`);
     row('session', routeId, (end.t / 60).toFixed(2), day, sessionNo, new Date(clock + wall * 1000).toISOString(), 'end', wall.toFixed(0), `reading ${reading.toFixed(0)}s|cash ${end.cash}|income ${end.income.toFixed(2)}/s|affordable now ${end.affordable}|next ${end.next ? `${end.next.label} in ${end.next.left}` : '-'}|coupling ${end.couple ?? '-'}|level ${end.level}|phase ${end.phase}`);
     await page.close();
     clock += wall * 1000;

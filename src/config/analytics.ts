@@ -54,15 +54,15 @@ export const ANALYTICS = {
     'Rush', 'Refund', 'Shop', 'Iap', 'Ad', 'Debug', 'Unlock', 'Conductor', 'Cosmetic', 'Penalty',
   ],
   /**
-   * Custom dimensions (each up to 20 values): every event carries the player's route level, the train's size and the
-   * graphics tier, so any chart can be split by how far along a player is or how well their phone runs it.
+   * Custom dimensions (GameAnalytics has three, each up to 20 values, declared in this order; "Ads and tracking"):
+   * 01 the route, 02 the player type (new during their first session, returning after), 03 the route level. The build
+   * is not a dimension: GameAnalytics carries it on every event itself (`build` below), and a dimension's values must
+   * be declared in advance. The graphics tier is the `Health:Quality` event at each session start.
    */
   dimensions: {
-    level: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'],
-    // Phase 1: the second slot is the route (GameAnalytics has three custom dimensions; the train's size moved out of
-    // them, it is the `Route1Train` funnel and the `Carriage:Coupled` events). Values: every route's id.
     route: ROUTES.map((r) => r.id),
-    quality: ['low', 'medium', 'high', 'ultra'],
+    player: ['new', 'returning'],
+    level: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'],
   },
   /** The route's name in progression events (Route1 → Level02…, Route1Train → Carriage03…; Route2 on the Riviera). */
   route: `Route${ROUTE_NUMBER}`,

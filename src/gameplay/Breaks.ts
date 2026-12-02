@@ -47,7 +47,10 @@ export class Breaks {
         log.info('Break', `break:${b.kind}`);
         w.events.emit('break', { kind: b.kind });
         w.analytics.log(EVENTS.breakPoint, { kind: b.kind });
-      } else if (w.time - b.at > MAX_WAIT) this.pending.splice(i, 1);
+      } else if (w.time - b.at > MAX_WAIT) {
+        this.pending.splice(i, 1);
+        w.events.emit('break.dropped', { kind: b.kind });
+      }
     }
   }
 }

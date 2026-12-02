@@ -5,6 +5,18 @@ apply plugin: 'com.android.application'
 // every copy of the app carries it). The interstitial ad unit: Monetize > Manage > Ad Units (16 characters).
 def maxSdkKey = "a4F3tlzWSICiUE5gGvvJDlJWme0snWGAkxA2cw8lkek3G3EzNZK7N9mK5SLrtnThdStwCmS7vJLOygIfpfK0LE"
 def maxInterstitialAdUnit = "1a85254db169f142"
+// "Ads and tracking": the rewarded ad unit (MAX > Manage > Ad Units > Create, Android, Rewarded). Empty: reward-ad
+// buttons stay hidden in the app and only the gem buttons show.
+def maxRewardedAdUnit = ""
+// Phones that see test ads: their advertising ids (Settings > Google > Ads, or the Debug sheet's "MAX debugger"),
+// separated by commas. The MAX dashboard's Test Mode does the same without a new build.
+def maxTestDevices = ""
+// Consent (MAX's Terms and Privacy Policy flow, with Google's UMP form). Both are needed for the form to show: the
+// privacy policy's web address and the AdMob app id (AdMob > Apps > App settings, "ca-app-pub-…~…"), whose
+// "Privacy & messaging" holds the GDPR message the form shows. The terms page is optional.
+def privacyPolicyUrl = ""
+def termsUrl = ""
+def admobAppId = ""
 
 android {
     namespace = "com.hopnop.nightexpress"
@@ -35,6 +47,14 @@ android {
         buildConfigField "String", "MAX_SDK_KEY", '"' + (System.getenv("MAX_SDK_KEY") ?: maxSdkKey) + '"'
         buildConfigField "String", "MAX_INTERSTITIAL_ID", '"' + (System.getenv("MAX_INTERSTITIAL_ID") ?: maxInterstitialAdUnit) + '"'
         buildConfigField "boolean", "MAX_VERBOSE", System.getenv("STORE") == "1" ? "false" : "true"
+        buildConfigField "String", "MAX_REWARDED_ID", '"' + (System.getenv("MAX_REWARDED_ID") ?: maxRewardedAdUnit) + '"'
+        buildConfigField "String", "MAX_TEST_DEVICES", '"' + (System.getenv("STORE") == "1" ? "" : (System.getenv("MAX_TEST_DEVICES") ?: maxTestDevices)) + '"'
+        buildConfigField "String", "PRIVACY_POLICY_URL", '"' + (System.getenv("PRIVACY_POLICY_URL") ?: privacyPolicyUrl) + '"'
+        buildConfigField "String", "TERMS_URL", '"' + (System.getenv("TERMS_URL") ?: termsUrl) + '"'
+        buildConfigField "String", "ADMOB_APP_ID", '"' + (System.getenv("ADMOB_APP_ID") ?: admobAppId) + '"'
+        buildConfigField "boolean", "STORE", System.getenv("STORE") == "1" ? "true" : "false"
+        // The AdMob app id goes into the manifest too (Google's UMP reads it there); empty when consent is not set up.
+        manifestPlaceholders = [admobAppId: (System.getenv("ADMOB_APP_ID") ?: admobAppId)]
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -91,8 +111,10 @@ dependencies {
     implementation "com.adjust.sdk:adjust-android:5.8.1"
     implementation "com.android.installreferrer:installreferrer:2.2"
     implementation "com.google.android.gms:play-services-ads-identifier:18.2.0"
-    // AppLovin MAX (interstitials; its own exchange, no mediated networks yet).
+    // AppLovin MAX (interstitials and rewarded; its own exchange, no mediated networks yet).
     implementation "com.applovin:applovin-sdk:13.7.0"
+    // Google's consent form (UMP), which MAX's Terms and Privacy Policy flow shows where consent is required.
+    implementation "com.google.android.ump:user-messaging-platform:3.1.0"
     // Gems v2 (§6): Google Play Billing for the gem packs (PlayBillingPlugin.java).
     implementation "com.android.billingclient:billing:7.1.1"
     testImplementation "junit:junit:$junitVersion"

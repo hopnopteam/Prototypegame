@@ -14,6 +14,9 @@ import { CLASSES } from '../config/classes';
 import { AUDIO } from '../config/audio';
 import { ECONOMY, MONETIZATION_ENABLED } from '../config/economy';
 import { STORE_BUILD } from '../config/god';
+import { MaxAdService } from '../services/maxAds';
+import { TEST_REWARD_ADS_KEY, testRewardAdsOn } from '../gameplay/Gems';
+import { PRIVACY_POLICY_URL } from '../config/privacy';
 import { formatDuration, formatNumber } from '../core/math';
 import type { DoubleChoice, NextLineInfo } from '../gameplay/GameUi';
 import { INTERVIEWS, RIVALS_ENABLED } from '../config/press';
@@ -298,15 +301,16 @@ export class Screens {
    * route's train, and how many upgrades are still unbought. "Not yet" keeps the player on the route; the right rail's
    * button brings the offer back.
    */
-  nextLine(info: NextLineInfo, onBoard: () => void): void {
+  nextLine(info: NextLineInfo, onBoard: () => void, onStay?: () => void): void {
     // Session 71 (owner: "too crowded and confusing, make it simpler, bigger… buttons that are clickable more easily"):
     // the ticket says where you are going in big type, what you keep as three big chips, what stays in one line, the
     // upgrades left as one short pill, and two full-width buttons.
     const c = info.conductor;
     const level = c.speed + c.capacity + c.fareBonus;
     let close = (): void => undefined;
+    let boarded = false;
     const keepChip = (iconName: IconName, value: string, label: string): HTMLElement => h('div.gt-keep', {}, icon(iconName, 34), h('b', { text: value }), h('span', { text: label }));
-    const board = h('button.btn.primary.big.gt-board', { onclick: () => { close(); onBoard(); } }, icon('ticket', 28), info.ticket?.button ?? `Open the ${info.to}`);
+    const board = h('button.btn.primary.big.gt-board', { onclick: () => { boarded = true; close(); onBoard(); } }, icon('ticket', 28), info.ticket?.button ?? `Open the ${info.to}`);
     close = this.sheet(info.ticket?.title ?? info.to, 'ticket', [
       h('div.gt-route', {},
         h('div.gt-from', { text: info.from }),
@@ -322,7 +326,7 @@ export class Screens {
       h('div.gt-stays', {}, icon('carriage', 22), h('span', { text: 'Your train, Fares and shoes stay here' })),
       info.unbought > 0 ? h('div.gt-left', { role: 'alert' }, icon('lock', 22), h('span', { text: `${info.unbought} upgrade${info.unbought === 1 ? '' : 's'} left unbought` })) : h('div.gt-left.done', {}, icon('check', 22), h('span', { text: 'Every upgrade bought' })),
       h('div.gt-buttons', {}, board, h('button.btn.big.gt-stay', { 'data-default': '', onclick: () => close() }, info.unbought > 0 ? 'Not yet' : 'Stay a while')),
-    ], { className: 'nextline-sheet.golden-ticket', center: true });
+    ], { className: 'nextline-sheet.golden-ticket', center: true, onClose: () => { if (!boarded) onStay?.(); } });
   }
 
   /** Phase 4: the route map, every route of the line: done with its final stats, the one being played, and what is to come. */
@@ -869,6 +873,8 @@ export class Screens {
           g.ui.toast(held > 0 ? `Restored ${held} purchase${held > 1 ? 's' : ''}` : 'Nothing to restore', 'check');
         },
       }, 'Restore purchases'),
+      // "Ads and tracking": the consent choice again (the ad network's form where the region has one), or the policy.
+      h('button.btn', { onclick: () => void this.privacy() }, 'Privacy'),
       resetButton,
       confirmReset,
       // Final build (owner: "a better more intuitive way to get into the debug option"; then "we'll remove it later but
@@ -886,6 +892,87 @@ export class Screens {
           this.debugSheet();
         },
       }),
+    ]);
+  }
+
+  /**
+   * Settings → Privacy: the consent form again where the player's region has one (MAX's UMP form, in the app), and the
+   * privacy policy otherwise. A choice made here applies to every ad from now on (refusals get non-personalised ads).
+   */
+  private async privacy(): Promise<void> {
+    const g = this.game;
+    g.analytics.log('setting_changed', { setting: 'Privacy', value: 'opened' });
+    const max = g.ads instanceof MaxAdService ? g.ads : null;
+    if (max && (await max.showPrivacy())) return;
+    if (PRIVACY_POLICY_URL) {
+      window.open(PRIVACY_POLICY_URL, '_blank', 'noopener');
+      return;
+    }
+    g.ui.toast('No privacy choices to make here', 'check');
+  }
+
+  /** Debug: the ad network's state, the forced-ad rules' last decisions, and analytics (keys masked). */
+  private adsSheet(): void {
+    const g = this.game;
+    const max = g.ads instanceof MaxAdService ? g.ads : null;
+    const mask = (key: string): string => (key ? `${key.slice(0, 4)}…${key.slice(-4)} (${key.length})` : 'none');
+    const row = (k: string, v: string): HTMLElement => h('div.econ-row', {}, h('span.k', { text: k }), h('span.v', { text: v }));
+    const statusBox = h('div.econ-list');
+    const paint = (): void => {
+      const st = max?.status;
+      const e = g.econ.ads;
+      const rows: HTMLElement[] = [
+        row('Ad network', max ? 'AppLovin MAX' : g.ads.real ? 'test ads (?ads=mock)' : 'none (web: shadow decisions only)'),
+        row('Forced ads', g.monetization.forcedAds ? (g.monetization.noForcedAds ? 'off (No Ads)' : 'on') : 'off'),
+        row('Interstitial ready', String(g.ads.isInterstitialReady('departure'))),
+        row('Rewarded ready', String(g.ads.isRewardedReady('payRest'))),
+      ];
+      if (st) {
+        rows.push(row('MAX', `${st.configured ? (st.initialized ? 'initialised' : 'starting') : 'not configured'} · SDK ${st.sdkVersion ?? '?'}`));
+        rows.push(row('Ad units', `interstitial ${st.interstitialUnit ? 'set' : 'MISSING'} · rewarded ${st.rewardedUnit ? 'set' : 'MISSING'}`));
+        rows.push(row('Test mode', `${st.testMode ? 'on' : 'off'} · ${st.testDevices ?? 0} test device(s) in the build`));
+        rows.push(row('Consent', `${st.consentFlow ? 'flow on' : 'flow off (no privacy URL / AdMob id)'} · region ${st.geography ?? '?'} · ${st.consentSet ? (st.consent ? 'consented' : 'refused') : 'not asked'}${st.debugGdpr ? ' · pretend EU' : ''}`));
+      }
+      rows.push(row('Departures (lifetime)', String(g.monetization.departures)));
+      rows.push(row('Rules', `stops ${e.noAdStopsNewPlayer} · grace ${e.firstSessionGraceSeconds}/${e.sessionGraceSeconds}s · cooldown ${e.cooldownSeconds}s · after reward ${e.afterRewardedSeconds}s · cap ${e.maxPerSession || 'none'}`));
+      for (const d of g.monetization.forcedLog.slice(-8).reverse()) {
+        rows.push(row(`Departure ${d.departure} · ${formatDuration(d.life)}`, `${d.verdict}${d.result ? ` (${d.result})` : ''}${d.shadow ? ' · shadow' : ''}`));
+      }
+      rows.push(row('GameAnalytics', `${g.analyticsStatus} · build ${ANALYTICS.build}`));
+      rows.push(row('Game key', mask(ANALYTICS.gameKey)));
+      rows.push(row('Secret key', mask(ANALYTICS.secretKey)));
+      rows.push(row('Events this session', String(g.analytics.total)));
+      statusBox.replaceChildren(...rows);
+    };
+    paint();
+    if (max) void max.refreshStatus().then(paint);
+    const testRewards = testRewardAdsOn();
+    const testSwitch = h(`button.switch${testRewards ? '.on' : ''}` as 'button', { role: 'switch', 'aria-checked': String(testRewards), 'aria-label': 'Test reward ads', disabled: STORE_BUILD });
+    testSwitch.addEventListener('click', () => {
+      try {
+        localStorage.setItem(TEST_REWARD_ADS_KEY, testRewardAdsOn() ? '0' : '1');
+      } catch {
+        // No storage: nothing to switch.
+      }
+      testSwitch.classList.toggle('on', testRewardAdsOn());
+    });
+    const eu = !!max?.status?.debugGdpr;
+    const euSwitch = h(`button.switch${eu ? '.on' : ''}` as 'button', { role: 'switch', 'aria-checked': String(eu), 'aria-label': 'Pretend EU', disabled: !max || STORE_BUILD });
+    euSwitch.addEventListener('click', () => {
+      const next = !euSwitch.classList.contains('on');
+      euSwitch.classList.toggle('on', next);
+      max?.setDebugConsentRegion(next);
+      g.ui.toast('Restart the app to see the consent form', 'check');
+    });
+    this.sheet('Ads & analytics', 'wrench', [
+      statusBox,
+      h('div.debug-pair', {},
+        h('button.btn.debug-go', { onclick: () => max?.showDebugger(), disabled: !max }, 'MAX debugger'),
+        h('button.btn.debug-go', { onclick: () => void this.privacy() }, 'Privacy form'),
+      ),
+      h('div.debug-switch', {}, h('span', { text: 'Pretend EU for consent (restart)' }), euSwitch),
+      h('div.debug-switch', {}, h('span', { text: STORE_BUILD ? 'Test reward ads (not in the Play build)' : 'Test reward ads (no network)' }), testSwitch),
+      h('p.debug-note', { text: 'Every rule is a Remote Config key: ads.<name> (see Economy).' }),
     ]);
   }
 
@@ -988,6 +1075,7 @@ export class Screens {
           h('button.btn.debug-go', { onclick: () => this.economySheet() }, 'Economy'),
           h('button.btn.debug-go', { onclick: () => this.carryOverSheet() }, 'Carry-over'),
         ),
+        h('button.btn.debug-go', { onclick: () => this.adsSheet() }, 'Ads & analytics'),
         h('div.debug-switch', {}, h('span', { text: 'Classic look (reloads)' }), classic),
         h('div.debug-switch', {}, h('span', { text: 'Safe mode (reloads)' }), safe),
         h('div.debug-switch', {}, h('span', { text: STORE_BUILD ? 'Test store (not in the Play build)' : 'Test store (reloads)' }), testStore),
@@ -1023,6 +1111,9 @@ export class Screens {
     for (const k of ['efficiency', 'capSeconds'] as const) rows.push([`offline.${k}`, e.offline[k]]);
     rows.push(['station.kiosk.offlinePerMinute', e.station.kiosk.offlinePerMinute]);
     walk('conductor', e.conductor);
+    // "Ads and tracking": every ad rule and reward-ad cap and size, with where it came from.
+    walk('ads', e.ads);
+    walk('gems.ads', e.gems.ads);
     for (const [role, v] of Object.entries(e.staff)) if (v && typeof v === 'object' && 'speed' in v) rows.push([`staff.${role}.speed`, (v as { speed: number }).speed]);
     const fetched = new Set(Object.keys(g.remoteFetched).map((k) => k.split('__').join('.')));
     const atStart = new Set(g.remoteApplied);

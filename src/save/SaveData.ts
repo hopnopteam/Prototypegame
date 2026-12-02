@@ -175,6 +175,10 @@ export interface SaveData {
     lastInterstitialAt: number | null;
     lastInterstitialStop: number | null;
     lastRewardedStop: number | null;
+    /** Lifetime seconds of the last reward ad watched to the end (the forced ad waits `ads.afterRewardedSeconds`). */
+    lastRewardedAt: number | null;
+    /** Departures from real stops over the player's lifetime (the new player's ad-free stops); -1: not counted yet. */
+    departures: number;
     interstitialsShown: number;
     rewardedCompleted: number;
     firstClassOffers: number;
@@ -300,6 +304,8 @@ export function createDefaultSave(now: number, installId: string): SaveData {
       lastInterstitialAt: null,
       lastInterstitialStop: null,
       lastRewardedStop: null,
+      lastRewardedAt: null,
+      departures: -1,
       interstitialsShown: 0,
       rewardedCompleted: 0,
       firstClassOffers: 0,

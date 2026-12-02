@@ -818,12 +818,24 @@ export const ECONOMY = {
   },
 
   ads: {
-    /** §12 interstitial rules. All remote-configurable. */
+    /**
+     * Forced ads (owner and publisher, "Ads and tracking"): an ad after every station stop, except a new player's
+     * first two. One spot: the departure, after the bell as the train pulls away. Every value is remote-configurable
+     * by its dotted path (`ads.cooldownSeconds`); the rules are in `sim/AdPolicy.ts`. False turns forced ads off.
+     */
     interstitialsEnabled: true,
-    minLifetimeMinutes: 10,
-    minIntervalSeconds: 180,
-    /** Before this much lifetime play, never show interstitials at two stations in a row. */
-    noConsecutiveStationsUntilMinutes: 30,
+    /** A new player's first this many departures ever never show an ad (lifetime, saved). */
+    noAdStopsNewPlayer: 2,
+    /** No forced ad in the first 3 minutes of the very first session. */
+    firstSessionGraceSeconds: 180,
+    /** No forced ad in the first 60 seconds of any later session. */
+    sessionGraceSeconds: 60,
+    /** At least this long between two forced ads. */
+    cooldownSeconds: 60,
+    /** A watched reward ad delays the next forced ad by this long. */
+    afterRewardedSeconds: 60,
+    /** At most this many forced ads a session (0: no cap). A safety switch. */
+    maxPerSession: 0,
     /** Rewarded offers never appear before this much lifetime play (§14: first offer ~2:20). */
     rewardedMinLifetimeMinutes: 2,
     mockRewardedSeconds: 3,

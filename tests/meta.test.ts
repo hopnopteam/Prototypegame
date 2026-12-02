@@ -79,13 +79,13 @@ describe('conductor upgrades', () => {
 
 describe('remote config', () => {
   it('overrides known keys only, keeping types', () => {
-    const target = { ads: { minIntervalSeconds: 180, interstitialsEnabled: true } };
+    const target = { ads: { cooldownSeconds: 60, interstitialsEnabled: true } };
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const remote = new LocalRemoteConfig({ 'ads.minIntervalSeconds': '240', 'ads.interstitialsEnabled': 'false', 'ads.nope': 1 });
+    const remote = new LocalRemoteConfig({ 'ads.cooldownSeconds': '240', 'ads.interstitialsEnabled': 'false', 'ads.nope': 1 });
     const applied = applyOverrides(target, remote);
-    expect(target.ads.minIntervalSeconds).toBe(240);
+    expect(target.ads.cooldownSeconds).toBe(240);
     expect(target.ads.interstitialsEnabled).toBe(false);
-    expect(applied).toEqual(['ads.minIntervalSeconds', 'ads.interstitialsEnabled']);
+    expect(applied).toEqual(['ads.cooldownSeconds', 'ads.interstitialsEnabled']);
     warn.mockRestore();
   });
 

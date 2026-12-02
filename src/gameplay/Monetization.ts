@@ -2,7 +2,8 @@ import { PRODUCTS, type ProductDef } from '../config/content';
 import { FORCED_ADS_ENABLED, MONETIZATION_ENABLED } from '../config/economy';
 import type { IconName } from '../ui/icons';
 import { EVENTS } from '../services/analytics';
-import type { InterstitialVerdict } from '../sim/AdPolicy';
+import { log } from '../core/log';
+import { AdPolicy, type AdBlocker, type InterstitialVerdict } from '../sim/AdPolicy';
 import type { World } from './World';
 
 export type OfferId = 'cashStash' | 'holdTheTrain' | 'speedBoost' | 'doubleFares' | 'tempPorter' | 'supplyDelivery';
@@ -22,8 +23,15 @@ export interface OfferView {
 export interface MonetizationHooks {
   /** Pause gameplay and audio while an ad covers the screen. */
   setAdPlaying(playing: boolean): void;
+  /** The first thing on screen a forced ad must never interrupt (the opening, the line change, a sheet…), or null. */
+  adBlocker(): AdBlocker | null;
+  /** Seconds of play in this session, and whether it is the player's first. */
+  session(): { seconds: number; first: boolean };
   showFirstClassOffer(discounted: boolean, price: string, onBuy: () => void, onClose: () => void): void;
 }
+
+/** Seconds an allowed forced ad waits at the departure for the conductor to finish a job before it is skipped. */
+const FORCED_WAIT = 6;
 
 /** Offers that wait politely (they are not tied to a moment that is about to pass). */
 const SOFT_OFFERS: OfferId[] = ['cashStash', 'speedBoost', 'supplyDelivery'];
@@ -37,9 +45,29 @@ const OFFER_REST_SECONDS = 12;
  * with gems instead. The single forced ad slot is the Departing phase, and AdPolicy decides whether it fires.
  * Purchases grant account-wide.
  */
+/** One departure's forced-ad decision, kept for the debug sheet, the self-test and the measurements. */
+export interface ForcedAdRecord {
+  /** Lifetime and session seconds at the departure. */
+  life: number;
+  session: number;
+  departure: number;
+  /** The journey phase at the decision (always `departing`: the one spot). */
+  phase: string;
+  verdict: InterstitialVerdict;
+  /** The ad network's answer when one was shown. */
+  result?: string;
+  /** A shadow decision (no real ad network: the web build and the simulator), never shown. */
+  shadow: boolean;
+}
+
 export class Monetization {
   offers: OfferView[] = [];
   lastVerdict: InterstitialVerdict | 'none' = 'none';
+  /** Every departure's decision this session (the last 100). */
+  readonly forcedLog: ForcedAdRecord[] = [];
+  private shownThisSession = 0;
+  /** The shadow policy's own history (no real ads), so it never writes made-up ads into the save. */
+  private readonly shadowHistory = { lastInterstitialAt: null as number | null, lastInterstitialStop: null as number | null };
   private readonly shown = new Set<OfferId>();
   private busy = false;
   private offerCheckTimer = 0;
@@ -51,10 +79,15 @@ export class Monetization {
   private sessionOffered = false;
 
   constructor(private readonly w: World, private readonly hooks: MonetizationHooks) {
-    w.events.on('journey.phase', ({ phase }) => {
-      if (phase === 'departing') this.onDeparting();
+    // The one forced-ad spot: the departure, after the bell as the train pulls away (the stop's work is done). The
+    // rules decide at once; an allowed ad waits only while the conductor is mid-job (a ring filling), at most
+    // FORCED_WAIT seconds, and is skipped (`playerBusy`) rather than shown later in the ride.
+    w.events.on('journey.phase', ({ phase, previous }) => {
+      if (phase === 'departing' && previous === 'stationStop') this.onDeparture();
     });
     w.events.on('station.result', ({ clean, streak }) => {
+      // A real stop finished (Millbrook's opening has no result): one more departure for the new player's count.
+      this.countDeparture();
       // A station result is a natural break: the only moment (besides session start) for the ticket offer.
       if (this.canOfferFirstClass()) w.tweens.delay(4.5, () => this.offerFirstClass('station_break'));
       if (!this.enabled && clean) this.earnStreakPerks(streak);
@@ -123,15 +156,8 @@ export class Monetization {
     w.save.markDirty();
   }
 
-  /** Which stop a rewarded ad "belongs to" for the no-interstitial-after-rewarded rule. */
-  private stopContext(): number | null {
-    const j = this.w.journey;
-    if (j.phase === 'arriving') return j.stopSerial + 1;
-    if (j.phase === 'stationStop' || j.phase === 'departing') return j.stopSerial;
-    return null;
-  }
-
   update(dt: number): void {
+    this.updateForced(dt);
     this.offerClock += dt;
     this.offerCheckTimer -= dt;
     if (this.offerCheckTimer > 0) return;
@@ -253,12 +279,7 @@ export class Monetization {
     this.hooks.setAdPlaying(false);
     this.busy = false;
     if (result === 'completed') {
-      const stop = this.stopContext();
-      if (stop !== null) {
-        w.adPolicy.recordRewarded(stop);
-        w.data.monetization.lastRewardedStop = stop;
-      }
-      w.data.monetization.rewardedCompleted++;
+      this.rewardedWatched();
       w.save.markDirty();
       grant();
       w.analytics.log(EVENTS.rewardedOfferCompleted, { placement, method: 'ad' });
@@ -314,28 +335,133 @@ export class Monetization {
 
   // ─── The one forced ad slot ─────────────────────────────────────────────────
 
-  private async onDeparting(): Promise<void> {
+  /** A new session: its forced-ad count starts again (the `maxPerSession` safety switch). */
+  newSession(): void {
+    this.shownThisSession = 0;
+  }
+
+  /** A reward ad watched to the end (any spot): counted, and the next forced ad waits `ads.afterRewardedSeconds`. */
+  rewardedWatched(): void {
     const w = this.w;
-    if (!this.forcedAds) return;
-    const verdict = w.adPolicy.checkInterstitial({
-      phase: w.journey.phase,
-      lifetimeSeconds: w.lifetimeSeconds(),
-      stopSerial: w.journey.stopSerial,
-      midTask: w.zones.playerWorking || !w.player.stack.isEmpty,
-      noForcedAds: this.noForcedAds,
-    });
-    this.lastVerdict = verdict;
-    if (verdict !== 'ok' || !w.ads.isInterstitialReady('departing')) return;
-    w.adPolicy.recordInterstitial(w.lifetimeSeconds(), w.journey.stopSerial);
-    const m = w.data.monetization;
-    m.lastInterstitialAt = w.adPolicy.history.lastInterstitialAt;
-    m.lastInterstitialStop = w.adPolicy.history.lastInterstitialStop;
-    m.interstitialsShown++;
+    w.adPolicy.recordRewarded(w.lifetimeSeconds());
+    w.data.monetization.rewardedCompleted++;
     w.save.markDirty();
-    w.analytics.log(EVENTS.interstitialShown, { placement: 'departing', session_minute: Math.floor(w.time / 60) });
+  }
+
+  /** Departures from real stops over the player's lifetime (seeded once from the stops already made). */
+  get departures(): number {
+    const m = this.w.data.monetization;
+    if (m.departures < 0) m.departures = this.w.data.route.stopsCompleted;
+    return m.departures;
+  }
+
+  /** The train pulls out of a real stop (Millbrook's opening is no stop): one more departure, saved. */
+  private countDeparture(): void {
+    const w = this.w;
+    w.data.monetization.departures = this.departures + 1;
+    w.save.markDirty();
+  }
+
+  /** The decision for this departure: the rules in order (`sim/AdPolicy.ts`), then the blockers, then readiness. */
+  private decide(): { verdict: InterstitialVerdict; shadow: boolean } {
+    const w = this.w;
+    const real = this.forcedAds;
+    const session = this.hooks.session();
+    const policy = real ? w.adPolicy : null;
+    const ctx = {
+      departures: this.departures,
+      firstSession: session.first,
+      sessionSeconds: session.seconds,
+      lifetimeSeconds: w.lifetimeSeconds(),
+      noForcedAds: real ? this.noForcedAds : false,
+      shownThisSession: this.shownThisSession,
+      blocker: this.hooks.adBlocker() ?? (w.ads.isShowing || this.busy ? 'adShowing' : null),
+      ready: real ? w.ads.isInterstitialReady('departing') : true,
+    };
+    if (policy) return { verdict: policy.checkInterstitial(ctx), shadow: false };
+    // No real ad network (the web build, the simulator): the same rules on a history of their own, so the departure
+    // log shows where ads would land without ever showing one or writing one into the save.
+    const shadow = new AdPolicy(() => w.econ.ads, {
+      lastInterstitialAt: this.shadowHistory.lastInterstitialAt,
+      lastInterstitialStop: this.shadowHistory.lastInterstitialStop,
+      lastRewardedAt: w.adPolicy.history.lastRewardedAt,
+    });
+    return { verdict: shadow.checkInterstitial(ctx), shadow: true };
+  }
+
+  private record(entry: Omit<ForcedAdRecord, 'life' | 'session' | 'departure' | 'phase'>): ForcedAdRecord {
+    const w = this.w;
+    const rec: ForcedAdRecord = { life: Math.round(w.lifetimeSeconds()), session: Math.round(this.hooks.session().seconds), departure: this.departures, phase: w.journey.phase, ...entry };
+    this.forcedLog.push(rec);
+    if (this.forcedLog.length > 100) this.forcedLog.shift();
+    return rec;
+  }
+
+  /** A departure whose ad the rules allowed, waiting for the conductor to finish the job in hand. */
+  private pendingForced: { waited: number } | null = null;
+
+  private onDeparture(): void {
+    // Millbrook's departure is the opening: never an ad, and not counted (it has no stop result).
+    if (this.departures <= 0) return;
+    const { verdict, shadow } = this.decide();
+    if (verdict !== 'ok') {
+      this.skip(verdict, shadow);
+      return;
+    }
+    this.pendingForced = { waited: 0 };
+  }
+
+  /** Called every step: the waiting departure shows its ad once the conductor is between jobs. */
+  private updateForced(dt: number): void {
+    const pending = this.pendingForced;
+    if (!pending) return;
+    pending.waited += dt;
+    if (this.w.zones.playerWorking) {
+      if (pending.waited > FORCED_WAIT) {
+        this.pendingForced = null;
+        this.skip('playerBusy', !this.forcedAds);
+      }
+      return;
+    }
+    this.pendingForced = null;
+    // Checked again: a sheet may have opened or the ad expired while the job finished.
+    const { verdict, shadow } = this.decide();
+    if (verdict !== 'ok') this.skip(verdict, shadow);
+    else void this.show(shadow);
+  }
+
+  private skip(reason: InterstitialVerdict | 'playerBusy', shadow: boolean): void {
+    const w = this.w;
+    this.lastVerdict = reason === 'playerBusy' ? 'notReady' : reason;
+    this.record({ verdict: reason === 'playerBusy' ? 'notReady' : reason, result: reason === 'playerBusy' ? 'playerBusy' : undefined, shadow });
+    // Only a build with a real network reports skips (the web build would report every departure as "no network").
+    if (!shadow && reason !== 'disabled' && reason !== 'noAds') w.analytics.log('ad_forced_skipped', { reason, departure: this.departures });
+    log.info('Ads', `departure ${this.departures}: no forced ad (${reason})`);
+  }
+
+  private async show(shadow: boolean): Promise<void> {
+    const w = this.w;
+    this.lastVerdict = 'ok';
+    const minute = Math.floor(this.hooks.session().seconds / 60);
+    if (shadow) {
+      this.shadowHistory.lastInterstitialAt = w.lifetimeSeconds();
+      this.shadowHistory.lastInterstitialStop = w.journey.stopSerial;
+      this.shownThisSession++;
+      this.record({ verdict: 'ok', result: 'shadow', shadow });
+      return;
+    }
+    w.adPolicy.recordInterstitial(w.lifetimeSeconds(), w.journey.stopSerial);
+    w.data.monetization.interstitialsShown++;
+    this.shownThisSession++;
+    w.save.markDirty();
+    this.busy = true;
     this.hooks.setAdPlaying(true);
-    await w.ads.showInterstitial('departing');
+    const result = await w.ads.showInterstitial('departure');
     this.hooks.setAdPlaying(false);
+    this.busy = false;
+    this.record({ verdict: 'ok', result, shadow });
+    if (result === 'completed') w.analytics.log(EVENTS.interstitialShown, { placement: 'departure', session_minute: minute, departure: this.departures });
+    else w.analytics.log('ad_forced_failed', { placement: 'departure', result, sdk: w.ads.network });
   }
 
   // ─── Purchases ──────────────────────────────────────────────────────────────

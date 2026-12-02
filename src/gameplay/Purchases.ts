@@ -23,6 +23,8 @@ export class Purchases {
   private pendingNoted = new Set<string>();
   /** Whether the store has answered with its prices yet. */
   loaded = false;
+  /** A purchase is in progress (the store's sheet is up): no forced ad. */
+  buying = false;
 
   constructor(private readonly w: World, readonly store: BillingStore) {
     store.onPurchase((p) => this.handle(p));
@@ -55,7 +57,13 @@ export class Purchases {
   async buy(id: string, from: string): Promise<PurchaseOutcome> {
     const w = this.w;
     w.analytics.log('shop_pack_tapped', { id, from });
-    const outcome = await this.store.buy(id);
+    this.buying = true;
+    let outcome: PurchaseOutcome;
+    try {
+      outcome = await this.store.buy(id);
+    } finally {
+      this.buying = false;
+    }
     w.analytics.log('iap_outcome', { id, outcome });
     if (outcome === 'pending') this.notePending(id);
     else if (outcome === 'failed') w.ui.toast('Purchase failed: nothing was charged', 'gem');

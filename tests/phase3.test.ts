@@ -106,8 +106,11 @@ import { stuckBucket, translate } from '../src/services/gaMapping';
 
 describe('Phase 3: analytics', () => {
   it('names the new events by the rules', () => {
-    expect(translate('offline_return', { hours: 2, amount: 340 })).toEqual([{ kind: 'design', id: 'Offline:Return:2', value: 340 }]);
-    expect(translate('offline_return', { hours: 30, amount: 10 })[0]).toMatchObject({ id: 'Offline:Return:12plus' });
+    // "Ads and tracking": a return is `Session:Return:<hours>` on the session start; offline earnings `Economy:Offline`.
+    expect(translate('session_start', { session_number: 3, hours_away: 2.4 })).toEqual([{ kind: 'design', id: 'Session:Return:02h', value: 2.4 }]);
+    expect(translate('session_start', { session_number: 3, hours_away: 30 })[0]).toMatchObject({ id: 'Session:Return:12plus' });
+    expect(translate('session_start', { session_number: 1 })).toEqual([]);
+    expect(translate('offline_earnings', { amount: 340, minutes: 90 })).toEqual([{ kind: 'design', id: 'Economy:Offline', value: 340 }]);
     expect(translate('economy_stuck', { seconds: 250 })[0]).toMatchObject({ id: 'Economy:Stuck:180', value: 250 });
     expect(stuckBucket(700)).toBe('600');
     expect(stuckBucket(4000)).toBe('1800plus');

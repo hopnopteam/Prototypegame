@@ -192,15 +192,18 @@ const picks = await page.evaluate(() => window.__picks);
 check(picks.total > 10 && picks.unneeded === 0, `every pickup was needed (${picks.total} picked, ${picks.unneeded} unneeded, ${picks.returned} returned)`);
 
 const ads = await page.evaluate(() => window.__interstitials);
-const minLife = 600;
-check(ads.every((a) => a.phase === 'departing'), `every interstitial in the Departing phase (${ads.length} shown)`);
-// Forced ads come only with monetization on or, on their own (FORCED_ADS_ENABLED, session 46), from a real ad network:
-// MAX in the Android app, the mock with ?ads=mock. The plain web build has none, so it must show no forced ad at all.
+// Forced ads (owner and publisher, "Ads and tracking"): one after every stop's departure, except a new player's first
+// two, never in the first 3 minutes of the first session, at least 60 s apart. Without a real network (the web build)
+// the same rules run as a shadow decision on every departure and nothing is shown, so the rules are checked on that.
 const forced = await page.evaluate(() => window.nightExpress.monetization.forcedAds);
-if (!forced) check(ads.length === 0, 'no forced ads without a real ad network');
+const decisions = await page.evaluate(() => window.nightExpress.monetization.forcedLog.map((r) => ({ ...r })));
+const would = decisions.filter((d) => d.verdict === 'ok' && d.result !== 'playerBusy');
+if (!forced) check(ads.length === 0 && would.length > 0, `no forced ads without a real ad network; the shadow rules place ${would.length} of ${decisions.length} departures`);
 else check(ads.length > 0, `forced interstitials shown through the ad network (${ads.length})`);
-check(ads.every((a) => a.life >= minLife), 'no interstitial before minute 10 of lifetime play');
-check(ads.every((a, i) => i === 0 || a.life - ads[i - 1].life >= 180), 'interstitials at least 3 minutes apart');
+check(decisions.every((d) => d.phase === 'departing'), `every forced-ad decision at the departure (${decisions.length})`);
+check(would.every((d) => d.departure > 2), 'no forced ad at a new player\'s first two departures');
+check(would.every((d) => d.session >= 180), 'no forced ad in the first 3 minutes of the first session');
+check(would.every((d, i) => i === 0 || d.life - would[i - 1].life >= 60), 'forced ads at least 60 s apart');
 
 // Standing in a doorway as the doors shut must never trap the conductor inside the wall.
 const door = await page.evaluate(() => {

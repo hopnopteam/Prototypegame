@@ -775,7 +775,6 @@ export class LineTransition {
   skip(beat?: string): void {
     if (!this.skippable()) return;
     this.w.analytics.log('transition_skipped', { beat: beat ?? this.phase, seconds: Math.round(this.clock * 10) / 10 });
-    this.w.analytics.log('route_transition_skipped', { route: ACTIVE_ROUTE.id, seconds: Math.round(this.clock * 10) / 10 });
     if (this.phase === 'hero') {
       this.t = this.def!.farewell.seconds + 1;
       return;

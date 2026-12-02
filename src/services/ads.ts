@@ -2,6 +2,16 @@ import { log } from '../core/log';
 
 export type AdResult = 'completed' | 'skipped' | 'notAvailable' | 'failed';
 
+/** One paid impression as the ad network reports it (MAX's revenue callback): revenue in USD. */
+export interface AdImpression {
+  network: string;
+  revenue: number;
+  format: string;
+  placement: string;
+  adUnit?: string;
+  precision?: string;
+}
+
 /**
  * Raw ad playback. It only shows ads; it never decides when. Every "when" rule (Departing only, not before
  * minute 10, spacing, never mid-task) lives in AdPolicy, and gameplay must go through AdPolicy.
@@ -9,7 +19,11 @@ export type AdResult = 'completed' | 'skipped' | 'notAvailable' | 'failed';
 export interface AdService {
   /** A real ad network (MAX in the Android app), or the mock with `?ads=mock`; forced ads only ever use a real one. */
   readonly real: boolean;
+  /** The network's name for analytics (`max`; `test` for the mock, never sent from a real build). */
+  readonly network: string;
   readonly isShowing: boolean;
+  /** Called with every paid impression (the game sends it to GameAnalytics). */
+  onImpression: ((impression: AdImpression) => void) | null;
   isRewardedReady(placement: string): boolean;
   isInterstitialReady(placement: string): boolean;
   showRewarded(placement: string): Promise<AdResult>;
@@ -25,6 +39,8 @@ export class MockAdService implements AdService {
   simulateNoFill = false;
   /** The mock stands in for a real network only when asked to (`?ads=mock`), for testing the forced-ad flow. */
   readonly real = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ads') === 'mock';
+  readonly network = 'test';
+  onImpression: ((impression: AdImpression) => void) | null = null;
   private showing = false;
 
   constructor(
@@ -61,6 +77,8 @@ export class MockAdService implements AdService {
     if (this.simulateNoFill) return 'notAvailable';
     this.showing = true;
     try {
+      // The test ad reports an impression like a real one (no revenue), so the analytics path can be checked anywhere.
+      this.onImpression?.({ network: 'test', revenue: 0, format: kind, placement, precision: 'test' });
       const outcome = await this.presenter.present(kind, placement, seconds);
       return outcome;
     } catch (error) {

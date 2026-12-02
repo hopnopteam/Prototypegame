@@ -14,6 +14,8 @@
     "audit:ui": "node scripts/ui-audit.mjs",
     "audit:geo": "node scripts/geo-audit.mjs",
     "audit:audio": "node scripts/audio-check.mjs",
+    "audit:analytics": "node scripts/analytics-selftest.mjs",
+    "gate": "npm run check && npm run smoke && npm run audit:analytics",
     "soak": "node scripts/soak.mjs",
     "app:sync": "npm run build && cap sync",
     "app:ios": "npm run app:sync && cap open ios",

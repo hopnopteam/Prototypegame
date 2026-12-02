@@ -30,6 +30,8 @@ export interface GameEvents {
   'station.sheepShooed': Record<string, never>;
   /** Phase 2: a natural break for the ad layer (`break:departure`, `break:arrival`, …); see gameplay/Breaks.ts. */
   break: { kind: 'departure' | 'arrival' | 'bonusClosed' | 'levelUpClosed' | 'revealEnded' };
+  /** A break whose moment passed with the conductor never free (the departure's forced ad is skipped, never late). */
+  'break.dropped': { kind: 'departure' | 'arrival' | 'bonusClosed' | 'levelUpClosed' | 'revealEnded' };
   /** Session 29: the hand work behind a tile is done; it can be bought now. */
   'work.earned': { id: string };
   'unlock.completed': { id: string; price: number; x: number; z: number };

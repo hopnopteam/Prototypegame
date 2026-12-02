@@ -28,6 +28,7 @@ interface GaApi {
   addResourceEvent(flow: number, currency: string, amount: number, itemType: string, itemId: string): void;
   addBusinessEvent(currency: string, amount: number, itemType: string, itemId: string, cartType: string): void;
   addAdEvent(action: number, type: number, sdk: string, placement: string): void;
+  addAdEventWithNoAdReason(action: number, type: number, sdk: string, placement: string, reason: number): void;
   addErrorEvent(severity: number, message: string): void;
   onStop(): void;
   onResume(): void;
@@ -67,7 +68,7 @@ export class GameAnalyticsService implements AnalyticsSink {
   private flushTimer: ReturnType<typeof setInterval> | null = null;
   private errors = 0;
   private readonly errorSeen = new Set<string>();
-  private dims = { level: '', train: '', quality: '' };
+  private dims = { route: '', player: '', level: '' };
 
   constructor(ctx: GaContext) {
     GA.setEnabledInfoLog(ctx.verbose);
@@ -76,9 +77,9 @@ export class GameAnalyticsService implements AnalyticsSink {
     if (ctx.userId) GA.configureUserId(ctx.userId.slice(0, 64));
     GA.configureAvailableResourceCurrencies(Object.values(ANALYTICS.currencies));
     GA.configureAvailableResourceItemTypes(ANALYTICS.itemTypes);
-    GA.configureAvailableCustomDimensions01(ANALYTICS.dimensions.level);
-    GA.configureAvailableCustomDimensions02(ANALYTICS.dimensions.route);
-    GA.configureAvailableCustomDimensions03(ANALYTICS.dimensions.quality);
+    GA.configureAvailableCustomDimensions01(ANALYTICS.dimensions.route);
+    GA.configureAvailableCustomDimensions02(ANALYTICS.dimensions.player);
+    GA.configureAvailableCustomDimensions03(ANALYTICS.dimensions.level);
     GA.initialize(ANALYTICS.gameKey, ANALYTICS.secretKey);
     this.flushTimer = setInterval(() => this.flush(), ANALYTICS.resourceFlushSeconds * 1000);
     log.info('Analytics', `GameAnalytics started (${ctx.platform} ${ANALYTICS.build})`);
@@ -106,18 +107,18 @@ export class GameAnalyticsService implements AnalyticsSink {
   }
 
   /**
-   * The player's route level (1–8), the route (Phase 1: `countryside`) and the graphics tier, carried by every event.
-   * (`carriages` is kept for the other sinks; GameAnalytics has only three dimensions.)
+   * The three custom dimensions every event carries ("Ads and tracking"): 01 the route, 02 the player type (new in
+   * their first session, returning after), 03 the route level. The build is GameAnalytics' own build field.
    */
-  setDimensions(level: number, _carriages: number, quality: string): void {
+  setDimensions(level: number, newPlayer: boolean): void {
     const d = ANALYTICS.dimensions;
+    const route = d.route.includes(ACTIVE_ROUTE.id) ? ACTIVE_ROUTE.id : d.route[0];
+    const player = newPlayer ? 'new' : 'returning';
     const lv = d.level[Math.max(0, Math.min(d.level.length - 1, level - 1))];
-    const tr = d.route.includes(ACTIVE_ROUTE.id) ? ACTIVE_ROUTE.id : d.route[0];
-    const q = d.quality.includes(quality) ? quality : d.quality[0];
-    if (lv !== this.dims.level) GA.setCustomDimension01(lv);
-    if (tr !== this.dims.train) GA.setCustomDimension02(tr);
-    if (q !== this.dims.quality) GA.setCustomDimension03(q);
-    this.dims = { level: lv, train: tr, quality: q };
+    if (route !== this.dims.route) GA.setCustomDimension01(route);
+    if (player !== this.dims.player) GA.setCustomDimension02(player);
+    if (lv !== this.dims.level) GA.setCustomDimension03(lv);
+    this.dims = { route, player, level: lv };
   }
 
   /** An uncaught error: sent once per message, at most `maxErrorsPerSession` a session. */
@@ -163,7 +164,8 @@ export class GameAnalyticsService implements AnalyticsSink {
       case 'ad': {
         const action = { show: gameanalytics.EGAAdAction.Show, clicked: gameanalytics.EGAAdAction.Clicked, failed: gameanalytics.EGAAdAction.FailedShow, reward: gameanalytics.EGAAdAction.RewardReceived }[call.action];
         const type = call.adType === 'rewarded' ? gameanalytics.EGAAdType.RewardedVideo : gameanalytics.EGAAdType.Interstitial;
-        GA.addAdEvent(action, type, 'mock', call.placement);
+        if (call.action === 'failed') GA.addAdEventWithNoAdReason(action, type, call.sdk, call.placement, call.noFill ? gameanalytics.EGAAdError.NoFill : gameanalytics.EGAAdError.Unknown);
+        else GA.addAdEvent(action, type, call.sdk, call.placement);
         return;
       }
       case 'business':

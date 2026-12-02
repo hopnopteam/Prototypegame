@@ -62,11 +62,11 @@ describe('Phase 4: more than one route', () => {
 
   it('names the route events for GameAnalytics', () => {
     expect(translate('route_complete', { route: 'countryside', time: 9000 })[0]).toMatchObject({ id: 'Route:Complete:countryside', value: 150 });
-    expect(translate('route_unlock', { route: 'riviera', time: 9600 })[0]).toMatchObject({ id: 'Route:Unlock:riviera', value: 160 });
-    expect(translate('route_leave', { route: 'countryside', unbought: 0 })[0]).toMatchObject({ id: 'Route:Leave:countryside:Complete' });
-    expect(translate('route_leave', { route: 'countryside', unbought: 7 })[0]).toMatchObject({ id: 'Route:Leave:countryside:Partial', value: 7 });
-    expect(translate('route_transition_skipped', { seconds: 1.4 })[0]).toMatchObject({ id: 'Route:TransitionSkipped' });
-    expect(translate('route_map_opened', {})[0]).toMatchObject({ id: 'RouteMap:Opened' });
+    // "Ads and tracking": the golden ticket's offer (Shown, Accepted, NotYet) replaces Route:Leave and Route:Unlock.
+    expect(translate('route_offer', { route: 'riviera', choice: 'Shown', unbought: 7 })[0]).toMatchObject({ id: 'Route:Offer:Shown:riviera', value: 7 });
+    expect(translate('route_offer', { route: 'riviera', choice: 'Accepted', unbought: 0 })[0]).toMatchObject({ id: 'Route:Offer:Accepted:riviera' });
+    expect(translate('route_offer', { route: 'riviera', choice: 'NotYet', unbought: 3 })[0]).toMatchObject({ id: 'Route:Offer:NotYet:riviera' });
+    for (const dead of ['route_unlock', 'route_leave', 'route_transition_skipped', 'route_map_opened']) expect(translate(dead, {})).toEqual([]);
     expect(translate('kids_noise', { seconds: 12 })[0]).toMatchObject({ id: 'Kids:Noise:030s' });
     expect(translate('honeymoon_dnd', { respected: true })[0]).toMatchObject({ id: 'Honeymoon:DND:respected' });
     expect(translate('spa_massage', { fee: 30 })[0]).toMatchObject({ id: 'Spa:Massage' });

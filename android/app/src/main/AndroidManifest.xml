@@ -29,6 +29,11 @@
 
         </activity>
 
+        <!-- Google's consent form (UMP) reads the AdMob app id here; empty until consent is set up (build.gradle). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

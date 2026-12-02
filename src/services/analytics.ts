@@ -59,7 +59,7 @@ export interface AnalyticsService {
  */
 export interface AnalyticsSink {
   log(event: string, params: AnalyticsParams): void;
-  setDimensions(level: number, carriages: number, quality: string): void;
+  setDimensions(level: number, newPlayer: boolean): void;
   error(message: string, critical: boolean): void;
   pause(): void;
   resume(): void;
@@ -108,8 +108,8 @@ export class MockAnalyticsService implements AnalyticsService {
     }
   }
 
-  setDimensions(level: number, carriages: number, quality: string): void {
-    for (const sink of this.sinks) sink.setDimensions(level, carriages, quality);
+  setDimensions(level: number, newPlayer: boolean): void {
+    for (const sink of this.sinks) sink.setDimensions(level, newPlayer);
   }
 
   error(message: string, critical = false): void {

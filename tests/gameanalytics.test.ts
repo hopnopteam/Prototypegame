@@ -52,8 +52,7 @@ describe('GameAnalytics configuration', () => {
 describe('GameAnalytics mapping', () => {
   it('turns every game event into valid calls', () => {
     const samples: [string, Record<string, string | number | boolean>][] = [
-      [EVENTS.ftueStep, { step: 'first_key', elapsed: 12 }],
-      [EVENTS.ftueStep, { step: 'brand_new_beat', elapsed: 3 }],
+      [EVENTS.ftueStep, { step: 'first_served', elapsed: 12 }],
       [EVENTS.unlockCompleted, { id: 'c0.cabin_1', kind: 'cabin', price: 15, time: 10 }],
       [EVENTS.staffHired, { role: 'attendant', carriage: 0, time: 700 }],
       ['work_earned', { role: 'attendant', time: 600 }],
@@ -83,7 +82,16 @@ describe('GameAnalytics mapping', () => {
       [EVENTS.interstitialShown, { placement: 'departing', session_minute: 12 }],
       [EVENTS.iapOfferPurchased, { product: 'livery:navy', currency: 'gems', amount: 120 }],
       [EVENTS.iapOfferPurchased, { product: 'first_class_ticket', usd_cents: 499 }],
-      ['perf_sample', { fps: 58, quality: 'low' }],
+      [EVENTS.sessionEnd, { fps: 58, quality: 'low', session_seconds: 300 }],
+      ['ad_impression', { network: 'AppLovin', format: 'interstitial', placement: 'departure', revenue: 0.0123 }],
+      ['ad_impression', { network: 'Google AdMob', format: 'rewarded', placement: 'payRest', revenue: 0.02 }],
+      ['ad_forced_skipped', { reason: 'cooldown', departure: 5 }],
+      ['ad_forced_failed', { placement: 'departure', result: 'notAvailable' }],
+      ['rewarded_spot', { spot: 'mailTrain', step: 'NoFill', sdk: 'max' }],
+      ['route_offer', { route: 'riviera', choice: 'Shown', unbought: 2 }],
+      ['health_load', { seconds: 4.2 }],
+      ['health_quality', { quality: 'medium' }],
+      ['recovery', { reason: 'contextLost' }],
       ['setting_changed', { setting: 'Sound', value: 'off' }],
       ['something_new', { x: 1 }],
     ];
@@ -95,8 +103,10 @@ describe('GameAnalytics mapping', () => {
   });
 
   it('leaves sessions to GameAnalytics itself', () => {
+    expect(translate(EVENTS.sessionStart, { session_number: 1 })).toEqual([]);
     expect(translate(EVENTS.sessionStart, { session_number: 2 })).toEqual([]);
     expect(translate(EVENTS.sessionEnd, { session_seconds: 30 })).toEqual([]);
+    expect(translate('ftue_step', { step: 'not_in_the_funnel' })).toEqual([]);
   });
 
   it('numbers the first-session beats in play order', () => {
@@ -141,9 +151,8 @@ describe('Phase 2 station events', () => {
       ['station_stop', { stars: 3, seconds: 52 }, 'Station:Stop:3'],
       ['station_restock', { items: 4 }, 'Station:Restock'],
       ['station_bell', { seconds: 48 }, 'Station:Bell'],
-      ['station_upgrade', { id: 'kiosk', time: 600 }, 'Station:Upgrade:kiosk'],
-      ['station_event_start', { event: 'rush_hour' }, 'Station:Event:Start:rush_hour'],
-      ['station_event_complete', { event: 'sheep', reward: 0 }, 'Station:Event:Complete:sheep'],
+      ['station_event_start', { event: 'rush_hour' }, 'Station:Event:rush_hour:Start'],
+      ['station_event_complete', { event: 'sheep', reward: 0 }, 'Station:Event:sheep:Complete'],
       ['critic_board', { carriages: 4 }, 'Critic:Board'],
       ['critic_review', { result: 'great', score: 0.9 }, 'Critic:Review:great'],
       ['station_grumpy', { count: 2 }, 'Station:GrumpyGuests'],
@@ -154,5 +163,27 @@ describe('Phase 2 station events', () => {
       for (const c of calls) valid(c);
     }
     expect(translate('break_point', { kind: 'departure' })).toEqual([]);
+  });
+});
+
+describe('Ads and tracking: ad events', () => {
+  it('reports every impression with the real network, type, placement and revenue, never as "mock"', () => {
+    expect(translate('ad_impression', { network: 'AppLovin', format: 'interstitial', placement: 'departure', revenue: 0.0123 })).toEqual([
+      { kind: 'ad', action: 'show', adType: 'interstitial', placement: 'departure', sdk: 'applovin' },
+      { kind: 'design', id: 'Ads:Revenue:interstitial:applovin:departure', value: 0.0123 },
+    ]);
+    expect(translate('ad_impression', { network: 'mock', format: 'rewarded', placement: 'payRest', revenue: 0 })[0]).toMatchObject({ sdk: 'test' });
+  });
+
+  it('names forced-ad skips by the rule that stopped them', () => {
+    for (const reason of ['newPlayerStops', 'grace', 'cooldown', 'afterRewarded', 'notReady', 'screenOpen']) {
+      expect(translate('ad_forced_skipped', { reason, departure: 4 })[0]).toEqual({ kind: 'design', id: `Ads:Forced:Skipped:${reason}`, value: 4 });
+    }
+    expect(translate('interstitial_shown', { placement: 'departure', session_minute: 7 })).toEqual([{ kind: 'design', id: 'Ads:Forced:Shown:departure', value: 7 }]);
+  });
+
+  it('reports a reward ad\'s steps per spot, and no-fill as a failed show', () => {
+    expect(translate('rewarded_spot', { spot: 'mailTrain', step: 'Offered' })).toEqual([{ kind: 'design', id: 'Ads:Rewarded:Offered:mailTrain' }]);
+    expect(translate('rewarded_spot', { spot: 'mailTrain', step: 'NoFill', sdk: 'max' })[1]).toMatchObject({ kind: 'ad', action: 'failed', noFill: true, sdk: 'max' });
   });
 });

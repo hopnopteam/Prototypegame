@@ -141,9 +141,11 @@ async function boot(): Promise<void> {
   // The Grand Departure: an arrival the save says is waiting (or a Debug preview) plays out of the tunnel's dark;
   // otherwise the old tunnel exit, and `?transition=…` starts a preview.
   const arriving = !SIM_DRIVEN && game.routeLine.arriveOnBoot();
-  if (!arriving && tunnel) ui.tunnelOut(ACTIVE_ROUTE.name, (seconds) => game.analytics.log('route_transition_skipped', { route: ACTIVE_ROUTE.id, seconds: Math.round(seconds * 10) / 10 }));
+  if (!arriving && tunnel) ui.tunnelOut(ACTIVE_ROUTE.name, (seconds) => game.analytics.log('transition_skipped', { beat: 'tunnelOut', seconds: Math.round(seconds * 10) / 10 }));
   if (!arriving && !SIM_DRIVEN) game.routeLine.startFromParam();
   game.booted = true;
+  // How long the player waited from opening the app to playing (`Health:Load`).
+  game.analytics.log('health_load', { seconds: Math.round(performance.now() / 100) / 10 });
   setTimeout(bootFinished, BOOT_SAFE_SECONDS * 1000);
 }
 

@@ -156,7 +156,9 @@ export class RouteLine {
     const next = this.next;
     if (!next || !this.complete) return;
     const t = this.transition;
-    w.ui.showNextLine({ from: ACTIVE_ROUTE.name, to: next.name, unbought: this.unbought(), conductor: { ...w.data.conductor }, gems: w.wallet.get('gems'), ticket: t ? t.ticket : undefined }, () => this.open());
+    const unbought = this.unbought();
+    w.analytics.log('route_offer', { route: next.id, choice: 'Shown', unbought });
+    w.ui.showNextLine({ from: ACTIVE_ROUTE.name, to: next.name, unbought, conductor: { ...w.data.conductor }, gems: w.wallet.get('gems'), ticket: t ? t.ticket : undefined }, () => this.open(), () => w.analytics.log('route_offer', { route: next.id, choice: 'NotYet', unbought }));
   }
 
   /** Into the tunnel: the save carries over to the next route, and the game loads again on it. */
@@ -166,8 +168,7 @@ export class RouteLine {
     if (!next || this.leaving) return;
     this.leaving = true;
     const unbought = this.unbought();
-    w.analytics.log('route_leave', { route: ACTIVE_ROUTE.id, unbought, time: Math.round(w.data.route.playSeconds) });
-    w.analytics.log('route_unlock', { route: next.id, time: Math.round(w.lifetimeSeconds()) });
+    w.analytics.log('route_offer', { route: next.id, choice: 'Accepted', unbought });
     const result = carryOver(w.data, next.id, Date.now(), unbought);
     // The Grand Departure: the save that carries the player over also marks the arrival as waiting, so a relaunch at any
     // moment after it plays (or skips) the arrival and pays the chest once (sim/lineTransition.ts).

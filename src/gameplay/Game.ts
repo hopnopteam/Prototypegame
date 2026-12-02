@@ -23,6 +23,7 @@ import { BrowserSaveStorage } from '../save/SaveStorage';
 import { forgetSave, mirrorSave, platform as nativePlatform } from '../services/native';
 import { ANALYTICS } from '../config/analytics';
 import { GameAnalyticsService, gameAnalyticsWanted } from '../services/gameAnalytics';
+import { translate } from '../services/gaMapping';
 import { GOD, GOD_MODE, GOD_WORK, STORE_BUILD } from '../config/god';
 import { NoStore, PlayStore, playBillingAvailable, TestStore, testStoreOn } from '../services/billing';
 import { Purchases } from './Purchases';
@@ -36,7 +37,8 @@ import { EVENTS, MockAnalyticsService } from '../services/analytics';
 import { MockIapService } from '../services/iap';
 import { carryOver } from '../sim/carryOver';
 import { applyOverrides, flattenRemote, LocalRemoteConfig, readRemoteCache, writeRemoteCache, type RemoteValue } from '../services/remoteConfig';
-import { AdPolicy } from '../sim/AdPolicy';
+import { AdPolicy, type AdBlocker } from '../sim/AdPolicy';
+import type { AdImpression } from '../services/ads';
 import { Autopilot } from './Autopilot';
 import { Journey } from '../sim/Journey';
 import { offlineEarnings } from '../sim/meta';
@@ -139,6 +141,15 @@ const QUALITY_POLICY = 28;
 /** Particle size scale at one device pixel per CSS pixel (Particles' default, tuned at that density). */
 const PARTICLE_SCALE = 400;
 /** Phase 3: a stretch with nothing new affordable this long (seconds of active play) is reported as `Economy:Stuck`. */
+/** The game's own ftue beats that are steps of the analytics funnel (`FTUE_ORDER` in gaMapping.ts). */
+const FTUE_ALIAS: Record<string, string> = {
+  first_ticket: 'first_ticket',
+  first_station: 'first_stop',
+  first_hire: 'first_hire',
+  first_carriage: 'second_carriage',
+  route_level_2: 'level_2',
+};
+
 const ECONOMY_STUCK_SECONDS = 180;
 
 /** The game's random seed from the page address (`?seed=N`), for repeatable runs. */
@@ -379,7 +390,16 @@ export class Game implements World {
     this.adPolicy = new AdPolicy(() => this.econ.ads, this.data.monetization);
 
     // The test ad (§8): a 5-second fake video with a close button, used for reward ads when no real one is ready.
-    this.gems = new Gems(this, new MockAdService(ui, this.econ.gems.ads.testAdSeconds, 0));
+    const testAds = new MockAdService(ui, this.econ.gems.ads.testAdSeconds, 0);
+    this.gems = new Gems(this, testAds);
+    // Every paid impression (forced and reward) to GameAnalytics with the real network, the ad type, the placement and
+    // the revenue (MAX's revenue callback; the plugin sends the same impression to Adjust itself). The test ad reports
+    // one too, so the path can be checked on the web, but never from a build with a real network.
+    const impression = (imp: AdImpression): void => {
+      this.analytics.log('ad_impression', { network: imp.network, format: imp.format, placement: imp.placement, revenue: imp.revenue, precision: imp.precision ?? '' });
+    };
+    this.ads.onImpression = impression;
+    testAds.onImpression = (imp) => { if (!this.ads.real) impression(imp); };
     // §6: Google Play Billing in the Play build; the test store everywhere else (unless switched off in Debug).
     const prices = Object.fromEntries(this.econ.gems.packs.map((p) => [p.id, p.usd]));
     this.purchases = new Purchases(this, STORE_BUILD && playBillingAvailable() ? new PlayStore() : !STORE_BUILD && testStoreOn() ? new TestStore(ui, prices) : new NoStore());
@@ -463,6 +483,8 @@ export class Game implements World {
     this.coach = new Coach(this);
     this.monetization = new Monetization(this, {
       setAdPlaying: (playing) => this.setAdPlaying(playing),
+      adBlocker: () => this.adBlocker(),
+      session: () => ({ seconds: Math.max(0, this.lifetimeSeconds() - this.sessionStartLife), first: this.data.profile.sessionCount <= 1 }),
       showFirstClassOffer: (discounted, price, onBuy, onClose) => ui.showFirstClassOffer(discounted, price, onBuy, onClose),
     });
 
@@ -509,6 +531,7 @@ export class Game implements World {
 
     this.wireEvents();
     this.applySettings();
+    this.seedFunnel();
     this.startSession(this.save.secondsAwayOnLoad, true);
     // One zero-length step places everything before the first frame (the title card starts paused).
     this.step(0);
@@ -569,8 +592,41 @@ export class Game implements World {
   /** What the Settings footer shows, so a tester can see whether this build reports to GameAnalytics. */
   analyticsStatus = 'off';
 
+  /**
+   * "Ads and tracking": the analytics self-test's capture (`localStorage nightexpress.gaCapture = 1`, kept across the
+   * route change's reload): every event the game logs, what GameAnalytics would receive for it and the dimensions it
+   * would carry, in `window.__gaCapture`. Nothing is sent.
+   */
+  private connectCapture(): void {
+    let on = false;
+    try {
+      on = localStorage.getItem('nightexpress.gaCapture') === '1';
+    } catch {
+      return;
+    }
+    if (!on) return;
+    const out: unknown[] = [];
+    (window as unknown as { __gaCapture: unknown[] }).__gaCapture = out;
+    const dims = { route: ACTIVE_ROUTE.id, player: 'new', level: 'L1' };
+    this.analytics.sinks.push({
+      log: (event, params) => out.push({ event, params, calls: translate(event, params), dims: { ...dims }, life: Math.round(this.lifetimeSeconds()) }),
+      setDimensions: (level, newPlayer) => {
+        dims.player = newPlayer ? 'new' : 'returning';
+        dims.level = `L${level}`;
+      },
+      error: (message) => out.push({ event: 'error', params: { message }, calls: [], dims: { ...dims }, life: 0 }),
+      pause: () => undefined,
+      resume: () => undefined,
+    });
+    this.analytics.beforeSend = () => {
+      if (this.progression) this.analytics.setDimensions(this.progression.level, this.data.profile.sessionCount <= 1);
+    };
+    this.analyticsStatus = 'capture';
+  }
+
   private connectGameAnalytics(): void {
     if (typeof window === 'undefined') return;
+    this.connectCapture();
     if (!ANALYTICS.gameKey || !ANALYTICS.secretKey) { this.analyticsStatus = 'no keys'; return; }
     if (GOD_MODE) { this.analyticsStatus = 'off (god mode)'; return; }
     if (DEBUG_JUMP) { this.analyticsStatus = 'off (debug jump)'; return; }
@@ -580,9 +636,9 @@ export class Game implements World {
       this.analytics.sinks.push(ga);
       this.analyticsStatus = 'on';
       ga.onRemoteConfigs((content) => this.onRemoteConfigs(content));
-      // Every event carries the player's level, train size and graphics tier, the first ones included.
+      // Every event carries the route, the player type and the route level, the first ones included.
       this.analytics.beforeSend = () => {
-        if (this.progression && this.train) this.analytics.setDimensions(this.progression.level, this.train.count, this.stage.tier);
+        if (this.progression) this.analytics.setDimensions(this.progression.level, this.data.profile.sessionCount <= 1);
       };
       window.addEventListener('error', (e) => this.analytics.error(`${e.message} @ ${e.filename ?? ''}:${e.lineno ?? 0}`, false));
       window.addEventListener('unhandledrejection', (e) => this.analytics.error(`Unhandled: ${String((e as PromiseRejectionEvent).reason)}`, false));
@@ -657,8 +713,41 @@ export class Game implements World {
     const ftue = this.data.profile.ftue;
     if (ftue[step] !== undefined) return;
     ftue[step] = Math.round(this.lifetimeSeconds());
-    this.analytics.log(EVENTS.ftueStep, { step, elapsed: ftue[step] });
+    // The game's own beats that are also steps of the analytics funnel ("Ads and tracking": FTUE_ORDER).
+    const funnel = FTUE_ALIAS[step];
+    if (funnel) this.funnel(funnel);
     this.events.emit('ftue.step', { step });
+    this.save.markDirty();
+  }
+
+  /**
+   * One step of the first-time funnel (`FTUE:NN_step`, seconds of play since the first launch), sent once in the
+   * player's life (across routes and reloads). Analytics only: it never touches play.
+   */
+  funnel(step: string): void {
+    const sent = this.data.profile.gaSent;
+    const key = `ftue:${step}`;
+    if (sent[key]) return;
+    sent[key] = true;
+    this.save.markDirty();
+    this.analytics.log(EVENTS.ftueStep, { step, elapsed: Math.round(this.lifetimeSeconds()) });
+  }
+
+  /**
+   * An older save already past the funnel's beats (played before the funnel existed) has them marked as sent, so a
+   * returning player never reports "first ticket" an hour into their game.
+   */
+  private seedFunnel(): void {
+    const sent = this.data.profile.gaSent;
+    if (sent['ftue:seeded']) return;
+    sent['ftue:seeded'] = true;
+    const f = this.data.profile.ftue;
+    const played = this.data.route.stopsCompleted > 0 || f.first_station !== undefined || this.data.profile.sessionCount > 1 || this.progression.level >= 2 || this.train.count >= 2;
+    const mark = (step: string, done: boolean): void => { if (done) sent[`ftue:${step}`] = true; };
+    for (const step of ['first_ticket', 'carriage_opened', 'first_served', 'first_departure', 'first_stop', 'first_purchase']) mark(step, played);
+    mark('first_hire', f.first_hire !== undefined || Object.keys(this.data.staff).length > 0);
+    mark('second_carriage', f.first_carriage !== undefined || this.train.count >= 2);
+    mark('level_2', f.route_level_2 !== undefined || this.progression.level >= 2);
     this.save.markDirty();
   }
 
@@ -808,6 +897,8 @@ export class Game implements World {
       }
       this.accumulator = interrupted ? 0 : clock.carry;
       this.sessionSeconds += realDt;
+      this.sessionFrames++;
+      this.sessionFrameSeconds += realDt;
       alpha = interrupted ? 1 : clock.alpha;
     } else {
       this.accumulator = 0;
@@ -1175,6 +1266,25 @@ export class Game implements World {
     this.audio.step(onPlatform ? 0.92 : 1);
   }
 
+  /** Frames drawn and real seconds of play this session (its average frame rate, `Health:FPS`). */
+  private sessionFrames = 0;
+  private sessionFrameSeconds = 0;
+
+  /** Lifetime seconds the current session started at (the forced ads' session grace). */
+  private sessionStartLife = 0;
+
+  /**
+   * What a forced ad must never interrupt (owner, "Ads and tracking"): the opening (Millbrook, the first passengers'
+   * tutorial, a reveal under way), the Grand Departure, a screen open, a purchase in progress.
+   */
+  private adBlocker(): AdBlocker | null {
+    if (this.station.prologue || this.coach.tutorial || this.reveal.busy) return 'opening';
+    if (this.lineTransition.running) return 'transition';
+    if (this.purchases.buying) return 'purchase';
+    if (this.ui.sheetOpen) return 'screenOpen';
+    return null;
+  }
+
   private setAdPlaying(playing: boolean): void {
     this.adPlaying = playing;
     this.audio.setPaused(playing);
@@ -1187,11 +1297,18 @@ export class Game implements World {
     const profile = this.data.profile;
     profile.sessionCount++;
     this.sessionSeconds = 0;
+    this.sessionStartLife = this.lifetimeSeconds();
+    this.monetization.newSession();
     this.analytics.log(EVENTS.sessionStart, {
       session_number: profile.sessionCount,
       lifetime_minutes: Math.floor(profile.lifetimePlaySeconds / 60),
       cold_start: coldStart,
+      // A real return (a minute or more away): `Session:Return:<hours>`. A reload (recovery, the line change) is none.
+      ...(secondsAway >= 60 ? { hours_away: Math.round((secondsAway / 3600) * 100) / 100 } : {}),
     });
+    this.analytics.log('health_quality', { quality: this.stage.tier });
+    this.sessionFrames = 0;
+    this.sessionFrameSeconds = 0;
     this.save.markDirty();
     // Phase 1: a train rebuilt for the Countryside Express was paid back for the carriages that left it (save v5).
     const refund = this.data.route.migrationRefund;
@@ -1211,8 +1328,6 @@ export class Game implements World {
     if (earned.amount <= 0) return;
     const gemCost = this.econ.gems.offlineDouble;
     this.analytics.log('offline_earnings', { amount: earned.amount, minutes: Math.round(earned.seconds / 60) });
-    // Phase 3: how long they were away (whole hours, the cap's hours shown as N+) and what they collected.
-    this.analytics.log('offline_return', { hours: Math.floor(secondsAway / 3600), amount: earned.amount });
     // §8: the return's ×2 for an ad or 30 gems (once per return: the screen offers it once).
     this.ui.showOffline(earned.amount, earned.seconds, gemCost, (choice) => this.gems.reward('offline', choice, gemCost, (got) => {
       this.wallet.add('cash', earned.amount * (got === 'none' ? 1 : 2), 'offline');
@@ -1254,7 +1369,13 @@ export class Game implements World {
     // A finger down as the app left may never get its touch end (Input.ts): let go of the stick.
     this.input.release();
     this.reportStuck();
-    this.analytics.log(EVENTS.sessionEnd, { session_number: this.data.profile.sessionCount, session_seconds: Math.round(this.sessionSeconds) });
+    this.analytics.log(EVENTS.sessionEnd, {
+      session_number: this.data.profile.sessionCount,
+      session_seconds: Math.round(this.sessionSeconds),
+      // The session's average frames a second (`Health:FPS:<tier>`).
+      fps: this.sessionFrameSeconds > 5 ? Math.round(this.sessionFrames / this.sessionFrameSeconds) : 0,
+      quality: this.stage.tier,
+    });
     this.analytics.pause();
     this.save.saveNow();
     this.audio.setPaused(true);
@@ -1359,6 +1480,11 @@ export class Game implements World {
     e.on('venue.massage', ({ fee }) => this.analytics.log(EVENTS.spaMassage, { fee }));
     e.on('honeymoon.dnd', ({ respected }) => this.analytics.log(EVENTS.honeymoonDnd, { respected }));
     e.on('venue.skimmed', () => this.analytics.log(EVENTS.poolSkim, { count: 1 }));
+    // The funnel's beats that are not the game's own ftue steps (analytics only).
+    e.on('carriage.opened', () => this.funnel('carriage_opened'));
+    e.on('request.fulfilled', ({ byPlayer }) => byPlayer && this.funnel('first_served'));
+    e.on('journey.phase', ({ phase, previous }) => phase === 'departing' && previous === 'stationStop' && this.funnel('first_departure'));
+    e.on('unlock.completed', ({ id }) => id !== 'c0.open' && this.funnel('first_purchase'));
     e.on('guest.checkedIn', () => this.ftue('first_checkin'));
     e.on('cash.collected', () => this.ftue('first_cash'));
     e.on('unlock.completed', () => this.ftue('first_unlock'));
