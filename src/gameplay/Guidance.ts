@@ -408,7 +408,7 @@ export class Guidance {
     }
 
     if (!stack.isFull) {
-      for (const kind of ['towel', 'roll'] as const) {
+      for (const kind of ['towel'] as const) {
         const source = w.demand.playerWants(kind) > 0 ? w.train.supplySource(kind, w.player.pos) : null;
         if (source) return this.because('fetch', source);
       }
@@ -444,7 +444,8 @@ export class Guidance {
     }
     if (items.includes('towel') || items.includes('roll')) {
       const max = w.econ.facilities;
-      const bath = w.train.bathrooms.find((b) => b.unlocked && ((items.includes('towel') && b.towels < max.bathroomTowelMax) || (items.includes('roll') && b.rolls < max.bathroomRollMax)));
+      const low = w.train.bathrooms.filter((b) => b.unlocked && items.includes('towel') && b.uses <= max.bathroomRestockThreshold);
+      const bath = low.sort((a, b) => a.uses - b.uses)[0];
       if (bath) return bath.restock;
     }
     return null;

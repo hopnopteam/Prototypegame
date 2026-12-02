@@ -277,7 +277,7 @@ export class Ui implements GameUi {
     // Phase 4: once the route is complete, the way on to the next line (the player chooses when).
     this.nextLineBtn = button('map', 'Open the next line', () => this.game.routeLine.offer());
     this.nextLineBtn.classList.add('nextline', 'glow');
-    const side = h('div.side', {}, MONETIZATION_ENABLED ? shop : null, this.nextLineBtn, this.chestBtn, this.gemsUi.boostTray, this.gemsUi.mailTrain, this.boostLayer);
+    const side = h('div.side', {}, MONETIZATION_ENABLED ? shop : null, this.nextLineBtn, this.chestBtn, this.gemsUi.mailTrain, this.boostLayer);
 
     this.floatLayer = h('div.floats');
     this.burst.value = h('span', { text: '+0' });
@@ -1489,24 +1489,16 @@ export class Ui implements GameUi {
       onclick: () => this.dismissResult(),
     },
       h('div.res-head', {}, stars, h('h3', { text: headline }), bonus),
+      // Owner (1 Dec: "why would somebody watch an ad on the screen that gives them the result… remove it"): the card
+      // only celebrates; the stop's bonus is paid as it is, with no ×2 offer.
       chips,
-      // Gems v2 (§8.1, star bonus ×2): the bonus again for an ad or 30 gems, both amounts side by side.
-      result.bonusCash > 0 ? this.gemsUi.doubles(
-        h('span', {}, icon('chest', 20), `+${formatNumber(result.bonusCash)}`),
-        h('span', {}, icon('chest', 22), `+${formatNumber(result.bonusCash * 2)}`),
-        'starBonus', this.game.econ.gems.ads.starBonus.gems,
-        (choice) => {
-          const g = this.game;
-          g.gems.reward('starBonus', choice, g.econ.gems.ads.starBonus.gems, (got) => { if (got !== 'none') g.gems.takeStarBonus(); });
-          this.dismissResult();
-        }, 'Close') : null,
     );
     // The card replaces this stop's arrival banner if it is somehow still up (they share the middle column).
     this.root.querySelectorAll('.banner').forEach((b) => b.remove());
     this.root.appendChild(el);
     this.root.classList.add('has-ticket');
     this.resultEl = el;
-    const shown = result.bonusCash > 0 ? Math.max(RESULT_SECONDS, this.game.econ.gems.ads.starBonusSeconds) : RESULT_SECONDS;
+    const shown = RESULT_SECONDS;
     this.resultTimer = shown;
     this.resultUntil = (this.game?.time ?? 0) + shown;
     this.rectTimer = 0;

@@ -331,12 +331,13 @@ export const ECONOMY = {
    * `loungeSeconds` standing between outings, and wash once with `washChance`.
    */
   dayRiders: {
-    perSeat: 0.55,
-    max: 12,
-    maxAboard: 40,
+    // Owner (1 Dec: "every carriage… customers using them routinely"): more day riders (0.55 a seat, 12 a stop, 40 aboard before).
+    perSeat: 1,
+    max: 18,
+    maxAboard: 46,
     stagger: [1.2, 2.6] as [number, number],
     loungeSeconds: [4, 8] as [number, number],
-    washChance: 0.25,
+    washChance: 0.35,
   },
   trip: {
     /** The evening ends this far through the ride (lights out once nothing is pending). */
@@ -377,6 +378,12 @@ export const ECONOMY = {
      * Session 40: `wash` is the chance the morning's first outing and the evening's last are the washroom.
      */
     routine: { chance: 1, outings: { evening: 3, morning: 2 }, revisitWeight: 0.2, retrySeconds: 5, tries: 3, wash: 0.6 },
+    /**
+     * Owner (1 Dec: "they just stand there… act dead"): once an awake guest's plans for this part of the night are
+     * done, `after` seconds later they do something of their own: wash (`wash`), else a venue with a seat, else ask for
+     * one small thing (`ask`, at most `maxAsks` a ride). Read by Guests.freeTime; it never waits on the ride's progress.
+     */
+    freeTime: { after: [6, 11] as [number, number], wash: 0.3, ask: 0.35, maxAsks: 2 },
     owl: { chance: 0.25, later: 0.14, pool: { tea: 1, blanket: 1 } as Partial<Record<ServiceNeed, number>> },
   },
 
@@ -801,8 +808,11 @@ export const ECONOMY = {
     supplyShelfStart: 16,
     vendorCratesPerStop: 2,
     crateRefill: 8,
-    /** Staff restock a bathroom when either supply falls to this. */
-    bathroomRestockThreshold: 2,
+    /**
+     * A washroom asks for a fresh towel set (and staff restock it) once it has this many uses left. Owner (1 Dec): one
+     * set fills it again, so a washroom asks once every few uses, never "how many more?".
+     */
+    bathroomRestockThreshold: 1,
   },
 
   ads: {

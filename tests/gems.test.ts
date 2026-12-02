@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { GEMS_ECON } from '../src/config/gems';
-import { adAllowed, adCountToday, adUsed, conductorEffect, conductorGemCost, moveToGems, newLevelFor, OLD_CONDUCTOR, smallestCovering, tileGemPrice } from '../src/sim/gems';
+import { adAllowed, adCountToday, adUsed, conductorEffect, conductorGemCost, moveToGems, newLevelFor, OLD_CONDUCTOR, smallestCovering } from '../src/sim/gems';
 
 const c = GEMS_ECON.conductor;
 
 describe('gems v2', () => {
-  it('conductor: +20% speed, +30% fares and +4 carry at level 10; 4,185 gems for all three tracks', () => {
+  it('conductor: +20% speed, +30% fares and +4 carry at level 10; 3,240 gems for all three tracks', () => {
     const e = conductorEffect({ speed: 10, capacity: 10, fareBonus: 10 }, c);
     expect(e.speed).toBeCloseTo(0.2);
     expect(e.fares).toBeCloseTo(0.3);
     expect(e.carry).toBe(4);
     let total = 0;
     for (let l = 0; conductorGemCost(l, c) !== null; l++) total += conductorGemCost(l, c)!;
-    expect(total * 3).toBe(4185);
+    expect(total * 3).toBe(3240);
     expect(conductorEffect({ speed: 0, capacity: 2, fareBonus: 0 }, c)).toMatchObject({ carry: 1, pickup: c.pickupPerLevel });
   });
 
@@ -33,12 +33,6 @@ describe('gems v2', () => {
     expect(m.levels.capacity).toBe(newLevelFor('capacity', 3, c));
   });
 
-  it('tile prices: minutes of income, rounded to 5, at least 10, couplings dearer', () => {
-    const t = GEMS_ECON.tilePay;
-    expect(tileGemPrice(100, 100, 'other', t)).toBe(15);
-    expect(tileGemPrice(5, 100, 'other', t)).toBe(10);
-    expect(tileGemPrice(1000, 100, 'couple', t)).toBe(600);
-  });
 
   it('daily caps reset at midnight, never by moving the clock back, and keep their gap', () => {
     const a = { day: null as string | null, used: 0, last: 0 };

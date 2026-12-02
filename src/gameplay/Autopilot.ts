@@ -126,7 +126,6 @@ export class Autopilot {
       if (rest.free) g.payRest(rest.id);
       else void g.watchAd('payRest', () => g.payRest(rest.id));
     }
-    if (g.starBonus > 0) void g.watchAd('starBonus', () => g.takeStarBonus());
     if (g.mailLeft > 0) void g.watchAd('mailTrain', () => g.takeMail());
     if (!g.vipDue() && this.w.flow.allows('rush')) void g.watchAd('callVip', () => g.callVip());
     const hire = g.earningHire();

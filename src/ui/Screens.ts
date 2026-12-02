@@ -274,6 +274,8 @@ export class Screens {
     const tiles = [
       goal ? tile('t-goal', goal.icon, 'Goal', `${goal.text} · ${Math.min(g.objectives.shown.progress, g.objectives.shown.target)}/${g.objectives.shown.target}`, go(() => this.goal()), 0, true) : null,
       g.progression.isFeatureUnlocked('conductorUpgrades') ? tile('t-conductor', 'conductor', 'Conductor', 'Upgrades and outfits', go(() => this.upgrades()), upgrades) : null,
+      // Owner (1 Dec): the boosts button left the play screen; gems, boosts and instant cash are here.
+      tile('t-shop', 'bag', 'Shop', 'Gems, boosts and cash', go(() => this.ui.gemsUi.shop('boosts'))),
       MONETIZATION_ENABLED ? null : tile('t-paint', 'paint', 'Paint Shop', 'Liveries', go(() => this.paintSheet())),
       g.meta.questsUnlocked() || g.meta.loginUnlocked() ? tile('t-daily', 'calendar', 'Daily', 'Calendar and quests', go(() => this.daily()), dailyCount) : null,
       tile('t-album', 'album', 'Postcards', `${g.data.meta.postcards.length} collected`, go(() => this.album())),

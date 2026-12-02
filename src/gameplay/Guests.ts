@@ -12,7 +12,7 @@ import { BED_TOP, FLOOR_Y } from '../world/CarriageView';
 import { CharacterPool, GUEST_POOL_WARM } from '../world/CharacterPool';
 import { CharacterView, warmLookSteps, type CharacterLook } from '../world/CharacterView';
 import { BED_MESS } from '../world/Mess';
-import { CARRIAGE_PITCH, carriageOriginZ, HALF_WIDTH } from '../world/layout';
+import { CARRIAGE_PITCH, carriageOriginZ, HALF_WIDTH, LOUNGE_BASINS } from '../world/layout';
 import { gateQueueSpot, PLATFORM, QUEUE_SPOTS, queueSpot, waitingSpot } from '../world/platformLayout';
 import { Mover, type Actor } from './Actor';
 import type { Bathroom, Cabin } from './TrainState';
@@ -26,6 +26,11 @@ import { guestLook, routeLook } from './guestLook';
 
 /** Phase 4: the archetypes whose rooms are their own (a family's cabin, a honeymoon couple's suite). */
 const PARTY_ARCHETYPES: ReadonlySet<ArchetypeId> = new Set(Object.values(CARRIAGE_CATALOGUE).map((c) => c.party).filter((p): p is ArchetypeId => !!p));
+
+/** How near the conductor comes before a guest greets them, how long the wave lasts, and how often one guest does it. */
+const ACK_DISTANCE = 1.5;
+const ACK_WAVE_SECONDS = 0.9;
+const ACK_GAP_SECONDS = 18;
 
 export type GuestState =
   | 'platform' | 'boarding' | 'queue' | 'toCabin' | 'settling' | 'resting' | 'requesting'
@@ -50,7 +55,8 @@ const LEAVES_FOR_STOP: ReadonlySet<GuestState> = new Set<GuestState>([...OUTING_
 
 export type GuestRequest = ServiceNeed | 'bathroom';
 
-const BATHROOM_USE_SECONDS = 2.6;
+/** Owner (1 Dec: "not many people using the washroom"): a visit long enough to be seen (2.6 s before). */
+const BATHROOM_USE_SECONDS = 5.5;
 const BATHROOM_EMPTY_WAIT = 6;
 /** A seated guest's root sits this far above the floor so they rest on the mattress (hips 0.24 m up). */
 const SIT_ROOT = BED_TOP - 0.24;
@@ -157,10 +163,25 @@ export class Guest {
   sleptFor = 0;
   sleeps = 0;
   washes = 0;
+  /** When an awake guest with nothing to do does something of their own (owner, 1 Dec: never "act dead"). 0: not set. */
+  freeAt = 0;
+  /** Small extra requests made in free time this ride. */
+  freeAsks = 0;
+  /** The conductor came by and was greeted (until they walk off again); the next greeting not before `ackNext`. */
+  acked = false;
+  /** Waiting for a washroom: the lounge spot they took (a basin or the bench; -1 none). */
+  washSpot = -1;
+  ackNext = 0;
   /** This guest's own bedtime and waking (the trip's shares, moved a little per guest). */
   readonly rules = { eveningEnd: 0.4, morningStart: 0.64, minSleepSeconds: 4 };
   happyTime = 0;
   hasLuggage = false;
+  /**
+   * Places their bag takes on the rack (0: not on it; a surfboard 2). Owner (1 Dec: "the space for baggage runs out
+   * after a while… our porter is just holding the bags for no reason"): the rack's count is the sum of its owners'
+   * bags, so a bag leaves the rack with its owner (or with a traveller who never boarded), never by guesswork.
+   */
+  bagStored = 0;
   readonly childPos: Vec2;
   /** The class on their ticket: they board only a carriage of this class. */
   cls: ClassId;
@@ -475,7 +496,9 @@ export class Guests {
       this.startWash(guest);
       return;
     }
-    if (w.journey.phase !== 'stationStop' && w.venues.tryOuting(guest, when)) return;
+    // Owner (1 Dec: "until we click All aboard… they just stand there"): day riders board at stations, and the venues
+    // used to be closed to them until the train moved, so they stood about for the whole stop. Now they go straight in.
+    if (w.venues.tryOuting(guest, when)) return;
     const spot = this.loungeSpot(guest);
     this.setState(guest, 'strolling');
     const from = w.map.nearestNode(guest.pos.x, guest.pos.z);
@@ -1116,6 +1139,28 @@ export class Guests {
     });
   }
 
+  /** Places taken on the luggage racks: every stored bag belongs to someone still here. */
+  bagsStored(): number {
+    let n = 0;
+    for (const g of this.list) n += g.bagStored;
+    return n;
+  }
+
+  /**
+   * A bag went onto a rack: it is the bag of someone with luggage whose bag is not stored yet, a guest aboard first,
+   * then one with a ticket, then anyone waiting on the platform (whose bag leaves with them if they never board).
+   */
+  storeBag(places: number): void {
+    let owner: Guest | null = null;
+    let best = 9;
+    for (const g of this.list) {
+      if (g.bagStored || !g.hasLuggage || g.dayRider || g.state === 'gone' || g.state === 'leaving' || g.state === 'alighting') continue;
+      const rank = (g.aboard ? 0 : g.paid ? 1 : 2) + ((g.boardBag ? 2 : 1) === places ? 0 : 3);
+      if (rank < best) { best = rank; owner = g; }
+    }
+    if (owner) owner.bagStored = places;
+  }
+
   removePlatformGuests(): number {
     let removed = 0;
     for (const guest of [...this.list]) {
@@ -1201,6 +1246,7 @@ export class Guests {
         guest.view.setFacing(guest.mover.facing);
         this.idleAction(guest, dt);
       }
+      if (guest.aboard && !guest.mover.isMoving) this.acknowledge(guest);
       guest.view.update(dt, guest.mover.speedNow);
 
       if (guest.child) {
@@ -1229,6 +1275,22 @@ export class Guests {
         guest.child.update(dt, moving ? guest.mover.speed : 0);
       }
     }
+  }
+
+  /**
+   * Owner (1 Dec: "they should be acknowledging the world around them"): a guest the conductor comes up to looks up
+   * and waves, once each time they come by (and not again for a while). Visual only: no game randomness.
+   */
+  private acknowledge(guest: Guest): void {
+    if (guest.state === 'resting' || guest.state === 'inBathroom' || guest.state === 'requesting' || guest.dndUntil > 0) return;
+    const p = this.w.player.pos;
+    const d = Math.hypot(p.x - guest.pos.x, p.z - guest.pos.z);
+    if (d > ACK_DISTANCE + 1) guest.acked = false;
+    if (d > ACK_DISTANCE || guest.acked) return;
+    guest.acked = true;
+    if (this.w.time < guest.ackNext) return;
+    guest.ackNext = this.w.time + ACK_GAP_SECONDS;
+    guest.view.act('wave', ACK_WAVE_SECONDS);
   }
 
   /** Session 40: how much faster everyone walks on a long train (config: `guests.walkScalePerCarriage`). */
@@ -1307,6 +1369,11 @@ export class Guests {
         break;
       case 'inBathroom':
         guest.view.act('wash', 0.3);
+        break;
+      case 'waitingBathroom':
+        // Freshening up at a basin in the washroom lounge while a room comes free (owner, 1 Dec).
+        if (guest.washSpot >= 0 && guest.washSpot < LOUNGE_BASINS.length) guest.view.act('wash', 0.3);
+        else if (guest.stateTime > 1.5) this.idle(guest, dt);
         break;
     }
   }
@@ -1390,6 +1457,14 @@ export class Guests {
           guest.againNow = true;
           guest.phaseRequested = false;
           guest.wishIn = w.rng.range(...w.econ.trip.again.delay);
+        } else if (guest.trip !== 'night' && guest.stateTime >= guest.settleFor) {
+          // Their evening's or morning's plans done, they never just sit there (owner, 1 Dec): a little while later they
+          // go out again, wash, or ask for something, whether the train is moving or waiting at a station.
+          if (guest.freeAt === 0) guest.freeAt = w.time + w.rng.range(...w.econ.trip.freeTime.after);
+          else if (w.time >= guest.freeAt) {
+            guest.freeAt = 0;
+            this.freeTime(guest);
+          }
         }
         break;
       }
@@ -1438,10 +1513,10 @@ export class Guests {
           w.events.emit('bathroom.used', { tipped: true });
           this.leaveBathroom(guest);
         } else {
-          guest.view.showMood('angry', bath.towels <= 0 ? 'towel' : 'roll');
+          guest.view.showMood('angry', 'towel');
           if (!guest.complained) {
             guest.complained = true;
-            w.feedback.onEmptyWashroom(guest, bath.towels <= 0 ? 'towel' : 'roll');
+            w.feedback.onEmptyWashroom(guest, 'towel');
           }
           if (guest.stateTime > BATHROOM_USE_SECONDS + BATHROOM_EMPTY_WAIT) {
             w.events.emit('bathroom.used', { tipped: false });
@@ -1845,9 +1920,32 @@ export class Guests {
     const from = guest.cabin?.node ?? this.w.map.nearestNode(guest.pos.x, guest.pos.z);
     const path = from ? this.w.map.nav.findPath(from, bath.node) : null;
     guest.mover.go(path ?? [bath.restock], () => {
-      if (bath.occupant) this.setState(guest, 'waitingBathroom');
+      if (bath.occupant) this.waitInLounge(guest, bath);
       else this.enterBathroom(guest, bath);
     });
+  }
+
+  /**
+   * Owner (1 Dec): waiting for a washroom, a guest takes a free spot in the washroom lounge (a basin under a mirror, or
+   * the bench) and freshens up there, rather than standing in the corridor; none free, they wait by the door.
+   */
+  private waitInLounge(guest: Guest, bath: Bathroom): void {
+    const map = this.w.map;
+    const c = bath.carriage;
+    this.setState(guest, 'waitingBathroom');
+    const taken = new Set<number>();
+    for (const g of this.list) if (g !== guest && g.washSpot >= 0 && g.bathroom?.carriage === c && g.state === 'waitingBathroom') taken.add(g.washSpot);
+    for (let i = 0; map.hasAnchor(c, `wait_${i}`); i++) {
+      if (taken.has(i)) continue;
+      guest.washSpot = i;
+      const from = map.nearestNode(guest.pos.x, guest.pos.z);
+      const path = from ? map.nav.findPath(from, `c${c}:wait_${i}`) : null;
+      guest.mover.go(path ?? [map.anchor(c, `wait_${i}`)], () => {
+        // At a basin they face the mirror on the outer wall; on the bench side they face the room.
+        guest.mover.facing = i < LOUNGE_BASINS.length ? Math.PI / 2 : -Math.PI / 2;
+      });
+      return;
+    }
   }
 
   /** How many are using or waiting for the least busy washroom. */
@@ -1870,7 +1968,11 @@ export class Guests {
     bath.occupant = guest;
     const i = bath.waiting.indexOf(guest);
     if (i >= 0) bath.waiting.splice(i, 1);
-    guest.mover.go([bath.useSpot], () => {
+    // From the lounge (or wherever they waited) along the corridor and in through the door.
+    const from = guest.washSpot >= 0 ? this.w.map.nearestNode(guest.pos.x, guest.pos.z) : null;
+    const path = from ? this.w.map.nav.findPath(from, bath.useNode) : null;
+    guest.washSpot = -1;
+    guest.mover.go([...(path ?? []), bath.useSpot], () => {
       this.setState(guest, 'inBathroom');
       guest.view.showBubble(null);
     });
@@ -2055,9 +2157,9 @@ export class Guests {
     // They leave a tip and a lived-in cabin behind: the bed slept in and something of theirs on the floor. Each
     // service they never got takes a share off the tip, down to nothing (session 27).
     let tip = w.econ.money.alightTip * guest.archetype.tipMultiplier * w.tipMultiplier() * w.train.cabinTipMultiplier(cabin) * guest.tipBoost;
-    if (w.train.luggageStored > 0) {
-      // Phase 4: a surfer takes their board (two places on the rack).
-      w.train.luggageStored = Math.max(0, w.train.luggageStored - (guest.boardBag ? 2 : 1));
+    if (guest.bagStored > 0) {
+      // Their own bag comes off the rack with them (Phase 4: a surfer's board, two places).
+      guest.bagStored = 0;
       tip += w.econ.money.luggageTip;
     }
     // Session 32: nothing counts against the player during the first-passengers tutorial.
@@ -2221,6 +2323,33 @@ export class Guests {
   private setState(guest: Guest, state: GuestState): void {
     guest.state = state;
     guest.stateTime = 0;
+    guest.freeAt = 0;
+  }
+
+  /**
+   * Free time (owner, 1 Dec: "no matter what situation we are in, the NPCs should be active… using things, so it gives
+   * the player incentive to actually maintain all of the things"): an awake guest whose plans for this part of the night
+   * are done goes to wash, or out to the least busy venue with a seat, or asks for one more small thing (never one they
+   * have had). Nothing here waits on the ride's progress, so a long stop is as lively as a leg.
+   */
+  private freeTime(guest: Guest): void {
+    const w = this.w;
+    const rules = w.econ.trip.freeTime;
+    const bathroomOpen = w.train.bathrooms.some((b) => b.unlocked);
+    const roll = w.rng.next();
+    if (bathroomOpen && roll < rules.wash && guest.washes < w.econ.trip.washroomsPerTrip + 1 && this.bathLoad() < ROUTINE_WASH_QUEUE) {
+      this.startWash(guest);
+      return;
+    }
+    if (guest.trip !== 'night' && w.venues.tryOuting(guest, guest.trip)) return;
+    if (roll < rules.wash + rules.ask && guest.freeAsks < rules.maxAsks && this.requestsAllowed()) {
+      guest.freeAsks++;
+      guest.againNow = true;
+      this.makeRequest(guest);
+      return;
+    }
+    // Nothing free right now: they read or stretch on the bed's edge, and try again a little later.
+    guest.view.act(w.rng.chance(0.5) ? 'read' : 'yawn', 1.4);
   }
 
   /** Someone who travels in this class (a VIP boost from the billboards favours the grandest of them). */

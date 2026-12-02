@@ -395,37 +395,70 @@ def chest(s=1.0, open_=True, heap=True):
     return None
 
 
+
+
+def hemisphere(r, m, loc=(0, 0, 0), sz=1.0):
+    """The top half of a sphere (a bell's dome, a crown's velvet cap), flat underneath."""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=r)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context='VERTS')
+    o = mesh_obj('dome', bm, m)
+    return place(o, loc, (0, 0, 0), (1, 1, sz))
+
+
 def crown(s=1.0, loc=(0, 0, 0)):
+    """Owner (1 Dec: the icons "feel AI generated… make them look human made"): a real crown, a gold band with a rim
+    top and bottom, five pointed spires each tipped with a pearl, a red velvet cap inside and jewels set in the band."""
     x, y, z = loc
     g = gold()
-    ring = cyl(0.9 * s, 0.55 * s, g, (x, y, z + 0.28 * s), bev=0.06)
+    cyl(0.95 * s, 0.5 * s, g, (x, y, z + 0.25 * s), bev=0.04, verts=64)
+    for zz in (0.02, 0.5):
+        torus(0.97 * s, 0.07 * s, g, (x, y, z + zz * s))
+    hemisphere(0.86 * s, mat('velvet', '#B3263A', rough=0.55, coat=0.25), (x, y, z + 0.5 * s), 0.6)
     for i in range(5):
         a = 2 * math.pi * i / 5 + math.pi / 2
-        px, py = x + 0.78 * s * math.cos(a), y + 0.78 * s * math.sin(a)
-        cyl(0.2 * s, 0.7 * s, g, (px, py, z + 0.85 * s), r2=0.05 * s, verts=24, bev=0.02)
-        sphere(0.14 * s, g, (px, py, z + 1.28 * s))
-    for i, c in enumerate((RED, GEM, GREEN, RED, GEM)):
+        r = 0.93 * s
+        extrude_poly([(-0.36 * s, 0), (0.36 * s, 0), (0.02 * s, 0.8 * s), (-0.02 * s, 0.8 * s)], 0.1 * s, g,
+                     (x + r * math.cos(a), y + r * math.sin(a), z + 0.52 * s), (90, 0, math.degrees(a) + 90), bev=0.035 * s)
+        sphere(0.13 * s, mat('pearl', '#FFF7EC', rough=0.15, coat=1), (x + r * math.cos(a), y + r * math.sin(a), z + 1.38 * s))
+    for i, c in enumerate((RED, GEM, GREEN, GEM, RED)):
         a = 2 * math.pi * i / 5 + math.pi / 2 + math.pi / 5
-        sphere(0.13 * s, mat('jewel', c, rough=0.05, coat=1, glow=0.3), (x + 0.92 * s * math.cos(a), y + 0.92 * s * math.sin(a), z + 0.3 * s), (1, 1, 1))
+        px, py = x + 0.99 * s * math.cos(a), y + 0.99 * s * math.sin(a)
+        torus(0.13 * s, 0.035 * s, g, (px, py, z + 0.26 * s), (90, 0, math.degrees(a) + 90))
+        sphere(0.11 * s, mat('jewel', c, rough=0.05, coat=1, glow=0.3), (px, py, z + 0.26 * s), (1, 1, 1))
+
+
+def bill(m_paper, m_print, loc, rz):
+    """A banknote: green paper, a paler printed border, a dark medallion in the middle with a gold star."""
+    x, y, z = loc
+    box((1.95, 1.05, 0.12), m_paper, (x, y, z), (0, 0, rz), bev=0.03)
+    box((1.75, 0.85, 0.02), m_print, (x, y, z + 0.065), (0, 0, rz), bev=0.005)
+    box((1.6, 0.7, 0.025), m_paper, (x, y, z + 0.075), (0, 0, rz), bev=0.005)
+    cyl(0.27, 0.04, mat('medal', '#2F7D2A', rough=0.4, coat=0.5), (x, y, z + 0.09), (0, 0, rz), bev=0.01)
+    star_shape(mat('bstar', '#F2C94C', rough=0.3, coat=0.6, metal=0.3), 0.17, (x, y, z + 0.115), (0, 0, rz), depth=0.06)
 
 
 def bill_stack(n=3, loc=(0, 0, 0)):
     x, y, z = loc
-    paper = mat('bill', '#5DC24A', rough=0.42, coat=0.55)
-    edge = mat('bill2', '#3E9A30', rough=0.42, coat=0.55)
+    paper = mat('bill', '#5DC24A', rough=0.45, coat=0.45)
+    printed = mat('bill2', '#A8E392', rough=0.45, coat=0.45)
     for i in range(n):
-        rz = (i % 3 - 1) * 5
-        box((1.95, 1.05, 0.2), edge if i % 2 else paper, (x + (i % 2) * 0.06, y + i * 0.04, z + 0.1 + i * 0.21), (0, 0, rz), bev=0.05)
-    box((0.42, 1.1, 0.08), mat('band', CREAM, rough=0.35, coat=0.6), (x + 0.02, y + 0.06, z + (n - 1) * 0.21 + 0.22), bev=0.03)
-    sphere(0.12, mat('bill3', '#A8E392', rough=0.4, coat=0.5), (x - 0.6, y - 0.1, z + (n - 1) * 0.21 + 0.21), (1.2, 1, 0.25))
+        bill(paper, printed, (x + (i % 2) * 0.07, y + i * 0.05, z + 0.07 + i * 0.15), (i % 3 - 1) * 5)
+    box((0.42, 1.12, 0.06), mat('band', CREAM, rough=0.35, coat=0.6), (x + 0.02, y + 0.06, z + n * 0.15 + 0.04), bev=0.02)
 
 
-def coin(r, loc, rot=(70, 0, 0), label=None):
+def coin(r, loc, rot=(70, 0, 0), label=None, plain=False):
+    """A gold coin with a raised rim and an embossed star (or a label)."""
     g = gold()
-    c = cyl(r, r * 0.28, g, loc, rot, bev=r * 0.08)
+    cyl(r, r * 0.26, g, loc, rot, bev=r * 0.07, verts=64)
+    torus(r * 0.86, r * 0.055, mat('coinrim', GOLD_DEEP, rough=0.25, metal=0.85, coat=0.5), loc, rot)
     if label:
-        t = text(label, r * 1.0, r * 0.06, mat('ink', GOLD_DEEP, rough=0.3, metal=0.6, coat=0.6), loc, rot)
-    return c
+        text(label, r * 1.0, r * 0.06, mat('ink', GOLD_DEEP, rough=0.3, metal=0.6, coat=0.6), loc, rot)
+    elif not plain:
+        # The star stands proud of the face toward the camera (the face's normal is the cylinder's axis).
+        rx = math.radians(rot[0])
+        n = (0, -math.sin(rx) * r * 0.14, math.cos(rx) * r * 0.14)
+        star_shape(mat('coinstar', GOLD_DEEP, rough=0.22, metal=0.85, coat=0.6), r * 0.48, (loc[0] + n[0], loc[1] + n[1], loc[2] + n[2]), rot, depth=0.12)
 
 
 def lightning(m, loc=(0, 0, 0), s=1.0, rot=(90, 0, 0)):
@@ -552,40 +585,39 @@ def _cash():
     coin(0.46, (1.0, -0.6, 0.48), (70, 0, 18))
 
 
-@icon('person', pitch=10, yaw=-15)
+@icon('person', pitch=24, yaw=-22)
 def _person():
-    """A bellhop: a navy jacket with gold buttons and a collar, arms at the sides, a smiling face, the red pillbox hat."""
-    navy = mat('uniform', NAVY, rough=0.38, coat=0.6)
-    cyl(0.62, 1.15, navy, (0, 0, 0.62), r2=0.5, bev=0.28)
-    cyl(0.4, 0.14, gold(), (0, 0, 1.22), bev=0.05)
-    for zz in (0.95, 0.68, 0.41):
-        sphere(0.065, gold(), (0, -0.6, zz))
-    for side in (-1, 1):
-        arm = cyl(0.17, 0.95, navy, (side * 0.62, 0, 0.74), (0, side * 8, 0), bev=0.12)
-        sphere(0.17, mat('glove', WHITE, rough=0.4, coat=0.5), (side * 0.68, -0.02, 0.24))
-    skin = mat('skin', SKIN, rough=0.45, coat=0.35)
-    sphere(0.66, skin, (0, 0, 1.86), (1, 0.95, 0.95))
-    for x in (-0.24, 0.24):
-        sphere(0.075, mat('eye', '#22314F', rough=0.2, coat=0.6), (x, -0.6, 1.92), (1, 0.6, 1.3))
-        sphere(0.09, mat('cheek', '#F59A8C', rough=0.5), (x * 1.45, -0.55, 1.74), (1, 0.4, 0.7))
-    torus(0.14, 0.035, mat('smile', '#8A3B2F', rough=0.3), (0, -0.62, 1.78), (90, 180, 0), arc=180)
-    cyl(0.44, 0.4, mat('hat', RED, rough=0.28, coat=0.85), (0, 0, 2.48), bev=0.07)
-    cyl(0.46, 0.08, gold(), (0, 0, 2.31), bev=0.02)
+    """Busy staff: the brass service bell on the desk, a walnut base, a polished dome and its plunger (owner, 1 Dec:
+    the little bellhop figure read as AI-made)."""
+    wood = mat('base', '#7A4424', rough=0.38, coat=0.55)
+    cyl(1.28, 0.34, wood, (0, 0, 0.17), bev=0.1, verts=64)
+    for i in range(10):
+        a = 2 * math.pi * i / 10
+        sphere(0.045, gold(), (1.16 * math.cos(a), 1.16 * math.sin(a), 0.35))
+    torus(0.98, 0.07, gold(), (0, 0, 0.36))
+    hemisphere(0.97, gold(), (0, 0, 0.36), 0.78)
+    cyl(0.09, 0.32, gold(), (0, 0, 1.2), bev=0.02)
+    sphere(0.2, gold(), (0, 0, 1.4), (1, 1, 0.75))
 
-
-@icon('skate', pitch=14, yaw=-62)
+@icon('skate', pitch=16, yaw=-58)
 def _skate():
-    pink = mat('skate', PINK, rough=0.32, coat=0.8)
-    box((1.9, 0.95, 0.42), pink, (0.15, 0, 0.62), bev=0.18)
-    box((0.95, 0.9, 1.35), pink, (-0.35, 0, 1.25), bev=0.24)
-    box((1.0, 0.95, 0.16), mat('cuff', WHITE, rough=0.4, coat=0.5), (-0.35, 0, 1.92), bev=0.06)
-    box((2.0, 1.0, 0.12), mat('sole', '#F4F1EA', rough=0.4, coat=0.4), (0.12, 0, 0.36), bev=0.05)
-    for x in (-0.6, 0.8):
-        for yy in (-0.42, 0.42):
-            cyl(0.27, 0.22, mat('wheel', GOLD, rough=0.25, coat=0.8), (x, yy, 0.12), (90, 0, 0), bev=0.06)
-    for i in range(3):
-        sphere(0.05, gold(), (-0.05 + 0.0, -0.48, 1.0 + i * 0.25))
-
+    """Roller skates: a pink boot with a white cuff and crossed laces, a rounded toe with its stop, four wheels on gold hubs."""
+    pink = mat('skate', PINK, rough=0.32, coat=0.75)
+    white = mat('cuff', WHITE, rough=0.4, coat=0.5)
+    box((1.6, 0.95, 0.5), pink, (0.1, 0, 0.72), bev=0.2)
+    sphere(1.0, pink, (0.85, 0, 0.75), (0.45, 0.47, 0.3))
+    box((0.95, 0.9, 1.3), pink, (-0.38, 0, 1.3), bev=0.26)
+    box((1.02, 0.96, 0.2), white, (-0.38, 0, 1.98), bev=0.08)
+    for i in range(4):
+        z = 1.0 + i * 0.22
+        box((0.06, 0.62, 0.06), white, (0.06, -0.02, z), (0, 0, 35), bev=0.02)
+        box((0.06, 0.62, 0.06), white, (0.06, 0.02, z), (0, 0, -35), bev=0.02)
+    box((2.05, 1.0, 0.14), mat('sole', '#F4F1EA', rough=0.4, coat=0.4), (0.1, 0, 0.42), bev=0.05)
+    sphere(0.2, mat('stop', '#E0A23A', rough=0.4, coat=0.4), (1.2, 0, 0.32), (1, 1, 0.8))
+    for x in (-0.62, 0.72):
+        for yy in (-0.46, 0.46):
+            cyl(0.27, 0.2, mat('wheel', WHITE, rough=0.3, coat=0.7), (x, yy, 0.17), (90, 0, 0), bev=0.07)
+            cyl(0.12, 0.24, gold(), (x, yy, 0.17), (90, 0, 0), bev=0.03)
 
 @icon('box', pitch=26, yaw=-28)
 def _box():
@@ -597,7 +629,7 @@ def _box():
 
 @icon('double', pitch=8, yaw=-12)
 def _double():
-    coin(1.0, (0, 0, 0), (82, 0, 0))
+    coin(1.0, (0, 0, 0), (82, 0, 0), plain=True)
     text('×2', 1.05, 0.1, mat('x2', '#C2361E', rough=0.25, coat=0.8), (0, -0.2, -0.04), (82, 0, 0))
 
 
@@ -665,11 +697,7 @@ def _clock():
 
 @icon('ticket', pitch=12, yaw=-20)
 def _ticket():
-    pts = []
     w, hgt = 1.6, 0.95
-    for i in range(13):
-        a = math.radians(-90 + 180 * i / 12)
-        pts.append((-w + 0.22 * math.cos(a) * 0 + 0.2 * math.cos(a) + 0.0 - 0.0, 0) if False else None)
     pts = [(-w, hgt), (w, hgt), (w, 0.2)]
     for i in range(1, 12):
         a = math.radians(90 + 180 * i / 12)
@@ -685,8 +713,9 @@ def _ticket():
 
 @icon('shoe', pitch=14, yaw=-18)
 def _shoe():
-    """Quick feet: a red running shoe from the side, a thick white sole, a white toe cap, laces, a gold stripe."""
-    red = mat('shoe', '#E8483F', rough=0.28, coat=0.85)
+    """Quick feet: a red running shoe with a thick white sole, a toe cap, white laces, a gold stripe and a little white
+    wing at the heel (owner, 1 Dec: it should read as speed at a glance)."""
+    red = mat('shoe', '#E8483F', rough=0.3, coat=0.8)
     white = mat('sole', '#F7F4EC', rough=0.38, coat=0.5)
     box((2.4, 0.9, 0.34), white, (0.1, 0, 0.17), bev=0.16)
     box((1.15, 0.82, 1.3), red, (-0.5, 0, 0.92), bev=0.4)
@@ -698,11 +727,26 @@ def _shoe():
         box((0.12, 0.86, 0.1), white, (-0.05 + i * 0.27, 0, 1.18 - i * 0.13), (0, -24, 0), bev=0.04)
     box((1.5, 0.05, 0.16), gold(), (-0.15, -0.42, 0.55), (0, -14, 0), bev=0.05)
     box((0.18, 0.5, 0.42), white, (-1.08, 0, 1.38), bev=0.07)
-
+    wing = mat('wing', '#FFFFFF', rough=0.35, coat=0.6)
+    for k, (dz, ln) in enumerate(((0.25, 1.0), (0.0, 0.85), (-0.25, 0.7))):
+        extrude_poly([(0, -0.12), (ln, 0.02), (ln * 0.9, 0.16), (0, 0.12)], 0.08, wing, (-1.05, -0.46, 1.15 + dz), (90, 0, 160 - k * 6), bev=0.03)
 
 @icon('chest', pitch=20, yaw=-24)
 def _chest():
+    """A treasure chest: planked wood, gold corner brackets and bands, rivets and a keyhole plate."""
     chest(1.0, open_=False)
+    plank = mat('groove', '#7A4A24', rough=0.5, coat=0.2)
+    for zz in (0.32, 0.7):
+        box((2.3, 0.02, 0.035), plank, (0, -0.76, zz), bev=0.005)
+    for x in (-1.21, 1.21):
+        for zz in (0.06, 1.08):
+            box((0.24, 1.6, 0.24), gold(), (x * 0.97, 0, zz), bev=0.05)
+    for x in (-0.95, 0.95):
+        for zz in (0.25, 0.55, 0.85):
+            sphere(0.045, mat('rivet', GOLD_DEEP, rough=0.25, metal=0.85, coat=0.4), (x, -0.79, zz))
+    box((0.46, 0.08, 0.56), gold(), (0, -0.8, 0.92), bev=0.05)
+    cyl(0.07, 0.1, mat('keyhole', '#3A2410', rough=0.5), (0, -0.85, 0.98), (90, 0, 0), bev=0)
+    box((0.06, 0.1, 0.16), mat('keyhole', '#3A2410', rough=0.5), (0, -0.85, 0.86), bev=0)
 
 
 @icon('star', pitch=8, yaw=-12)
@@ -729,12 +773,14 @@ def _trophy():
 
 @icon('calendar', pitch=10, yaw=-16)
 def _calendar():
+    """The daily calendar: a red header, a spiral of gold rings, a white page with the day and a row of little dates."""
     box((1.9, 0.3, 1.7), mat('page', WHITE, rough=0.4, coat=0.5), (0, 0, 0), bev=0.12)
     box((1.92, 0.34, 0.5), mat('top', RED, rough=0.3, coat=0.8), (0, 0, 0.7), bev=0.12)
-    for x in (-0.5, 0.5):
-        torus(0.16, 0.06, gold(), (x, 0, 0.98), (0, 90, 90))
-    text('7', 0.9, 0.06, mat('num', NAVY, rough=0.3, coat=0.5), (0, -0.19, -0.2), (90, 0, 0))
-
+    for i in range(6):
+        torus(0.11, 0.035, gold(), (-0.7 + i * 0.28, 0, 0.98), (0, 90, 90))
+    text('7', 0.85, 0.06, mat('num', NAVY, rough=0.3, coat=0.5), (0, -0.19, -0.05), (90, 0, 0))
+    for i in range(5):
+        box((0.18, 0.03, 0.12), mat('date', '#C9D3E2', rough=0.4), (-0.6 + i * 0.3, -0.17, -0.62), bev=0.01)
 
 @icon('gear', pitch=14, yaw=-16)
 def _gear():
@@ -772,16 +818,23 @@ def _paint():
 
 @icon('carriage', pitch=16, yaw=-30)
 def _carriage():
+    """The mail carriage: a red coach with a rounded navy roof, framed lit windows, a gold stripe, a door and bogies."""
     red = mat('coach', '#D8453C', rough=0.3, coat=0.8)
-    box((2.6, 1.2, 1.15), red, (0, 0, 0.95), bev=0.12)
-    box((2.7, 1.3, 0.2), mat('roof', NAVY, rough=0.3, coat=0.7), (0, 0, 1.6), bev=0.08)
-    for x in (-0.7, 0.0, 0.7):
-        box((0.46, 0.06, 0.4), mat('win', '#FFE9A8', rough=0.2, coat=0.6, glow=0.6), (x, -0.6, 1.1), bev=0.04)
-    for x in (-0.8, 0.8):
-        for yy in (-0.5, 0.5):
-            cyl(0.28, 0.16, mat('wheel', '#2A3550', rough=0.3, coat=0.6), (x, yy, 0.3), (90, 0, 0), bev=0.04)
-    box((0.7, 0.07, 0.42), mat('envelope', WHITE, rough=0.4, coat=0.5), (0.0, -0.62, 0.62), bev=0.02)
-
+    box((2.7, 1.2, 1.05), red, (0, 0, 0.98), bev=0.1)
+    roof = cyl(0.7, 2.8, mat('roof', NAVY, rough=0.32, coat=0.7), (0, 0, 1.45), (0, 90, 0), bev=0.05)
+    roof.scale = (0.55, 0.92, 1)
+    box((2.74, 1.24, 0.07), gold(), (0, 0, 0.66), bev=0.02)
+    frame_m = mat('frame', CREAM, rough=0.35, coat=0.6)
+    for x in (-0.85, -0.3, 0.6):
+        box((0.42, 0.06, 0.42), frame_m, (x, -0.6, 1.12), bev=0.03)
+        box((0.32, 0.07, 0.32), mat('win', '#FFE9A8', rough=0.2, coat=0.6, glow=0.7), (x, -0.62, 1.12), bev=0.02)
+    box((0.36, 0.06, 0.78), mat('door', '#B8392F', rough=0.3, coat=0.7), (1.08, -0.6, 0.98), bev=0.03)
+    sphere(0.04, gold(), (0.96, -0.65, 0.95))
+    box((2.3, 0.8, 0.14), mat('frame2', '#2A3550', rough=0.35, coat=0.5), (0, 0, 0.42), bev=0.03)
+    for x in (-0.85, 0.85):
+        for yy in (-0.48, 0.48):
+            cyl(0.27, 0.16, mat('wheel', '#2A3550', rough=0.3, coat=0.6), (x, yy, 0.27), (90, 0, 0), bev=0.04)
+            cyl(0.1, 0.18, gold(), (x, yy, 0.27), (90, 0, 0), bev=0.02)
 
 @icon('quest', pitch=12, yaw=-16)
 def _quest():
@@ -808,8 +861,13 @@ def _lock():
 
 @icon('megaphone', pitch=10, yaw=-25)
 def _mega():
+    """Advertising: a red megaphone with a white rim and throat, a navy grip with its trigger."""
     cyl(0.25, 1.6, mat('horn', RED, rough=0.3, coat=0.8), (0, 0, 0), (0, 90, 0), r2=0.85, bev=0.05)
-    cyl(0.18, 0.6, mat('handle', NAVY, rough=0.3), (-0.4, 0, -0.45), bev=0.05)
+    torus(0.86, 0.08, mat('rim', WHITE, rough=0.3, coat=0.7), (0.8, 0, 0), (0, 90, 0))
+    cyl(0.7, 0.05, mat('throat', '#5A1A16', rough=0.5), (0.79, 0, 0), (0, 90, 0), bev=0)
+    cyl(0.29, 0.25, mat('mouth', NAVY, rough=0.3, coat=0.6), (-0.85, 0, 0), (0, 90, 0), bev=0.05)
+    cyl(0.16, 0.6, mat('handle', NAVY, rough=0.3), (-0.4, 0, -0.45), bev=0.06)
+    box((0.12, 0.1, 0.22), mat('trigger', '#FFC93C', rough=0.3, coat=0.7), (-0.25, 0, -0.3), bev=0.03)
 
 
 def build(name):

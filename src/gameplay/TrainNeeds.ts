@@ -39,7 +39,7 @@ export class TrainNeeds {
     const threshold = w.econ.facilities.bathroomRestockThreshold;
     for (const bath of w.train.bathrooms) {
       if (bath.carriage !== index || !bath.unlocked || bath.restocker) continue;
-      if (bath.towels <= threshold || bath.rolls <= threshold) return { icon: bath.towels <= bath.rolls ? 'towel' : 'roll', point: bath.restock, label: 'Washroom needs stock' };
+      if (bath.uses <= threshold) return { icon: 'towel', point: bath.restock, label: 'Washroom needs towels' };
     }
     const cash = w.wallet.get('cash');
     for (const tile of w.tiles.list) {

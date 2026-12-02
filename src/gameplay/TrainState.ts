@@ -6,7 +6,7 @@ import { buildUnlocks, nextCarriage } from '../sim/unlockPlan';
 import { TeaserView } from '../world/TeaserView';
 import { CLASSES, classFare, classOfTier, classStartingAt, isPassengerType, maxTier, type ClassDef, type ClassId } from '../config/classes';
 import { ClassChips } from '../world/ClassChips';
-import { easeOutBack, easeOutCubic } from '../core/math';
+import { easeInOutCubic, easeOutBack, easeOutCubic, linear } from '../core/math';
 import { bagPlaces, isBag, type CarriageType, type ItemKind, type Rect, type Vec2 } from '../core/types';
 import { CarriageView, FLOOR_Y, type RoomDoor } from '../world/CarriageView';
 import { BATH_PILE_OFFSET, CARRIAGE_LENGTH, CARRIAGE_PITCH, GANGWAY_LENGTH, LOCOMOTIVE_LENGTH, REAR_DECK_LENGTH, carriageOriginZ, doorTileSpot, getLayout, HALF_WIDTH, layoutKey, PARTITION_X0, SHOE_FROM_PARTITION, ZONE_RADIUS, SERVICE_PROP_HEIGHT, type BathroomLayout, type CabinLayout, type CarriageLayout } from '../world/layout';
@@ -139,6 +139,11 @@ export class Bathroom {
   get stocked(): boolean {
     return this.towels > 0 && this.rolls > 0;
   }
+
+  /** Uses left before the shelf is bare (towels and rolls are used and refilled together, owner 1 Dec). */
+  get uses(): number {
+    return Math.min(this.towels, this.rolls);
+  }
 }
 
 const tmp = new THREE.Vector3();
@@ -192,6 +197,13 @@ const MAKEOVER_BAND_MATERIAL = new THREE.MeshBasicMaterial({ color: '#FFF1C4', t
  */
 /** Phase 1: the gap between the rear deck and the waiting carriage, and how far back a new one rolls in from. */
 const TEASER_GAP = 0.6;
+/** The coupling's beats (owner, 1 Dec: smooth, never abrupt): the unwrap, the platform folding, the roll, the bump, the unfold. */
+const COUPLE_UNWRAP = 0.6;
+const COUPLE_FOLD = 0.4;
+const COUPLE_ROLL = 2.2;
+const COUPLE_BUMP = 0.55;
+const COUPLE_BUMP_DEPTH = 0.09;
+const COUPLE_UNFOLD = 0.5;
 const TEASER_ROLL = 30;
 
 /** Session 56: the train-upgrade moment's camera glide (seconds on the train, zoom out, when it arrives). */
@@ -214,7 +226,10 @@ export class TrainState {
   private comfortCounts: number[] = [];
   /** Fix list 4.6: carriages whose rooms have a minibar. */
   private readonly minibars: boolean[] = [];
-  luggageStored = 0;
+  /** Places taken on the racks: the bags of guests still here (Guests.bagsStored; owner, 1 Dec). */
+  get luggageStored(): number {
+    return this.w.guests?.bagsStored() ?? 0;
+  }
   coupling = false;
   /** A coupling was paid for but its carriage never joined (the app closed in that moment): it joins on the next frame. */
   private pendingChoice = false;
@@ -721,11 +736,14 @@ export class TrainState {
     // if there was none in view).
     const waiting = this.teaser.group.visible;
     const startZ = waiting ? this.teaser.group.position.z : targetZ + 48;
-    this.teaser.group.visible = false;
     view.group.position.z = startZ;
     // Session 29: it arrives under a tarp, blinds down: what it is stays a surprise until it is unveiled.
     view.setCarriageCovered(true);
     view.setAllBlinds(1);
+    // Owner (1 Dec: "the carriage adds in very smoothly… not abruptly detaches and attaches"): when the wrapped present
+    // is waiting behind the train, the present itself unwraps and rolls up; the carriage takes its place only at the
+    // buffers, under the dust and the jolt of the bump.
+    view.group.visible = !waiting;
     this.group.add(view.group);
     this.syncCarriageView(view, index, plan.type);
     const w = this.w;
@@ -737,8 +755,20 @@ export class TrainState {
     // behind it once it has coupled.
     const rear = deckStays ? this.bridge : this.deck;
     (deckStays ? this.deck : this.bridge).visible = false;
-    rear.visible = (deckStays || NEW_LOOK) && !waiting;
-    rear.position.z = startZ + CARRIAGE_LENGTH;
+    if (waiting && rear.visible) {
+      // The coupling platform folds away gently (it stands where the carriage will stop), then waits behind it.
+      w.tweens.run(COUPLE_FOLD, (t) => rear.scale.set(1, Math.max(0.01, 1 - t), 1), {
+        ease: easeInOutCubic,
+        complete: () => {
+          rear.visible = false;
+          rear.scale.set(1, 1, 1);
+          rear.position.z = targetZ + CARRIAGE_LENGTH;
+        },
+      });
+    } else {
+      rear.visible = (deckStays || NEW_LOOK) && !waiting;
+      rear.position.z = startZ + CARRIAGE_LENGTH;
+    }
     const p = w.player.pos;
     if (p.z > w.map.rearZ - 0.2) {
       p.x = 0;
@@ -747,30 +777,51 @@ export class TrainState {
     }
     w.stage.rig.focusOn(new THREE.Vector3(0, 0, targetZ + 2), 3.6, 1.3);
     w.audio.play('door', { pitch: 0.7 });
-    w.tweens.run(2.3, (t) => {
-      view.group.position.z = startZ + (targetZ - startZ) * t;
-      rear.position.z = view.group.position.z + CARRIAGE_LENGTH;
+    if (waiting) {
+      // The ribbon lifts off and the medallion bursts, with a little shower of sparkles from the bow.
+      const bow = this.teaser.group.position;
+      w.particles.emit('sparkle', 0, FLOOR_Y + 2.6, bow.z + 0.6, 18, 0.6);
+      w.particles.emit('confetti', 0, FLOOR_Y + 2.8, bow.z + 0.6, 24, 0.8);
+      w.audio.play('sparkle', { volume: 0.8 });
+      w.tweens.run(COUPLE_UNWRAP, (t) => this.teaser.unwrap(t), { ease: linear });
+    }
+    // It rolls up easing in and out (it used to set off at full speed and stop dead), the present or the carriage.
+    const mover = waiting ? this.teaser.group : view.group;
+    w.tweens.run(COUPLE_ROLL, (t) => {
+      mover.position.z = startZ + (targetZ - startZ) * t;
+      // The hidden carriage rides with the present, so it takes its place without a jump.
+      if (waiting) view.group.position.z = mover.position.z;
+      else rear.position.z = view.group.position.z + CARRIAGE_LENGTH;
       // The static moon shadow follows the carriage in.
       CarriageView.shadowEpoch++;
     }, {
-      ease: easeOutCubic,
-      delay: 0.5,
+      ease: easeInOutCubic,
+      delay: waiting ? COUPLE_UNWRAP : 0.5,
       complete: () => {
         view.group.position.z = targetZ;
+        view.group.visible = true;
         this.group.remove(view.group);
-        this.addCarriage(plan.type, true, view);
+        // Already in place at full size (owner, 1 Dec): no pop-in, which shrank it to a fifth and grew it back.
+        this.addCarriage(plan.type, false, view);
         this.rebuildMap();
         // The next carriage stays out of sight until this one has been unveiled.
         this.teaser.group.visible = false;
-        if (waiting && (deckStays || NEW_LOOK)) {
-          rear.visible = true;
+        this.teaser.wrap();
+        // The buffers take the bump: the carriage presses in a hand's width and springs back, the train jolts.
+        w.tweens.run(COUPLE_BUMP, (t) => {
+          view.group.position.z = targetZ - COUPLE_BUMP_DEPTH * Math.sin(t * Math.PI * 2) * Math.exp(-4 * t);
+        }, { ease: linear, complete: () => (view.group.position.z = targetZ) });
+        if (deckStays || NEW_LOOK) {
+          // The platform behind it unfolds after the bump.
+          rear.position.z = targetZ + CARRIAGE_LENGTH;
           rear.scale.set(1, 0.01, 1);
-          w.tweens.run(0.35, (t) => rear.scale.set(1, 0.01 + 0.99 * easeOutCubic(t), 1), { complete: () => rear.scale.set(1, 1, 1) });
+          rear.visible = true;
+          w.tweens.run(COUPLE_UNFOLD, (t) => rear.scale.set(1, 0.01 + 0.99 * t, 1), { ease: easeOutBack, delay: COUPLE_BUMP * 0.5, complete: () => rear.scale.set(1, 1, 1) });
         }
         this.rebuildExterior(true);
         w.audio.play('clunk');
         w.haptics.heavy();
-        w.stage.rig.shake(0.45, 0.5);
+        w.stage.rig.shake(0.35, 0.45);
         this.jolt = 1;
         const cz = targetZ - 0.6;
         w.particles.emit('dust', 0, FLOOR_Y + 0.3, cz, 28, 1.2);
@@ -852,6 +903,7 @@ export class TrainState {
     if (MAX_CARRIAGES <= this.types.length) return;
     const z = this.teaserZ();
     const g = this.teaser.group;
+    this.teaser.wrap();
     g.visible = true;
     g.position.z = z + TEASER_ROLL;
     w.tweens.run(2.0, (t) => {
@@ -1755,26 +1807,22 @@ export class TrainState {
       z: bath.restock.z,
       radius: ZONE_RADIUS.restock,
       icon: 'towel',
-      // Session 32: the badge shows what the shelf is short of (rolls when the towels are full).
-      iconFor: () => (bath.towels < max.bathroomTowelMax ? 'towel' : 'roll'),
-      // Session 27: walk in with the towels and rolls; anywhere in the washroom stocks its shelf.
+      // Session 27: walk in with the towels; anywhere in the washroom stocks its shelf.
       area: (x, z) => inRoom(bath.room, x, z),
-      active: () => bath.unlocked && (bath.towels < max.bathroomTowelMax || bath.rolls < max.bathroomRollMax),
+      // Owner (1 Dec: "the bathroom restocking… I have no idea how many times I need to restock it… make it simpler"):
+      // one fresh towel set fills a washroom's shelf (towels and rolls) at once, and the sign shows only on a washroom
+      // running low (`bathroomRestockThreshold` uses left), never on one merely a use short.
+      active: () => bath.unlocked && bath.uses <= max.bathroomRestockThreshold,
       stay: (zone, actor, dt) => {
+        if (!actor.stack.has('towel') || bath.uses >= max.bathroomTowelMax) return false;
         zone.timer += dt * actor.workMultiplier;
         if (zone.timer < w.econ.zones.dropIntervalSeconds) return true;
         zone.timer = 0;
-        const target = (): THREE.Vector3 => tmp.set(bath.restock.x + 1.2, FLOOR_Y + 0.8, bath.restock.z);
-        if (bath.towels < max.bathroomTowelMax && actor.stack.has('towel')) {
-          actor.stack.remove('towel', target);
-          bath.towels++;
-        } else if (bath.rolls < max.bathroomRollMax && actor.stack.has('roll')) {
-          actor.stack.remove('roll', target);
-          bath.rolls++;
-        } else {
-          return false;
-        }
-        w.audio.play('drop');
+        actor.stack.remove('towel', () => tmp.set(bath.restock.x + 1.2, FLOOR_Y + 0.8, bath.restock.z));
+        bath.towels = max.bathroomTowelMax;
+        bath.rolls = max.bathroomRollMax;
+        w.particles.emit('sparkle', bath.restock.x + 1.2, FLOOR_Y + 1, bath.restock.z, 8, 0.3);
+        w.audio.play('done');
         this.persistBathrooms();
         w.events.emit('bathroom.restocked', { byPlayer: actor.isPlayer });
         w.events.emit('item.dropped', { item: 'towel', byPlayer: actor.isPlayer });
@@ -1956,7 +2004,7 @@ export class TrainState {
         if (zone.timer < w.econ.zones.dropIntervalSeconds) return true;
         zone.timer = 0;
         actor.stack.remove(bag, () => tmp.set(p.x + 0.6, FLOOR_Y + 0.9, p.z));
-        this.luggageStored += bagPlaces(bag);
+        w.guests.storeBag(bagPlaces(bag));
         w.audio.play('drop', { pitch: 0.8 });
         w.events.emit('luggage.loaded', { byPlayer: actor.isPlayer });
         return true;

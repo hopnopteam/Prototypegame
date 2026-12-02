@@ -107,7 +107,11 @@ export const PLATFORM_WIDTH = 7.6;
 /** Session 53: the Family Sleeper's lounge (the second entrance, with its own check-in desk), its desk and line. */
 export const BATHROOM_FRONT = 5.3;
 /** Session 53: the washroom car's short lounge, its two toilet rooms, the shower room, the cubicle and the tray. */
-export const WASHROOM_FRONT = 3.6;
+/** Owner (1 Dec): the washrooms at a comfortable size (× their natural length) behind the washroom lounge. */
+export const WASHROOM_ROOM_SCALE = 1.15;
+/** The lounge's basins along the outer wall (their middles) and its second bench (from, to). */
+export const LOUNGE_BASINS = [3.7, 4.75, 5.8];
+export const LOUNGE_BENCH: [number, number] = [4.3, 5.9];
 export const TOILET_LENGTH = 2.3;
 export const SHOWER_LENGTH = 2.8;
 export const CUBICLE_X0 = 0.95;
@@ -799,17 +803,20 @@ function buildBathroom(): CarriageLayout {
   // Session 53 (owner: "the washroom car needs 3 bathrooms, better planned… the last room is useless, replace it with a
   // shower… toilets and showers are different, toilets much smaller and covered"): two small toilet rooms, each a
   // cubicle round the loo with a basin outside it, then a shower room. The check-in desk moved to the Family Sleeper.
-  const front = WASHROOM_FRONT;
   // Phase 4: a route may choose the rooms (the Riviera's Washroom & Showers: three showers).
   // Owner (after Grand Departure A: "why does the Washroom car have such huge empty waste space? a room where you
   // cannot do anything. Just replace it with another washroom"): the walled-off linen store at the back is gone; a
   // second shower and a third toilet take its 5.4 m at their own sizes, and the rooms are evened out to end at the
   // rear vestibule, so every metre is a room you use. The lounge's closet still holds the towels and rolls.
-  const kinds = OPTIONS.washrooms ?? ['toilet', 'toilet', 'shower', 'shower', 'toilet'];
+  // Owner (1 Dec: "so many bathrooms in one carriage, do we even need those many… think of a clever solution"): three
+  // washrooms at a comfortable size at the back, and the front half a washroom lounge: guests waiting for a free room
+  // freshen up at a row of basins under mirrors or wait on a bench, so the queue is a scene, not a crowd in a corridor,
+  // and the closet with the towel sets stands right by the door.
+  const kinds = OPTIONS.washrooms ?? ['toilet', 'toilet', 'shower'];
   const natural = kinds.map((k) => (k === 'shower' ? SHOWER_LENGTH : TOILET_LENGTH));
-  const fill = (BACK_ROOM_Z1 - front) / natural.reduce((sum, l) => sum + l, 0);
-  const lengths = natural.map((l) => l * fill);
-  const end = front + lengths.reduce((sum, l) => sum + l, 0);
+  const lengths = natural.map((l) => l * WASHROOM_ROOM_SCALE);
+  const front = BACK_ROOM_Z1 - lengths.reduce((sum, l) => sum + l, 0);
+  const end = BACK_ROOM_Z1;
   b.shell({ frontGangway: true, doors: false });
   b.vestibules(front);
   b.connector(-INNER, front - 0.5, PARTITION_X0, INTERIOR_END + 0.55, 'z');
@@ -823,7 +830,18 @@ function buildBathroom(): CarriageLayout {
   b.anchor('towel', out(-1.36), 1.95);
   b.anchor('roll', out(-1.36), 1.95);
   b.node('lounge', -0.4, 2.0);
-  b.chain('vest_front', 'lounge', 'corr_in');
+  // The vanity: basins under mirrors along the outer wall, where waiting guests freshen up; a second bench opposite.
+  const mid = b.node('lounge_mid', -0.2, (3.2 + front) / 2);
+  LOUNGE_BASINS.forEach((z, i) => {
+    b.prop('sink', INNER - 0.5, z - 0.3, INNER, z + 0.3, 'left');
+    b.anchor(`wait_${i}`, INNER - 0.95, z);
+    b.chain(mid, b.node(`wait_${i}`, INNER - 0.95, z));
+  });
+  b.prop('bench', -INNER, LOUNGE_BENCH[0], out(-1.95), LOUNGE_BENCH[1], 'right');
+  b.anchor(`wait_${LOUNGE_BASINS.length}`, out(-1.95) + 0.5, (LOUNGE_BENCH[0] + LOUNGE_BENCH[1]) / 2);
+  b.chain(mid, b.node(`wait_${LOUNGE_BASINS.length}`, out(-1.95) + 0.5, (LOUNGE_BENCH[0] + LOUNGE_BENCH[1]) / 2));
+  b.prop('plant', INNER - 0.45, front - 0.75, INNER, front - 0.3, 'left', false);
+  b.chain('vest_front', 'lounge', mid, 'corr_in');
 
   const gaps: [number, number][] = [];
   let previous = 'corr_in';

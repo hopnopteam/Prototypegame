@@ -1456,6 +1456,7 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
   background: linear-gradient(#FF7A6E, #E0303E); color: #FFFFFF; font-family: var(--mph-font); font-size: 15px; font-weight: 600; line-height: 22px; text-align: center; text-shadow: var(--outline-thin); box-shadow: 0 2px 0 var(--mph-line); }
 .t-goal { --tile-foot: #6CCB3E; --tile-glow: rgba(108, 203, 62, 0.35); }
 .t-conductor { --tile-foot: #3AA0F2; --tile-glow: rgba(58, 160, 242, 0.35); }
+.t-shop { --tile-foot: #2FA8E0; --tile-glow: rgba(47, 168, 224, 0.4); }
 .t-paint { --tile-foot: #C46BD8; --tile-glow: rgba(196, 107, 216, 0.35); }
 .t-daily { --tile-foot: #FFB52E; --tile-glow: rgba(255, 181, 46, 0.4); }
 .t-album { --tile-foot: #F2786A; --tile-glow: rgba(242, 120, 106, 0.35); }

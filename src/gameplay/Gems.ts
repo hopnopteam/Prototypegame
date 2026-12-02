@@ -6,7 +6,7 @@
  */
 import type { BoostId, ConductorTrack } from '../config/gems';
 import { FLOOR_Y } from '../world/CarriageView';
-import { adAllowed, adCountToday, adUsed, conductorEffect, conductorGemCost, incomeCash, tileGemPrice, type AdCount, type ConductorEffect } from '../sim/gems';
+import { adAllowed, adCountToday, adUsed, conductorEffect, conductorGemCost, incomeCash, type AdCount, type ConductorEffect } from '../sim/gems';
 import { dayKey } from '../sim/meta';
 import type { Guest } from './Guests';
 import type { World } from './World';
@@ -18,7 +18,7 @@ const BUCKET = 10;
 /** Cash that is income: anything but rewards, buys, gifts and refunds (they never count toward a gem price). */
 const NOT_INCOME = /^(levelUp|press|objective|login|quest|chest|dev|creative|god|iap|rewarded|gems|instant|mail|offline|lineChest|refund|migration|exchange|vip|rival)/;
 
-export type AdSpotId = 'payRest' | 'mailTrain' | 'callVip' | 'hireSkip' | 'starBonus' | 'offline' | 'levelUp' | 'boost' | 'eventReroll';
+export type AdSpotId = 'payRest' | 'mailTrain' | 'callVip' | 'hireSkip' | 'offline' | 'levelUp' | 'boost' | 'eventReroll';
 
 
 export class Gems {
@@ -34,8 +34,6 @@ export class Gems {
   payRestFor: string | null = null;
   payRestAge = 0;
   /** The stop bonus the result card offers to double (§8: star bonus ×2), and seconds it stays on offer. */
-  starBonus = 0;
-  starBonusLeft = 0;
 
   constructor(private readonly w: World, private readonly testAds: AdService) {}
 
@@ -62,7 +60,6 @@ export class Gems {
     // The VIP beat counts active play only.
     if (this.w.flow.allows('rush')) this.state.vipClock += dt;
     this.updateMail(dt);
-    if (this.starBonusLeft > 0 && (this.starBonusLeft -= dt) <= 0) this.starBonus = 0;
     const offer = this.payRestOffer();
     if (offer?.id !== this.payRestFor) { this.payRestFor = offer?.id ?? null; this.payRestAge = 0; }
     else if (offer) this.payRestAge += dt;
@@ -73,6 +70,8 @@ export class Gems {
   /**
    * Pay the rest: the conductor is standing on a part-paid tile (not a coupling) with at least 40% paid and no more
    * than two minutes of income owed, the session is 40 s old and the day's ads (5, three minutes apart) allow it.
+   * Owner (1 Dec: "the only reason why somebody would watch an ad is because they run out of money… at least 40%
+   * submitted"): only once the wallet has nothing left to pour in, offering exactly what is still owed.
    */
   payRestOffer(): { id: string; owed: number; free: boolean } | null {
     const w = this.w;
@@ -83,6 +82,7 @@ export class Gems {
     const r = this.cfg.ads.payRestRule;
     const owed = w.unlocks.remaining(id);
     if (owed <= 0 || w.unlocks.paid(id) < def.price * r.minPaidShare) return null;
+    if (w.wallet.get('cash') >= r.emptyBelow) return null;
     if (owed > this.perMinute() * r.maxMinutes) return null;
     if (this.sessionSeconds() < r.sessionSeconds) return null;
     const free = this.state.firstPayRest;
@@ -110,20 +110,6 @@ export class Gems {
     this.mailIn = r.everySeconds;
     this.mailLeft = r.seconds;
     w.events.emit('mail.arrived', { seconds: r.seconds });
-  }
-
-  /** A stop's bonus was paid: the result card offers it again for an ad or gems while it shows. */
-  offerStarBonus(amount: number, seconds: number): void {
-    if (amount <= 0) return;
-    this.starBonus = Math.round(amount);
-    this.starBonusLeft = seconds;
-  }
-
-  takeStarBonus(): void {
-    const amount = this.starBonus;
-    this.starBonus = 0;
-    this.starBonusLeft = 0;
-    if (amount > 0) this.payCash(amount, 'rewarded:starBonus');
   }
 
   mailCash(): number {
@@ -229,22 +215,6 @@ export class Gems {
   faresMul(): number { return this.mul('fares'); }
 
   // ─── Cash for gems ────────────────────────────────────────────────────────
-
-  /** Gems to pay what is still owed on a tile now (null when gems cannot pay it: before the third carriage). */
-  tilePrice(id: string): number | null {
-    const w = this.w;
-    if (w.train.count < this.cfg.tilePay.fromCarriages || !w.unlocks.isAvailable(id)) return null;
-    const def = w.unlocks.defs.find((d) => d.id === id);
-    if (!def) return null;
-    return tileGemPrice(w.unlocks.remaining(id), this.perMinute(), def.kind === 'couple' ? 'couple' : def.kind === 'refurb' ? 'refit' : 'other', this.cfg.tilePay);
-  }
-
-  payTile(id: string): boolean {
-    const price = this.tilePrice(id);
-    if (price === null || !this.spend(price, 'tile', `tile:${id}`)) return false;
-    this.w.tiles.finishNow(id);
-    return true;
-  }
 
   instantCashAmount(index: number): number {
     return incomeCash(this.perMinute(), this.cfg.instantCash[index].minutes);

@@ -54,35 +54,6 @@ export function nextLevelWords(track: ConductorTrack, level: number, c: Conducto
   return c.carryAt.includes(next) ? `Carry ${c.carryAt.filter((a) => a <= next).length} more` : 'Pick up quicker';
 }
 
-export interface TilePayConfig {
-  perMinute: number;
-  round: number;
-  min: number;
-  dearMinutes: number;
-  dearMultiplier: number;
-  refitMultiplier: number;
-  refitMin: number;
-  couplingMultiplier: number;
-  couplingMin: number;
-}
-
-export type TileGemKind = 'couple' | 'refit' | 'other';
-
-/**
- * Gems to pay the cash still owed on a tile: minutes of income × `perMinute`, rounded up to `round`, at least `min`
- * (so a two-minute wait is one ad's worth, 30). A tile owing more than `dearMinutes` costs `dearMultiplier` times
- * that; a refit `refitMultiplier` times (at least `refitMin`) and a coupling `couplingMultiplier` times (at least
- * `couplingMin`): new carriages and the big refits are earned, and clearly dear in gems (§3).
- */
-export function tileGemPrice(owed: number, incomePerMinute: number, kind: TileGemKind, cfg: TilePayConfig): number {
-  if (!(owed > 0)) return 0;
-  const minutes = owed / Math.max(1, incomePerMinute);
-  const x = kind === 'couple' ? cfg.couplingMultiplier : kind === 'refit' ? cfg.refitMultiplier : minutes > cfg.dearMinutes ? cfg.dearMultiplier : 1;
-  const floor = kind === 'couple' ? cfg.couplingMin : kind === 'refit' ? cfg.refitMin : cfg.min;
-  const raw = minutes * cfg.perMinute * x;
-  return Math.max(floor, Math.ceil(raw / cfg.round) * cfg.round);
-}
-
 /** Cash for `minutes` of income, rounded to 5. */
 export function incomeCash(incomePerMinute: number, minutes: number): number {
   return Math.max(5, Math.round((incomePerMinute * minutes) / 5) * 5);

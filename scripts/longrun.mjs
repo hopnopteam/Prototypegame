@@ -14,19 +14,27 @@ const file = resolve(process.argv[3] ?? 'dist/god.html');
 const staged = process.argv[4] === 'full';
 /** `hands-off`: the conductor stands still (the staff alone run the train), as when the player is busy elsewhere. */
 const handsOff = process.argv[5] === 'off';
+/** HOLD=seconds: the bell is not rung before a stop has run this long (a player who lingers at the station). */
+const hold = Number(process.env.HOLD ?? 0);
+/** ROUTE=riviera: the coast line. */
+const route = process.env.ROUTE ? `&route=${process.env.ROUTE}` : '';
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
 page.setDefaultTimeout(0);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.goto(`file://${file}?quality=low`);
+await page.goto(`file://${file}?quality=low${route}`);
 await page.waitForFunction(() => window.nightExpress && !window.nightExpress.loading, null, { timeout: 180000 });
 
-await page.evaluate(() => {
+await page.evaluate((hold) => {
   const g = window.nightExpress;
   g.skipIntro?.();
   g.setAutopilot(true);
+  if (hold > 0) {
+    const ready = g.station.bellReady.bind(g.station);
+    g.station.bellReady = () => g.journey.stopTime >= hold && ready();
+  }
   const MOVING = new Set(['boarding', 'toCabin', 'toBathroom', 'returning', 'alighting', 'leaving', 'toVenue', 'strolling']);
   const d = {
     t: 0,
@@ -36,10 +44,14 @@ await page.evaluate(() => {
     deskStuck: 0, headNotArrived: 0,
     states: {}, samples: 0, bathTrips: 0, venueBusy: 0, venueSeats: 0, perCarriage: {},
     timeline: [],
+    // Owner (1 Dec: "they just stand there… act dead"): awake guests with a room and nothing to do, by journey phase.
+    idle: { onTheMove: [0, 0], stationStop: [0, 0], other: [0, 0] }, asleep: { onTheMove: [0, 0], stationStop: [0, 0], other: [0, 0] },
+    kinds: {}, washes: 0, washBusy: 0, washRooms: 0,
   };
   window.__diag = d;
   const issue = (key, text) => { if (d.issueKeys.has(key)) return; d.issueKeys.add(key); d.issues.push(`${Math.round(d.t)}s ${text}`); };
   g.events.on?.('guest.bathroom', () => d.bathTrips++);
+  g.events.on?.('bathroom.used', () => d.washes++);
   d.sample = (dt) => {
     d.t += dt;
     d.samples++;
@@ -78,6 +90,18 @@ await page.evaluate(() => {
     // The desk: someone could be checked in but nobody is.
     const q = g.guests.desks.flatMap((desk) => desk.queue.slice(0, 1));
     if (q.length && !q[0].arrivedInQueue && q[0].state === 'queue') { d.headNotArrived += dt; if (d.headNotArrived > 20) issue(`head-${q[0].id}`, `desk head ${q[0].id} never arrived (state ${q[0].state}, moving ${q[0].mover.isMoving})`); } else d.headNotArrived = 0;
+    const phase = g.journey.phase === 'onTheMove' || g.journey.phase === 'stationStop' ? g.journey.phase : 'other';
+    for (const guest of g.guests.list) {
+      if (!guest.aboard || guest.dayRider || !guest.cabin) continue;
+      const idle = (guest.state === 'settling' && guest.stateTime >= guest.settleFor && !guest.request) || guest.state === 'lounging';
+      d.idle[phase][0] += idle ? 1 : 0; d.idle[phase][1]++;
+      d.asleep[phase][0] += guest.state === 'resting' ? 1 : 0; d.asleep[phase][1]++;
+    }
+    for (const b of g.train.bathrooms) if (b.unlocked) { d.washRooms++; if (b.occupant) d.washBusy++; }
+    for (const v of g.venues.list ?? []) {
+      const k = (d.kinds[v.kind] ??= [0, 0]);
+      k[0] += v.seats.filter((s) => s.guest).length; k[1] += v.seats.filter((s) => s.state !== 'locked').length;
+    }
     for (const v of g.venues.list ?? []) { d.venueSeats += v.seats.filter((s) => s.state !== 'locked').length; d.venueBusy += v.seats.filter((s) => s.guest).length; }
   };
   d.snapshot = () => ({
@@ -87,7 +111,7 @@ await page.evaluate(() => {
     dirty: g.train.cabins.filter((c) => c.unlocked && c.isDirty && !c.guest).length,
     rooms: `${g.train.cabins.filter((c) => c.unlocked && c.guest).length}/${g.train.cabins.filter((c) => c.unlocked).length}`,
   });
-});
+}, hold);
 
 if (staged) {
   await page.evaluate(() => {
@@ -127,13 +151,16 @@ for (let done = 0; done < total; done += 60) {
 const report = await page.evaluate(() => {
   const d = window.__diag;
   const share = Object.fromEntries(Object.entries(d.states).map(([k, v]) => [k, +(v / d.samples).toFixed(1)]));
-  return { issues: d.issues, avgGuestsByState: share, perCarriage: Object.fromEntries(Object.entries(d.perCarriage).map(([k, v]) => [k, +(v / d.samples).toFixed(1)])), idleWithWorkShare: +(d.idleWithWork / Math.max(1, d.idleSamples)).toFixed(2), venueOccupancy: +(d.venueBusy / Math.max(1, d.venueSeats)).toFixed(2), audit: window.nightExpress.guests.audit };
+  const rate = (o) => Object.fromEntries(Object.entries(o).map(([k, [a, b]]) => [k, b ? +(a / b).toFixed(2) : null]));
+  return { idleAwake: rate(d.idle), asleep: rate(d.asleep), venueKinds: rate(d.kinds), washesPerMin: +(d.washes / (d.t / 60)).toFixed(2), washroomBusy: d.washRooms ? +(d.washBusy / d.washRooms).toFixed(2) : null, issues: d.issues, avgGuestsByState: share, perCarriage: Object.fromEntries(Object.entries(d.perCarriage).map(([k, v]) => [k, +(v / d.samples).toFixed(1)])), idleWithWorkShare: +(d.idleWithWork / Math.max(1, d.idleSamples)).toFixed(2), venueOccupancy: +(d.venueBusy / Math.max(1, d.venueSeats)).toFixed(2), audit: window.nightExpress.guests.audit };
 });
 console.log('\nISSUES (' + report.issues.length + '):');
 for (const i of report.issues) console.log('  ' + i);
 console.log('\nAverage guests by state:', JSON.stringify(report.avgGuestsByState));
 console.log('Average guests per carriage:', JSON.stringify(report.perCarriage));
 console.log('Attendants idle with work waiting:', report.idleWithWorkShare, ' venue occupancy:', report.venueOccupancy);
+console.log('Idle awake (room guests, nothing to do) by phase:', JSON.stringify(report.idleAwake), ' asleep:', JSON.stringify(report.asleep));
+console.log('Venue seats in use by kind:', JSON.stringify(report.venueKinds), ' washes/min:', report.washesPerMin, ' washrooms busy:', report.washroomBusy);
 console.log('Guest audit:', JSON.stringify(report.audit));
 console.log('Page errors:', errors.length ? errors.slice(0, 5) : 'none');
 writeFileSync(resolve('dist/longrun.json'), JSON.stringify(report, null, 1));

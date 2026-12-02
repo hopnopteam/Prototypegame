@@ -1,9 +1,11 @@
-"""Packs the Blender UI icons (art/blender/ui_icons.py) into assets/icons/ui3d.webp (lossy colour at quality 90, lossless alpha: a fifth of the PNG): each render gets the UI's ink
-outline (its silhouette grown by a few pixels in the HUD's navy), is scaled into a 256 px cell, and the cells are laid
-out eight to a row. Writes src/ui/ui3dIndex.ts with the cell order.
+"""Packs the Blender UI icons (art/blender/ui_icons.py) into assets/icons/ui3d.webp (lossy colour at quality 90, lossless
+alpha: a fifth of the PNG): each render gets an outline in a deep shade of its own colour (owner, 1 Dec: one flat navy
+line round everything read as machine-made; an artist inks each piece in its own darker hue) and a soft shadow under
+it, is scaled into a 256 px cell, and the cells are laid out eight to a row. Writes src/ui/ui3dIndex.ts.
 
     python3 scripts/assets/pack_ui_icons.py <renders dir>
 """
+import colorsys
 import os
 import sys
 
@@ -13,6 +15,29 @@ SRC = sys.argv[1]
 CELL = 256
 COLS = 8
 INK = (23, 50, 94, 255)
+# The shadow under each icon: its silhouette, blurred, a little below it.
+SHADOW_ALPHA = 0.32
+SHADOW_DROP = 0.035
+
+
+def ink_for(im):
+    """A deep, rich shade of the icon's own colour: the saturated pixels near its edge, averaged, then darkened."""
+    px = im.resize((64, 64)).getdata()
+    r = g = b = n = 0
+    for pr, pg, pb, pa in px:
+        if pa < 200:
+            continue
+        h, s, v = colorsys.rgb_to_hsv(pr / 255, pg / 255, pb / 255)
+        w = s * v
+        r += pr * w
+        g += pg * w
+        b += pb * w
+        n += w
+    if n <= 0:
+        return INK
+    h, s, v = colorsys.rgb_to_hsv(r / n / 255, g / n / 255, b / n / 255)
+    rr, gg, bb = colorsys.hsv_to_rgb(h, min(1, s * 0.9 + 0.25), 0.27)
+    return (round(rr * 255), round(gg * 255), round(bb * 255), 255)
 # The outline's width as a share of the render (about 5 px in a 256 px cell, like the drawn HUD icons' ink line).
 OUTLINE = 0.022
 # Room left round the outlined icon inside its cell.
@@ -30,9 +55,18 @@ for i, n in enumerate(names):
     big.paste(im, (grow, grow))
     alpha = big.getchannel('A').point(lambda v: 255 if v > 24 else 0)
     ring = alpha.filter(ImageFilter.MaxFilter(grow)).filter(ImageFilter.MaxFilter(grow)).filter(ImageFilter.GaussianBlur(1.2))
-    ink = Image.new('RGBA', big.size, INK)
+    ink = Image.new('RGBA', big.size, ink_for(im))
     ink.putalpha(ring)
     ink.alpha_composite(big)
+    # The soft shadow under it, a little lower down.
+    drop = round(ink.height * SHADOW_DROP)
+    shadow_a = ring.filter(ImageFilter.GaussianBlur(grow * 1.4)).point(lambda v: round(v * SHADOW_ALPHA))
+    under = Image.new('RGBA', (ink.width, ink.height + drop), (0, 0, 0, 0))
+    shade = Image.new('RGBA', ink.size, (16, 24, 48, 255))
+    shade.putalpha(shadow_a)
+    under.alpha_composite(shade, (0, drop))
+    under.alpha_composite(ink, (0, 0))
+    ink = under
     box = ink.getbbox() or (0, 0, ink.width, ink.height)
     ink = ink.crop(box)
     s = (CELL - PAD * 2) / max(ink.width, ink.height)

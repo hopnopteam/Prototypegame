@@ -45,6 +45,9 @@ const SHIVER_SECONDS = 0.7;
  * the whole wrapping shivers. Once the coupling can be bought it all quickens and brightens. Visual only (the sparkles
  * use the particles' own generator).
  */
+/** How high the ribbon lifts off the canvas as the present unwraps. */
+const UNWRAP_LIFT = 2.4;
+
 export class TeaserView {
   readonly group = new THREE.Group();
   /** The canvas, the ribbon and the bow: what shivers. */
@@ -53,6 +56,9 @@ export class TeaserView {
   private readonly glow: THREE.Mesh;
   private readonly glowMaterial = new THREE.MeshBasicMaterial({ color: '#FFC86A', toneMapped: false, fog: false });
   private readonly badge: THREE.Sprite;
+  private readonly ribbon: THREE.Mesh;
+  /** 0 wrapped … 1 the ribbon and medallion gone (the coupling has been bought). */
+  private unwrapped = 0;
   private time = 0;
   private nextShiver = SHIVER_EVERY;
   private shiverLeft = 0;
@@ -83,6 +89,7 @@ export class TeaserView {
     const frameMesh = new THREE.Mesh(frame.build(), MATERIALS.solid);
     this.tarp = buildCarriageRoof();
     const ribbon = new THREE.Mesh(buildRibbon(), MATERIALS.solid);
+    this.ribbon = ribbon;
     for (const mesh of [bodyMesh, frameMesh, this.tarp, ribbon]) {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -110,9 +117,32 @@ export class TeaserView {
     this.group.visible = false;
   }
 
+  /**
+   * Owner (1 Dec: "the joining of the train… clunky… the carriage adds in very smoothly"): bought, the present unwraps
+   * (the ribbon lifts off and away, the medallion swells and vanishes) before it rolls up. `p` 0 wrapped … 1 unwrapped.
+   */
+  unwrap(p: number): void {
+    this.unwrapped = p;
+    const e = p * p * (3 - 2 * p);
+    this.ribbon.visible = p < 1;
+    this.ribbon.position.y = -this.cover.position.y + e * UNWRAP_LIFT;
+    this.badge.visible = p < 1;
+  }
+
+  /** A fresh present waits behind the train (the ribbon and medallion back on). */
+  wrap(): void {
+    this.unwrap(0);
+  }
+
   /** Every frame while it is in view: the bob, the glow's breath, the sparkles and the shiver. */
   update(dt: number, ready: boolean, particles: Particles | null): void {
     if (!this.group.visible) return;
+    if (this.unwrapped > 0) {
+      // Unwrapping: the medallion swells and fades out; no bob, no shiver, no sparkles off the canvas.
+      const s = BADGE_SIZE * (1 + this.unwrapped * 0.8) * (1 - this.unwrapped);
+      this.badge.scale.set(s, s, 1);
+      return;
+    }
     this.time += dt;
     const t = this.time;
     // The medallion bobs and sways; quicker and bigger once the coupling can be bought.

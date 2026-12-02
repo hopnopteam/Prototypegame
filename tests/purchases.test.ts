@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GEMS_ECON } from '../src/config/gems';
 import { purchaseAction } from '../src/sim/purchases';
 import { TestStore, type OwnedPurchase, type PurchaseOutcome } from '../src/services/billing';
-import { smallestCovering, tileGemPrice } from '../src/sim/gems';
+import { smallestCovering } from '../src/sim/gems';
 
 const PACKS = GEMS_ECON.packs;
 
@@ -71,17 +71,6 @@ describe('the test store', () => {
 });
 
 describe('gem prices', () => {
-  it('a 2-minute wait costs about one ad (30 gems); couplings and dear tiles cost more', () => {
-    const tp = GEMS_ECON.tilePay;
-    expect(tileGemPrice(200, 100, 'other', tp)).toBe(30);
-    expect(tileGemPrice(5, 100, 'other', tp)).toBe(tp.min);
-    // A coupling is hundreds of gems however quickly it would be earned; a refit three times a tile's price.
-    expect(tileGemPrice(200, 100, 'couple', tp)).toBe(tp.couplingMin);
-    expect(tileGemPrice(500, 100, 'couple', tp)).toBe(300);
-    expect(tileGemPrice(300, 100, 'refit', tp)).toBe(135);
-    expect(tileGemPrice(100 * 40, 100, 'other', tp)).toBeGreaterThanOrEqual(900);
-  });
-
   it('the not-enough sheet offers the smallest pack that covers the shortfall', () => {
     expect(smallestCovering(PACKS, 45).id).toBe('gems_200');
     expect(smallestCovering(PACKS, 650).id).toBe('gems_950');

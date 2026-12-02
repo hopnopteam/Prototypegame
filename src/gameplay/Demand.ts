@@ -158,17 +158,13 @@ export class Demand {
     return n;
   }
 
+  /** One towel set for each washroom running low (owner, 1 Dec: one set fills a shelf; rolls come with it). */
   private bathroomNeed(kind: 'towel' | 'roll'): number {
     const w = this.w;
-    const max = kind === 'towel' ? w.econ.facilities.bathroomTowelMax : w.econ.facilities.bathroomRollMax;
+    if (kind === 'roll') return 0;
     const threshold = w.econ.facilities.bathroomRestockThreshold;
     let n = 0;
-    for (const bath of w.train.bathrooms) {
-      if (!bath.unlocked || bath.restocker) continue;
-      const stock = kind === 'towel' ? bath.towels : bath.rolls;
-      // Top up only once a bathroom runs low, so the shelves are not calling for attention all the time.
-      if (stock <= threshold) n += max - stock;
-    }
+    for (const bath of w.train.bathrooms) if (bath.unlocked && !bath.restocker && bath.uses <= threshold) n++;
     return n;
   }
 

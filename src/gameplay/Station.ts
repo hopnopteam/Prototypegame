@@ -728,7 +728,6 @@ export class Station {
         streakExtra = bonus.extra;
       } else bonusCash = starBonus(full, stars, w.econ.rating.stopBonusShare);
       if (bonusCash > 0) w.cash.add('bonus', bonusCash, this.tmp.set(door.inside.x + 0.5, FLOOR_Y + 1.5, door.inside.z));
-      if (!tutorial) w.gems.offerStarBonus(bonusCash, w.econ.gems.ads.starBonusSeconds);
     }
     if (clean) {
       // Gems v2 (§5): a gem for every three-star stop.

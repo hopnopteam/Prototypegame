@@ -1,7 +1,7 @@
 import { CharacterView, type CharacterLook } from './CharacterView';
 
-/** Characters made at boot for the guests (session 32): a busy train has about 30 people aboard and on the platform. */
-export const GUEST_POOL_WARM = 40;
+/** Characters made at boot for the guests (session 32; owner 1 Dec: up to 46 aboard and 10 on the platform, plus families). */
+export const GUEST_POOL_WARM = 60;
 
 /**
  * Session 32 (owner: "no creating or destroying characters during play, only recycling"): guests' characters are

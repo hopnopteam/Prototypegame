@@ -43,7 +43,7 @@ export const GEMS_ECON = {
    * between. `freeAt`: the route level at which level 1 of each track is given (the fix for the free player, §2).
    */
   conductor: {
-    costs: [50, 60, 80, 100, 120, 140, 170, 200, 225, 250],
+    costs: [40, 50, 60, 75, 90, 110, 130, 150, 175, 200],
     speedPerLevel: 0.02,
     faresPerLevel: 0.03,
     carryAt: [1, 4, 7, 10],
@@ -61,18 +61,10 @@ export const GEMS_ECON = {
 
   /** Instant cash (§3): gems for so many minutes of income (bigger buys a little cheaper per minute). */
   instantCash: [
-    { id: 'small', gems: 50, minutes: 3 },
-    { id: 'medium', gems: 200, minutes: 15 },
-    { id: 'large', gems: 500, minutes: 45 },
+    { id: 'small', gems: 40, minutes: 3 },
+    { id: 'medium', gems: 150, minutes: 15 },
+    { id: 'large', gems: 360, minutes: 45 },
   ],
-
-  /**
-   * Paying a tile with gems (§3): from the third carriage, the cash still owed as minutes of income × `perMinute`,
-   * rounded up to 5, at least `min`; a tile owing more than `dearMinutes` of income costs `dearMultiplier` times that,
-   * a refit `refitMultiplier` times (at least `refitMin`) and a coupling `couplingMultiplier` times (at least
-   * `couplingMin`), so new carriages and the big refits stay clearly dear in gems.
-   */
-  tilePay: { fromCarriages: 3, perMinute: 15, round: 5, min: 10, dearMinutes: 20, dearMultiplier: 1.5, refitMultiplier: 3, refitMin: 60, couplingMultiplier: 4, couplingMin: 200 },
 
   hireSkip: 30,
   callVip: 30,
@@ -80,9 +72,9 @@ export const GEMS_ECON = {
   offlineDouble: 30,
   /** Longer offline earnings (§3): the cap in hours each step raises it to, bought in turn. */
   longerOffline: [
-    { gems: 250, hours: 3 },
-    { gems: 300, hours: 4 },
-    { gems: 400, hours: 6 },
+    { gems: 150, hours: 3 },
+    { gems: 200, hours: 4 },
+    { gems: 280, hours: 6 },
   ],
 
   /** The VIP beat (§4): every `everySeconds` of active play a VIP boards at the next stop; served well, they tip. */
@@ -105,21 +97,18 @@ export const GEMS_ECON = {
   /** Reward-ad spots (§8). */
   ads: {
     testAdSeconds: 5,
-    /** The stop's card offers its bonus again (×2) for this long. */
-    starBonusSeconds: 8,
     payRest: { gems: 30, perDay: 5, gapSeconds: 180 } as AdSpot,
     mailTrain: { gems: 30, perDay: 3, gapSeconds: 0 } as AdSpot,
     callVip: { gems: 30, perDay: 3, gapSeconds: 0 } as AdSpot,
     hireSkip: { gems: 30, perDay: 2, gapSeconds: 0 } as AdSpot,
-    starBonus: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
     offline: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
     levelUp: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
     /** The boosts' ad (no cap: the player still has to play, §8.1). */
     boost: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
     /** The special stop is gems only (no ad); listed so its analytics share the spots' names. */
     eventReroll: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
-    /** Pay the rest (§8.2): shown only while all of these hold. */
-    payRestRule: { minPaidShare: 0.4, maxMinutes: 2, sessionSeconds: 40, ringSeconds: 30 },
+    /** Pay the rest (§8.2): shown only while all of these hold, and only once the wallet holds less than `emptyBelow`. */
+    payRestRule: { minPaidShare: 0.4, maxMinutes: 2, sessionSeconds: 40, ringSeconds: 30, emptyBelow: 1 },
     /** The mail train (§8.2): cash for `minutes` of income, on screen `seconds`, never in a session's first 40 s. */
     mailTrainRule: { minutes: 2, seconds: 30, sessionSeconds: 40, everySeconds: 420 },
   },
@@ -146,13 +135,17 @@ export const GEMS_ECON = {
    */
   uniforms: [
     { id: 'forest', gems: 150, kind: 'tips', amount: 0.05, words: 'Tips +5%' },
-    { id: 'plum', gems: 200, kind: 'speed', amount: 0.05, words: 'Walk 5% faster' },
-    { id: 'jubilee', gems: 300, kind: 'fares', amount: 0.05, words: 'Fares +5%' },
-    { id: 'stationmaster', gems: 400, kind: 'tips', amount: 0.1, words: 'Tips +10%' },
-    { id: 'royal', gems: 500, kind: 'fares', amount: 0.1, words: 'Fares +10%' },
+    { id: 'plum', gems: 180, kind: 'speed', amount: 0.05, words: 'Walk 5% faster' },
+    { id: 'jubilee', gems: 220, kind: 'fares', amount: 0.05, words: 'Fares +5%' },
+    { id: 'stationmaster', gems: 260, kind: 'tips', amount: 0.1, words: 'Tips +10%' },
+    { id: 'royal', gems: 300, kind: 'fares', amount: 0.1, words: 'Fares +10%' },
   ] as { id: string; gems: number; kind: 'tips' | 'fares' | 'speed'; amount: number; words: string }[],
-  /** The Paint Shop's liveries (§3), in gems (were 120–180). */
-  liveries: [300, 300, 400, 500],
+  /**
+   * The Paint Shop's liveries (§3), in gems. Owner (1 Dec: "600 gems… sometimes only 10… balance them"): every gem
+   * price sits on one ladder: a moment's help (a boost, a VIP, a skip) 30, the staff boost 60, a conductor level
+   * 40–200, the longer night shift 150–280, a uniform 150–300, a livery 250–320. Tiles are no longer paid in gems.
+   */
+  liveries: [250, 250, 280, 320],
 
   /**
    * Saves from before gems v2 (§1): gems ×`gemRate`; conductor levels become new levels of at least the same effect;

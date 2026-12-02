@@ -87,6 +87,14 @@ export class Journey {
     }
   }
 
+  /** Seconds until the doors next open (0 while they are open): the rest of the leg and the arrival. */
+  get secondsToDoors(): number {
+    if (this.phase === 'stationStop') return 0;
+    if (this.phase === 'arriving') return Math.max(0, this.config.arrivingSeconds - this.time);
+    if (this.phase === 'onTheMove') return Math.max(0, this.moveDuration - this.time) + this.config.arrivingSeconds;
+    return Infinity;
+  }
+
   get timeLeft(): number {
     return Math.max(0, this.duration - this.time);
   }

@@ -93,7 +93,7 @@ export const VENUES: Record<VenueKind, VenueDef> = {
     tierPrice: [1, 1.25, 1.6, 2.1],
   },
   cinema: {
-    kind: 'cinema', name: 'Cinema Car', visitWeight: 1.0, when: ['evening'],
+    kind: 'cinema', name: 'Cinema Car', visitWeight: 1.0, when: ['evening', 'morning'],
     products: [{ item: 'popcorn', price: 6, makeSeconds: 1.0 }],
     consumeSeconds: 0,
     roles: ['projectionist'],
@@ -153,6 +153,19 @@ export const VENUE_MENUS: Record<string, { price: number; items: VenueCharge[] }
 export const VENUE_TUNING = {
   /** How much a guest's purse adds to a venue price: (class tip multiplier − 1) × this, plus one. */
   classSpend: 0.4,
+  /**
+   * Owner (1 Dec: every carriage busy, but the loop must hold): a venue with this many guests already waiting for an
+   * order or a queue this long takes no one new until it catches up, so more guests mean busier venues, never a pile
+   * of guests nobody can serve (who would give up and leave unhappy).
+   */
+  backlog: 3,
+  /**
+   * Owner (1 Dec): a guest whose own stop is the next one starts no outing in its last `lastCall` seconds before the
+   * doors open: they could not finish (a swim and its towel, a show, the view) and would leave unhappy. They wait aboard.
+   */
+  lastCall: 55,
+  /** The venues whose visit runs long (a swim and the towel after it, a puppet show, a massage) call last earlier. */
+  lastCallLong: { pool: 100, kids: 90, spa: 90 } as Partial<Record<VenueKind, number>>,
   /**
    * Session 27: a guest kept waiting this long at a venue (in its queue, at a table for their order, in the cinema
    * for a film) gives up and goes back to their room with a frown; it counts as a service they never got (a smaller

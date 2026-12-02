@@ -48,7 +48,7 @@ function spendWords(what: string, boost: (id: string) => string | undefined, tra
   switch (kind) {
     case 'conductor': return track(id) ?? 'a conductor level';
     case 'boost': return boost(id) ?? 'a boost';
-    case 'tile': case 'payRest': return 'finishing this';
+    case 'payRest': return 'finishing this';
     case 'instant': return 'cash now';
     case 'offline': return id ? 'a longer night shift' : 'double takings';
     case 'eventReroll': return 'a special stop';
@@ -57,7 +57,7 @@ function spendWords(what: string, boost: (id: string) => string | undefined, tra
     case 'mailTrain': return 'the mail parcel';
     case 'callVip': return 'a VIP';
     case 'hireSkip': return 'this hire';
-    case 'starBonus': case 'levelUp': return 'the double';
+    case 'levelUp': return 'the double';
     default: return '';
   }
 }
@@ -66,7 +66,6 @@ export class GemsUi {
   /** The bubble over the tile the conductor stands on: "pay the rest", or the tile's own gem button. */
   readonly bubble: HTMLElement;
   readonly mailTrain: HTMLButtonElement;
-  readonly boostTray: HTMLButtonElement;
   private bubbleKey = '';
   /** The tile a pay-the-rest offer was last counted for (one "offered" a showing). */
   private offeredFor = '';
@@ -76,7 +75,6 @@ export class GemsUi {
     this.bubble = h('div.gem-bubble', { hidden: true });
     const ring = h('i.mt-ring');
     this.mailTrain = h('button.mail-train', { hidden: true, 'aria-label': 'The mail train: a parcel of cash', onclick: () => this.mailCard() }, ring, icon('carriage', 40));
-    this.boostTray = h('button.boost-tray', { 'aria-label': 'Boosts', title: 'Boosts', onclick: () => this.shop('boosts') }, icon('bolt', 26));
   }
 
   private get game() {
@@ -410,8 +408,9 @@ export class GemsUi {
   }
 
   /**
-   * The bubble over the tile the conductor stands on (§8.2, §3): "pay the rest" when its rules hold, otherwise the
-   * tile's own gem button once gems can pay tiles. Null when neither applies (the plain close-up label shows).
+   * The bubble over the tile the conductor stands on (§8.2): "pay the rest" when its rules hold (40% paid and the
+   * wallet empty). Owner (1 Dec: "we do not need the finish button right there… put that in the menu"): tiles no
+   * longer carry a gem button; gems buy cash in the shop instead. Null otherwise (the plain close-up label shows).
    */
   tileBubble(): { el: HTMLElement; x: number; z: number } | null {
     const g = this.game;
@@ -423,14 +422,13 @@ export class GemsUi {
     if (def.kind === 'hire' && g.unlocks.workShort(def)) return this.skipBubble(tile, def.label);
     const paidShare = Math.min(1, g.unlocks.paid(tile.id) / Math.max(1, def.price));
     const offer = g.gems.payRestOffer();
-    const gemPrice = g.gems.tilePrice(tile.id);
-    if (!offer && gemPrice === null) return this.hideBubble();
-    const ring = offer ? Math.max(0, 1 - g.gems.payRestAge / g.econ.gems.ads.payRestRule.ringSeconds) : 1;
-    const key = `${tile.id}|${offer ? `${Math.ceil(offer.owed)}|${offer.free}` : `g${gemPrice}`}|${paidShare.toFixed(2)}|${g.gems.adsLeft('payRest')}`;
+    if (!offer) return this.hideBubble();
+    const ring = Math.max(0, 1 - g.gems.payRestAge / g.econ.gems.ads.payRestRule.ringSeconds);
+    const key = `${tile.id}|${Math.ceil(offer.owed)}|${offer.free}|${paidShare.toFixed(2)}|${g.gems.adsLeft('payRest')}`;
     if (key !== this.bubbleKey) {
       this.bubbleKey = key;
-      const bar = h('div.gb-bar', {}, h('i.gb-paid', { style: { width: `${(paidShare * 100).toFixed(1)}%` } }), offer ? h('i.gb-ghost', { style: { left: `${(paidShare * 100).toFixed(1)}%`, width: `${((1 - paidShare) * 100).toFixed(1)}%` } }) : null);
-      if (offer) {
+      const bar = h('div.gb-bar', {}, h('i.gb-paid', { style: { width: `${(paidShare * 100).toFixed(1)}%` } }), h('i.gb-ghost', { style: { left: `${(paidShare * 100).toFixed(1)}%`, width: `${((1 - paidShare) * 100).toFixed(1)}%` } }));
+      {
         if (!offer.free && this.offeredFor !== tile.id) { this.offeredFor = tile.id; g.gems.offered('payRest'); }
         const left = g.gems.adsLeft('payRest');
         const finish = (): void => g.gems.payRest(tile.id);
@@ -444,13 +442,6 @@ export class GemsUi {
             ? h('div.ad-pair', {}, h('button.ad-free.first', { onclick: (e: Event) => { e.stopPropagation(); finish(); } }, h('span.af-words', {}, h('b', { text: 'Finish free' }), h('small', { text: 'First one’s on us' }))))
             : this.pair('payRest', g.econ.gems.ads.payRest.gems, () => g.gems.reward('payRest', 'ad', 0, (got) => { if (got !== 'none') finish(); }), () => g.gems.reward('payRest', 'gems', g.econ.gems.ads.payRest.gems, (got) => { if (got !== 'none') finish(); })),
           h('small.left-today', { text: !offer.free && left !== null ? `${left} left today` : '' }),
-        );
-      } else {
-        this.bubble.className = 'gem-bubble tilepay';
-        this.bubble.replaceChildren(
-          h('div.gb-title', {}, h('b', { text: tile.label })),
-          bar,
-          this.gemButton(gemPrice ?? 0, () => g.gems.payTile(tile.id), 'Finish now'),
         );
       }
     }

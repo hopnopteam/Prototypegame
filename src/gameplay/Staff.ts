@@ -538,26 +538,17 @@ export class StaffManager {
       };
     }
     const threshold = max.bathroomRestockThreshold;
-    const bath = w.train.bathrooms.find((b) => b.unlocked && !b.restocker && (b.towels <= threshold || b.rolls <= threshold));
+    const bath = w.train.bathrooms.find((b) => b.unlocked && !b.restocker && b.uses <= threshold);
     // The stores' shelves first; the washroom car's closet (never empty) when they run dry.
     const closet = w.train.indexOfType('bathroom') !== null;
     if (bath && (closet || facilities.supplyTowel > 0 || facilities.supplyRoll > 0)) {
       bath.restocker = m;
-      const needTowels = Math.min(max.bathroomTowelMax - bath.towels, closet ? Infinity : facilities.supplyTowel);
-      const needRolls = Math.min(max.bathroomRollMax - bath.rolls, closet ? Infinity : facilities.supplyRoll);
-      const cap = m.stack.capacity;
-      const towels = Math.min(needTowels, Math.ceil(cap / 2));
-      const rolls = Math.min(needRolls, cap - towels);
-      const steps: Step[] = [{ kind: 'do', fn: () => (m.wantItems = { towel: towels, roll: rolls }) }];
-      if (towels > 0) {
+      // One towel set fills the shelf (owner, 1 Dec).
+      const steps: Step[] = [{ kind: 'do', fn: () => (m.wantItems = { towel: 1 }) }];
+      if (!m.stack.has('towel')) {
         const at = w.train.supplySource('towel', m.pos) ?? w.map.anchor(m.carriage, 'shelf_towel');
         steps.push({ kind: 'goto', target: at });
-        steps.push({ kind: 'stand', until: () => m.stack.countOf('towel') >= towels || !w.train.hasSupply('towel'), timeout: 4 });
-      }
-      if (rolls > 0) {
-        const at = w.train.supplySource('roll', m.pos) ?? w.map.anchor(m.carriage, 'shelf_roll');
-        steps.push({ kind: 'goto', target: at });
-        steps.push({ kind: 'stand', until: () => m.stack.countOf('roll') >= rolls || !w.train.hasSupply('roll'), timeout: 4 });
+        steps.push({ kind: 'stand', until: () => m.stack.has('towel') || !w.train.hasSupply('towel'), timeout: 4 });
       }
       steps.push({ kind: 'goto', target: bath.restock, node: bath.node });
       steps.push({ kind: 'stand', until: () => !this.canRestock(m, bath), timeout: 5 });
@@ -569,7 +560,7 @@ export class StaffManager {
 
   private canRestock(m: StaffMember, bath: Bathroom): boolean {
     const max = this.w.econ.facilities;
-    return (m.stack.has('towel') && bath.towels < max.bathroomTowelMax) || (m.stack.has('roll') && bath.rolls < max.bathroomRollMax);
+    return m.stack.has('towel') && bath.uses < max.bathroomTowelMax;
   }
 
   /** Anything left in hand that nobody needs goes back where it came from (the bin is the last resort). */

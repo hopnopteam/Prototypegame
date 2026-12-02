@@ -374,8 +374,10 @@ export const COUNTRYSIDE_EXPRESS: RouteDef = {
   economy: {
     priceMultiplier: 1,
     fareMultiplier: 1,
-    couplePrices: [60, 320, 380, 660, 1650, 3100, 6200],
-    priceScale: { factor: 2.0, keepUnder: 30 },
+    // Session 78: the busier train (day riders, free time, venues drawing by how empty they are) earns about 12% more;
+    // the third coupling on and the catalogue were raised to keep the route near its 150–200 minute target.
+    couplePrices: [60, 320, 460, 800, 1950, 3600, 7200],
+    priceScale: { factor: 2.3, keepUnder: 30 },
     priceCurve: { from: 300, to: 4000, max: 1.0 },
     slotPrice: [0.85, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1, 1.15],
     // First Class and the Royal Suite: 0.7 in Phase 3, +10% after the fixed step (Phase 4c) brought route complete to
@@ -400,7 +402,7 @@ export const COUNTRYSIDE_EXPRESS: RouteDef = {
   hires: {
     work: {
       'lobby.hire_attendant': { rooms: 4, requests: 10 },
-      'lobby.hire_porter': { tickets: 24, bags: 10 },
+      'lobby.hire_porter': { tickets: 24, bags: 25 },
       'cafe.hire_barista': { cafe: 6 },
       'dining.hire_waiter': { dining: 3 },
       'dining.hire_chef': { dining: 4 },
@@ -539,7 +541,7 @@ export const RIVIERA_COAST: RouteDef = {
       theme: { wall: '#F6E7C8', wallLow: '#E9C98E', carpet: '#EFD9AE', deep: '#2E9AA8', blanket: '#F28C6B', curtain: '#F7F4EE' } },
   },
   menu: { latte: 'smoothie', pastry: 'icecream', meal: 'seafood' },
-  layout: { lobbyRooms: 4, washrooms: ['shower', 'shower', 'shower', 'shower', 'shower'], diningRows: 5, surfboards: true, keepRooms: true, beachLounge: true },
+  layout: { lobbyRooms: 4, washrooms: ['shower', 'shower', 'shower'], diningRows: 5, surfboards: true, keepRooms: true, beachLounge: true },
   // Cold drinks and aloe on the coast: a welcome lemonade in the evening, aloe for the sunburnt in the morning; the
   // Sea-View Sleeper's guests have their beds turned down from Comfort up.
   requests: {
@@ -596,7 +598,7 @@ export const RIVIERA_COAST: RouteDef = {
   hires: {
     work: {
       'lobby.hire_attendant': { rooms: 2, requests: 5 },
-      'lobby.hire_porter': { tickets: 24, bags: 10 },
+      'lobby.hire_porter': { tickets: 24, bags: 25 },
       'cafe.hire_barista': { cafe: 6 },
       'dining.hire_waiter': { dining: 3 },
       'dining.hire_chef': { dining: 4 },

@@ -69,6 +69,7 @@ import { Stage } from '../world/Stage';
 import { isTier } from '../world/Quality';
 import { CashPiles } from './CashPiles';
 import { Coach } from './Coach';
+import { Leftovers } from './Leftovers';
 import { Crowd } from './Crowd';
 import { Demand } from './Demand';
 import type { GameEvents } from './events';
@@ -226,6 +227,8 @@ export class Game implements World {
   readonly needs: TrainNeeds;
   readonly coach: Coach;
   private readonly crowd: Crowd;
+  /** Owner (1 Dec): things nobody wants any more vanish from the hands. */
+  private readonly leftovers: Leftovers;
   time = 0;
   timeScale = 1;
   paused = false;
@@ -467,6 +470,7 @@ export class Game implements World {
     // Gems v2 pacing runs (§8.4): `?adbot=1` makes the autopilot take every capped reward ad.
     this.autopilot.watchAds = typeof location !== 'undefined' && new URLSearchParams(location.search).get('adbot') === '1';
     this.crowd = new Crowd(this);
+    this.leftovers = new Leftovers(this);
     this.staff.init();
     this.station.init();
     this.purchases.init();
@@ -854,6 +858,7 @@ export class Game implements World {
     this.staff.update(dt * this.gems.staffMul());
     this.gems.update(dt);
     this.crowd.update(dt);
+    this.leftovers.update(dt);
     this.pressSand(dt);
     this.train.update(dt);
     this.tiles.update(dt);

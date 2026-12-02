@@ -380,6 +380,9 @@ export class Venues {
   tryOuting(guest: Guest, when: 'evening' | 'morning'): boolean {
     const w = this.w;
     if ((!guest.cabin && !guest.dayRider) || this.list.length === 0) return false;
+    const j = w.journey;
+    const lastStretch = guest.destinationStop <= j.stopSerial + 1 && j.phase !== 'stationStop';
+    if (lastStretch && j.secondsToDoors < VENUE_TUNING.lastCall) return false;
     const weights: Record<string, number> = {};
     for (const v of this.list) {
       if (!v.freeSeat() || !VENUES[v.kind].when.includes(when)) continue;
@@ -388,9 +391,16 @@ export class Venues {
       if (v.kind === 'dome' && v.queue.length >= VENUE_TUNING.cafeQueueMax) continue;
       // The dome is for the ride: nobody goes up to watch a station platform.
       if (v.kind === 'dome' && w.journey.phase !== 'onTheMove') continue;
+      if (v.seats.filter((s) => s.state === 'waiting').length + v.queue.length >= VENUE_TUNING.backlog) continue;
+      if (lastStretch && j.secondsToDoors < (VENUE_TUNING.lastCallLong[v.kind] ?? 0)) continue;
       // The routine (session 36): a venue they have already visited this ride weighs less, so they tour the train.
+      // Owner (1 Dec: "a lot of people jump into the café… not many using the other carriages… balance it"): an emptier
+      // venue draws more, so every open venue has people in it rather than one filling up.
+      const open = v.seats.filter((s) => s.state !== 'locked').length;
+      const taken = v.seats.filter((s) => s.guest).length;
+      const empty = open > 0 ? 1 - taken / open : 0;
       weights[String(v.carriage)] = VENUES[v.kind].visitWeight * (guest.visited.has(v.kind) ? w.econ.trip.routine.revisitWeight : 1)
-        * (VENUES[v.kind].families ? VENUE_TUNING.kids.familyPull : 1);
+        * (VENUES[v.kind].families ? VENUE_TUNING.kids.familyPull : 1) * (0.25 + 1.5 * empty * empty);
     }
     const keys = Object.keys(weights);
     if (keys.length === 0) return false;
@@ -1348,7 +1358,9 @@ export class Venues {
   private hostTask(venue: Venue, m: StaffMember): VenueTask | null {
     const head = venue.queue[0];
     const rope = venue.layout.counter ? venue.world(venue.layout.counter.pad) : null;
-    if (head && rope && !venue.queueServer) {
+    // Owner (1 Dec): the host goes to the rope once the guest is there (on a long train they walk a while); meanwhile
+    // there are blankets to bring, rather than standing at the rope doing nothing.
+    if (head && rope && !venue.queueServer && venue.arrived.has(head)) {
       venue.queueServer = m;
       return {
         label: 'usher', icon: 'binoculars',
