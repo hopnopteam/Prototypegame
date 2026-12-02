@@ -1,4 +1,5 @@
 import { drawLinePostcard } from './linePostcard';
+import { menuArt } from './menuArt';
 import { linePostcardId } from '../sim/lineTransition';
 import { NEW_LOOK, setLook } from '../config/look';
 import { carryOver } from '../sim/carryOver';
@@ -264,7 +265,7 @@ export class Screens {
     // route level, we don't need route map"): a grid of coloured tiles, each with its own big picture, instead of a list.
     const tile = (tone: string, iconName: IconName, label: string, detail: string, onclick: () => void, badge = 0, wide = false): HTMLElement =>
       h(`button.menu-tile.${tone}${wide ? '.wide' : ''}` as 'button', { onclick },
-        h('span.mt-art', {}, icon(iconName, wide ? 64 : 56)),
+        h('span.mt-art', {}, menuArt(tone, wide ? 72 : 66) ?? icon(iconName, wide ? 64 : 56)),
         h('span.mt-text', {}, h('b', { text: label }), h('small', { text: detail })),
         badge > 0 ? h('span.count', { text: String(badge) }) : null,
       );

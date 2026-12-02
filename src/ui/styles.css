@@ -1778,3 +1778,8 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
 @keyframes anBob { 50% { transform: translateX(-50%) translateY(-4px); } }
 @keyframes anRing { 0%, 60%, 100% { transform: rotate(0deg); } 66% { transform: rotate(-16deg); } 74% { transform: rotate(13deg); } 82% { transform: rotate(-8deg); } 90% { transform: rotate(4deg); } }
 .in-intro .aboard-nudge, .in-tutorial .aboard-nudge { display: none; }
+
+/* Session 80: SpriteCook's painted menu pictures sit where the 3D icon did, a touch bigger (they carry their own
+   shadow and a little air round the object). */
+.menu-tile .mt-art img.mt-paint { display: block; width: var(--paint, 66px); height: var(--paint, 66px); margin-top: -4px; filter: none; pointer-events: none; }
+.menu-tile.wide .mt-art img.mt-paint { width: 72px; height: 72px; margin-top: 0; }
