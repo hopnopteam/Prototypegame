@@ -259,6 +259,13 @@ check(design().every((c) => EVENT_ID.test(c.id) && (c.value === undefined || Num
 const unmapped = design().filter((c) => c.id.startsWith('Other:'));
 check(unmapped.length === 0, `no event without a mapping (${[...new Set(unmapped.map((c) => c.id))].join(', ') || 'none'})`);
 check(calls.filter((c) => c.kind === 'ad').every((c) => c.sdk && c.sdk !== 'mock'), 'no ad event names the network "mock"');
+{
+  // No event floods the dashboard: 15 minutes of play sends no single design id more than a few hundred times.
+  const per = {};
+  for (const c of design()) per[c.id] = (per[c.id] ?? 0) + 1;
+  const loud = Object.entries(per).filter(([, n]) => n > 300).map(([id, n]) => `${id} ×${n}`);
+  check(loud.length === 0, `no event sent over 300 times (${loud.join(', ') || 'none'})`);
+}
 check(errors.length === 0, `no page errors (${errors.slice(0, 3).join(' | ') || 'none'})`);
 check(storageWarnings.length === 0, `the save storage worked on every launch (${storageWarnings.slice(0, 2).join(' | ') || 'no warnings'})`);
 

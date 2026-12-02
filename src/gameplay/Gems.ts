@@ -340,7 +340,12 @@ export class Gems {
   async watchAd(spot: AdSpotId, grant: () => void): Promise<boolean> {
     const w = this.w;
     if (!this.adOk(spot)) {
-      this.track(spot, 'CapReached');
+      // Reported once a spot a day: a cap is hit over and over (taps, the autopilot) and each would be an event.
+      const key = `${spot}:${this.today()}`;
+      if (!this.capReported.has(key)) {
+        this.capReported.add(key);
+        this.track(spot, 'CapReached');
+      }
       return false;
     }
     if (w.autopilot.enabled) {
@@ -425,6 +430,7 @@ export class Gems {
   }
 
   private adPlaying = false;
+  private readonly capReported = new Set<string>();
 
   /**
    * The ad to show for a spot: the real network's when it has one ready. Without a real network (the web build, the
