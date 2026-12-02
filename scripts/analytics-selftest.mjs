@@ -23,23 +23,32 @@ const CLOCK_START = Date.UTC(2026, 0, 5, 12, 0, 0);
 const SEED = 1;
 
 const browser = await playwright.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-const page = await context.newPage();
+let context = await browser.newContext({ viewport: { width: 390, height: 844 } });
 const errors = [];
-page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await page.addInitScript((s0) => {
-  try { localStorage.setItem('nightexpress.gaCapture', '1'); } catch { /* about:blank has no storage */ }
-  let st = s0 >>> 0;
-  window.__nxReseed = () => { st = s0 >>> 0; };
-  Math.random = () => {
-    st = (st + 0x6d2b79f5) >>> 0;
-    let t = st;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}, SEED * 7919 + 13);
+const storageWarnings = [];
+/** A page with the capture flag, the seeded random and the error log (a new one for each launch, as a player's is). */
+async function openPage() {
+  const p = await context.newPage();
+  p.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  p.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+    if (/storage unavailable|Writing browser storage failed|unreadable/i.test(m.text())) storageWarnings.push(m.text().slice(0, 160));
+  });
+  await p.addInitScript((s0) => {
+    try { localStorage.setItem('nightexpress.gaCapture', '1'); } catch { /* no storage on this document */ }
+    let st = s0 >>> 0;
+    window.__nxReseed = () => { st = s0 >>> 0; };
+    Math.random = () => {
+      st = (st + 0x6d2b79f5) >>> 0;
+      let t = st;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }, SEED * 7919 + 13);
+  return p;
+}
+let page = await openPage();
 
 /** Every captured event, tagged with its phase. */
 const captured = [];
@@ -84,12 +93,12 @@ async function playSim(seconds, until) {
 }
 
 const ONLY_B = args.only === 'B';
+const ONLY_A = args.only === 'A';
 let stateA = { log: [] };
 // ─── A: a brand-new player's first minutes ──────────────────────────────────
 await page.clock.install({ time: CLOCK_START });
 if (!ONLY_B) {
-await page.goto(`file://${PAGE}`);
-await page.evaluate(() => { localStorage.clear(); localStorage.setItem('nightexpress.gaCapture', '1'); });
+// A fresh browser profile: no save, a brand-new player.
 await boot(`file://${PAGE}?seed=${SEED}&sim=1&quality=low&ads=mock`);
 await page.evaluate(() => {
   const g = window.nightExpress;
@@ -107,11 +116,13 @@ console.log('A', JSON.stringify({ ...stateA, log: undefined }), `${Math.round(pe
 // ─── A2: back three hours later ─────────────────────────────────────────────
 phase = 'A2';
 const nowA = await page.evaluate(() => Date.now());
-// Leave the game first: moving the clock on with it open would run three hours of its timers (autosaves among them).
-await page.goto('about:blank');
+// The app closed: the page goes (its save written on the way out), three hours pass, a new launch.
+await page.close();
+page = await openPage();
 await page.clock.pauseAt(nowA + 3 * 3600 * 1000 + 5 * 60 * 1000);
 await boot(`file://${PAGE}?seed=${SEED}&sim=1&quality=low&ads=mock`);
-await page.evaluate(() => { const g = window.nightExpress; g.skipIntro?.(); g.paused = true; g.setAutopilot(true); });
+const a2 = await page.evaluate(() => { const g = window.nightExpress; g.skipIntro?.(); g.paused = true; g.setAutopilot(true); return { life: Math.round(g.lifetimeSeconds()), sessions: g.data.profile.sessionCount, away: Math.round(g.save.secondsAwayOnLoad), outcome: g.save.outcome }; });
+console.log('A2 loaded', JSON.stringify(a2));
 await drain();
 await playSim(90);
 console.log('A2 done', `${Math.round(performance.now() / 1000)} s`);
@@ -119,8 +130,14 @@ console.log('A2 done', `${Math.round(performance.now() / 1000)} s`);
 
 // ─── B: the line change and a Riviera stop ──────────────────────────────────
 phase = 'B';
-await page.goto(`file://${PAGE}`);
-await page.evaluate(() => { localStorage.clear(); localStorage.setItem('nightexpress.gaCapture', '1'); });
+let rivieraStop = false;
+if (!ONLY_A) {
+// A separate player: a fresh browser profile (its own storage) for the finished train.
+await page.close();
+await context.close();
+context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+page = await openPage();
+await page.clock.install({ time: CLOCK_START });
 await boot(`file://${PAGE}?jump=8:3:s&quality=low`, { sim: false });
 // The Debug train's own load (a fresh save) is not the player's: its events are left out.
 await page.evaluate(() => (window.__gaCapture ?? []).splice(0));
@@ -140,7 +157,15 @@ const jumpInfo = await page.evaluate(() => {
   return { keys, jumpKey, carriages: g.train.count };
 });
 console.log('B jump', JSON.stringify(jumpInfo));
-await boot(`file://${PAGE}?capture=1&quality=low`, { round: false });
+// The real save is now the finished train; launch it (checked: a launch that finds no save starts a new player).
+let loadedB = null;
+for (let attempt = 0; attempt < 3; attempt++) {
+  await boot(`file://${PAGE}?capture=1&quality=low`, { round: false });
+  loadedB = await page.evaluate(() => ({ outcome: window.nightExpress.save.outcome, carriages: window.nightExpress.train.count, keys: Object.keys(localStorage), len: (localStorage.getItem('nightexpress.save') ?? '').length }));
+  console.log('B load', attempt, JSON.stringify(loadedB));
+  if (loadedB.carriages >= 8) break;
+  await page.evaluate((jumpKey) => { localStorage.setItem('nightexpress.save', localStorage.getItem(jumpKey)); }, jumpInfo.jumpKey);
+}
 await page.evaluate(() => { window.nightExpress.lockstep = true; window.nightExpress.skipIntro?.(); });
 await drain();
 // The sequence on the page's own flow, one game frame at a time (1/15 s: the beats run on game time), tapping each card
@@ -160,6 +185,7 @@ const click = (selector, re) => page.evaluate(({ selector, re }) => {
   return !!el;
 }, { selector, re: re?.source ?? null }).catch(() => false);
 
+if (loadedB.carriages < 8) throw new Error(`phase B: the finished train did not load (${JSON.stringify(loadedB)})`);
 const startB = await page.evaluate(() => { const g = window.nightExpress; for (let i = 0; i < 120; i++) g.captureFrame(1 / 60); g.routeLine.grandStation(); return { life: Math.round(g.lifetimeSeconds()), carriages: g.train.count, complete: g.routeLine.complete }; });
 console.log('B start', JSON.stringify(startB));
 let pulled = false;
@@ -215,8 +241,9 @@ for (let i = 0; i < 30; i++) { await page.clock.runFor(67); await state(); }
 await drain();
 // A Riviera stop: the autopilot rings the bell and rides to the next station.
 await page.evaluate(() => { const g = window.nightExpress; g.paused = true; g.setAutopilot(true); });
-const rivieraStop = await playSim(8 * 60, () => captured.some((e) => e.phase === 'B2' && e.event === 'station_stop'));
+rivieraStop = await playSim(8 * 60, () => captured.some((e) => e.phase === 'B2' && e.event === 'station_stop'));
 await drain();
+}
 
 // ─── The checks ─────────────────────────────────────────────────────────────
 const results = [];
@@ -233,6 +260,7 @@ const unmapped = design().filter((c) => c.id.startsWith('Other:'));
 check(unmapped.length === 0, `no event without a mapping (${[...new Set(unmapped.map((c) => c.id))].join(', ') || 'none'})`);
 check(calls.filter((c) => c.kind === 'ad').every((c) => c.sdk && c.sdk !== 'mock'), 'no ad event names the network "mock"');
 check(errors.length === 0, `no page errors (${errors.slice(0, 3).join(' | ') || 'none'})`);
+check(storageWarnings.length === 0, `the save storage worked on every launch (${storageWarnings.slice(0, 2).join(' | ') || 'no warnings'})`);
 
 // The funnel: every step once, in order.
 const ftue = ids(['A', 'A2', 'B', 'B2'], /^FTUE:/);
