@@ -863,6 +863,8 @@ export interface StationUpgradeDef {
     kiosk?: boolean;
     /** Phase 2: a second ticket gate at the second entrance, its clerk selling to travellers for the back half. */
     secondDoor?: boolean;
+    /** Session 79, Carriage Bells: a call button in every carriage rings "All aboard!" once the platform is done. */
+    callBells?: boolean;
     /** Phase 4, the Surfboard Rack: more places for bags and boards (a surfboard takes two). */
     rackPlaces?: number;
   };
@@ -895,6 +897,10 @@ const STATION_UPGRADE_DEFS: StationUpgradeDef[] = [
   { key: 'windowboxes', kind: 'exterior', label: 'Flower Boxes', price: 110, stars: 3, requires: ['couple_1'], effect: 'Tips +5%', bonus: { tips: 0.05 }, at: { dx: 5.65, z: 10.6 } },
   { key: 'kiosk', kind: 'platform', label: 'Fruit Kiosk', price: 260, stars: 4, requires: ['couple_2'], effect: 'Earns while stopped', bonus: { kiosk: true }, at: { dx: 6.45, z: 6.0 }, size: { w: 1.5, d: 1.7 } },
   { key: 'billboard', kind: 'marketing', label: 'Billboards', price: 190, stars: 3, requires: ['st.posters', 'couple_2'], effect: 'Bigger crowds, VIPs', bonus: { passengers: 1, vip: 0.6 }, at: { dx: 5.65, z: 20.7 } },
+  // Session 79 (owner: "an upgrade that comes later on… after four stations… you can click all aboard from every single
+  // carriage… a nice little button… in every carriage… only after issuing the tickets, after taking all the luggage"):
+  // a brass call button on the rear sill of every carriage; once the platform is done, a press rings "All aboard!".
+  { key: 'callbells', kind: 'platform', label: 'Carriage Bells', price: 240, stars: 4, requires: ['couple_2'], effect: 'All aboard from any carriage', bonus: { callBells: true }, at: { dx: 2.3, z: 11.4 } },
   { key: 'helper', kind: 'platform', label: 'Supply Porter', price: 300, stars: 4, requires: ['couple_2'], effect: 'Restocks for you', bonus: { helper: true }, at: { dx: 2.3, z: 8.75 }, work: { restock: 6 } },
   { key: 'lamps', kind: 'exterior', label: 'Lamps', price: 160, stars: 3, requires: ['st.windowboxes', 'couple_2'], effect: 'Tips +5%', bonus: { tips: 0.05 }, at: { dx: 5.65, z: 10.6 } },
   { key: 'lining', kind: 'exterior', label: 'Gold Trim', price: 340, stars: 4, requires: ['st.lamps', 'couple_3'], effect: 'Fares +5%', bonus: { fares: 0.05 }, at: { dx: 5.65, z: 10.6 } },

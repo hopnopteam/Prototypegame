@@ -208,6 +208,8 @@ export class Guidance {
     if (!coach || !coach.walkthroughDone) return true;
     if (this.reason === 'cash') return false;
     if (coach.teaching(this.target)) return true;
+    // Session 79: the stop is done and the bell has waited a while (the HUD's "All aboard" pill shows too).
+    if (this.reason === 'bell' && w.station.aboardNudge()) return true;
     return w.player.idleSeconds > IDLE_NUDGE;
   }
 
@@ -334,7 +336,13 @@ export class Guidance {
     const now = forBot && this.botSaving ? null : w.tiles.stationBuy(cash);
     if (now) return this.because('tile', now.pos);
     // Session 33: once the platform is done, "All aboard!" (Phase 2: the only way a stop ends).
-    if (w.journey.doorsOpen && w.station.bellReady() && (stack.isEmpty || !this.whereNeeded(stack.items))) return this.because('bell', PLATFORM.bellPad);
+    if (w.journey.doorsOpen && w.station.bellReady() && (stack.isEmpty || !this.whereNeeded(stack.items))) {
+      // Session 79, Carriage Bells: aboard, the nearest carriage's call button rings it too.
+      const at = player.pos;
+      const call = !w.station.outsideTrain(at) ? w.station.nearestCallBell(at.x, at.z) : null;
+      if (call && Math.hypot(call.x - at.x, call.z - at.z) < Math.hypot(PLATFORM.bellPad.x - at.x, PLATFORM.bellPad.z - at.z)) return this.because('bell', call);
+      return this.because('bell', PLATFORM.bellPad);
+    }
 
     // Phase 2, Lost & Found: the hatbox on the platform, then its owner's room.
     const lost = w.stationEvents.lostTarget();

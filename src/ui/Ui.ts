@@ -25,6 +25,10 @@ import { GemsUi } from './GemsUi';
 import type { PurchaseOutcome } from '../services/billing';
 import { TILE_MARKER_ASPECT, TILE_MARKER_TIP, TILE_MARKER_WIDTH } from '../world/sprites';
 import { TILE_MARKER_Y } from '../world/ZoneViews';
+import { PLATFORM } from '../world/platformLayout';
+
+/** Session 79: how long the guide arrow points at the bell after a tap on the "All aboard?" pill. */
+const ABOARD_POINT_SECONDS = 5;
 
 interface Floating {
   el: HTMLElement;
@@ -158,6 +162,8 @@ export class Ui implements GameUi {
   private readonly floatLayer: HTMLElement;
   private readonly toastLayer: HTMLElement;
   private readonly offerLayer: HTMLElement;
+  /** Session 79: the "All aboard?" pill once the stop is done and the bell has waited a while. */
+  private readonly aboardPill: { el: HTMLElement; note: HTMLElement; key: string };
   private readonly boostLayer: HTMLElement;
   private readonly pointerEl: HTMLElement;
   private readonly guide: { el: HTMLElement; icon: HTMLElement; text: HTMLElement; key: string; age: number };
@@ -285,6 +291,22 @@ export class Ui implements GameUi {
     this.floatLayer.appendChild(this.burst.el);
     this.toastLayer = h('div.toasts');
     this.offerLayer = h('div.offers');
+    const aboardNote = h('small', { text: 'Ring the bell on the platform' });
+    this.aboardPill = {
+      el: h('button.aboard-nudge', {
+        hidden: true,
+        'aria-label': 'All aboard: ring the bell',
+        onclick: () => {
+          const g = this.game;
+          const at = g.player.pos;
+          const call = g.station.outsideTrain(at) ? null : g.station.nearestCallBell(at.x, at.z);
+          g.guidance.pointAt(call ?? PLATFORM.bellPad, ABOARD_POINT_SECONDS);
+          g.audio.play('click');
+        },
+      }, h('span.an-bell', {}, icon('bell', 30)), h('span.an-words', {}, h('b', { text: 'All aboard?' }), aboardNote)),
+      note: aboardNote,
+      key: '',
+    };
     this.pointerEl = h('div.pointer', { hidden: true });
     const guideIcon = h('span.guide-icon');
     const guideText = h('span.guide-text');
@@ -323,7 +345,7 @@ export class Ui implements GameUi {
         h('div.rb-body', {}, h('span.rb-you', { text: 'You' }), rivalMine, h('div.rb-track', {}, rivalFill), rivalTheirs), rivalPrize),
       face: rivalFace, mine: rivalMine, theirs: rivalTheirs, fill: rivalFill, prize: rivalPrize, key: '', rival: '',
     };
-    root.append(this.floatLayer, this.tileTag.el, this.gemsUi.bubble, this.rushChip.el, this.guide.el, top, this.objective.el, side, this.trainMap.el, this.offerLayer, this.toastLayer, this.gesture, this.pointerEl);
+    root.append(this.floatLayer, this.tileTag.el, this.gemsUi.bubble, this.rushChip.el, this.guide.el, top, this.objective.el, side, this.trainMap.el, this.offerLayer, this.aboardPill.el, this.toastLayer, this.gesture, this.pointerEl);
     // Rival Watch is switched off (config: RIVALS_ENABLED); its bar only joins the page when it is on.
     if (RIVALS_ENABLED) root.insertBefore(this.rivalBar.el, this.offerLayer);
 
@@ -539,6 +561,16 @@ export class Ui implements GameUi {
     setVisible(hud.journeyWait, waitingFor > 0);
     setText(hud.journeyWaitCount, String(waitingFor));
     setVisible(hud.journeyBell, bell);
+    // Session 79: the "All aboard?" pill: the stop is done and nobody has rung the bell for a while.
+    const nudge = bell && g.station.aboardNudge() && !this.sheetOpen;
+    setVisible(this.aboardPill.el, nudge);
+    if (nudge) {
+      const note = g.station.hasCallBells ? 'Ring a carriage bell or the platform bell' : 'Ring the bell on the platform';
+      if (note !== this.aboardPill.key) {
+        this.aboardPill.key = note;
+        setText(this.aboardPill.note, note);
+      }
+    }
     hud.journey.classList.toggle('held', held);
     const journeyLabel = clocked ? `${g.station.currentStation().name}: departs in ${formatClock(j.timeLeft)}` : held ? (bell ? 'Ring the bell to depart' : `${waitingFor} still to board`) : `Next: ${g.station.currentStation().name}`;
     if (hud.journey.getAttribute('aria-label') !== journeyLabel) hud.journey.setAttribute('aria-label', journeyLabel);

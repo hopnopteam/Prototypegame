@@ -320,7 +320,10 @@ export const INTERVIEW_HOSTS: Record<InterviewDef['show'], { title: string; host
   tv: { title: 'Rails Tonight', host: 'Penny Quill', badge: 'On air' },
 };
 
-/** Interviews: the debut after the first stop, then Rails Tonight after these route levels. Every answer is good. */
+/**
+ * Interviews: the debut after the first stop, then two more after these route levels. Every answer is good. Session 79:
+ * all three are the Gazette's (Percy Inkwell, on a page of the paper); the TV show stays in the data for later.
+ */
 export const INTERVIEWS: InterviewDef[] = [
   {
     level: 0,
@@ -334,7 +337,7 @@ export const INTERVIEWS: InterviewDef[] = [
   },
   {
     level: 4,
-    show: 'tv',
+    show: 'gazette',
     question: 'The Orient Belle calls you "a local line with ideas". Your reply?',
     answers: [
       { text: 'See you at the Golden Whistles.', perk: { kind: 'fareBonus', amount: 0.06, label: 'Fares +6%' } },
@@ -344,7 +347,7 @@ export const INTERVIEWS: InterviewDef[] = [
   },
   {
     level: 6,
-    show: 'tv',
+    show: 'gazette',
     question: 'From one rusty carriage to this. What\'s next?',
     answers: [
       { text: 'More carriages. Always more.', perk: { kind: 'fareBonus', amount: 0.08, label: 'Fares +8%' } },

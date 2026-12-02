@@ -1061,6 +1061,14 @@
   "work": null
  },
  {
+  "id": "st.callbells",
+  "price": 550,
+  "requires": [
+   "couple_2"
+  ],
+  "work": null
+ },
+ {
   "id": "st.helper",
   "price": 690,
   "requires": [

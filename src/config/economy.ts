@@ -270,7 +270,9 @@ export const ECONOMY = {
    * `bonusPerSecond` × carriages for every second saved: a quick, clean stop is worth more, and the next leg (and
    * its fares) comes sooner. It no longer calls latecomers.
    */
-  bell: { seconds: 0.8, before: 8, leaveIn: 3, bonusPerSecond: 0.5 },
+  // Session 79: `nudgeAfter` seconds with the platform done and the bell unrung brings the "All aboard" pill and the
+  // guide arrow; `callSeconds` is how long the conductor stands at a carriage's call button (Carriage Bells) to ring it.
+  bell: { seconds: 0.8, before: 8, leaveIn: 3, bonusPerSecond: 0.5, nudgeAfter: 6, callSeconds: 1.1 },
 
   /**
    * Phase 2, stations become gameplay. A stop lasts until the bell: travellers with a bed queue at the ticket stand

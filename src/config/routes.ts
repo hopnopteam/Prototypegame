@@ -415,7 +415,7 @@ export const COUNTRYSIDE_EXPRESS: RouteDef = {
     couplings: [['c0.refurb_1'], ['couple_1'], ['couple_2', 'c0.hire_attendant'], ['couple_3'], ['couple_4'], ['couple_5'], ['couple_6']],
   },
   station: {
-    upgrades: ['posters', 'booth', 'benches', 'windowboxes', 'kiosk', 'billboard', 'helper', 'lamps', 'lining', 'band', 'nameboards', 'gate2', 'redcarpet'],
+    upgrades: ['posters', 'booth', 'benches', 'windowboxes', 'kiosk', 'billboard', 'callbells', 'helper', 'lamps', 'lining', 'band', 'nameboards', 'gate2', 'redcarpet'],
     tilesAtOnce: 2,
     eventEvery: [3, 4],
     eventsFrom: 3,
@@ -614,7 +614,7 @@ export const RIVIERA_COAST: RouteDef = {
     ...COUNTRYSIDE_EXPRESS.station,
     // The same seven upgrades in coast dress (config/content.ts `STATION_DRESS`), and the Surfboard Rack.
     // No Second Door: the coast's train has one entrance (the Family Sleeper's second desk is Route 1's).
-    upgrades: ['posters', 'booth', 'benches', 'windowboxes', 'kiosk', 'billboard', 'helper', 'surfrack', 'lamps', 'lining', 'band', 'nameboards', 'redcarpet'],
+    upgrades: ['posters', 'booth', 'benches', 'windowboxes', 'kiosk', 'billboard', 'callbells', 'helper', 'surfrack', 'lamps', 'lining', 'band', 'nameboards', 'redcarpet'],
     supplyCart: 'icecream',
     dress: {
       posters: { label: 'Beach Posters' },

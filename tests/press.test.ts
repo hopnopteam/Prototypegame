@@ -66,10 +66,10 @@ describe('press', () => {
     expect(cleanTrainName('A'.repeat(40), 22, 'Default')).toHaveLength(22);
   });
 
-  it('opens with the Gazette interview after the first stop, then Rails Tonight', () => {
+  it('every interview is a Gazette page (session 79), the debut after the first stop', () => {
     const debut = INTERVIEWS.find((i) => i.level === DEBUT_INTERVIEW);
     expect(debut?.show).toBe('gazette');
-    expect(INTERVIEWS.filter((i) => i.level > DEBUT_INTERVIEW).every((i) => i.show === 'tv')).toBe(true);
+    expect(INTERVIEWS.every((i) => i.show === 'gazette')).toBe(true);
   });
 
   it('gives every rival an owner who taunts, grumbles and outnumbers a new train', () => {

@@ -196,6 +196,29 @@ const SKIRT_H = 0.07;
 const KEY_CABINET = { wallGap: 0.016, depth: 0.16, z0: 2.6, z1: 3.5, height: 0.38, cols: 5 };
 const SKIRT_WORN_H = 0.12;
 const SKIRT_WORN = '#43392F';
+/** Session 79: the stains, damp and drips on run-down plaster (PATTERN.grime), upper wall and lower band. */
+const WALL_GRIME = '#7A6B53';
+const WALL_GRIME_LOW = '#5A4C3A';
+/** Session 79: fallen plaster on run-down walls (buildBrokenPlaster): sizes, how far each layer stands proud, colours. */
+const PLASTER_MIN_WALL = 1.2;
+const PLASTER_END_CLEAR = 0.35;
+const PLASTER_CLEAR = 0.45;
+const PLASTER_COMFORT_STRIP = 0.8;
+/** Furniture low enough that damage can go high on the wall over it (none of it, nor a room's comforts, reaches 0.85 m). */
+const PLASTER_LOW_PROPS: ReadonlySet<string> = new Set(['bed', 'bench', 'luggageRack', 'table', 'sofa', 'armchair', 'chair', 'stool', 'bin', 'basket']);
+const PLASTER_HIGH_HT = 0.11;
+const PLASTER_RIM = 0.006;
+const PLASTER_GAP = 0.012;
+const PLASTER_LATH = 0.021;
+const PLASTER_CRACK_W = 0.012;
+/** Cracks stand clear of the rim and the gap (their own plane, so nothing flickers where they meet). */
+const PLASTER_CRACK_OUT = 0.0165;
+const PLASTER_CRACK_DEPTH = 0.003;
+const PLASTER_BOARD = 0.034;
+const PLASTER_NAIL = 0.04;
+const PLASTER_EDGE = '#D3C9B0';
+const PLASTER_DARK = '#2E2620';
+const PLASTER_CRACK = '#3E342A';
 const RADIO_SHELF_Y = INTERIOR_WALL_HEIGHT - 0.32;
 
 /** How a carriage looks at a refurbishment tier: the whole rags-to-riches story in one table. */
@@ -319,7 +342,7 @@ function finishFor(type: CarriageType, tier: number, t: CarriageTheme): Finish {
   }
   if (tier <= 0) {
     return {
-      wall: PALETTE.wallWorn, wallLow: PALETTE.wallWornLow, panelled: false, panel: PALETTE.walnut, cap: '#9DAFA3',
+      wall: PALETTE.wallWorn, wallLow: PALETTE.wallWornLow, panelled: false, panel: PALETTE.walnut, cap: '#857A69',
       floor: PALETTE.plankWorn, floorSeam: PALETTE.plankWornSeam, floorPattern: PATTERN.boards, floorScale: 0.3,
       room: PALETTE.plankWorn, roomSeam: PALETTE.plankWornSeam, roomPattern: PATTERN.boards, roomScale: 0.3,
       runner: null, curtains: false, lamps: 0, decor: false,
@@ -1679,6 +1702,7 @@ export class CarriageView {
         f.endObject();
       });
       this.buildWear(f, windows, bottom);
+      this.buildBrokenPlaster(f);
     }
     if (fin.runner && (this.layout.cabins.length > 0 || this.layout.bathrooms.length > 0)) {
       const z0 = this.layout.type === 'lobby' ? 6.1 : this.frontDepth() + 0.05;
@@ -2057,6 +2081,151 @@ export class CarriageView {
   }
 
   /**
+   * Session 79 (owner: "the walls of the broken things… too clean… absolutely shabby, broken, low level"; then "the
+   * broken feel should be different in each wall… all same walls would look very weird and clone like"): most walls
+   * between rooms carry damage on the face the camera sees, each wall its own kind, size, place and height: plaster
+   * fallen away from the laths (a ragged hole), a long crack branching down from the top, a board nailed askew over a
+   * hole, or a pair of small holes. A fixed pattern by wall and carriage (no randomness); never behind furniture, a
+   * room's comforts or a washroom's fittings, nor near a wall's end. The Repair takes it away.
+   */
+  private buildBrokenPlaster(f: GeoBuilder): void {
+    // A small integer hash: neighbouring walls (and the same wall in another carriage) land far apart.
+    const pick = (wi: number, salt: number, n: number): number => {
+      let x = (wi + 1) * 374761393 + (this.index + 7) * 668265263 + salt * 2246822519;
+      x = Math.imul(x ^ (x >>> 13), 1274126177);
+      return ((x ^ (x >>> 16)) >>> 0) % n;
+    };
+    this.layout.walls.forEach((wall, wi) => {
+      if (wall.kind !== 'interior' || pick(wi, 1, 5) === 0) return;
+      const alongZ = wall.z1 - wall.z0 >= wall.x1 - wall.x0;
+      const len = alongZ ? wall.z1 - wall.z0 : wall.x1 - wall.x0;
+      if (len < PLASTER_MIN_WALL) return;
+      // The face toward the camera (+x for walls along the train, +z for walls across it).
+      const face = alongZ ? wall.x1 : wall.z1;
+      const start = alongZ ? wall.z0 : wall.x0;
+      let kind = pick(wi, 2, 4);
+      // The damage's own size, place along the wall and height.
+      let w = [0.26, 0.4, 0.34, 0.5][kind] * (0.8 + pick(wi, 3, 5) * 0.1);
+      let ht = 0.16 + pick(wi, 4, 4) * 0.04;
+      let along = start + PLASTER_END_CLEAR + (len - 2 * PLASTER_END_CLEAR - w) * (pick(wi, 5, 9) / 8) + w / 2;
+      let cy = FLOOR_Y + Math.min(wall.height - ht / 2 - 0.12, 0.42 + pick(wi, 6, 6) * 0.08);
+      // Clear of the dado rail (a hole through it would share its plane): above it if there is room, else below.
+      const rail = FLOOR_Y + WAINSCOT;
+      const reach = ht * 0.8 + 0.05;
+      if (kind !== 1 && Math.abs(cy - rail) < reach) cy = rail + reach + ht / 2 < FLOOR_Y + wall.height - 0.08 ? rail + reach : rail - reach;
+      const dir = pick(wi, 7, 2) ? 1 : -1;
+      // Nothing standing in front of it. Where only low furniture stands (a bed, a bench, a sofa) the damage goes
+      // high on the wall instead, a small hole or a crack from the top, clear over it.
+      const front = (): Rect => (alongZ
+        ? rect(face, along - w / 2 - 0.12, face + PLASTER_CLEAR, along + w / 2 + 0.12)
+        : rect(along - w / 2 - 0.12, face, along + w / 2 + 0.12, face + PLASTER_CLEAR));
+      const hits = (q: Rect, r: Rect): boolean => q.x0 < r.x1 && q.x1 > r.x0 && q.z0 < r.z1 && q.z1 > r.z0;
+      // A cabin's comforts stand along the wall at the head of the bed, beside it (the minibar reaches high): over the
+      // bed itself is the only place there for damage, high up.
+      const comfortCabin = this.layout.cabins.find((c) => hits(rect(c.room.x0, c.room.z0, c.room.x1, c.room.z0 + PLASTER_COMFORT_STRIP), front()));
+      if (comfortCabin) {
+        if (alongZ) return;
+        const bw = comfortCabin.bed.x1 - comfortCabin.bed.x0 - 0.1;
+        if (bw < 0.24) return;
+        w = Math.min(w, 0.3, bw);
+        along = comfortCabin.bed.x0 + 0.05 + bw / 2;
+      }
+      const r = front();
+      if (this.layout.bathrooms.some((b) => hits(b.room, r))) return;
+      // Nor where another wall meets this one.
+      if (this.layout.walls.some((o, oi) => oi !== wi && hits(o, r))) return;
+      const inFront = this.layout.props.filter((p) => hits(p.rect, r));
+      const high = inFront.length > 0 || comfortCabin !== undefined;
+      if (high && inFront.some((p) => !PLASTER_LOW_PROPS.has(p.kind))) return;
+      if (high) {
+        kind = kind === 2 ? 1 : kind === 3 ? 0 : kind;
+        w = Math.min(w, 0.3);
+        ht = PLASTER_HIGH_HT;
+        cy = FLOOR_Y + wall.height - 0.1 - ht / 2;
+      }
+      // A box on the face: `out` is where its front stands off the wall, `u` along the wall, `y` its centre height.
+      const put = (u: number, y: number, du: number, dy: number, out: number, depth: number, colour: string, tilt = 0, detail?: 'woodWorn'): void => {
+        const geo = alongZ ? new THREE.BoxGeometry(depth, dy, du) : new THREE.BoxGeometry(du, dy, depth);
+        const off = out - depth / 2;
+        if (alongZ) f.add(geo, colour, face + off, y, u, -tilt, 0, 0, { shade: 0.9, ...(detail ? { detail } : {}) });
+        else f.add(geo, colour, u, y, face + off, 0, 0, tilt, { shade: 0.9, ...(detail ? { detail } : {}) });
+      };
+      const top = FLOOR_Y + wall.height - 0.04;
+      const crack = (u0: number, y0: number, u1: number, y1: number, width = PLASTER_CRACK_W): void => {
+        const y1c = Math.min(top, Math.max(FLOOR_Y + SKIRT_WORN_H + 0.03, y1));
+        put((u0 + u1) / 2, (y0 + y1c) / 2, Math.hypot(u1 - u0, y1c - y0) + width * 0.5, width, PLASTER_CRACK_OUT, PLASTER_CRACK_DEPTH, PLASTER_CRACK, Math.atan2(y1c - y0, u1 - u0));
+      };
+      // A ragged hole: broken plaster round it, the dark gap behind (two overlapping pieces, so it is never a neat
+      // rectangle), and laths across it, one snapped short.
+      const hole = (u: number, y: number, hw: number, hh: number, salt: number): void => {
+        const ou = (pick(wi, salt, 3) - 1) * hw * 0.25;
+        const oy = (pick(wi, salt + 1, 2) ? 1 : -1) * hh * 0.3;
+        put(u, y, hw + 0.06, hh + 0.05, PLASTER_RIM, PLASTER_RIM, PLASTER_EDGE);
+        put(u + ou, y + oy, hw * 0.6 + 0.05, hh * 0.55 + 0.04, PLASTER_RIM, PLASTER_RIM, PLASTER_EDGE);
+        put(u, y, hw, hh, PLASTER_GAP, PLASTER_GAP - PLASTER_RIM, PLASTER_DARK);
+        put(u + ou, y + oy, hw * 0.6, hh * 0.55, PLASTER_GAP, PLASTER_GAP - PLASTER_RIM, PLASTER_DARK);
+        const laths = Math.max(2, Math.round(hh / 0.055));
+        const snapped = pick(wi, salt + 2, laths);
+        for (let k = 0; k < laths; k++) {
+          const ly = y - hh / 2 + (k + 0.5) * (hh / laths);
+          const short = k === snapped ? 0.5 : 1;
+          put(u - dir * (1 - short) * hw * 0.25, ly, hw * 0.94 * short, 0.024, PLASTER_LATH, PLASTER_LATH - PLASTER_GAP, k % 2 ? '#8A6A48' : '#7A5C3E', k === (snapped + 1) % laths ? 0.07 * dir : 0, 'woodWorn');
+        }
+      };
+      f.object('decor:brokenPlaster');
+      if (kind === 0 || kind === 3) {
+        if (kind === 0) hole(along, cy, w, ht, 10);
+        else {
+          // A pair of small holes, one higher than the other.
+          hole(along - w * 0.28, cy + ht * 0.4, w * 0.36, ht * 0.7, 10);
+          hole(along + w * 0.3, cy - ht * 0.35, w * 0.3, ht * 0.6, 20);
+        }
+        // Cracks running off the hole's corners.
+        const u0 = along + dir * (w / 2);
+        const y0 = cy + ht / 2;
+        const k1u = u0 + dir * (0.06 + pick(wi, 8, 3) * 0.03);
+        const k1y = y0 + 0.07 + pick(wi, 9, 3) * 0.03;
+        crack(u0, y0, k1u, k1y);
+        crack(k1u, k1y, k1u + dir * 0.05, k1y + 0.1);
+        const u2 = along - dir * (w / 2);
+        const y2 = cy - ht / 2;
+        crack(u2, y2, u2 - dir * 0.11, y2 - 0.07);
+        crack(u2 - dir * 0.11, y2 - 0.07, u2 - dir * 0.14, y2 - 0.18);
+      } else if (kind === 1) {
+        // A long crack from the top of the wall down, zigzagging, with a branch and a chip of plaster missing.
+        let u = along - dir * w * 0.3;
+        let y = top;
+        const steps = high ? 2 : 4 + pick(wi, 11, 2);
+        for (let k = 0; k < steps; k++) {
+          const nu = u + dir * (0.05 + pick(wi, 12 + k, 4) * 0.025) * (k % 2 ? -0.6 : 1);
+          const ny = y - (0.09 + pick(wi, 20 + k, 3) * 0.03);
+          crack(u, y, nu, ny, k < 2 ? PLASTER_CRACK_W * 1.3 : PLASTER_CRACK_W);
+          if (k === 1 && !high) {
+            crack(nu, ny, nu + dir * 0.12, ny - 0.05, PLASTER_CRACK_W * 0.8);
+            crack(nu + dir * 0.12, ny - 0.05, nu + dir * 0.17, ny - 0.13, PLASTER_CRACK_W * 0.8);
+          }
+          u = nu;
+          y = ny;
+        }
+        put(along - dir * w * 0.3 + dir * 0.03, top - 0.05, 0.08, 0.06, PLASTER_RIM, PLASTER_RIM, PLASTER_EDGE);
+        put(along - dir * w * 0.3 + dir * 0.03, top - 0.05, 0.06, 0.045, PLASTER_GAP, PLASTER_GAP - PLASTER_RIM, PLASTER_DARK);
+      } else {
+        // A weathered board nailed askew over a hole, the hole's dark edge showing round it, two rusty nail heads.
+        put(along, cy, w * 0.7, ht, PLASTER_RIM, PLASTER_RIM, PLASTER_EDGE);
+        put(along, cy, w * 0.62, ht * 0.85, PLASTER_GAP, PLASTER_GAP - PLASTER_RIM, PLASTER_DARK);
+        const tilt = dir * (0.18 + pick(wi, 13, 3) * 0.07);
+        put(along, cy, w, 0.11, PLASTER_BOARD, PLASTER_BOARD - PLASTER_GAP, pick(wi, 14, 2) ? '#8A7F6E' : '#7C7262', tilt, 'woodWorn');
+        for (const side of [-1, 1]) {
+          const nu = along + side * w * 0.4;
+          const ny = cy + side * Math.tan(tilt) * w * 0.4;
+          put(nu, ny, 0.02, 0.02, PLASTER_NAIL, PLASTER_NAIL - PLASTER_BOARD, '#5A4030');
+        }
+      }
+      f.endObject();
+    });
+  }
+
+  /**
    * Visual overhaul (owner, 24 Nov: "Riviera sun streaks through the windows", ref 2): where the route's low sun stands on
    * the windows' side, each window throws a warm patch onto the floor, slanted the way the sun comes in, stopped by the
    * first wall along the carriage it reaches. Additive decals (they can only add light), one draw a carriage.
@@ -2230,13 +2399,17 @@ export class CarriageView {
       return;
     }
     // Visual overhaul: the lower band reads as painted panels (raised frames) and the upper wall as soft paint.
-    if (low > y0) s.slab(r, y0, low, fin.panelled ? fin.panel : fin.wallLow, 0, 0, { shade: 0.82, surface: fin.panelled ? 'varnish' : 'matte', ...(NEW_LOOK ? { detail: 'panel' as const } : {}) });
-    if (y1 > low) s.slab(r, Math.max(y0, low), y1, fin.wall, 0, 0, { shade: NEW_LOOK ? 0.8 : 0.96 });
+    // Session 79 (owner: "the walls of the broken things… too clean… absolutely shabby"): the run-down tier's plaster
+    // is damp-stained, blotched and streaked with drips (PATTERN.grime), darker on the lower band.
+    const worn = this.tier <= 0;
+    const lowGrime: PartStyle = worn ? { pattern: PATTERN.grime, color2: WALL_GRIME_LOW, scale: 1 } : {};
+    const upGrime: PartStyle = worn ? { pattern: PATTERN.grime, color2: WALL_GRIME, scale: 1 } : {};
+    if (low > y0) s.slab(r, y0, low, fin.panelled ? fin.panel : fin.wallLow, 0, 0, { shade: 0.82, surface: fin.panelled ? 'varnish' : 'matte', ...(NEW_LOOK ? { detail: 'panel' as const } : {}), ...lowGrime });
+    if (y1 > low) s.slab(r, Math.max(y0, low), y1, fin.wall, 0, 0, { shade: NEW_LOOK ? 0.8 : 0.96, ...upGrime });
     if (fin.panelled && y0 <= FLOOR_Y + WAINSCOT && y1 >= FLOOR_Y + WAINSCOT) s.slab(shortenEnds(rail, END_INSET), FLOOR_Y + WAINSCOT - 0.012, FLOOR_Y + WAINSCOT + 0.018, PALETTE.brass, 0, 0, FLAT);
     // De-Slop B4: a skirting board along the floor and a wooden dado rail on every painted wall (the walls read as
     // flat cards without them); the run-down tier's skirting is a battered, grimy board, taller where dirt collects.
     if (y0 <= FLOOR_Y + 0.001) {
-      const worn = this.tier <= 0;
       s.slab(shortenEnds(rail, END_INSET), y0, y0 + (worn ? SKIRT_WORN_H : SKIRT_H), worn ? SKIRT_WORN : shadeHex(fin.cap, -14), 0, 0, { shade: worn ? 0.7 : 0.88, surface: worn ? 'matte' : 'varnish' });
     }
     if (!fin.panelled && y0 <= FLOOR_Y + WAINSCOT && y1 >= FLOOR_Y + WAINSCOT) {

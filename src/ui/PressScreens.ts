@@ -19,49 +19,112 @@ export class PressScreens {
     return this.ui.game;
   }
 
+  /**
+   * Session 79 (owner: "naming the train… feels sterile… the interview… in a newspaper form, like a classy newspaper"):
+   * the naming card is tonight's front page waiting for its headline: the Gazette's masthead, "Introducing" over a line
+   * of type where the name is set (the input), the suggestions as typeset alternatives and one gold button that sends
+   * it to press.
+   */
   naming(suggestions: string[], onDone: (name: string) => void): void {
-    const input = h('input.name-input', { type: 'text', maxlength: String(TRAIN_NAME_MAX), value: suggestions[0] ?? '', 'aria-label': 'Train name', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
-    const chips = h('div.name-chips', {}, ...suggestions.map((name) => h('button.name-chip', {
+    const g = this.game;
+    const input = h('input.name-input.gz-type', { type: 'text', maxlength: String(TRAIN_NAME_MAX), value: suggestions[0] ?? '', 'aria-label': 'Train name', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
+    const chips = h('div.name-chips.gz-chips', {}, ...suggestions.map((name) => h('button.name-chip', {
       onclick: () => {
         input.value = name;
-        this.game.audio.play('click');
+        g.audio.play('click');
       },
     }, name)));
-    let close: () => void = () => undefined;
-    const done = (): void => {
-      close();
-      onDone(input.value);
+    let done = false;
+    const finish = (): void => {
+      if (done) return;
+      done = true;
+      paper.classList.add('gz-sent');
+      g.audio.play('clunk', { volume: 0.6 });
+      g.haptics.light();
+      window.setTimeout(() => {
+        scrim.classList.add('out');
+        window.setTimeout(() => scrim.remove(), 240);
+        this.screens.release();
+        onDone(input.value);
+      }, GZ_SEND_MS);
     };
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') done();
+      if (e.key === 'Enter') finish();
     });
-    close = this.screens.sheet('Name your train', 'news', [
-      h('p.lead', { text: 'The Rail Gazette wants to write about you. What is she called?' }),
-      input,
+    const paper = h('article.gz.gz-naming', { role: 'dialog', 'aria-label': 'Name your train' },
+      gazetteMasthead('Stop press', 'Front page'),
+      h('p.gz-kicker', { text: 'A new sleeper joins the country line' }),
+      h('div.gz-slot', {},
+        h('span.gz-small', { text: 'Introducing' }),
+        input,
+        h('span.gz-small.under', { text: 'Name her for the front page' }),
+      ),
+      h('div.gz-or', {}, h('span', { text: 'or set one of these' })),
       chips,
-      h('button.btn.primary', { 'data-default': '', onclick: done }, 'Paint it on'),
-    ], { closable: false, center: true, className: 'naming' });
+      h('button.btn.gold.gz-send', { 'data-default': '', onclick: finish }, icon('news', 22), 'Send to press'),
+    );
+    const scrim = h('div.scrim.center.press-scrim.gz-scrim', {}, paper);
+    this.ui.root.appendChild(scrim);
+    this.screens.hold();
+    g.audio.play('whoosh');
   }
 
-  interview(def: InterviewDef, _trainName: string, onAnswer: (index: number) => void): void {
-    let close: () => void = () => undefined;
-    const answers = def.answers.map((answer, i) => h('button.answer', {
-      'data-default': i === 0 ? '' : undefined,
-      onclick: () => {
-        close();
-        onAnswer(i);
-      },
-    }, h('span.say', { text: `“${answer.text}”` }), h('span.perk', {}, icon(perkIcon(answer.perk.kind), 16), answer.perk.label)));
+  /**
+   * Session 79 (owner: "revamp the whole Gazette interview… a proper question rather than just a prompt"): the interview
+   * is a page of the Gazette. Masthead, dateline, the reporter's byline with an engraved portrait, the question set as
+   * the headline with a drop "Q", columns of print, and the three replies as clippings; the one chosen is stamped
+   * "To print" before the page goes. Every interview is the Gazette's now (the session 4 TV show read as the same
+   * reporter, and its studio card set navy text on navy).
+   */
+  interview(def: InterviewDef, trainName: string, onAnswer: (index: number) => void): void {
+    const g = this.game;
     const host = INTERVIEW_HOSTS[def.show];
-    const gazette = def.show === 'gazette';
-    close = this.screens.sheet(host.title, gazette ? 'news' : 'mic', [
-      h(`div.tv${gazette ? '.gazette' : ''}` as 'div', {},
-        h('div.onair', { text: host.badge }),
-        h('div.host', {}, icon(gazette ? 'news' : 'mic', 30), h('div', {}, h('b', { text: host.host }))),
-        h('p.question', { text: `“${def.question}”` }),
+    let chosen = false;
+    const slips = def.answers.map((answer, i) => {
+      const slip: HTMLElement = h('button.gz-slip', {
+        'data-default': i === 0 ? '' : undefined,
+        onclick: () => {
+          if (chosen) return;
+          chosen = true;
+          slip.classList.add('picked');
+          paper.classList.add('gz-chosen');
+          g.audio.play('clunk', { volume: 0.7 });
+          g.haptics.medium();
+          window.setTimeout(() => {
+            scrim.classList.add('out');
+            window.setTimeout(() => scrim.remove(), 240);
+            this.screens.release();
+            onAnswer(i);
+          }, GZ_STAMP_MS);
+        },
+      },
+      h('span.gz-say', { text: `“${answer.text}”` }),
+      h('span.gz-perk', {}, icon(perkIcon(answer.perk.kind), 15), answer.perk.label),
+      h('span.gz-printed', { 'aria-hidden': 'true', text: 'To print' }));
+      return slip;
+    });
+    const portrait = h('canvas.gz-portrait', { width: 96, height: 112 });
+    drawReporter(portrait);
+    const name = trainName.trim();
+    const paper = h('article.gz.gz-interview', { role: 'dialog', 'aria-label': `${host.title}: interview` },
+      gazetteMasthead('Interview', def.level === 0 ? 'Night edition' : 'Late edition'),
+      h('div.gz-byline', {},
+        portrait,
+        h('div.gz-by', {},
+          h('span.gz-small', { text: 'Exclusive' }),
+          h('b', { text: `By ${host.host}` }),
+          h('span', { text: name ? `talks to the conductor of ${name}` : 'Railway correspondent' }),
+        ),
       ),
-      ...answers,
-    ], { closable: false, center: true, className: 'interview' });
+      h('h3.gz-q', {}, h('span.gz-drop', { text: 'Q' }), h('span', { text: def.question })),
+      h('div.gz-columns', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+      h('div.gz-reply', {}, h('span', { text: 'Your reply' })),
+      h('div.gz-slips', {}, ...slips),
+    );
+    const scrim = h('div.scrim.center.press-scrim.gz-scrim', {}, paper);
+    this.ui.root.appendChild(scrim);
+    this.screens.hold();
+    g.audio.play('whoosh');
   }
 
   /**
@@ -336,4 +399,143 @@ export function drawTrainPhoto(canvas: HTMLCanvasElement, item: Pick<NewsItem, '
   ctx.fillRect(0, 0, w, hgt);
   ctx.fillStyle = 'rgba(42, 36, 51, 0.06)';
   for (let yy = 0; yy < hgt; yy += 4) for (let xx = (yy / 4) % 2 ? 2 : 0; xx < w; xx += 4) ctx.fillRect(xx, yy, 1.2, 1.2);
+}
+
+/** How long the naming card shows its name set in type before the page goes. */
+const GZ_SEND_MS = 520;
+/** How long the chosen reply shows its "To print" stamp before the page goes. */
+const GZ_STAMP_MS = 650;
+
+/** The Rail Gazette's masthead: the ears, the name in a big serif and the dateline between rules. */
+function gazetteMasthead(ear: string, edition: string): HTMLElement {
+  return h('header.gz-mast', {},
+    h('div.gz-ears', {}, h('span', { text: ear }), h('span', { text: 'One penny' })),
+    h('div.gz-name', { text: 'The Rail Gazette' }),
+    h('div.gz-date', {}, h('span', { text: edition }), h('span', { text: '\u2605' }), h('span', { text: 'Est. 1887' })),
+  );
+}
+
+/**
+ * Percy Inkwell, engraved: a sepia oval, a bowler, round spectacles, a moustache and a pencil behind the ear, drawn in
+ * the paper's ink with a little cross-hatching (no game randomness; the same every time).
+ */
+function drawReporter(canvas: HTMLCanvasElement): void {
+  const c = canvas.getContext('2d');
+  if (!c) return;
+  const w = canvas.width;
+  const hgt = canvas.height;
+  const ink = '#2B2420';
+  c.clearRect(0, 0, w, hgt);
+  c.save();
+  c.beginPath();
+  c.ellipse(w / 2, hgt / 2, w / 2 - 3, hgt / 2 - 3, 0, 0, Math.PI * 2);
+  c.fillStyle = '#E8DCC0';
+  c.fill();
+  c.clip();
+  // Hatched background, darker toward the bottom.
+  c.strokeStyle = 'rgba(43, 36, 32, 0.28)';
+  c.lineWidth = 1;
+  for (let x = -hgt; x < w + hgt; x += 5) {
+    c.beginPath();
+    c.moveTo(x, 0);
+    c.lineTo(x + hgt, hgt);
+    c.stroke();
+  }
+  // Shoulders and a coat.
+  c.fillStyle = '#4A3D34';
+  c.beginPath();
+  c.ellipse(w / 2, hgt + 8, w * 0.46, hgt * 0.36, 0, Math.PI, 0);
+  c.fill();
+  c.fillStyle = '#F4ECDB';
+  c.beginPath();
+  c.moveTo(w / 2 - 9, hgt - 30);
+  c.lineTo(w / 2, hgt - 12);
+  c.lineTo(w / 2 + 9, hgt - 30);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#9E2A22';
+  c.beginPath();
+  c.moveTo(w / 2 - 6, hgt - 28);
+  c.lineTo(w / 2 + 6, hgt - 28);
+  c.lineTo(w / 2, hgt - 20);
+  c.closePath();
+  c.fill();
+  // Face.
+  const fx = w / 2;
+  const fy = hgt * 0.5;
+  c.fillStyle = '#F1DDBF';
+  c.strokeStyle = ink;
+  c.lineWidth = 2;
+  c.beginPath();
+  c.ellipse(fx, fy, 22, 26, 0, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+  // Ears.
+  for (const side of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(fx + side * 22, fy + 2, 4, 7, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+  // Bowler.
+  c.fillStyle = ink;
+  c.beginPath();
+  c.ellipse(fx, fy - 20, 30, 6, 0, 0, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.ellipse(fx, fy - 24, 20, 17, 0, Math.PI, 0);
+  c.fill();
+  c.fillStyle = '#9E2A22';
+  c.fillRect(fx - 20, fy - 27, 40, 4);
+  // Pencil behind the ear.
+  c.save();
+  c.translate(fx + 22, fy - 6);
+  c.rotate(-0.9);
+  c.fillStyle = '#E0A93A';
+  c.fillRect(-2, -14, 4, 22);
+  c.fillStyle = ink;
+  c.fillRect(-2, -18, 4, 4);
+  c.restore();
+  // Spectacles, eyes and brows.
+  c.lineWidth = 1.8;
+  for (const side of [-1, 1]) {
+    c.beginPath();
+    c.arc(fx + side * 9, fy + 1, 6.5, 0, Math.PI * 2);
+    c.stroke();
+    c.beginPath();
+    c.arc(fx + side * 9, fy + 2, 1.8, 0, Math.PI * 2);
+    c.fillStyle = ink;
+    c.fill();
+    c.beginPath();
+    c.moveTo(fx + side * 4, fy - 9);
+    c.lineTo(fx + side * 14, fy - 10);
+    c.stroke();
+  }
+  c.beginPath();
+  c.moveTo(fx - 2.5, fy + 1);
+  c.lineTo(fx + 2.5, fy + 1);
+  c.stroke();
+  // Nose, moustache and a smile.
+  c.beginPath();
+  c.moveTo(fx, fy + 5);
+  c.quadraticCurveTo(fx + 4, fy + 11, fx, fy + 12);
+  c.stroke();
+  c.fillStyle = '#5A4434';
+  c.beginPath();
+  c.moveTo(fx, fy + 14);
+  c.quadraticCurveTo(fx - 11, fy + 12, fx - 14, fy + 18);
+  c.quadraticCurveTo(fx - 6, fy + 17, fx, fy + 16);
+  c.quadraticCurveTo(fx + 6, fy + 17, fx + 14, fy + 18);
+  c.quadraticCurveTo(fx + 11, fy + 12, fx, fy + 14);
+  c.fill();
+  c.beginPath();
+  c.arc(fx, fy + 17, 5, 0.2, Math.PI - 0.2);
+  c.stroke();
+  c.restore();
+  // The oval's frame.
+  c.strokeStyle = ink;
+  c.lineWidth = 3;
+  c.beginPath();
+  c.ellipse(w / 2, hgt / 2, w / 2 - 3, hgt / 2 - 3, 0, 0, Math.PI * 2);
+  c.stroke();
 }

@@ -5,7 +5,9 @@ import type { ItemKind, JourneyPhase, Vec2 } from '../core/types';
 import { EVENTS } from '../services/analytics';
 import { FLOOR_Y } from '../world/CarriageView';
 import { createItemMesh } from '../world/ItemMeshes';
-import { HALF_WIDTH, PLATFORM_X0 } from '../world/layout';
+import { CARRIAGE_LENGTH, CUTAWAY_WALL_HEIGHT, GANGWAY_HALF, HALF_WIDTH, PLATFORM_X0, carriageOriginZ } from '../world/layout';
+import { GeoBuilder } from '../world/geo';
+import { MATERIALS } from '../world/materials';
 import { nextClassOnRoute, type ClassId } from '../config/classes';
 import { PlatformView } from '../world/PlatformView';
 import { gateCounter, PLATFORM, queueSpot } from '../world/platformLayout';
@@ -86,6 +88,10 @@ export class Station {
   private vendorZone!: Zone;
   /** The stop the bell was last rung at (session 29: once a stop). */
   private bellRungFor = -1;
+  /** Session 79: when (in stop seconds) the bell became ready this stop, or -1 (the "All aboard" nudge reads it). */
+  private bellReadySince = -1;
+  /** Session 79, Carriage Bells: the call button on each carriage's rear sill and the zone that presses it. */
+  private readonly callBells: { zone: Zone; mesh: THREE.Mesh }[] = [];
   private boardedThisStop = 0;
   private alightedThisStop = 0;
   private tipsThisStop = 0;
@@ -138,6 +144,7 @@ export class Station {
       if (w.unlocks.get(id)?.kind === 'marketing') this.refreshMarketing(true);
       if (id.startsWith('st.')) {
         this.refreshUpgrades(true);
+        if (id === 'st.callbells') this.fitCallBells();
         w.data.station.owned[ACTIVE_ROUTE.id] = [...new Set([...(w.data.station.owned[ACTIVE_ROUTE.id] ?? []), id.slice(3)])];
         w.analytics.log(EVENTS.stationUpgrade, { id: id.slice(3), time: Math.round(w.lifetimeSeconds()) });
       }
@@ -477,6 +484,10 @@ export class Station {
     // Phase 2, no teleport: once the bell has rung, the doors wait for the conductor (and anyone still walking in).
     if (j.phase === 'stationStop' && !j.held && j.heldStops && j.timeLeft < 0.6 && (this.outsideTrain(w.player.pos) || w.guests.walkingIn())) j.extend(_dt);
     this.updateWatchdog(_dt);
+    this.updateCallBells();
+    if (this.bellReady()) {
+      if (this.bellReadySince < 0) this.bellReadySince = j.stopTime;
+    } else this.bellReadySince = -1;
     this.updateLatecomers();
     this.updateDayRiders();
     const toStop = j.distanceToStop;
@@ -1016,6 +1027,98 @@ export class Station {
     return w.flow.allows('bell') && j.timeLeft > w.econ.bell.before && this.platformDone();
   }
 
+  /** Session 79: how long the bell has stood ready this stop (0 while it is not ready). */
+  bellWaiting(): number {
+    return this.bellReadySince < 0 ? 0 : Math.max(0, this.w.journey.stopTime - this.bellReadySince);
+  }
+
+  /**
+   * Session 79 (owner: "if the player lingers… some people might forget that they have to click the all on board
+   * button… a nudge"): the stop is done and the bell has stood ready a while; the HUD's pill and the guide arrow say so.
+   */
+  aboardNudge(): boolean {
+    return this.bellWaiting() >= this.w.econ.bell.nudgeAfter && !this.w.coach?.tutorial;
+  }
+
+  /** Session 79: the train has Carriage Bells (a call button in every carriage). */
+  get hasCallBells(): boolean {
+    return this.w.stationPerks().callBells;
+  }
+
+  /**
+   * Session 79, Carriage Bells: a brass call box with a red button on each carriage's rear sill, beside the gangway
+   * (out of the walkway, so nobody rings it passing through). Its zone wants the conductor stood at it on purpose
+   * (`bell.callSeconds`, no reach past the spot) and only once the platform is done, exactly like the platform bell.
+   */
+  /** Session 79: the call button nearest a spot aboard, for the guide arrow (null without Carriage Bells). */
+  nearestCallBell(x: number, z: number): Vec2 | null {
+    let best: Vec2 | null = null;
+    let bestD = Infinity;
+    for (const c of this.callBells) {
+      const d = Math.hypot(c.zone.x - x, c.zone.z - z);
+      if (d < bestD) {
+        bestD = d;
+        best = { x: c.zone.x, z: c.zone.z };
+      }
+    }
+    return best;
+  }
+
+  /** Bought: the buttons appear, and the camera visits the one in the carriage nearest the conductor. */
+  private fitCallBells(): void {
+    const w = this.w;
+    this.updateCallBells();
+    const near = this.nearestCallBell(w.player.pos.x, w.player.pos.z);
+    if (!near) return;
+    w.stage.rig.focusOn(new THREE.Vector3(near.x, 0, near.z), CALL_FOCUS_SECONDS, CALL_FOCUS_ZOOM);
+    w.audio.play('sparkle');
+    w.tweens.run(0.01, () => undefined, {
+      delay: CALL_FOCUS_ARRIVE,
+      complete: () => {
+        w.audio.play('bell', { volume: 0.6 });
+        for (const c of this.callBells) w.particles.emit('sparkle', c.mesh.position.x, c.mesh.position.y + 0.2, c.mesh.position.z, 8, 0.25);
+      },
+    });
+  }
+
+  private updateCallBells(): void {
+    const w = this.w;
+    if (!this.hasCallBells) return;
+    while (this.callBells.length < w.train.count) this.addCallBell(this.callBells.length);
+  }
+
+  private addCallBell(carriage: number): void {
+    const w = this.w;
+    const origin = carriageOriginZ(carriage);
+    const x = -(GANGWAY_HALF + CALL_BOX_IN);
+    const mesh = new THREE.Mesh(callBoxGeometry(), MATERIALS.solid);
+    mesh.position.set(x, FLOOR_Y + CUTAWAY_WALL_HEIGHT, origin + CARRIAGE_LENGTH - CALL_BOX_BACK);
+    mesh.castShadow = false;
+    w.scene.add(mesh);
+    const zone = w.zones.add(new Zone({
+      id: `callbell:${carriage}`,
+      kind: 'work',
+      x,
+      z: origin + CARRIAGE_LENGTH - CALL_PAD_BACK,
+      radius: CALL_PAD_RADIUS,
+      icon: 'bell',
+      staff: false,
+      reach: false,
+      badgeAt: { x, z: origin + CARRIAGE_LENGTH - CALL_BOX_BACK, height: CUTAWAY_WALL_HEIGHT + 0.12 },
+      active: () => this.bellReady(),
+      stay: (zone, actor, dt) => {
+        if (!actor.isPlayer || !this.bellReady()) return false;
+        actor.view.act('work');
+        zone.progress += dt / w.econ.bell.callSeconds;
+        if (zone.progress < 1) return true;
+        zone.progress = 0;
+        this.ringBell({ x, z: origin + CARRIAGE_LENGTH - CALL_BOX_BACK });
+        return true;
+      },
+    }));
+    this.callBells.push({ zone, mesh });
+  }
+
   /**
    * Everyone waiting is aboard. Phase 2: travellers with a bed (sold a ticket and through the door); bags left on
    * the barrow no longer hold the train (they are a service missed, as before). Timed stops also wait for the bags.
@@ -1237,10 +1340,10 @@ export class Station {
    * "All aboard!" (session 33): the bell rings, everyone looks up, the doors close in a moment and every second
    * saved is paid as an on-time bonus.
    */
-  private ringBell(): void {
+  private ringBell(from?: Vec2): void {
     const w = this.w;
     const j = w.journey;
-    const bell = PLATFORM.bell;
+    const bell = from ?? PLATFORM.bell;
     const rules = w.econ.bell;
     this.bellRungFor = j.stopSerial;
     this.bellAt = j.stopTime;
@@ -1276,4 +1379,31 @@ export class Station {
       if (this.vendorZone) mesh.position.set(this.vendorZone.x + 0.9, FLOOR_Y + 0.9 + i * 0.36, this.vendorZone.z);
     });
   }
+}
+
+/** Session 79, Carriage Bells: the call box sits this far past the gangway's edge, on the rear sill. */
+const CALL_BOX_IN = 0.2;
+/** How far in from the carriage's rear end the box stands (on the sill) and the spot the conductor stands on. */
+const CALL_BOX_BACK = 0.1;
+const CALL_PAD_BACK = 0.55;
+const CALL_PAD_RADIUS = 0.42;
+/** The camera's visit to a new call button: how long, how close, and when the sparkles go off. */
+const CALL_FOCUS_SECONDS = 2.2;
+const CALL_FOCUS_ZOOM = 0.85;
+const CALL_FOCUS_ARRIVE = 0.9;
+
+let callBoxCache: THREE.BufferGeometry | null = null;
+
+/** A brass call box on a walnut back plate, a red button under a little brass hood: one shared geometry. */
+function callBoxGeometry(): THREE.BufferGeometry {
+  if (callBoxCache) return callBoxCache;
+  const b = new GeoBuilder();
+  b.object('callbell');
+  b.box(0, 0.02, -0.02, 0.2, 0.04, 0.08, '#4A2E1E');
+  b.box(0, 0.095, -0.02, 0.15, 0.11, 0.07, '#C9A24A', 0, { surface: 'brass' });
+  b.cylinder(0, 0.165, -0.02, 0.034, 0.038, 0.025, '#C9A24A', 12, 'y', { surface: 'brass' });
+  b.sphere(0, 0.185, -0.02, 0.028, '#D8322B', 1, 0.7);
+  b.box(0, 0.095, 0.017, 0.08, 0.025, 0.004, '#F2E6C8');
+  callBoxCache = b.build();
+  return callBoxCache;
 }

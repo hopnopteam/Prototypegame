@@ -41,6 +41,12 @@ export const PATTERN = {
    * in each cell, in three tones of the two colours. `scale` sets the cell size.
    */
   trellis: 13,
+  /**
+   * Grime (session 79, owner: "the walls of the broken things… too clean… absolutely shabby"): damp-stained plaster on
+   * a run-down wall. Mottled blotches, rising damp darkest at the floor with a wavy tide line, and dirty drips running
+   * down from the top, all in the second colour. Walls only (it reads its height from the face).
+   */
+  grime: 14,
 } as const;
 
 const PATTERN_VERTEX_HEAD = /* glsl */ `
@@ -58,6 +64,9 @@ vPattern = aPattern;
 vObjPos = position;
 vObjNormal = normal;
 `;
+
+/** The carriages' floor height (CarriageView's FLOOR_Y), where the grime pattern's rising damp starts. */
+const GRIME_FLOOR_Y = '0.55';
 
 const PATTERN_FRAGMENT_HEAD = /* glsl */ `
 uniform highp sampler2DArray uNxDetail;
@@ -79,6 +88,12 @@ float thin(float v, float width) {
 }
 float hash21(vec2 q) {
   return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453);
+}
+float vnoise(vec2 q) {
+  vec2 i = floor(q);
+  vec2 f = fract(q);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + 1.0), f.x), f.y);
 }
 float patternMask(vec3 pos, vec3 n, vec2 pat) {
   float type = pat.x;
@@ -102,6 +117,20 @@ float patternMask(vec3 pos, vec3 n, vec2 pat) {
   if (type < 7.5) return sqw(h * 0.5);
   if (type < 8.5) return thin(h, 0.14);
   if (type < 9.5) return thin(p.x, 0.08) + thin(p.y * 0.23 + floor(p.x) * 0.37, 0.03);
+  if (type > 13.5) {
+    // Grime: along the wall (h) and up it (pos.y, the floor at ${GRIME_FLOOR_Y}).
+    float up = pos.y - ${GRIME_FLOOR_Y};
+    vec2 q = vec2(h, pos.y / pat.y);
+    float blot = vnoise(q * 1.7) * 0.62 + vnoise(q * 4.3 + 7.1) * 0.38;
+    // Water stains: a soft fill with a darker ring where each one dried.
+    float stains = smoothstep(0.56, 0.7, blot) * 0.42 + (1.0 - smoothstep(0.0, 0.018, abs(blot - 0.6))) * 0.5;
+    float tideTop = 0.26 + (vnoise(vec2(h * 2.2, 3.3)) - 0.5) * 0.16;
+    float damp = (1.0 - smoothstep(tideTop - 0.12, tideTop, up)) * 0.55 + (1.0 - smoothstep(0.0, 0.022, abs(up - tideTop))) * 0.35;
+    float col = floor(h * 5.0);
+    float runs = step(0.62, hash21(vec2(col, 1.7)));
+    float drip = runs * (1.0 - smoothstep(0.006, 0.016, abs(fract(h * 5.0) - 0.5) * 0.2)) * smoothstep(0.35 + hash21(vec2(col, 5.3)) * 0.45, 1.05, up) * 0.5;
+    return clamp(max(max(stains, damp), drip), 0.0, 1.0);
+  }
   if (type > 12.5) {
     // Trellis: the lattice lines, a stud where they cross and a smaller diamond (a lighter tone) in each cell.
     vec2 q = vec2(p.x + p.y, p.x - p.y) * 0.7071;
