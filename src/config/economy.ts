@@ -35,6 +35,23 @@ export interface FlowGate {
 }
 
 export const ECONOMY = {
+  /**
+   * Whole features on or off (owner, 3 Dec: "remove the gazette… remove rush… remove mood emoji… turn off daily
+   * rewards, skins"; partner: "each one of these features should be AB tested"). Nothing is deleted: true brings a
+   * feature back, and each is a Remote Config key (`switches.gazette` …), so it can be tested on a share of players.
+   */
+  switches: {
+    /** The Rail Gazette: naming the train, interviews, front pages, the news strip, Golden Whistle ceremonies. */
+    gazette: false,
+    /** Rush streaks over the conductor and their cash bonus. */
+    rush: false,
+    /** The drawn faces in passengers' bubbles (smiling, cross, heart-eyed) and the hearts they throw. */
+    moodFaces: false,
+    /** The daily login calendar and the daily quests. */
+    dailyRewards: false,
+    /** Cosmetics: the Paint Shop's liveries and the conductor's outfits and uniforms. */
+    skins: false,
+  },
   journey: {
     /**
      * First leg is short so the first station lands at ~1:00 (§14), counting the boarding at Millbrook and the

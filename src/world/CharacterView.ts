@@ -7,6 +7,7 @@ import { MATERIALS, SHADOW_GEOMETRY } from './materials';
 import { PALETTE } from './palette';
 import { bubbleTexture, makeSprite, moodBubbleTexture, type BubbleStyle, type Mood } from './sprites';
 import { WORLD_UI_LAYER } from './CameraRig';
+import { ECONOMY } from '../config/economy';
 import { addHead, addTorso, CHEST, ELBOW_Y, HIPS, profileRadius, SKIRTS, TORSO_DEPTH, eyelidGeometry, faceDepth, forearmGeometry, HAND_Y, HEAD_TOP, HEAD_Y, HIP_Y, KNEE_Y, LEG_LENGTH, NECK_Y, SHOULDER_X, SHOULDER_Y, shinGeometry, thighGeometry, upperArmGeometry, type FigureSpec, type HairStyle, type Outfit } from './CharacterParts';
 import { offFrame, underPopup } from './screenMask';
 import type { CharacterBatch } from './CharacterBatch';
@@ -1420,6 +1421,12 @@ export class CharacterView {
    * (`icon`), or the face alone. `null` hides it. Shares the bubble sprite with `showBubble`.
    */
   showMood(mood: Mood | null, icon: IconName | null = null, height = 1.85): void {
+    // Owner (3 Dec): no faces (config `switches.moodFaces`). What they want stays, a plain pin with its icon; a
+    // pleased or cross face alone goes (a "thank you" with the icon again would read as a new request).
+    if (!ECONOMY.switches.moodFaces) {
+      this.showBubble(mood && mood !== 'love' ? icon : null, 'request', height);
+      return;
+    }
     if (!mood) {
       this.showBubble(null);
       return;

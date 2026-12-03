@@ -57,6 +57,10 @@ export class Objectives {
     this.awake = true;
     const owed = { cash: 0, stars: 0 };
     for (let def = this.current; def; def = this.current) {
+      if (this.switchedOff(def)) {
+        this.state.index++;
+        continue;
+      }
       const met = def.event === 'level'
         ? this.w.progression.level >= def.target
         : isTotal(def)
@@ -167,7 +171,16 @@ export class Objectives {
 
 
   /** A newly current objective may already be met (a level reached, an old save): settle it at once. */
+  /** A goal about a feature that is switched off (config `switches`) is passed over, unpaid. */
+  private switchedOff(def: ObjectiveDef): boolean {
+    return def.event === 'rush' && !this.w.econ.switches.rush;
+  }
+
   private activate(): void {
+    while (this.current && this.switchedOff(this.current)) {
+      this.state.index++;
+      this.state.progress = 0;
+    }
     const def = this.current;
     if (!def) return;
     const earlier = this.recent[def.event] ?? 0;

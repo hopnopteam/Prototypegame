@@ -1484,7 +1484,7 @@ export class Guests {
         } else if (guest.happyTime > 0) {
           guest.happyTime -= dt;
           // Session 38b (after the ad playable): little hearts drift up while they enjoy it (visual only).
-          if (Math.random() < dt * HAPPY_HEARTS_PER_SECOND) w.particles.emit('heart', guest.pos.x, FLOOR_Y + 1.85, guest.pos.z, 1, 0.15);
+          if (w.econ.switches.moodFaces && Math.random() < dt * HAPPY_HEARTS_PER_SECOND) w.particles.emit('heart', guest.pos.x, FLOOR_Y + 1.85, guest.pos.z, 1, 0.15);
           if (guest.happyTime <= 0) this.afterRequest(guest);
         } else if (guest.request && guest.request !== 'bathroom') {
           const waited = this.patience(guest);

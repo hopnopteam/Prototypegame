@@ -269,6 +269,7 @@ export class Gems {
 
   /** The uniforms' bonus of a kind, summed over every uniform owned (§3). */
   uniformBonus(kind: 'tips' | 'fares' | 'speed'): number {
+    if (!this.w.econ.switches.skins) return 0;
     const owned = this.w.data.cosmetics.outfits;
     let sum = 0;
     for (const u of this.cfg.uniforms) if (u.kind === kind && owned.includes(u.id)) sum += u.amount;

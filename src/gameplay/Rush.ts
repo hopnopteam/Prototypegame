@@ -44,7 +44,7 @@ export class Rush {
   private service(_at: Vec2): void {
     const w = this.w;
     // A later layer: streaks start counting once the basics are second nature (config: flow).
-    if (!w.flow.allows('rush')) return;
+    if (!w.econ.switches.rush || !w.flow.allows('rush')) return;
     const rush = w.econ.rush;
     this.streak++;
     this.timeLeft = rush.window;

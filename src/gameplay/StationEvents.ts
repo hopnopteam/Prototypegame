@@ -822,6 +822,8 @@ export class StationEvents {
       this.criticNext = false;
       return true;
     }
+    // The critic writes for the Gazette: no paper, no critic (config `switches.gazette`).
+    if (!w.econ.switches.gazette) return false;
     const c = ACTIVE_ROUTE.station.critic;
     if (w.station.prologue || w.coach?.tutorial || w.train.count < c.minCarriages || w.train.count > c.maxCarriages) return false;
     return w.train.count >= c.maxCarriages || w.rng.chance(c.chance);

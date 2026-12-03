@@ -254,10 +254,13 @@ export class GemsUi {
         h('div.sr-text', {}, h('b', { text: 'Longer night shift' }),
           h('span', { text: step ? `Staff earn while you're away for ${step.hours} hours (now ${g.gems.offlineHours()})` : `Staff earn while you're away for ${g.gems.offlineHours()} hours` })),
         step ? this.gemButton(step.gems, () => { if (g.gems.buyOfflineStep()) redraw(); }, undefined, false, 'a longer night shift') : h('span.sr-max', { text: 'Max' })),
-      h('div.section-title', { text: 'Uniforms' }),
-      this.ui.screens.wardrobe(redraw),
-      h('div.section-title', { text: 'Liveries' }),
-      this.ui.screens.paintShop(redraw),
+      // Skins off (config `switches.skins`): no uniforms or liveries to buy.
+      ...(g.econ.switches.skins ? [
+        h('div.section-title', { text: 'Uniforms' }),
+        this.ui.screens.wardrobe(redraw),
+        h('div.section-title', { text: 'Liveries' }),
+        this.ui.screens.paintShop(redraw),
+      ] : []),
     ];
   }
 

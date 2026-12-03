@@ -1400,7 +1400,8 @@ export class Game implements World {
 
   /** The livery on the train: the player's Paint Shop pick, or the best one earned by reputation. */
   currentLivery(): Livery {
-    const chosen = LIVERIES.find((l) => l.id === this.data.cosmetics.livery);
+    // Skins off (config `switches.skins`): the train wears the livery its level earns, nothing chosen or bought.
+    const chosen = this.econ.switches.skins ? LIVERIES.find((l) => l.id === this.data.cosmetics.livery) : undefined;
     if (chosen && this.liveryAvailable(chosen)) return chosen;
     return liveryFor(this.data.route.level);
   }
@@ -1444,7 +1445,7 @@ export class Game implements World {
     const outfit = OUTFITS.find((o) => o.minLevel === level);
     // A newly earned outfit goes straight on (fix list 3.3: an unlock should show on the conductor at once; the
     // wardrobe can change it back).
-    if (outfit && level > 1) {
+    if (outfit && level > 1 && this.econ.switches.skins) {
       this.data.cosmetics.outfit = outfit.id;
       this.ui.toast('New outfit', 'conductor');
       this.particles.emit('sparkle', this.player.pos.x, FLOOR_Y + 1.2, this.player.pos.z, 18, 0.5);

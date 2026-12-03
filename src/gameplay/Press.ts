@@ -236,6 +236,8 @@ export class Press {
     this.sinceShown += dt;
     if (this.calm > 0) this.calm -= dt;
     this.quiet = this.ui.busy ? 0 : this.quiet + dt;
+    // The Gazette switched off: anything an older save had waiting simply waits (it shows if the paper comes back).
+    if (!this.w.econ.switches.gazette) return;
     // The paper's dare comes in the calm after a departure, once the station's card has gone (session 24).
     if (RIVAL_DARES_ENABLED && this.dareBreak && this.calm > 0 && !this.ui.ticketUp && !this.ui.busy) {
       this.dareBreak = false;
@@ -306,6 +308,8 @@ export class Press {
   print(trigger: PressTrigger, vars: Record<string, string | number> = {}, extra?: { cash?: number; rival?: Rival; league?: LeagueRow[] }): NewsItem | null {
     const w = this.w;
     const p = this.state;
+    // The Gazette switched off (config `switches.gazette`): no strip, no front page, no reward.
+    if (!w.econ.switches.gazette) return null;
     if (!p.trainName && trigger !== 'named') return null;
     const item = this.edition(trigger, vars);
     if (trigger === 'named' || trigger.startsWith('critic')) {
@@ -656,6 +660,8 @@ export class Press {
 
   private queue(key: string): void {
     const p = this.state;
+    // The Gazette switched off: no naming card, interviews, front pages or ceremonies (config `switches.gazette`).
+    if (!this.w.econ.switches.gazette) return;
     if (p.pending.includes(key)) return;
     if (key === 'name' && p.trainName) return;
     // The naming card always comes before any story about the train.

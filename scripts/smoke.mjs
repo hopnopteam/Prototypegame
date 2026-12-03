@@ -114,6 +114,9 @@ for (let t = 0; t < total; t += 5) {
       stories: g.data.press.items.length,
       debut: g.data.press.interviews.includes(0),
       taunts: g.data.press.rivals.taunted.length,
+      switches: { ...g.econ.switches },
+      rushPaid: g.rush.lastMilestone ?? 0,
+      dailyTile: !!g.meta.loginUnlocked() || !!g.meta.questsUnlocked(),
       types: g.train.types.slice(),
       handWork: { ...g.data.profile.handWork },
       // Phase 4: the route's own carriage order and the lobby attendant's hand work (route data, config/routes.ts).
@@ -154,8 +157,15 @@ for (const [beat, deadline] of Object.entries(DEADLINES)) {
 check(snap.carriages >= 2, `${snap.carriages} carriages after ${fmt(snap.life)} (want 2+)`);
 check(snap.staff >= 1, `${snap.staff} staff after ${fmt(snap.life)} (want the earned attendant)`);
 check(snap.coachDone, 'the four-step walkthrough completed');
-check(!!snap.named && snap.stories >= 3, `the train was named ("${snap.named}") and made the paper ${snap.stories} times`);
-check(snap.debut, 'the Gazette interviewed the conductor after the first stop');
+// Owner (3 Dec): whole features behind `switches` (config/economy.ts); each check follows its switch.
+if (snap.switches.gazette) {
+  check(!!snap.named && snap.stories >= 3, `the train was named ("${snap.named}") and made the paper ${snap.stories} times`);
+  check(snap.debut, 'the Gazette interviewed the conductor after the first stop');
+} else {
+  check(!snap.named && snap.stories === 0 && !snap.debut, `the Gazette is switched off (named ${snap.named ?? 'no'}, ${snap.stories} stories, interview ${snap.debut ? 'held' : 'none'})`);
+}
+if (!snap.switches.rush) check(snap.rushPaid === 0, `Rush is switched off (no streak bonus paid)`);
+if (!snap.switches.dailyRewards) check(!snap.dailyTile, 'daily rewards are switched off (no calendar or quests)');
 // Session 26: the rivals are switched off (RIVALS_ENABLED): no taunts, no Rival Watch bar; no Luggage Car (the lobby rack
 // grows instead); no joystick drawn.
 check(snap.taunts === 0 && !snap.rivalBar, `the rivals are switched off (taunts ${snap.taunts}, Rival Watch bar ${snap.rivalBar ? 'shown' : 'gone'})`);

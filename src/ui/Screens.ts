@@ -277,10 +277,10 @@ export class Screens {
     const goal = g.objectives.visible;
     const tiles = [
       goal ? tile('t-goal', goal.icon, 'Goal', `${goal.text} · ${Math.min(g.objectives.shown.progress, g.objectives.shown.target)}/${g.objectives.shown.target}`, go(() => this.goal()), 0, true) : null,
-      g.progression.isFeatureUnlocked('conductorUpgrades') ? tile('t-conductor', 'conductor', 'Conductor', 'Upgrades and outfits', go(() => this.upgrades()), upgrades) : null,
+      g.progression.isFeatureUnlocked('conductorUpgrades') ? tile('t-conductor', 'conductor', 'Conductor', g.econ.switches.skins ? 'Upgrades and outfits' : 'Upgrades', go(() => this.upgrades()), upgrades) : null,
       // Owner (1 Dec): the boosts button left the play screen; gems, boosts and instant cash are here.
       tile('t-shop', 'bag', 'Shop', 'Gems, boosts and cash', go(() => this.ui.gemsUi.shop('boosts'))),
-      MONETIZATION_ENABLED ? null : tile('t-paint', 'paint', 'Paint Shop', 'Liveries', go(() => this.paintSheet())),
+      MONETIZATION_ENABLED || !g.econ.switches.skins ? null : tile('t-paint', 'paint', 'Paint Shop', 'Liveries', go(() => this.paintSheet())),
       g.meta.questsUnlocked() || g.meta.loginUnlocked() ? tile('t-daily', 'calendar', 'Daily', 'Calendar and quests', go(() => this.daily()), dailyCount) : null,
       tile('t-album', 'album', 'Postcards', `${g.data.meta.postcards.length} collected`, go(() => this.album())),
       RIVALS_ENABLED ? tile('t-league', 'trophy', 'League', `#${standing.rank} of ${standing.total}`, go(() => this.leagueSheet())) : null,
@@ -1260,7 +1260,7 @@ export function levelPerkItems(level: number): { icon: IconName; text: string }[
   const items: { icon: IconName; text: string }[] = [];
   // Session 30: the come-back hooks (calendar, quests, the chest) open at level 2 with the conductor's upgrades.
   const features: Record<number, { icon: IconName; text: string }[]> = {
-    2: [{ icon: 'conductor', text: 'Conductor upgrades' }, ...(ECONOMY.chest.enabled ? [{ icon: 'chest' as IconName, text: 'Daily chest' }] : []), { icon: 'calendar', text: 'Daily rewards' }],
+    2: [{ icon: 'conductor', text: 'Conductor upgrades' }, ...(ECONOMY.chest.enabled ? [{ icon: 'chest' as IconName, text: 'Daily chest' }] : []), ...(ECONOMY.switches.dailyRewards ? [{ icon: 'calendar' as IconName, text: 'Daily rewards' }] : [])],
   };
   if (features[level]) items.push(...features[level]);
   if (!MONETIZATION_ENABLED && !ECONOMY.journey.heldStops && level === ECONOMY.perks.holdTrainLevel) items.push({ icon: 'hold', text: 'Hold the train' });
@@ -1270,15 +1270,15 @@ export function levelPerkItems(level: number): { icon: IconName; text: string }[
   const livery = LIVERIES.find((l) => l.minLevel === level);
   if (livery && level > 1) items.push({ icon: 'paint', text: livery.name });
   const outfit = OUTFITS.find((o) => o.minLevel === level);
-  if (outfit && level > 1) items.push({ icon: 'conductor', text: outfit.name });
-  if (INTERVIEWS.some((i) => i.level === level)) items.push({ icon: 'mic', text: 'Interview' });
+  if (outfit && level > 1 && ECONOMY.switches.skins) items.push({ icon: 'conductor', text: outfit.name });
+  if (ECONOMY.switches.gazette && INTERVIEWS.some((i) => i.level === level)) items.push({ icon: 'mic', text: 'Interview' });
   return items.slice(0, 4);
 }
 
 export function levelPerks(level: number): string[] {
   const perks: string[] = [];
   const features: Record<number, string> = {
-    2: ECONOMY.chest.enabled ? 'Conductor upgrades, the daily calendar and quests, and the Station Master\'s Chest' : 'Conductor upgrades, the daily calendar and quests',
+    2: !ECONOMY.switches.dailyRewards ? 'Conductor upgrades' : ECONOMY.chest.enabled ? 'Conductor upgrades, the daily calendar and quests, and the Station Master\'s Chest' : 'Conductor upgrades, the daily calendar and quests',
   };
   if (features[level]) perks.push(features[level]);
   // Monetization off: what used to be an ad or a purchase is a level's reward (config: perks).
@@ -1290,8 +1290,8 @@ export function levelPerks(level: number): string[] {
   const livery = LIVERIES.find((l) => l.minLevel === level);
   if (livery && level > 1) perks.push(`New livery: ${livery.name}`);
   const outfit = OUTFITS.find((o) => o.minLevel === level);
-  if (outfit && level > 1) perks.push(`New outfit: ${outfit.name}`);
-  if (INTERVIEWS.some((i) => i.level === level)) perks.push('A Rails Tonight interview');
+  if (outfit && level > 1 && ECONOMY.switches.skins) perks.push(`New outfit: ${outfit.name}`);
+  if (ECONOMY.switches.gazette && INTERVIEWS.some((i) => i.level === level)) perks.push('A Rails Tonight interview');
   return perks;
 }
 

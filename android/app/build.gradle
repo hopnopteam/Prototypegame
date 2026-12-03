@@ -7,7 +7,7 @@ def maxSdkKey = "a4F3tlzWSICiUE5gGvvJDlJWme0snWGAkxA2cw8lkek3G3EzNZK7N9mK5SLrtnT
 def maxInterstitialAdUnit = "1a85254db169f142"
 // "Ads and tracking": the rewarded ad unit (MAX > Manage > Ad Units > Create, Android, Rewarded). Empty: reward-ad
 // buttons stay hidden in the app and only the gem buttons show.
-def maxRewardedAdUnit = ""
+def maxRewardedAdUnit = "0e341b7fe15cffed"
 // Phones that see test ads: their advertising ids (Settings > Google > Ads, or the Debug sheet's "MAX debugger"),
 // separated by commas. The MAX dashboard's Test Mode does the same without a new build.
 def maxTestDevices = ""

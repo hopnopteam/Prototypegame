@@ -44,7 +44,7 @@ export class Meta {
   // ─── Daily quests ───────────────────────────────────────────────────────────
 
   questsUnlocked(): boolean {
-    return this.w.progression.isFeatureUnlocked('dailyQuests');
+    return this.w.econ.switches.dailyRewards && this.w.progression.isFeatureUnlocked('dailyQuests');
   }
 
   quests(): QuestState[] {
@@ -79,7 +79,7 @@ export class Meta {
   // ─── Daily login ────────────────────────────────────────────────────────────
 
   loginUnlocked(): boolean {
-    return this.w.progression.isFeatureUnlocked('dailyLogin');
+    return this.w.econ.switches.dailyRewards && this.w.progression.isFeatureUnlocked('dailyLogin');
   }
 
   canClaimLogin(): boolean {

@@ -82,6 +82,8 @@ export class Player implements Actor {
   /** The outfit being worn (falls back to the classic navy if the saved one is not available). */
   outfit(): OutfitDef {
     const w = this.w;
+    // Skins off (config `switches.skins`): the classic navy, always.
+    if (!w.econ.switches.skins) return OUTFITS[0];
     const chosen = OUTFITS.find((o) => o.id === w.data.cosmetics.outfit);
     const available = (o: OutfitDef): boolean => (o.minLevel !== undefined ? w.progression.level >= o.minLevel : w.data.cosmetics.outfits.includes(o.id));
     return chosen && available(chosen) ? chosen : OUTFITS[0];
