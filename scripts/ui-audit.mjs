@@ -191,7 +191,7 @@ for (const [width, height] of SIZES) {
     ['shop', "const b = document.querySelector('.side button[aria-label=\"Shop\"]'); if (b) b.click(); else window.nightExpress.ui.screens.paintSheet();"],
     ['settings', 'window.nightExpress.ui.screens.settings()'],
     ['menu', 'window.nightExpress.ui.screens.menu()'],
-    ['front page', "const g = window.nightExpress; g.data.press.trainName = 'The Moonlight Limited'; const item = g.press.print('refurb3', { carriage: 'Sleeper Car II' }); g.ui.showFrontPage(item, { cash: 0, gems: 10 }, 10, () => {})"],
+    ['front page', "const g = window.nightExpress; g.data.press.trainName = 'The Moonlight Limited'; const item = g.press.edition('refurb3', { carriage: 'Sleeper Car II' }); g.ui.showFrontPage(item, { cash: 0, gems: 10 }, 10, () => {})"],
     ['upgrades', 'window.nightExpress.ui.screens.upgrades()'],
     ['daily', 'window.nightExpress.ui.screens.daily()'],
     ['album', 'window.nightExpress.ui.screens.album()'],

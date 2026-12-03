@@ -580,7 +580,9 @@ export class Ui implements GameUi {
     const nudge = bell && g.station.aboardNudge() && !this.sheetOpen;
     setVisible(this.aboardPill.el, nudge);
     if (nudge) {
-      const note = g.station.hasCallBells ? 'Ring a carriage bell or the platform bell' : 'Ring the bell on the platform';
+      // UI audit (3 Dec): the sentence repeated the guide's "All aboard!" (ten words at once at the bell); the pill is its
+      // bell and two words now, a tap still points the guide at the nearest bell.
+      const note = '';
       if (note !== this.aboardPill.key) {
         this.aboardPill.key = note;
         setText(this.aboardPill.note, note);

@@ -1886,3 +1886,6 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
 .shop-row.track .sr-pips .sr-lv { flex: none; padding: 1px 7px; border-radius: 10px; background: #FCE2B6; font-family: var(--mph-font); font-size: 13px; font-weight: 600; color: var(--mph-blue-text); }
 /* The doubles' Collect keeps its word clear of the edges on a 320–360 px phone. */
 .doubles .db-collect { padding: 0 10px; font-size: 16px; letter-spacing: 0.02em; white-space: nowrap; min-width: 0; }
+
+/* The All aboard? pill without its sentence: the empty note takes no room. */
+.aboard-nudge .an-words small:empty { display: none; }
