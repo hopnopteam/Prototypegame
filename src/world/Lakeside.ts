@@ -379,7 +379,8 @@ function lilyField(st: Stretch, z0: number, z1: number, count: number): void {
   }
 }
 
-function buildShore(st: Stretch, kind: ShoreKind): void {
+/** A stretch's shore piece; it yields after each building, as `buildLand` does. */
+function* buildShore(st: Stretch, kind: ShoreKind): Generator<void, void> {
   const b = st.lake;
   const glow = st.lakeGlow;
   const rng = st.rng;
@@ -435,6 +436,7 @@ function buildShore(st: Stretch, kind: ShoreKind): void {
       // Half a metre out over the water: its deck and lantern reach that far toward the line.
       house(b, glow, 'house_boathouse', 'house_boathouse_glass', x - 0.5, y, z, 1, [WALL_KEY(C.wall2), ROOF_KEY(rng.pick(ROOFS)), DOOR_KEY(rng.pick(DOORS))]);
       b.endObject();
+      yield;
       rowingBoat(b, x - 0.5, WATER_Y - 0.12, z, Math.PI / 2, C.boat);
       st.pools.push({ x: x + 2.0, z, r: 1.5, land: false });
       st.claim(x - 1.7, z - 1.9, x + 1.6, z + 1.9);
@@ -619,7 +621,8 @@ function woods(st: Stretch, x0: number, count: number, kinds: FillKind[], scale:
   }
 }
 
-function buildLand(st: Stretch, kind: LandKind): void {
+/** A stretch's land piece; it yields after each house (a house is a model placed whole, ~4 ms on a desktop). */
+function* buildLand(st: Stretch, kind: LandKind): Generator<void, void> {
   const b = st.landProps;
   const glow = st.landGlow;
   const rng = st.rng;
@@ -649,6 +652,7 @@ function buildLand(st: Stretch, kind: LandKind): void {
       for (let i = 0; i < count; i++) {
         const z = 3.5 + (i + rng.range(0.1, 0.6)) * ((CHUNK - 6) / count);
         cottage(b, glow, st, rng.range(8.2, 9.4), z, rng.range(2.0, 2.6), rng.range(2.4, 3.0));
+        yield;
       }
       for (let z = 4; z < CHUNK - 2; z += 8) lampPost(b, glow, st, 4.4, z, true);
       // A low stone wall by the lane.
@@ -695,6 +699,7 @@ function buildLand(st: Stretch, kind: LandKind): void {
       for (let z = 3; z < CHUNK - 2; z += 7) lampPost(b, glow, st, 4.0, z, true);
       st.scatter('bush', 12, 6.8, 7.6, [0.8, 1.1], true, 0.55);
       cottage(b, glow, st, rng.range(10.5, 11.5), rng.range(7, 16), 2.2, 2.6);
+      yield;
       woods(st, 12, 6, ['pine', 'broadleaf']);
       break;
     }
@@ -744,6 +749,7 @@ function buildLand(st: Stretch, kind: LandKind): void {
         }
       }
       b.endObject();
+      yield;
       st.claim(5.0, 1.4, 12.6, CHUNK - 1.2);
       for (let z = 3; z < CHUNK - 2; z += rng.range(3.5, 5)) {
         const x = rng.range(4.6, 4.9);
@@ -787,8 +793,10 @@ function buildLand(st: Stretch, kind: LandKind): void {
       for (let i = 0; i < count; i++) {
         const z = 3.8 + (i + rng.range(0.1, 0.5)) * ((CHUNK - 7) / count);
         villa(b, glow, st, rng.range(9.6, 11.2), z, rng.range(3.0, 3.8));
+        yield;
       }
       if (rng.chance(0.7)) villa(b, glow, st, rng.range(15, 16.5), rng.range(6, 18), 3.4);
+      yield;
       for (let k = 0; k < 3; k++) {
         const z = rng.range(2, CHUNK - 2);
         if (st.free(7.2, z, 0.4)) terracottaPot(b, st, 7.2, z, true);
@@ -814,6 +822,7 @@ function buildLand(st: Stretch, kind: LandKind): void {
       for (let z = 3; z < CHUNK - 2; z += 7) lampPost(b, glow, st, 4.2, z, true);
       for (let z = 2.5; z < CHUNK - 1.5; z += 4.2) st.put('palm', 7.6 + rng.range(-0.15, 0.15), z, rng.range(0.9, 1.08), true, undefined, 0.6);
       villa(b, glow, st, rng.range(11.5, 12.5), rng.range(7, 16), 3.4);
+      yield;
       st.scatter('bush', 8, 8.8, 10.0, [0.7, 1.0], true, 0.45);
       woods(st, 13, 5, ['cypress', 'broadleaf']);
       break;
@@ -939,9 +948,9 @@ function buildTerrain(s0: number, land: LandKind): THREE.BufferGeometry {
  */
 export function* chunkSteps(s0: number, shore: ShoreKind, land: LandKind, seed: number): Generator<void, ChunkBuild> {
   const st = new Stretch(s0, new Rng(seed));
-  buildShore(st, shore);
+  yield* buildShore(st, shore);
   yield;
-  buildLand(st, land);
+  yield* buildLand(st, land);
   yield;
   // Verge flowers and the odd rock everywhere, so no stretch is bare.
   st.scatter('flower', 4, -TRACK_HALF - 1.0, -TRACK_HALF - 0.25, [0.8, 1.1], false, 0.14);

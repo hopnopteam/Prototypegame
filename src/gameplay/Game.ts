@@ -10,7 +10,7 @@ import { SIM_STEP, advanceClock } from '../sim/stepClock';
 import { AudioEngine, isAndroid } from '../audio/AudioEngine';
 import { AUDIO } from '../config/audio';
 import { Haptics } from '../audio/Haptics';
-import { CARRIAGE_CATALOGUE, PRODUCTS } from '../config/content';
+import { CARRIAGE_CATALOGUE, MAX_CARRIAGES, PRODUCTS } from '../config/content';
 import { OUTFITS } from '../config/wardrobe';
 import { ECONOMY, type Economy } from '../config/economy';
 import { EventBus } from '../core/EventBus';
@@ -475,6 +475,8 @@ export class Game implements World {
     this.listenForAudioGesture();
 
     this.train.init();
+    // Session 84: the people's batch sized for this train and the next carriage (it never grows mid-play).
+    this.characters.reserveFor(Math.min(MAX_CARRIAGES, this.train.count + 1));
     this.applyLivery();
     // A new game opens outside on the Millbrook platform, collecting tickets (session 19); otherwise in the lobby.
     const opening = this.journey.phase === 'stationStop' && this.journey.held;
@@ -1135,6 +1137,24 @@ export class Game implements World {
     return this.perfOverlay !== null;
   }
 
+  /**
+   * Session 84 (phone performance): builds passenger looks for up to `ms` while the loading screen waits on something
+   * else (the sounds rendering off the main thread), so the warm-up is done before play on a slow phone (a look left
+   * over is built a piece a frame in play: 15–60 ms on a mid-range phone). Returns whether any are left.
+   */
+  warmLooks(ms: number): boolean {
+    if (this.lookWarm === null) return false;
+    this.lookWarm ??= warmPassengerLooks();
+    const end = performance.now() + ms;
+    while (performance.now() < end) {
+      if (this.lookWarm.next().done) {
+        this.lookWarm = null;
+        return false;
+      }
+    }
+    return true;
+  }
+
   /** Everything the overlay and the soak test watch: frame time, the renderer's resources, the pools. */
   perfReport(): PerfReport {
     const frame = this.perfStats.summary();
@@ -1498,6 +1518,7 @@ export class Game implements World {
       if (role === 'porter') this.ftue('porter_hired');
     });
     e.on('carriage.coupled', ({ index, type }) => {
+      this.characters.reserveFor(Math.min(MAX_CARRIAGES, this.train.count + 1));
       this.ftue('first_carriage');
       if (this.train.count >= 3) this.ftue('second_carriage');
       this.analytics.log(EVENTS.carriageCoupled, {

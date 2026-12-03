@@ -491,6 +491,8 @@ export class PlatformView {
     const solidGeo = b.build();
     yield;
     const lampGeo = lamps.build();
+    // Session 84: the swap and the people in a slice of their own (they were one ~28 ms step on a mid-range phone).
+    yield;
     for (const mesh of [this.upgradeMesh, this.upgradeLamps]) {
       if (!mesh) continue;
       this.group.remove(mesh);

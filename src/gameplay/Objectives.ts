@@ -140,7 +140,8 @@ export class Objectives {
 
   update(dt: number): void {
     if (!this.awake) {
-      if (this.shouldWake) this.wake();
+      // Switched off (config `switches.goals`): the chain never wakes, so nothing shows and nothing is paid.
+      if (this.w.econ.switches.goals && this.shouldWake) this.wake();
       return;
     }
     if (this.doneTimer <= 0) return;

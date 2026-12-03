@@ -113,6 +113,10 @@ export class Gems {
 
   private updateMail(dt: number): void {
     const w = this.w;
+    if (!w.econ.switches.mailTrain) {
+      this.mailLeft = 0;
+      return;
+    }
     if (this.mailLeft > 0) {
       this.mailLeft = Math.max(0, this.mailLeft - dt);
       return;

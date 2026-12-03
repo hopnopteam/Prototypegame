@@ -183,7 +183,8 @@ check(snap.tiers.some((t) => t >= 1), `at least one carriage refurbished (tiers 
 // Session 78: the busier train put the first station upgrade at 13–25 minutes on the pacing bot (it buys carriages
 // first), so what is checked is that the workshop's tiles came up at a stop, as for the comforts.
 check(snap.station.length >= 1 || stationSeen, `station upgrades on show at stops or bought (${snap.station.join(', ') || 'none bought'}, ${stationSeen ? 'seen' : 'never seen'})`);
-check(snap.objective >= 12, `the objective chain kept moving (${snap.objective} goals done)`);
+if (snap.switches.goals) check(snap.objective >= 12, `the objective chain kept moving (${snap.objective} goals done)`);
+else check(snap.objective === 0, `the goal chain is switched off (${snap.objective} goals done)`);
 // Session 39 found comforts never on show (a dear refit held the spot). Final audit (B01): earned helpers are now
 // hired as soon as earned, so the autopilot's first 18 minutes may spend on them first: on show is what is checked.
 check(snap.comforts >= 1 || comfortSeen, `comforts on show or bought (${snap.comforts} bought, ${comfortSeen ? 'seen' : 'never seen'})`);

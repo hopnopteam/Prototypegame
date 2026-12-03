@@ -9,9 +9,9 @@ import { GeoBuilder } from '../src/world/geo';
 import { weldVertices } from '../src/world/weld';
 
 /** The fast weld must give exactly what three.js's mergeVertices gives: the same vertices, order and index. */
-function same(g: THREE.BufferGeometry): void {
-  const a = mergeVertices(g, 1e-4);
-  const b = weldVertices(g, 1e-4);
+function same(g: THREE.BufferGeometry, tolerance = 1e-4): void {
+  const a = mergeVertices(g, tolerance);
+  const b = weldVertices(g, tolerance);
   expect(Object.keys(b.attributes)).toEqual(Object.keys(a.attributes));
   for (const name of Object.keys(a.attributes)) {
     expect(Array.from((b.getAttribute(name) as THREE.BufferAttribute).array), name).toEqual(Array.from((a.getAttribute(name) as THREE.BufferAttribute).array));
@@ -39,5 +39,16 @@ describe('fast vertex weld (final audit B03)', () => {
     same(g);
     const s = new THREE.SphereGeometry(1, 16, 12).toNonIndexed();
     same(s);
+  });
+
+  it('matches on indexed geometry (lathes, head grids), read in the order of the index', () => {
+    const s = new THREE.SphereGeometry(1, 16, 12);
+    s.deleteAttribute('uv');
+    s.deleteAttribute('normal');
+    same(s, 1e-5);
+    const lathe = new THREE.LatheGeometry([0.1, 0.3, 0.25, 0.05].map((r, i) => new THREE.Vector2(r, i * 0.2)), 18);
+    lathe.deleteAttribute('uv');
+    same(lathe, 1e-6);
+    same(new THREE.TorusGeometry(1, 0.3, 8, 20), 1e-6);
   });
 });

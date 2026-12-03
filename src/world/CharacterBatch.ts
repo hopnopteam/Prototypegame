@@ -29,6 +29,11 @@ const CULL_RADIUS = 1.4;
 const CULL_HEIGHT = 0.9;
 
 const INITIAL_INSTANCES = 256;
+/** `reserveFor`: the people's batch for a train of n carriages (vertices), and the step it is rounded up to. */
+const RESERVE_BASE = 200_000;
+const RESERVE_PER_CARRIAGE = 70_000;
+const RESERVE_STEP = 262_144;
+const RESERVE_INDICES_PER_VERTEX = 5;
 /** A root detached from the scene this many frames is forgotten (its meshes draw themselves again). */
 const FORGET_FRAMES = 600;
 
@@ -199,8 +204,10 @@ class Batch {
 
   /** The part's world matrix, or hidden; the highlight (the conductor's rim light) rides in an unused element. */
   set(id: number, visible: boolean, matrix: THREE.Matrix4, highlight: boolean): void {
-    this.writeMatrix(id, visible ? matrix : HIDDEN, highlight && this.colours);
     const slot = this.slots.get(id);
+    // Session 84: already hidden, its matrix already the hidden marker: nothing to write or upload.
+    if (!visible && slot && !slot.visible) return;
+    this.writeMatrix(id, visible ? matrix : HIDDEN, highlight && this.colours);
     if (slot && slot.visible !== visible) {
       slot.visible = visible;
       this.visibilityDirty = true;
@@ -302,6 +309,20 @@ class Batch {
     }
   }
 
+  /**
+   * Session 84 (phone performance): room for this many vertices and indices up front. Growing in play doubled the
+   * buffers, copied them and uploaded them whole (four times on the way to a full train: a 30 ms stall on a desktop,
+   * well over 100 ms on a phone); reserved at boot and as a carriage couples, it happens behind the loading screen or
+   * inside the coupling's celebration instead.
+   */
+  reserve(vertices: number, indices: number): void {
+    const more = vertices > this.vertexCapacity || (this.indexed && indices > this.indexCapacity);
+    if (!more) return;
+    this.vertexCapacity = Math.max(this.vertexCapacity, vertices);
+    if (this.indexed) this.indexCapacity = Math.max(this.indexCapacity, indices);
+    this.allocateGeometry();
+  }
+
   private growGeometry(vertices: number, indices: number): void {
     while (this.vertexCapacity < vertices) this.vertexCapacity *= 2;
     if (this.indexed) while (this.indexCapacity < indices) this.indexCapacity *= 2;
@@ -368,6 +389,17 @@ export class CharacterBatch {
     this.solid = new Batch(MATERIALS.solid, reference(SOLID_ATTRIBUTES, null, true), false, 16_384);
     this.shadow = new Batch(MATERIALS.shadow, reference(Object.keys(shadowGeometry.attributes), shadowGeometry), false, 4_096);
     this.group.add(this.lit.mesh, this.solid.mesh, this.shadow.mesh);
+  }
+
+  /**
+   * Session 84: room in the people's batch for a train this long (everyone aboard, the staff and a platform's crowd
+   * and townsfolk), in steps of a quarter of a million vertices so it is reallocated at most a few times a route.
+   * Measured on full trains: about 720k vertices and 4.8 indices a vertex.
+   */
+  reserveFor(carriages: number): void {
+    const need = RESERVE_BASE + RESERVE_PER_CARRIAGE * carriages;
+    const vertices = Math.ceil(need / RESERVE_STEP) * RESERVE_STEP;
+    this.lit.reserve(vertices, vertices * RESERVE_INDICES_PER_VERTEX);
   }
 
   /** Characters drawn through the batch and the parts they are made of (the live performance overlay). */
@@ -479,13 +511,19 @@ export class CharacterBatch {
   }
 
   private visit(object: THREE.Object3D, visible: boolean, frame: number, isRoot: boolean, highlight: boolean): void {
-    if (!isRoot) {
+    const mesh = object as THREE.Mesh;
+    const isPart = mesh.isMesh && !(mesh as THREE.InstancedMesh).isInstancedMesh;
+    // Session 84 (phone performance): a part that is not drawn (its figure culled, or hidden) needs no matrix: the batch
+    // only holds a hidden marker for it. Most of a long train's crowd is off screen, so this was most of the sync. Its
+    // children still get theirs (a pivot, or a bubble the renderer draws itself).
+    const known = isPart ? this.parts.get(mesh) : undefined;
+    const skip = !visible && known !== undefined && known.geometry === mesh.geometry && object.children.length === 0;
+    if (!isRoot && !skip) {
       if (object.matrixAutoUpdate) object.updateMatrix();
       object.matrixWorld.multiplyMatrices((object.parent as THREE.Object3D).matrixWorld, object.matrix);
     }
-    const mesh = object as THREE.Mesh;
-    if (mesh.isMesh && !(mesh as THREE.InstancedMesh).isInstancedMesh) {
-      let found = this.parts.get(mesh);
+    if (isPart) {
+      let found = known;
       // Fix list 3.3 (an outfit chosen in the wardrobe never showed): a part keeps drawing the geometry it was
       // adopted with, so a mesh given a new one (setLook) goes back and comes in again with it.
       if (found && found.geometry !== mesh.geometry) {

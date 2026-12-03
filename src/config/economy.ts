@@ -57,6 +57,13 @@ export const ECONOMY = {
      * bought with Fares (`gems.conductor.cashCosts`).
      */
     gems: false,
+    /**
+     * The goal chain (owner, 3 Dec: "remove goal chain"). Off: the chain never wakes, pays nothing, and the menu has no
+     * Goal tile.
+     */
+    goals: false,
+    /** The mail train's parcel of cash for an ad in the right rail (owner, 3 Dec: "remove mail train"). */
+    mailTrain: false,
   },
   journey: {
     /**

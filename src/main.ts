@@ -25,6 +25,9 @@ const SETTLE_MAX_SECONDS = 6;
 const SETTLE_MIN_SECONDS = 1.2;
 /** Frames drawn unseen before play, whatever the clock says. */
 const SETTLE_MIN_FRAMES = 24;
+/** Session 84: the slice of passenger-look building between paints of the loading screen, and the most it may take. */
+const LOOK_SLICE_MS = 24;
+const LOOK_WARM_MAX_MS = 7000;
 /** Longest to wait for the sounds to render (a phone's slow offline render must not hold the game). */
 const AUDIO_WAIT_MS = 4000;
 /**
@@ -105,7 +108,21 @@ async function boot(): Promise<void> {
   });
   await game.stage.warmUp();
   loader.progress(0.66);
-  if (!game.skippedEarly) await Promise.race([game.audio.ready(), new Promise((done) => setTimeout(done, AUDIO_WAIT_MS))]);
+  if (!game.skippedEarly) {
+    // Session 84 (phone performance): every passenger look is built here, in slices with the loading screen up, while
+    // the sounds render off the main thread (a look left for play was built a piece a frame: 15–60 ms stalls in the
+    // first minute on a mid-range phone). Capped, so a very slow device still starts.
+    let audioDone = false;
+    void game.audio.ready().then(() => (audioDone = true));
+    const started = performance.now();
+    for (;;) {
+      const waited = performance.now() - started;
+      const more = game.warmLooks(LOOK_SLICE_MS);
+      if ((!more || waited > LOOK_WARM_MAX_MS) && (audioDone || waited > AUDIO_WAIT_MS)) break;
+      loader.progress(0.66 + 0.08 * Math.min(1, waited / LOOK_WARM_MAX_MS));
+      await new Promise((done) => setTimeout(done, more ? 0 : 16));
+    }
+  }
   loader.progress(0.74);
 
   // The first frames, drawn unseen (the game stays paused: the opening's clock does not run).

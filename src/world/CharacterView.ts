@@ -597,6 +597,10 @@ const SHOULDER_JOINT = 0.11;
 /** Points along the arm's centre line: [on the forearm, height below its pivot, the limb's radius there]. */
 const ARM_SAMPLES: [boolean, number, number][] = [[false, -0.12, 0.048], [false, -0.14, 0.048], [false, ELBOW_Y + 0.02, 0.046], [false, ELBOW_Y, 0.046], [true, -0.03, 0.043], [true, -0.06, 0.043], [true, -0.09, 0.042], [true, -0.12, 0.042], [true, HAND_Y - ELBOW_Y + 0.03, 0.045], [true, HAND_Y - ELBOW_Y, 0.048], [true, HAND_Y - ELBOW_Y - 0.035, 0.045]];
 /** Points along the leg: [on the shin, height below its pivot, forward] (the shoe's toe and heel too); the leg's radius is the look's. */
+const ARM_SAMPLE_COUNT = ARM_SAMPLES.length;
+const ARM_ON_FORE = Uint8Array.from(ARM_SAMPLES, (x) => (x[0] ? 1 : 0));
+const ARM_Y = Float64Array.from(ARM_SAMPLES, (x) => x[1]);
+const ARM_R = Float64Array.from(ARM_SAMPLES, (x) => x[2]);
 const LEG_SAMPLES: [boolean, number, number, number][] = [[false, -0.06, 0, 0], [false, -0.1, 0, 0], [false, -0.14, 0, 0], [false, -0.18, 0, 0], [false, KNEE_Y, 0, 0], [true, -0.04, 0, 0], [true, -0.08, 0, 0], [true, -0.12, 0, 0], [true, -0.16, 0, 0.06], [true, -0.13, 0.07, 0.035], [true, -0.15, 0.115, 0.03], [true, -0.17, 0.13, 0.03], [true, -0.15, -0.045, 0.03], [true, -0.2, -0.05, 0.03], [true, -0.19, 0.06, 0.05], [true, -0.02, 0, 0], [false, -0.2, 0, 0]];
 
 /**
@@ -1785,26 +1789,40 @@ export class CharacterView {
     const elbow = this.elbows[i];
     arm.updateMatrix();
     elbow.updateMatrix();
+    // Session 84 (phone performance): a sample at (0, y, 0) only needs the matrices' second and fourth columns, done
+    // by hand (this runs up to a dozen times an arm a frame for everyone on screen).
+    const a = arm.matrix.elements;
+    const e = elbow.matrix.elements;
     let worst = -1;
-    const p = this.clearScratch;
     let wx = 0;
     let wy = 0;
     let wz = 0;
-    for (const [onFore, y, r] of ARM_SAMPLES) {
-      p.set(0, y, 0);
-      if (onFore) p.applyMatrix4(elbow.matrix);
-      p.applyMatrix4(arm.matrix);
+    for (let s = 0; s < ARM_SAMPLE_COUNT; s++) {
+      const onFore = ARM_ON_FORE[s] === 1;
+      const y = ARM_Y[s];
       // The top of the sleeve meets the shoulder by design; everything further along the arm stands clear.
       if (-y < SHOULDER_JOINT && !onFore) continue;
-      if (p.y < 0.05) continue;
-      const R = this.solidRadius(p.y);
+      let qx = 0;
+      let qy = y;
+      let qz = 0;
+      if (onFore) {
+        qx = e[4] * y + e[12];
+        qy = e[5] * y + e[13];
+        qz = e[6] * y + e[14];
+      }
+      const px = a[0] * qx + a[4] * qy + a[8] * qz + a[12];
+      const py = a[1] * qx + a[5] * qy + a[9] * qz + a[13];
+      if (py < 0.05) continue;
+      const pz = a[2] * qx + a[6] * qy + a[10] * qz + a[14];
+      const R = this.solidRadius(py);
       if (R <= 0) continue;
       // Inflate the body by the limb's own radius (the sample is on the limb's centre line).
-      const e = Math.hypot(p.x / (R + r), p.z / (R * TORSO_DEPTH + r));
-      const depth = (1 - e) * (R + r);
-      if (depth > worst) { worst = depth; wx = p.x; wy = p.y; wz = p.z; }
+      const r = ARM_R[s];
+      const k = Math.hypot(px / (R + r), pz / (R * TORSO_DEPTH + r));
+      const depth = (1 - k) * (R + r);
+      if (depth > worst) { worst = depth; wx = px; wy = py; wz = pz; }
     }
-    p.set(wx, wy, wz);
+    this.clearScratch.set(wx, wy, wz);
     return worst;
   }
 
