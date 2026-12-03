@@ -116,6 +116,9 @@ console.log('A', JSON.stringify({ ...stateA, log: undefined }), `${Math.round(pe
 // ─── A2: back three hours later ─────────────────────────────────────────────
 phase = 'A2';
 const nowA = await page.evaluate(() => Date.now());
+// The save's keys as the app closes (also gives the browser a moment to store the last write: closing the page in the
+// same instant as the write lost it now and then, and the return came back as a new player).
+console.log('A keys', JSON.stringify(await page.evaluate(() => Object.keys(localStorage).map((k) => `${k}:${(localStorage.getItem(k) ?? '').length}`))));
 // The app closed: the page goes (its save written on the way out), three hours pass, a new launch.
 await page.close();
 page = await openPage();

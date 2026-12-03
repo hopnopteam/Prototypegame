@@ -31,6 +31,17 @@ const GRAND_PAGE_DELAY = 3.2;
  * stay behind with the route's train). Opening plays the way into the tunnel, carries the save over to the next route
  * (Phase 3's `carryOver`) and loads again on it; the loading screen and the arrival play the way out.
  */
+/**
+ * The page reloads a moment after the save in the tunnel's dark is written, never in the same instant: a browser can
+ * lose a storage write the page is unloaded on top of (the analytics self-test caught a line change that came back as a
+ * new player). The screen is dark, so the wait is unseen. On Android the save is also mirrored natively.
+ */
+const RELOAD_FLUSH_MS = 300;
+
+function reloadAfterFlush(): void {
+  window.setTimeout(() => location.reload(), RELOAD_FLUSH_MS);
+}
+
 export class RouteLine {
   /** The next route, or null at the end of the line. */
   readonly next: RouteDef | null = nextRoute(ACTIVE_ROUTE.id);
@@ -188,7 +199,7 @@ export class RouteLine {
       if (DEBUG_JUMP) setDebugJumpQuietly({ carriages: 0, tier: 0, staffed: false, route: next.id });
       // Closes the GameAnalytics session cleanly (it sends what is waiting) before the page goes.
       w.toBackground();
-      location.reload();
+      reloadAfterFlush();
     };
     // Steps 4 to 6: the lever, the depot, the run into the tunnel; the save is written in its dark.
     if (!FAST_PATH && this.transition) w.lineTransition.depart(dark);
@@ -242,7 +253,7 @@ export class RouteLine {
             // No session storage: the preview simply ends in the dark.
           }
           w.save.saveNow();
-          location.reload();
+          reloadAfterFlush();
         }, def, true);
       });
     }, def, true);
