@@ -119,7 +119,9 @@ export class Autopilot {
       const c = g.nextCost(t);
       if (c !== null && c < cost) { cost = c; best = t; }
     }
-    if (best && this.w.wallet.get('gems') >= cost) g.buyConductor(best);
+    if (best && g.on && this.w.wallet.get('gems') >= cost) g.buyConductor(best);
+    // Gems off: levels cost Fares, so the bot buys one only with plenty to spare and when not saving for a carriage.
+    else if (best && !g.on && !this.w.guidance.botSaving && this.w.wallet.get('cash') >= cost * 3) g.buyConductor(best);
     if (!this.watchAds) return;
     const rest = g.payRestOffer();
     if (rest) {

@@ -71,8 +71,8 @@ export class TrainMap {
   /** Rooms still locked in a carriage (session 22): their doorways are shut until bought. */
   lockedRooms: (index: number) => ReadonlySet<string> | undefined = () => undefined;
 
-  constructor(radius: number, playerWallRadius = radius) {
-    this.walk = new Walkable(radius);
+  constructor(radius: number, playerWallRadius = radius, npcWallRadius = radius) {
+    this.walk = new Walkable(radius, npcWallRadius);
     this.playerWalk = new Walkable(radius, playerWallRadius);
   }
 

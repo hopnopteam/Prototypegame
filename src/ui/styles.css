@@ -1856,3 +1856,33 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
    shadow and a little air round the object). */
 .menu-tile .mt-art img.mt-paint { display: block; width: var(--paint, 66px); height: var(--paint, 66px); margin-top: -4px; filter: none; pointer-events: none; }
 .menu-tile.wide .mt-art img.mt-paint { width: 72px; height: 72px; margin-top: 0; }
+
+/* Owner (3 Dec): gems switched off. Conductor levels are bought with Fares (green, greyed when short); a reward with no
+   ad loaded says so quietly; a double with no ad is the amount and Collect alone. */
+.gem-btn.cash-btn { background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%), linear-gradient(#7FE08A, #3FBF55 55%, #2B9A3E);
+  box-shadow: 0 3px 0 #1F6E2C, 0 5px 0 var(--mph-line), inset 0 2px 0 rgba(255, 255, 255, 0.5); }
+.gem-btn.cash-btn.short { filter: grayscale(0.85) brightness(0.92); }
+.ad-pair.ad-only { justify-content: flex-end; }
+.ad-pair.ad-only .ad-free { flex: 0 1 auto; }
+.ad-wait { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 13px; font-weight: 600; color: var(--mph-ink, #4a2b3f); opacity: 0.6; white-space: nowrap; }
+.doubles.single { grid-template-columns: 1fr; justify-items: center; }
+.doubles.single .db-collect { width: min(100%, 220px); }
+
+/* The forced ad's curtain (owner, 3 Dec: "make it smooth"): a soft dusk with a small card, faded in before the ad and
+   out after it (Ui.adCurtain; 0.65 s in, 0.55 s out). */
+.ad-curtain { position: absolute; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(40, 22, 48, 0.55), rgba(20, 10, 28, 0.88)); transition: opacity 0.55s ease; }
+.ad-curtain.on { opacity: 1; pointer-events: auto; transition: opacity 0.65s ease; }
+.ad-curtain-card { display: grid; justify-items: center; gap: 6px; padding: 18px 26px; border-radius: 22px; color: #FFF8EC; text-align: center;
+  font-family: var(--mph-font, inherit); transform: translateY(8px) scale(0.96); transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ad-curtain.on .ad-curtain-card { transform: none; }
+.ad-curtain-card b { font-size: 22px; font-weight: 700; text-shadow: var(--outline-thin); }
+.ad-curtain-card span { font-size: 14px; opacity: 0.85; }
+/* Gems off: two shop tabs fill the row; the conductor's track names stay on one line beside their level. */
+.shop-tabs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shop-row.track .sr-head b { white-space: nowrap; }
+.shop-row.track .sr-pips { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.shop-row.track .sr-pips .pips10 { flex: 1 1 auto; min-width: 0; }
+.shop-row.track .sr-pips .sr-lv { flex: none; padding: 1px 7px; border-radius: 10px; background: #FCE2B6; font-family: var(--mph-font); font-size: 13px; font-weight: 600; color: var(--mph-blue-text); }
+/* The doubles' Collect keeps its word clear of the edges on a 320–360 px phone. */
+.doubles .db-collect { padding: 0 10px; font-size: 16px; letter-spacing: 0.02em; white-space: nowrap; min-width: 0; }

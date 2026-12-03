@@ -110,7 +110,7 @@ await page.evaluate(() => {
 });
 await drain();
 await playSim(MINUTES * 60);
-stateA = await page.evaluate(() => { const g = window.nightExpress; g.save.saveNow(); return { life: Math.round(g.lifetimeSeconds()), level: g.progression.level, carriages: g.train.count, departures: g.monetization.departures, log: g.monetization.forcedLog.map((r) => ({ ...r })) }; });
+stateA = await page.evaluate(() => { const g = window.nightExpress; g.save.saveNow(); return { gemsOn: g.econ.switches.gems, life: Math.round(g.lifetimeSeconds()), level: g.progression.level, carriages: g.train.count, departures: g.monetization.departures, log: g.monetization.forcedLog.map((r) => ({ ...r })) }; });
 console.log('A', JSON.stringify({ ...stateA, log: undefined }), `${Math.round(performance.now() / 1000)} s`);
 
 // ─── A2: back three hours later ─────────────────────────────────────────────
@@ -297,17 +297,18 @@ check(ids(['A'], /^Station:Rating$/).every((c) => c.value >= 1 && c.value <= 5),
 // Economy and gems.
 const res = calls.filter((c) => c.kind === 'resource' && c.phase === 'A');
 check(res.some((c) => c.currency === 'Fares' && c.flow === 'source') && res.some((c) => c.currency === 'Fares' && c.flow === 'sink'), 'Fares earned and spent as resource events');
-check(res.some((c) => c.currency === 'Gems' && c.flow === 'source'), `Gems gained as resource events (${res.filter((c) => c.currency === 'Gems').map((c) => `${c.flow}:${c.itemType}/${c.itemId}`).slice(0, 4).join(', ')})`);
+// Owner (3 Dec): gems are switched off (config `switches.gems`); none are gained.
+if (stateA.gemsOn) check(res.some((c) => c.currency === 'Gems' && c.flow === 'source'), `Gems gained as resource events (${res.filter((c) => c.currency === 'Gems').map((c) => `${c.flow}:${c.itemType}/${c.itemId}`).slice(0, 4).join(', ')})`);
 check(res.every((c) => c.amount > 0), 'resource amounts positive');
 
 // Forced ads (the test ad stands in for the network).
 const skipped = ids(['A'], /^Ads:Forced:Skipped:/);
 const shown = ids(['A'], /^Ads:Forced:Shown:/);
-check(count(['A'], 'Ads:Forced:Skipped:newPlayerStops') === 2, `a new player's first two departures skipped as newPlayerStops (${skipped.map((c) => c.id.split(':')[3]).join(', ')})`);
-check(shown.length >= 1 && shown.every((c) => c.id === 'Ads:Forced:Shown:departure'), `forced ads shown at the departure (${shown.length}, session minutes ${shown.map((c) => c.value).join(', ')})`);
+check(count(['A'], 'Ads:Forced:Skipped:newPlayerTime') >= 1, `a new player's departures in their first 5 minutes skipped as newPlayerTime (${skipped.map((c) => c.id.split(':')[3]).join(', ')})`);
+check(shown.length >= 1 && shown.every((c) => c.id === 'Ads:Forced:Shown:departure' || c.id === 'Ads:Forced:Shown:ride'), `forced ads shown at the departure or on the ride (${shown.length}, session minutes ${shown.map((c) => c.value).join(', ')})`);
 const firstShown = stateA.log.find((r) => r.verdict === 'ok');
 check(stateA.log[0]?.departure === 1, `the first real stop's departure is departure 1 (${stateA.log[0]?.departure})`);
-check(firstShown && firstShown.departure >= 3 && firstShown.session >= 180, `the first forced ad: departure ${firstShown?.departure}, ${firstShown?.session} s into the session`);
+check(firstShown && (firstShown.life ?? firstShown.session) >= 300, `the first forced ad after 5 minutes of play: departure ${firstShown?.departure}, ${firstShown?.session} s into the session`);
 const impressions = ids(['A'], /^Ads:Revenue:interstitial:/);
 check(impressions.length === shown.length, `every forced ad's impression reported with its revenue (${impressions.length} impressions, ${shown.length} shown)`);
 check(calls.filter((c) => c.kind === 'ad' && c.action === 'show' && c.adType === 'interstitial' && c.phase === 'A').length === shown.length, 'one GameAnalytics ad show per impression');

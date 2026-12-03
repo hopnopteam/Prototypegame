@@ -44,6 +44,11 @@ export const GEMS_ECON = {
    */
   conductor: {
     costs: [40, 50, 60, 75, 90, 110, 130, 150, 175, 200],
+    /**
+     * With gems switched off (config `switches.gems`) the same levels cost Fares, times the route's price multiplier:
+     * spread over the route like the tiles (Route 1's income runs from about 40 to over 1,000 a minute).
+     */
+    cashCosts: [120, 240, 420, 700, 1100, 1700, 2600, 3800, 5400, 7500],
     speedPerLevel: 0.02,
     faresPerLevel: 0.03,
     carryAt: [1, 4, 7, 10],
@@ -108,7 +113,12 @@ export const GEMS_ECON = {
     /** The special stop is gems only (no ad); listed so its analytics share the spots' names. */
     eventReroll: { gems: 30, perDay: 0, gapSeconds: 0 } as AdSpot,
     /** Pay the rest (§8.2): shown only while all of these hold, and only once the wallet holds less than `emptyBelow`. */
-    payRestRule: { minPaidShare: 0.4, maxMinutes: 2, sessionSeconds: 40, ringSeconds: 30, emptyBelow: 1 },
+    /**
+     * Owner (3 Dec): "should pop up when even 10% of the tile is put in and the remaining isn't available… we don't
+     * give the first free": at least `minPaidShare` paid, the wallet short of the rest (`emptyBelow` is a floor on
+     * that), any tile, couplings included (`couplings`), no cap on how much it finishes (`maxMinutes` 0), no free one.
+     */
+    payRestRule: { minPaidShare: 0.1, maxMinutes: 0, sessionSeconds: 40, ringSeconds: 30, emptyBelow: 1, couplings: true, firstFree: false },
     /** The mail train (§8.2): cash for `minutes` of income, on screen `seconds`, never in a session's first 40 s. */
     mailTrainRule: { minutes: 2, seconds: 30, sessionSeconds: 40, everySeconds: 420 },
   },

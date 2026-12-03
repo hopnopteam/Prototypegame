@@ -151,6 +151,10 @@ const CELEBRATE_MAX_DELAY = 60;
 /** How often the HUD targets are re-measured (seconds). */
 const SNAPSHOT_SECONDS = 0.25;
 
+/** The forced ad's curtain: its fade in before the ad and out after (ms; the CSS transitions match). */
+const AD_CURTAIN_IN_MS = 650;
+const AD_CURTAIN_OUT_MS = 550;
+
 export class Ui implements GameUi {
   readonly root: HTMLElement;
   game!: Game;
@@ -520,7 +524,7 @@ export class Ui implements GameUi {
     this.reveal(hud.journey, ftue.first_unlock !== undefined || g.journey.phase === 'arriving' || g.journey.phase === 'stationStop' || g.data.route.stopsCompleted > 0);
     // De-Slop B3: the gem counter comes with the first gem (it showed 0 for the whole first session).
     if (g.wallet.get('gems') > 0 && !flags.gems_seen) flags.gems_seen = true;
-    this.reveal(hud.gems, !!flags.gems_seen);
+    this.reveal(hud.gems, !!flags.gems_seen && g.econ.switches.gems);
     if (MONETIZATION_ENABLED) this.reveal(hud.shop, !!flags.firstStationDone);
     const upgradesOpen = g.progression.isFeatureUnlocked('conductorUpgrades');
     this.reveal(hud.conductor, upgradesOpen);
@@ -1349,6 +1353,27 @@ export class Ui implements GameUi {
 
   notEnoughGems(missing: number, what = ''): void {
     this.gemsUi.notEnough(missing, what);
+  }
+
+  /**
+   * Owner (3 Dec: "forced ads after every station stop, but make it smooth"): before a forced ad a soft dusk falls over
+   * the game with a small card ("Short break · back on the line in a moment"), and after it the card goes and the
+   * game fades back in, so the ad never cuts in or out hard.
+   */
+  adCurtain(on: boolean): Promise<void> {
+    let el = this.root.querySelector<HTMLElement>('.ad-curtain');
+    if (!el) {
+      el = h('div.ad-curtain', { 'aria-hidden': 'true' },
+        h('div.ad-curtain-card', {}, icon('carriage', 40), h('b', { text: 'Short break' }), h('span', { text: 'Back on the line in a moment' })));
+      this.root.appendChild(el);
+    }
+    const curtain = el;
+    return new Promise((done) => {
+      requestAnimationFrame(() => {
+        curtain.classList.toggle('on', on);
+        window.setTimeout(done, on ? AD_CURTAIN_IN_MS : AD_CURTAIN_OUT_MS);
+      });
+    });
   }
 
   toast(text: string, iconName?: IconName): void {

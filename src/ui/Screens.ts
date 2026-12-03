@@ -190,8 +190,8 @@ export class Screens {
       perks.length > 0 ? h('div.lvup-perks', { style: { '--cols': String(perks.length <= 4 ? perks.length : perks.length <= 6 ? 3 : 4) } }, ...perks.map((p, i) => h('div.lvup-perk', { style: { animationDelay: `${0.35 + i * 0.12}s` } }, icon(p.icon, 34), h('span', { text: p.text })))) : null,
       // §8.1: 5 gems and the level's cash, or for an ad 10 gems and double the cash (20 gems and double for 30 gems).
       this.ui.gemsUi.doubles(
-        h('span.db-stack', {}, h('span', {}, icon('cash', 24), `+${formatNumber(reward.cash)}`), h('span', {}, icon('gem', 22), `+${this.game.econ.gems.sources.levelUp}`)),
-        h('span.db-stack', {}, h('span', {}, icon('cash', 26), `+${formatNumber(reward.cash * 2)}`), h('span', {}, icon('gem', 24), `+${this.game.econ.gems.sources.levelUpAd}`)),
+        h('span.db-stack', {}, h('span', {}, icon('cash', 24), `+${formatNumber(reward.cash)}`), this.game.gems.on ? h('span', {}, icon('gem', 22), `+${this.game.econ.gems.sources.levelUp}`) : null),
+        h('span.db-stack', {}, h('span', {}, icon('cash', 26), `+${formatNumber(reward.cash * 2)}`), this.game.gems.on ? h('span', {}, icon('gem', 24), `+${this.game.econ.gems.sources.levelUpAd}`) : null),
         'levelUp', this.game.econ.gems.sources.levelUpGems.pay, finish),
     ], { closable: false, center: true, className: 'levelup-sheet' });
   }
@@ -279,7 +279,7 @@ export class Screens {
       goal ? tile('t-goal', goal.icon, 'Goal', `${goal.text} · ${Math.min(g.objectives.shown.progress, g.objectives.shown.target)}/${g.objectives.shown.target}`, go(() => this.goal()), 0, true) : null,
       g.progression.isFeatureUnlocked('conductorUpgrades') ? tile('t-conductor', 'conductor', 'Conductor', g.econ.switches.skins ? 'Upgrades and outfits' : 'Upgrades', go(() => this.upgrades()), upgrades) : null,
       // Owner (1 Dec): the boosts button left the play screen; gems, boosts and instant cash are here.
-      tile('t-shop', 'bag', 'Shop', 'Gems, boosts and cash', go(() => this.ui.gemsUi.shop('boosts'))),
+      tile('t-shop', 'bag', 'Shop', g.econ.switches.gems ? 'Gems, boosts and cash' : 'Boosts and upgrades', go(() => this.ui.gemsUi.shop('boosts'))),
       MONETIZATION_ENABLED || !g.econ.switches.skins ? null : tile('t-paint', 'paint', 'Paint Shop', 'Liveries', go(() => this.paintSheet())),
       g.meta.questsUnlocked() || g.meta.loginUnlocked() ? tile('t-daily', 'calendar', 'Daily', 'Calendar and quests', go(() => this.daily()), dailyCount) : null,
       tile('t-album', 'album', 'Postcards', `${g.data.meta.postcards.length} collected`, go(() => this.album())),
@@ -320,7 +320,7 @@ export class Screens {
       info.preview ? h('div.gt-left.preview', {}, icon('lock', 22), h('span', { text: 'Preview: nothing is carried over' })) : null,
       h('div.gt-keep-title', { text: 'You keep' }),
       h('div.gt-keeps', {},
-        keepChip('gem', formatNumber(info.gems), 'Gems'),
+        this.game.gems.on ? keepChip('gem', formatNumber(info.gems), 'Gems') : null,
         keepChip('conductor', level > 0 ? `+${level}` : '0', 'Conductor'),
       ),
       h('div.gt-stays', {}, icon('carriage', 22), h('span', { text: 'Your train, Fares and shoes stay here' })),
@@ -416,7 +416,7 @@ export class Screens {
         ? h('p', { text: 'Countryside Local is at its top level: the finest train on the line.' })
         : h('div.quest', {}, icon('star', 30), h('div.info', {}, `${lp.current} / ${lp.needed} stars to level ${next}`, h('div.bar', {}, h('i', { style: { width: `${pct}%` } })))),
       reward ? h('div.section-title', { text: `Level ${next} brings` }) : null,
-      reward ? h('ul.perks', {}, ...[`+${g.econ.gems.sources.levelUp} gems and +${formatNumber(reward.cash)} Fares`, ...perks].map((t) => h('li', { text: t }))) : null,
+      reward ? h('ul.perks', {}, ...[g.gems.on ? `+${g.econ.gems.sources.levelUp} gems and +${formatNumber(reward.cash)} Fares` : `+${formatNumber(reward.cash)} Fares`, ...perks].map((t) => h('li', { text: t }))) : null,
       ...this.whistleGoal(),
       RIVALS_ENABLED ? h('div.section-title', { text: 'Countryside League' }) : null,
       RIVALS_ENABLED ? h('p', { text: standing.next ? `Overtake ${standing.next.owner.name}'s ${standing.next.name} in ${formatNumber(standing.next.reputation - g.data.route.stars)} stars.` : 'Number one: the best sleeper on the line.' }) : null,
@@ -664,7 +664,7 @@ export class Screens {
     let n = 0;
     for (const key of ['speed', 'capacity', 'fareBonus'] as const) {
       const cost = g.gems.nextCost(key);
-      if (cost !== null && cost <= g.wallet.get('gems')) n++;
+      if (cost !== null && cost <= g.wallet.get(g.gems.on ? 'gems' : 'cash')) n++;
     }
     return n;
   }
@@ -867,7 +867,8 @@ export class Screens {
       s.devTools ? h('button.btn.primary', { onclick: () => { close(); this.devPanel(); } }, icon('wrench', 24), 'Open developer tools') : null,
       // §6: anything the store still holds (a payment that cleared later, a pack never delivered) is delivered now.
       // The packs are consumable, so this matters most for the permanent products to come.
-      h('button.btn', {
+      // Gems off: nothing is sold for real money, so nothing to restore.
+      !g.econ.switches.gems ? null : h('button.btn', {
         onclick: async () => {
           const held = await g.purchases.restore();
           g.ui.toast(held > 0 ? `Restored ${held} purchase${held > 1 ? 's' : ''}` : 'Nothing to restore', 'check');

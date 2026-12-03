@@ -88,15 +88,19 @@ export class Gems {
     const id = w.tiles.standingOn();
     if (!id) return null;
     const def = w.unlocks.defs.find((d) => d.id === id);
-    if (!def || def.kind === 'couple' || !w.unlocks.isAvailable(id)) return null;
+    if (!def || (def.kind === 'couple' && !this.cfg.ads.payRestRule.couplings) || !w.unlocks.isAvailable(id)) return null;
     const r = this.cfg.ads.payRestRule;
     const owed = w.unlocks.remaining(id);
     if (owed <= 0 || w.unlocks.paid(id) < def.price * r.minPaidShare) return null;
-    if (w.wallet.get('cash') >= r.emptyBelow) return null;
-    if (owed > this.perMinute() * r.maxMinutes) return null;
+    // Owner (3 Dec): "when even 10% of the tile is put in and the rest isn't available": the wallet cannot cover it.
+    if (w.wallet.get('cash') >= Math.max(r.emptyBelow, owed)) return null;
+    if (r.maxMinutes > 0 && owed > this.perMinute() * r.maxMinutes) return null;
     if (this.sessionSeconds() < r.sessionSeconds) return null;
-    const free = this.state.firstPayRest;
+    // Owner (3 Dec): "we don't give the first free": every one is an ad (`firstFree` brings the gift back).
+    const free = r.firstFree && this.state.firstPayRest;
     if (!free && !this.adOk('payRest')) return null;
+    // With gems off the ad is the only way: no ad loaded, no offer (never a bubble with nothing to tap).
+    if (!free && !this.on && !this.adReady('payRest')) return null;
     return { id, owed, free };
   }
 
@@ -163,13 +167,29 @@ export class Gems {
     return conductorEffect(this.w.data.conductor, this.cfg.conductor);
   }
 
+  /** Gems off (config `switches.gems`): every price is in Fares. */
+  get on(): boolean {
+    return this.w.econ.switches.gems;
+  }
+
+  /** The next level's price: gems, or Fares with gems switched off (times the route's price multiplier). */
   nextCost(track: ConductorTrack): number | null {
-    return conductorGemCost(this.w.data.conductor[track], this.cfg.conductor);
+    const level = this.w.data.conductor[track];
+    if (this.on) return conductorGemCost(level, this.cfg.conductor);
+    const costs = this.cfg.conductor.cashCosts;
+    return level >= costs.length ? null : Math.round(costs[level] * this.w.econ.route.priceMultiplier);
   }
 
   buyConductor(track: ConductorTrack): boolean {
     const cost = this.nextCost(track);
-    if (cost === null || !this.spend(cost, `conductor:${track}`, `conductor:${track}`)) return false;
+    if (cost === null) return false;
+    if (!this.on) {
+      if (!this.w.wallet.trySpend('cash', cost, `conductor:${track}`)) {
+        this.w.audio.play('tock');
+        this.w.ui.toast('Not enough Fares', 'cash');
+        return false;
+      }
+    } else if (!this.spend(cost, `conductor:${track}`, `conductor:${track}`)) return false;
     this.levelUp(track);
     return true;
   }
@@ -391,7 +411,7 @@ export class Gems {
       return;
     }
     if (choice === 'gems') {
-      if (w.wallet.trySpend('gems', gems, `gems:${spot}`)) {
+      if (this.on && w.wallet.trySpend('gems', gems, `gems:${spot}`)) {
         this.track(spot, 'PaidGems');
         grant('gems');
         return;
@@ -405,6 +425,7 @@ export class Gems {
 
   /** Pays `cost` gems for `what`, or opens the not-enough sheet (§7: never a silent failure). */
   spend(cost: number, what: string, sink: string): boolean {
+    if (!this.on) return false;
     const w = this.w;
     if (w.wallet.trySpend('gems', cost, sink)) {
       w.events.emit('gems.spent', { amount: cost, sink });

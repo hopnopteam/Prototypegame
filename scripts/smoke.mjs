@@ -210,9 +210,12 @@ const decisions = await page.evaluate(() => window.nightExpress.monetization.for
 const would = decisions.filter((d) => d.verdict === 'ok' && d.result !== 'playerBusy');
 if (!forced) check(ads.length === 0 && would.length > 0, `no forced ads without a real ad network; the shadow rules place ${would.length} of ${decisions.length} departures`);
 else check(ads.length > 0, `forced interstitials shown through the ad network (${ads.length})`);
-check(decisions.every((d) => d.phase === 'departing'), `every forced-ad decision at the departure (${decisions.length})`);
-check(would.every((d) => d.departure > 2), 'no forced ad at a new player\'s first two departures');
-check(would.every((d) => d.session >= 180), 'no forced ad in the first 3 minutes of the first session');
+check(decisions.every((d) => (d.spot === 'ride' ? d.phase === 'onTheMove' : d.phase === 'departing')), `every forced-ad decision at a departure or, as a catch-up, on the ride (${decisions.length}, ${decisions.filter((d) => d.spot === 'ride').length} on the ride)`);
+// Owner (3 Dec): "ads like every 3 minutes or less": after the first, no gap much over `ads.maxGapSeconds` (180 s) while playing.
+const gaps = would.slice(1).map((d, i) => d.life - would[i].life);
+check(gaps.every((g) => g <= 240), `forced ads every 3 minutes or so (gaps ${gaps.map((g) => Math.round(g)).join(', ')} s)`);
+// Owner (3 Dec): no forced ad in a new player's first 5 minutes of play (was: the first two departures and 3 minutes).
+check(would.every((d) => d.life >= 300), `no forced ad in a new player's first 5 minutes (first at ${would[0] ? Math.round(would[0].life) : '-'} s)`);
 check(would.every((d, i) => i === 0 || d.life - would[i - 1].life >= 60), 'forced ads at least 60 s apart');
 
 // Standing in a doorway as the doors shut must never trap the conductor inside the wall.

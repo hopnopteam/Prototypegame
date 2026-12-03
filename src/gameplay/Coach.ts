@@ -425,7 +425,7 @@ export class Coach {
       case 'map':
         return w.train.count >= 3;
       case 'miles':
-        return w.progression.isFeatureUnlocked('conductorUpgrades') && w.gems.nextCost('capacity') !== null && w.wallet.get('gems') >= (w.gems.nextCost('capacity') ?? Infinity);
+        return w.progression.isFeatureUnlocked('conductorUpgrades') && w.gems.nextCost('capacity') !== null && w.wallet.get(w.gems.on ? 'gems' : 'cash') >= (w.gems.nextCost('capacity') ?? Infinity);
       case 'cafe':
       case 'dining':
       case 'clear':

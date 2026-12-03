@@ -1,3 +1,4 @@
+import { ECONOMY } from '../config/economy';
 import type { LineTransitionDef } from '../config/lineTransition';
 import type { RouteArchive } from '../save/SaveData';
 import { routeById } from '../config/routes';
@@ -164,14 +165,16 @@ export class TransitionUi {
     }
     box.appendChild(confetti);
     const gains = el('div', 'gd-chest-gains');
-    const gain = (iconName: 'gem', value: number, label: string, cls: string): HTMLElement => {
+    const gain = (iconName: 'gem' | 'cash', value: number, label: string, cls: string): HTMLElement => {
       const chip = el('div', `gd-gain ${cls}`);
       chip.append(icon(iconName, 44), el('b', '', `+${value}`), el('span', '', label));
       return chip;
     };
-    gains.append(gain('gem', def.chest.gems, 'Gems', 'gem'));
-    const hint = el('div', 'gd-chest-hint', 'Enough for a conductor level and a boost');
-    const carried = el('div', 'gd-chest-carried', `Carried over: ${brought.gems} gems and your conductor`);
+    // Gems switched off (config `switches.gems`): the chest is a purse of Fares to start the new line with.
+    const gemsOn = ECONOMY.switches.gems;
+    gains.append(gemsOn ? gain('gem', def.chest.gems, 'Gems', 'gem') : gain('cash', def.chest.cash, 'Fares', 'cash'));
+    const hint = el('div', 'gd-chest-hint', gemsOn ? 'Enough for a conductor level and a boost' : 'A head start on the new line');
+    const carried = el('div', 'gd-chest-carried', gemsOn ? `Carried over: ${brought.gems} gems and your conductor` : 'Carried over: your conductor');
     const card = el('div', 'gd-chest');
     card.append(ribbon, box, gains, hint, carried);
     if (preview) card.append(el('div', 'gd-preview', 'Preview: nothing is paid'));

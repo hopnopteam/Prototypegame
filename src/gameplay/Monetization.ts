@@ -23,6 +23,11 @@ export interface OfferView {
 export interface MonetizationHooks {
   /** Pause gameplay and audio while an ad covers the screen. */
   setAdPlaying(playing: boolean): void;
+  /**
+   * Owner (3 Dec: "forced ads after every station stop, but make it smooth"): a soft curtain over the game before a
+   * forced ad and lifted after it, resolved once its fade is done.
+   */
+  adCurtain(on: boolean): Promise<void>;
   /** The first thing on screen a forced ad must never interrupt (the opening, the line change, a sheet…), or null. */
   adBlocker(): AdBlocker | null;
   /** Seconds of play in this session, and whether it is the player's first. */
@@ -32,6 +37,11 @@ export interface MonetizationHooks {
 
 /** Seconds an allowed forced ad waits at the departure for the conductor to finish a job before it is skipped. */
 const FORCED_WAIT = 6;
+/**
+ * Seconds into the departure before a forced ad (owner: "make it smooth"): the doors close, the whistle blows and the
+ * train starts to move first, so the ad comes as the stop's last beat instead of cutting it off.
+ */
+const FORCED_DELAY = 1.4;
 
 /** Offers that wait politely (they are not tied to a moment that is about to pass). */
 const SOFT_OFFERS: OfferId[] = ['cashStash', 'speedBoost', 'supplyDelivery'];
@@ -51,8 +61,10 @@ export interface ForcedAdRecord {
   life: number;
   session: number;
   departure: number;
-  /** The journey phase at the decision (always `departing`: the one spot). */
+  /** The journey phase at the decision (`departing`, or `onTheMove` for a catch-up ad). */
   phase: string;
+  /** Where it was decided: the departure, or the ride once `ads.maxGapSeconds` passed without one. */
+  spot?: 'departure' | 'ride';
   verdict: InterstitialVerdict;
   /** The ad network's answer when one was shown. */
   result?: string;
@@ -414,8 +426,12 @@ export class Monetization {
   /** Called every step: the waiting departure shows its ad once the conductor is between jobs. */
   private updateForced(dt: number): void {
     const pending = this.pendingForced;
-    if (!pending) return;
+    if (!pending) {
+      this.updateCatchUp(dt);
+      return;
+    }
     pending.waited += dt;
+    if (pending.waited < FORCED_DELAY) return;
     if (this.w.zones.playerWorking) {
       if (pending.waited > FORCED_WAIT) {
         this.pendingForced = null;
@@ -430,6 +446,32 @@ export class Monetization {
     else void this.show(shadow);
   }
 
+  /** Seconds until the catch-up rule looks again (once a second is plenty). */
+  private catchUpIn = 0;
+
+  /**
+   * Owner (3 Dec: "we need ads like every 3 minutes or less"): stops are not evenly spaced (a player can linger at one),
+   * so when `ads.maxGapSeconds` pass with no forced ad, one plays on the ride at the first moment the conductor is
+   * between jobs, behind the same curtain. Every rule still applies (the new player's 5 minutes, the grace, the
+   * cooldown, the blockers), and never at a stop, the busiest part of play. A new player's first comes as their
+   * 5 minutes end.
+   */
+  private updateCatchUp(dt: number): void {
+    const w = this.w;
+    const gap = w.econ.ads.maxGapSeconds;
+    if (gap <= 0 || this.busy || w.journey.phase !== 'onTheMove') return;
+    this.catchUpIn -= dt;
+    if (this.catchUpIn > 0) return;
+    this.catchUpIn = 1;
+    if (w.zones.playerWorking) return;
+    const last = (this.forcedAds ? w.adPolicy.history.lastInterstitialAt : this.shadowHistory.lastInterstitialAt) ?? w.econ.ads.noAdsFirstSeconds - gap;
+    if (w.lifetimeSeconds() - last < gap) return;
+    const { verdict, shadow } = this.decide();
+    if (verdict !== 'ok') return;
+    log.info('Ads', `${Math.round(w.lifetimeSeconds() - last)} s since the last forced ad: one on the ride`);
+    void this.show(shadow, 'ride');
+  }
+
   private skip(reason: InterstitialVerdict | 'playerBusy', shadow: boolean): void {
     const w = this.w;
     this.lastVerdict = reason === 'playerBusy' ? 'notReady' : reason;
@@ -439,7 +481,7 @@ export class Monetization {
     log.info('Ads', `departure ${this.departures}: no forced ad (${reason})`);
   }
 
-  private async show(shadow: boolean): Promise<void> {
+  private async show(shadow: boolean, spot: 'departure' | 'ride' = 'departure'): Promise<void> {
     const w = this.w;
     this.lastVerdict = 'ok';
     const minute = Math.floor(this.hooks.session().seconds / 60);
@@ -447,7 +489,7 @@ export class Monetization {
       this.shadowHistory.lastInterstitialAt = w.lifetimeSeconds();
       this.shadowHistory.lastInterstitialStop = w.journey.stopSerial;
       this.shownThisSession++;
-      this.record({ verdict: 'ok', result: 'shadow', shadow });
+      this.record({ verdict: 'ok', result: 'shadow', shadow, spot });
       return;
     }
     w.adPolicy.recordInterstitial(w.lifetimeSeconds(), w.journey.stopSerial);
@@ -455,13 +497,17 @@ export class Monetization {
     this.shownThisSession++;
     w.save.markDirty();
     this.busy = true;
+    // The curtain comes down over the moving train (the sound fades with it), the ad plays, and the curtain lifts
+    // on the same moment of the ride: never a hard cut either way.
     this.hooks.setAdPlaying(true);
-    const result = await w.ads.showInterstitial('departure');
+    await this.hooks.adCurtain(true);
+    const result = await w.ads.showInterstitial(spot);
+    await this.hooks.adCurtain(false);
     this.hooks.setAdPlaying(false);
     this.busy = false;
-    this.record({ verdict: 'ok', result, shadow });
-    if (result === 'completed') w.analytics.log(EVENTS.interstitialShown, { placement: 'departure', session_minute: minute, departure: this.departures });
-    else w.analytics.log('ad_forced_failed', { placement: 'departure', result, sdk: w.ads.network });
+    this.record({ verdict: 'ok', result, shadow, spot });
+    if (result === 'completed') w.analytics.log(EVENTS.interstitialShown, { placement: spot, session_minute: minute, departure: this.departures });
+    else w.analytics.log('ad_forced_failed', { placement: spot, result, sdk: w.ads.network });
   }
 
   // ─── Purchases ──────────────────────────────────────────────────────────────

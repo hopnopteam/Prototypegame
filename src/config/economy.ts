@@ -51,6 +51,12 @@ export const ECONOMY = {
     dailyRewards: false,
     /** Cosmetics: the Paint Shop's liveries and the conductor's outfits and uniforms. */
     skins: false,
+    /**
+     * Gems (owner, 3 Dec: "remove the gems currency entirely, everything is money based only"). Off: no gem counter,
+     * packs, gem prices or gem rewards; every reward is an ad (the ad button alone) and the conductor's levels are
+     * bought with Fares (`gems.conductor.cashCosts`).
+     */
+    gems: false,
   },
   journey: {
     /**
@@ -135,6 +141,12 @@ export const ECONOMY = {
      * Furniture keeps `radius`.
      */
     wallClearance: 0.34,
+    /**
+     * The same for guests and staff (owner, 3 Dec: "clipping in game is still happening quite a lot"): their bodies and
+     * arms reach about 0.31 m to the side at full height, so a push from the crowd or a step aside left them up to 5 cm
+     * inside a wall. Every nav node, anchor and path of every floor plan is already this far from walls (checked).
+     */
+    npcWallClearance: 0.31,
     baseCarryCapacity: 3,
     /** Quick travel (tap a carriage on the train map) walks the route this much faster… */
     dashMultiplier: 1.8,
@@ -847,14 +859,24 @@ export const ECONOMY = {
      * by its dotted path (`ads.cooldownSeconds`); the rules are in `sim/AdPolicy.ts`. False turns forced ads off.
      */
     interstitialsEnabled: true,
-    /** A new player's first this many departures ever never show an ad (lifetime, saved). */
-    noAdStopsNewPlayer: 2,
-    /** No forced ad in the first 3 minutes of the very first session. */
-    firstSessionGraceSeconds: 180,
+    /**
+     * A new player's first this many departures ever never show an ad (lifetime, saved). Owner (3 Dec: "instead of 10
+     * minutes no ads, do it 5 minutes"): 0, the 5 minutes below decide instead.
+     */
+    noAdStopsNewPlayer: 0,
+    /** No forced ad in a new player's first 5 minutes of play (lifetime, across sessions); then one after every stop. */
+    noAdsFirstSeconds: 300,
+    /** No forced ad in the first this many seconds of the very first session (the 5 minutes above cover it). */
+    firstSessionGraceSeconds: 0,
     /** No forced ad in the first 60 seconds of any later session. */
     sessionGraceSeconds: 60,
     /** At least this long between two forced ads. */
     cooldownSeconds: 60,
+    /**
+     * Owner (3 Dec: "ads like every 3 minutes or less"): when this long passes with no forced ad, one plays on the
+     * ride at the next moment the conductor is between jobs (0: departures only).
+     */
+    maxGapSeconds: 180,
     /** A watched reward ad delays the next forced ad by this long. */
     afterRewardedSeconds: 60,
     /** At most this many forced ads a session (0: no cap). A safety switch. */

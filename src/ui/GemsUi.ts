@@ -106,6 +106,15 @@ export class GemsUi {
     }, label ? h('span.gb-word', { text: label }) : null, icon('gem', small ? 18 : 22), h('b', { text: formatNumber(cost) }));
   }
 
+  /** A Fares price (gems switched off): green when it can be paid, greyed when not. */
+  cashButton(cost: number, onTap: () => void, label = ''): HTMLButtonElement {
+    const g = this.game;
+    return h(`button.gem-btn.cash-btn${g.wallet.get('cash') >= cost ? '' : '.short'}` as 'button', {
+      'aria-label': `${label ? `${label} for ` : ''}${cost} Fares`,
+      onclick: (e: Event) => { e.stopPropagation(); g.audio.play('click'); onTap(); },
+    }, icon('cash', 22), h('b', { text: formatNumber(cost) }));
+  }
+
   /** §7: a spend of 100 gems or more is confirmed once. */
   private confirm(cost: number, what: string, onYes: () => void): void {
     let close: () => void = () => undefined;
@@ -122,6 +131,13 @@ export class GemsUi {
   pair(spot: AdSpotId, gems: number, onAd: () => void, onGems: () => void, adNote?: string, gemNote?: string): HTMLElement {
     // Never a button that does nothing (§8): no ad ready (or the day's cap reached), only the gem price.
     const adReady = this.game.gems.adReady(spot);
+    // Gems off (config `switches.gems`): the ad alone; with none loaded a quiet note says so.
+    if (!this.game.gems.on) {
+      return h('div.ad-pair.ad-only', {},
+        adReady ? h('button.ad-free', { 'aria-label': 'Watch an ad, free', onclick: (e: Event) => { e.stopPropagation(); onAd(); } },
+          icon('ad', 24), h('span.af-words', {}, h('b', { text: 'Free' }), h('small', { text: adNote ? `Watch ad · ${adNote}` : 'Watch ad' })))
+          : h('span.ad-wait', { text: 'No ad right now' }));
+    }
     const gemBtn = this.gemButton(gems, onGems);
     if (gemNote) {
       // The gem side buys something different (a longer boost): it says so under its price.
@@ -146,7 +162,10 @@ export class GemsUi {
     // buttons share the row under them, each under its own amount. With no ad loaded the gem button fills its column.
     const pair = this.pair(spot, gems, () => pick('ad'), () => pick('gems'));
     const solo = !pair.querySelector('.ad-free');
-    if (solo) {
+    if (!this.game.gems.on) {
+      // Gems off: with no ad loaded, Collect alone (the ad column is left out, not shown empty).
+      if (solo) return h('div.doubles.single', {}, h('div.db-amt.big', {}, now), h('button.btn.db-collect', { onclick: (e: Event) => { e.stopPropagation(); pick('none'); } }, collectWord));
+    } else if (solo) {
       pair.classList.add('solo');
       pair.querySelector('.gem-btn')?.prepend(h('span.gb-word', { text: '×2' }));
     }
@@ -162,15 +181,19 @@ export class GemsUi {
 
   shop(tab: ShopTab = 'gems', from = 'hud'): void {
     const g = this.game;
-    let current = tab;
-    const balance = h('div.shop-balance', {}, icon('gem', 26), h('b', { text: formatNumber(g.wallet.get('gems')) }));
+    // Gems off (config `switches.gems`): no Gems tab and no gem balance; the shop is boosts and the conductor.
+    let current: ShopTab = !g.gems.on && tab === 'gems' ? 'boosts' : tab;
+    const tabList = ([['gems', 'gem', 'Gems'], ['boosts', 'bolt', 'Boosts'], ['conductor', 'conductor', 'Conductor']] as const).filter(([id]) => g.gems.on || id !== 'gems');
+    const balance = g.gems.on
+      ? h('div.shop-balance', {}, icon('gem', 26), h('b', { text: formatNumber(g.wallet.get('gems')) }))
+      : h('div.shop-balance', {}, icon('cash', 26), h('b', { text: formatNumber(g.wallet.get('cash')) }));
     const body = h('div.shop-body');
-    const tabs = h('div.shop-tabs', { role: 'tablist' });
+    const tabs = h(`div.shop-tabs${tabList.length === 2 ? '.two' : ''}` as 'div', { role: 'tablist' });
     const draw = (): void => {
-      tabs.replaceChildren(...([['gems', 'gem', 'Gems'], ['boosts', 'bolt', 'Boosts'], ['conductor', 'conductor', 'Conductor']] as const).map(([id, ic, word]) =>
+      tabs.replaceChildren(...tabList.map(([id, ic, word]) =>
         h(`button.shop-tab${id === current ? '.on' : ''}` as 'button', { role: 'tab', 'aria-selected': String(id === current), onclick: () => { current = id; g.audio.play('click'); draw(); } }, icon(ic, 24), h('span', { text: word }))));
       body.replaceChildren(...(current === 'gems' ? this.gemsTab(draw) : current === 'boosts' ? this.boostsTab(draw) : this.conductorTab(draw)));
-      (balance.lastChild as HTMLElement).textContent = formatNumber(g.wallet.get('gems'));
+      (balance.lastChild as HTMLElement).textContent = formatNumber(g.wallet.get(g.gems.on ? 'gems' : 'cash'));
     };
     draw();
     // Prices come from the store; a shop opened before it answered redraws once it has.
@@ -209,7 +232,7 @@ export class GemsUi {
       const left = g.gems.boostLeft(b.id);
       return h(`div.shop-row.boost-row${left > 0 ? '.running' : ''}` as 'div', {},
         icon(b.icon, 40),
-        h('div.sr-text', {}, h('b', { text: b.name }), h('span', { text: b.line(Math.round(def.gemSeconds / 60)) }),
+        h('div.sr-text', {}, h('b', { text: b.name }), h('span', { text: b.line(Math.round((g.gems.on ? def.gemSeconds : def.adSeconds) / 60)) }),
           left > 0 ? h('span.sr-clock', {}, icon('clock', 16), formatClock(left)) : null),
         this.pair('boost', def.gems,
           () => g.gems.reward('boost', 'ad', 0, (got) => { if (got !== 'none') { g.gems.startBoost(b.id, def.adSeconds); redraw(); } }),
@@ -229,7 +252,7 @@ export class GemsUi {
       h('div.sr-text', {}, h('b', { text: 'Special stop' }), h('span', { text: coming ? `Next stop: ${coming}` : 'Make the next stop a special one: a rush, a festival, a market…' })),
       coming ? h('span.sr-max', { text: 'Booked' }) : this.gemButton(cfg.eventReroll, () => { const title = g.gems.rerollEvent(); if (title) { g.ui.toast(title, 'flag'); redraw(); } }, undefined, false, 'a special stop'),
     );
-    return [...rows, vip, reroll];
+    return g.gems.on ? [...rows, vip, reroll] : [...rows, vip];
   }
 
   private conductorTab(redraw: () => void): HTMLElement[] {
@@ -241,13 +264,18 @@ export class GemsUi {
       return h('div.shop-row.track', {},
         icon(t.icon, 40),
         h('div.sr-text', {},
-          h('div.sr-head', {}, h('b', { text: t.name }), h('span.sr-lv', { text: `${level}/${c.costs.length}` })),
-          h('div.pips10', {}, ...c.costs.map((_, i) => h(`i${i < level ? '.on' : ''}` as 'i'))),
+          // The name on its own line; the level beside the pips (owner, 3 Dec: "make sure all the buttons are well
+          // aligned": beside the name it squeezed "Quick feet" to "Quick fe…" on a 360 px phone).
+          h('div.sr-head', {}, h('b', { text: t.name })),
+          h('div.sr-pips', {}, h('div.pips10', {}, ...c.costs.map((_, i) => h(`i${i < level ? '.on' : ''}` as 'i'))), h('span.sr-lv', { text: `${level}/${c.costs.length}` })),
           h('span', { text: cost === null ? 'Top level' : `Next: ${nextLevelWords(t.id, level, c)}` })),
-        cost === null ? h('span.sr-max', { text: 'Max' }) : this.gemButton(cost, () => { if (g.gems.buyConductor(t.id)) redraw(); }, undefined, false, `${t.name} level ${level + 1}`),
+        cost === null ? h('span.sr-max', { text: 'Max' })
+          : g.gems.on ? this.gemButton(cost, () => { if (g.gems.buyConductor(t.id)) redraw(); }, undefined, false, `${t.name} level ${level + 1}`)
+            : this.cashButton(cost, () => { if (g.gems.buyConductor(t.id)) redraw(); }, `${t.name} level ${level + 1}`),
       );
     });
     const step = g.gems.nextOfflineStep();
+    if (!g.gems.on) return rows;
     return [
       ...rows,
       h('div.shop-row', {}, icon('zzz', 40),
@@ -432,12 +460,12 @@ export class GemsUi {
     const def = g.unlocks.defs.find((d) => d.id === tile.id);
     if (!def) return this.hideBubble();
     // §3, §8.1: a helper still being earned by hand can be made ready now (an ad, two a day, or 30 gems).
-    if (def.kind === 'hire' && g.unlocks.workShort(def)) return this.skipBubble(tile, def.label);
+    if (def.kind === 'hire' && g.unlocks.workShort(def)) return g.gems.on || g.gems.adReady('hireSkip') ? this.skipBubble(tile, def.label) : this.hideBubble();
     const paidShare = Math.min(1, g.unlocks.paid(tile.id) / Math.max(1, def.price));
     const offer = g.gems.payRestOffer();
     if (!offer) return this.hideBubble();
     const ring = Math.max(0, 1 - g.gems.payRestAge / g.econ.gems.ads.payRestRule.ringSeconds);
-    const key = `${tile.id}|${Math.ceil(offer.owed)}|${offer.free}|${paidShare.toFixed(2)}|${g.gems.adsLeft('payRest')}`;
+    const key = `${tile.id}|${Math.ceil(offer.owed)}|${offer.free}|${paidShare.toFixed(2)}|${g.gems.adsLeft('payRest')}|${g.gems.adReady('payRest')}`;
     if (key !== this.bubbleKey) {
       this.bubbleKey = key;
       const bar = h('div.gb-bar', {}, h('i.gb-paid', { style: { width: `${(paidShare * 100).toFixed(1)}%` } }), h('i.gb-ghost', { style: { left: `${(paidShare * 100).toFixed(1)}%`, width: `${((1 - paidShare) * 100).toFixed(1)}%` } }));

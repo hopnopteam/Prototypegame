@@ -114,7 +114,8 @@ export interface LineTransitionDef {
    * new train can be painted the moment it arrives, and the Rail Miles buy a conductor upgrade (3/6/10), so the
    * player starts the new line a step faster than they left the old one.
    */
-  chest: { gems: number };
+  /** `cash` is paid instead of `gems` while gems are switched off (config `switches.gems`), on the new line. */
+  chest: { gems: number; cash: number };
 
   /** Step 9, the postcard of the finished train. */
   postcard: { frame: string; ink: string; stamp: string; caption: string };
@@ -147,7 +148,7 @@ export const COUNTRYSIDE_TO_RIVIERA: LineTransitionDef = {
     sting: 'steelband',
     seconds: 6,
   },
-  chest: { gems: 150 },
+  chest: { gems: 150, cash: 400 },
   postcard: { frame: '#C9A35E', ink: '#2F5F4F', stamp: 'COUNTRYSIDE LINE', caption: 'The Countryside Express, restored' },
   captions: {
     hero: 'Look what you built',
@@ -186,7 +187,7 @@ export const RIVIERA_TO_WINTER: LineTransitionDef = {
     sting: 'steelband',
     seconds: 6,
   },
-  chest: { gems: 150 },
+  chest: { gems: 150, cash: 400 },
   postcard: { frame: '#3E8FC9', ink: '#1F4F7A', stamp: 'RIVIERA COAST LINE', caption: 'The Riviera Coast Line, complete' },
   captions: {
     hero: 'Look what you built',

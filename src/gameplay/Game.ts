@@ -410,6 +410,8 @@ export class Game implements World {
       else if (!source.startsWith('unlock:')) this.analytics.log(EVENTS.currencySpent, { currency: kind, amount: Math.round(-delta), sink: source });
       this.save.markDirty();
     });
+    // Gems switched off (config `switches.gems`): nothing adds any (level-ups, perfect stops, the line's chest…).
+    this.wallet.accepts = (kind) => kind !== 'gems' || this.econ.switches.gems;
     this.progression = new Progression(this.econ.progression, this.data.route);
     // Class upgrades wait for their route level: a flag per level reached (older saves get theirs here).
     for (let level = 1; level <= this.progression.level; level++) this.data.profile.flags[`level_${level}`] = true;
@@ -429,7 +431,7 @@ export class Game implements World {
     route.stopsCompleted === 0 && route.legsCompleted === 0 ? 'stationStop' : 'onTheMove');
 
     this.flow = new Flow(this);
-    this.map = new TrainMap(this.econ.player.radius, this.econ.player.wallClearance);
+    this.map = new TrainMap(this.econ.player.radius, this.econ.player.wallClearance, this.econ.player.npcWallClearance);
     this.demand = new Demand(this);
     this.zones = new ZoneSystem(this.scene);
     // Job pads reach further than their rings, never through a wall, and float their icons over what they serve.
@@ -483,6 +485,7 @@ export class Game implements World {
     this.coach = new Coach(this);
     this.monetization = new Monetization(this, {
       setAdPlaying: (playing) => this.setAdPlaying(playing),
+      adCurtain: (on) => ui.adCurtain(on),
       adBlocker: () => this.adBlocker(),
       session: () => ({ seconds: Math.max(0, this.lifetimeSeconds() - this.sessionStartLife), first: this.data.profile.sessionCount <= 1 }),
       showFirstClassOffer: (discounted, price, onBuy, onClose) => ui.showFirstClassOffer(discounted, price, onBuy, onClose),

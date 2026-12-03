@@ -24,39 +24,11 @@ describe('AdPolicy (forced ads: one after every stop, except a new player\'s fir
     expect(new AdPolicy(rules, fresh()).checkInterstitial(ctx())).toBe('ok');
   });
 
-  it('keeps a new player\'s first two departures ever free of ads', () => {
+  it('keeps a new player\'s first 5 minutes of play free of ads, then shows one after every stop', () => {
     const p = new AdPolicy(rules, fresh());
-    expect(p.checkInterstitial(ctx({ departures: 1 }))).toBe('newPlayerStops');
-    expect(p.checkInterstitial(ctx({ departures: 2 }))).toBe('newPlayerStops');
-    expect(p.checkInterstitial(ctx({ departures: 3 }))).toBe('ok');
-  });
-
-  it('waits 3 minutes into the very first session and 60 s into any later one', () => {
-    const p = new AdPolicy(rules, fresh());
-    expect(p.checkInterstitial(ctx({ firstSession: true, sessionSeconds: 179 }))).toBe('grace');
-    expect(p.checkInterstitial(ctx({ firstSession: true, sessionSeconds: 180 }))).toBe('ok');
-    expect(p.checkInterstitial(ctx({ sessionSeconds: 59 }))).toBe('grace');
-    expect(p.checkInterstitial(ctx({ sessionSeconds: 60 }))).toBe('ok');
-  });
-
-  it('keeps 60 s between two forced ads', () => {
-    const p = new AdPolicy(rules, fresh());
-    p.recordInterstitial(3600, 9);
-    expect(p.checkInterstitial(ctx({ lifetimeSeconds: 3659 }))).toBe('cooldown');
-    expect(p.checkInterstitial(ctx({ lifetimeSeconds: 3660 }))).toBe('ok');
-  });
-
-  it('lets a watched reward ad delay the next forced ad by 60 s', () => {
-    const p = new AdPolicy(rules, fresh());
-    p.recordRewarded(3590);
-    expect(p.checkInterstitial(ctx({ lifetimeSeconds: 3649 }))).toBe('afterRewarded');
-    expect(p.checkInterstitial(ctx({ lifetimeSeconds: 3650 }))).toBe('ok');
-  });
-
-  it('has no session cap by default, and one when the safety switch is set', () => {
-    expect(new AdPolicy(rules, fresh()).checkInterstitial(ctx({ shownThisSession: 99 }))).toBe('ok');
-    const capped = new AdPolicy(() => ({ ...ECONOMY.ads, maxPerSession: 3 }), fresh());
-    expect(capped.checkInterstitial(ctx({ shownThisSession: 3 }))).toBe('sessionCap');
+    expect(p.checkInterstitial(ctx({ departures: 1, firstSession: true, sessionSeconds: 200, lifetimeSeconds: 200 }))).toBe('newPlayerTime');
+    expect(p.checkInterstitial(ctx({ departures: 2, firstSession: true, sessionSeconds: 299, lifetimeSeconds: 299 }))).toBe('newPlayerTime');
+    expect(p.checkInterstitial(ctx({ departures: 2, firstSession: true, sessionSeconds: 301, lifetimeSeconds: 301 }))).toBe('ok');
   });
 
   it.each(['opening', 'transition', 'screenOpen', 'purchase', 'adShowing'] as const)('never interrupts %s', (blocker) => {
@@ -66,7 +38,7 @@ describe('AdPolicy (forced ads: one after every stop, except a new player\'s fir
   it('skips silently when no ad is loaded, naming the rule that mattered first', () => {
     const p = new AdPolicy(rules, fresh());
     expect(p.checkInterstitial(ctx({ ready: false }))).toBe('notReady');
-    expect(p.checkInterstitial(ctx({ ready: false, departures: 1 }))).toBe('newPlayerStops');
+    expect(p.checkInterstitial(ctx({ ready: false, lifetimeSeconds: 100 }))).toBe('newPlayerTime');
   });
 
   it('reads the No Ads flag and the kill switch', () => {

@@ -9,12 +9,16 @@ export interface AdRules {
   interstitialsEnabled: boolean;
   /** A new player's first this many departures ever never show an ad (counted over the player's lifetime, saved). */
   noAdStopsNewPlayer: number;
+  /** A new player's first this many seconds of play ever (lifetime, saved) never show an ad (owner, 3 Dec: 5 minutes). */
+  noAdsFirstSeconds: number;
   /** No forced ad in the first this many seconds of the very first session. */
   firstSessionGraceSeconds: number;
   /** No forced ad in the first this many seconds of any later session. */
   sessionGraceSeconds: number;
   /** At least this many seconds between two forced ads. */
   cooldownSeconds: number;
+  /** With no forced ad for this long, one plays on the ride (Monetization's catch-up; 0: departures only). */
+  maxGapSeconds: number;
   /** A watched reward ad delays the next forced ad by this long. */
   afterRewardedSeconds: number;
   /** At most this many forced ads a session (0: no cap; kept as a safety switch). */
@@ -59,6 +63,7 @@ export type InterstitialVerdict =
   | 'disabled'
   | 'noAds'
   | 'newPlayerStops'
+  | 'newPlayerTime'
   | 'grace'
   | 'cooldown'
   | 'afterRewarded'
@@ -76,6 +81,7 @@ export class AdPolicy {
     if (!r.interstitialsEnabled) return 'disabled';
     if (ctx.noForcedAds) return 'noAds';
     if (ctx.departures <= r.noAdStopsNewPlayer) return 'newPlayerStops';
+    if (ctx.lifetimeSeconds < r.noAdsFirstSeconds) return 'newPlayerTime';
     if (ctx.sessionSeconds < (ctx.firstSession ? r.firstSessionGraceSeconds : r.sessionGraceSeconds)) return 'grace';
     if (h.lastInterstitialAt !== null && ctx.lifetimeSeconds - h.lastInterstitialAt < r.cooldownSeconds) return 'cooldown';
     if (h.lastRewardedAt !== null && ctx.lifetimeSeconds - h.lastRewardedAt < r.afterRewardedSeconds) return 'afterRewarded';

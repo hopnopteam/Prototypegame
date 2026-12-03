@@ -54,7 +54,7 @@ function extrasClosed(map: TrainMap): void {
 }
 
 describe('TrainMap', () => {
-  const map = new TrainMap(ECONOMY.player.radius);
+  const map = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
   extrasClosed(map);
   map.rebuild(FULL_TRAIN, false);
   const spawn = map.anchor(0, 'playerSpawn');
@@ -96,7 +96,7 @@ describe('TrainMap', () => {
   });
 
   it('with every venue extra bought (the piano, a second range…), everything else stays in reach', () => {
-    const full = new TrainMap(ECONOMY.player.radius);
+    const full = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
     full.rebuild(FULL_TRAIN, false);
     const reach = reachable(full, full.anchor(0, 'playerSpawn'));
     for (const c of full.carriages) {
@@ -109,7 +109,7 @@ describe('TrainMap', () => {
 
   it('every refit of every venue (its own furnishings) keeps every pad, tile and seat in reach', () => {
     for (let tier = 0; tier <= 3; tier++) {
-      const m = new TrainMap(ECONOMY.player.radius);
+      const m = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
       extrasClosed(m);
       m.rebuild(FULL_TRAIN, false, false, FULL_TRAIN.map((t) => (t === 'lobby' || t === 'sleeper' ? 0 : tier)));
       const reach = reachable(m, m.anchor(0, 'playerSpawn'));
@@ -135,14 +135,14 @@ describe('TrainMap', () => {
   });
 
   it('opens the platform during a station stop', () => {
-    const open = new TrainMap(ECONOMY.player.radius);
+    const open = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
     open.rebuild(FULL_TRAIN, true);
     const openReach = reachable(open, spawn);
     for (const door of open.doors()) expect(openReach(door.outside, 0.2)).toBe(true);
   }, 30_000);
 
   it('routes guests from the door to every cabin and bathroom', () => {
-    const open = new TrainMap(ECONOMY.player.radius);
+    const open = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
     open.rebuild(FULL_TRAIN, true);
     const from = open.doors()[0].outsideNode;
     for (const c of open.carriages) {
@@ -153,7 +153,7 @@ describe('TrainMap', () => {
   });
 
   it('closes platform routes when the doors shut', () => {
-    const open = new TrainMap(ECONOMY.player.radius);
+    const open = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
     open.rebuild(FULL_TRAIN, true);
     const door = open.doors()[0];
     open.setDoorsOpen(false);
@@ -161,7 +161,7 @@ describe('TrainMap', () => {
   });
 
   it('works with a single carriage (the start of the game)', () => {
-    const small = new TrainMap(ECONOMY.player.radius);
+    const small = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
     small.rebuild(['lobby'], false);
     const reach = reachable(small, small.anchor(0, 'playerSpawn'));
     expect(reach(small.anchor(0, 'deskService'))).toBe(true);
@@ -183,7 +183,7 @@ describe('TrainMap', () => {
   it('reaches every room, spot and anchor in every class floor plan', () => {
     // Tiers 0–1 share the Basic plan tested above.
     for (let tier = 2; tier <= 5; tier++) {
-      const m = new TrainMap(ECONOMY.player.radius);
+      const m = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
       extrasClosed(m);
       m.rebuild(FULL_TRAIN, false, true, FULL_TRAIN.map(() => tier));
       const reach = reachable(m, m.anchor(0, 'playerSpawn'));
@@ -208,7 +208,7 @@ describe('TrainMap', () => {
 
 /** Session 22: a locked room is shut. Nobody can walk into it from the corridor until it is bought. */
 describe('TrainMap: locked rooms are closed', () => {
-  const map = new TrainMap(ECONOMY.player.radius);
+  const map = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
   extrasClosed(map);
   // Every room locked but the first of each carriage.
   map.lockedRooms = (i) => {

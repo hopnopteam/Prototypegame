@@ -739,9 +739,10 @@ export class LineTransition {
       // What `payChest` does, through the wallet (its counters and the analytics hear it); the payment and its mark are
       // written together, so a relaunch never pays it twice.
       a.chestPaid = true;
-      w.wallet.add('gems', def.chest.gems, 'lineChest');
+      if (w.econ.switches.gems) w.wallet.add('gems', def.chest.gems, 'lineChest');
+      else w.wallet.add('cash', def.chest.cash, 'lineChest');
       w.save.saveNow();
-      log.info('Transition', `line-complete chest paid: ${def.chest.gems} gems`);
+      log.info('Transition', `line-complete chest paid: ${w.econ.switches.gems ? `${def.chest.gems} gems` : `${def.chest.cash} Fares`}`);
     }
     this.startPostcard();
   }
