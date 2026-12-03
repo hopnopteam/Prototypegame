@@ -57,7 +57,7 @@ export class TrainNeeds {
     const type = w.train.types[index];
     const x = type === 'supply' || type === 'luggage' ? 0 : type === 'lobby' ? -0.9 : CORRIDOR_X;
     const z = carriageOriginZ(index) + (type === 'lobby' ? 3.6 : HUB_Z);
-    return w.map.walk.nearestWalkable(x, z);
+    return w.map.playerWalk.nearestWalkable(x, z);
   }
 
   /** Which carriage a world z is in (the gangway counts as the car in front). */

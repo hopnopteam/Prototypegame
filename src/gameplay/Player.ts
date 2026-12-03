@@ -197,7 +197,7 @@ export class Player implements Actor {
     this.vz = approach(this.vz, tz, accel);
     // Safety net: if the floor ever closed around the conductor (a door shutting on them, a carriage
     // re-laid under them), step onto the nearest open floor instead of being stuck in a wall.
-    const walk = w.map.walk;
+    const walk = w.map.playerWalk;
     if (!walk.isWalkable(this.pos.x, this.pos.z)) {
       const free = walk.nearestWalkable(this.pos.x, this.pos.z);
       this.pos.x = free.x;
@@ -219,7 +219,7 @@ export class Player implements Actor {
     const moving = Math.hypot(this.vx, this.vz) > 0.05;
     if (moving) {
       const before = { x: this.pos.x, z: this.pos.z };
-      w.map.walk.move(this.pos, this.vx * dt, this.vz * dt, this.travel.active ? 0 : p.doorAssist, this.travel.active ? 1 : p.wallGlide);
+      w.map.playerWalk.move(this.pos, this.vx * dt, this.vz * dt, this.travel.active ? 0 : p.doorAssist, this.travel.active ? 1 : p.wallGlide);
       const mx = this.pos.x - before.x;
       const mz = this.pos.z - before.z;
       this.speedNow = Math.hypot(mx, mz) / Math.max(1e-4, dt);

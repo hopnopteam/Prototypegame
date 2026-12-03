@@ -33,7 +33,7 @@ function walkTo(map: TrainMap, start: Vec2, target: Vec2, limit = 3): number {
     const acc = p.acceleration * DT;
     vx += Math.max(-acc, Math.min(acc, Math.sin(dir) * p.moveSpeed - vx));
     vz += Math.max(-acc, Math.min(acc, Math.cos(dir) * p.moveSpeed - vz));
-    map.walk.move(pos, vx * DT, vz * DT, p.doorAssist, p.wallGlide);
+    map.playerWalk.move(pos, vx * DT, vz * DT, p.doorAssist, p.wallGlide);
   }
   return Infinity;
 }
@@ -41,7 +41,7 @@ function walkTo(map: TrainMap, start: Vec2, target: Vec2, limit = 3): number {
 describe('rooms are easy to enter', () => {
   for (const tier of [0, 2, 3, 4, 5]) {
     it(`class tier ${tier}: from anywhere in the corridor beside a room, a push at it gets in within a second`, () => {
-      const map = new TrainMap(p.radius);
+      const map = new TrainMap(p.radius, p.wallClearance);
       const types = [...DEFAULT_TRAIN];
       map.rebuild(types, false, false, types.map((t) => (t === 'lobby' || t === 'sleeper' ? tier : 0)));
       const corridorX = (-2.54 + PARTITION_X0) / 2;
@@ -56,7 +56,7 @@ describe('rooms are easy to enter', () => {
           const target = map.toWorld(c.index, r.spot);
           for (const dz of [-1.0, -0.5, 0, 0.5, 1.0]) {
             const start = { x: corridorX, z: mid + dz };
-            if (!map.walk.isWalkable(start.x, start.z)) continue;
+            if (!map.playerWalk.isWalkable(start.x, start.z)) continue;
             const seconds = walkTo(map, start, target);
             expect(seconds, `${c.layout.type} ${r.name}, starting ${dz} m along the corridor`).toBeLessThan(1.0);
           }

@@ -179,7 +179,7 @@ export class Ui implements GameUi {
   private readonly hud: {
     top: HTMLElement; cash: HTMLElement; cashVal: HTMLElement; gems: HTMLElement; gemsVal: HTMLElement;
     level: HTMLButtonElement; levelBadge: HTMLElement; levelCount: HTMLElement;
-    journey: HTMLElement; journeyTrain: HTMLElement; journeyFill: HTMLElement; journeyClock: HTMLElement; journeyWait: HTMLElement; journeyWaitCount: HTMLElement; journeyBell: HTMLElement;
+    journey: HTMLElement; journeyTrain: HTMLElement; journeyFill: HTMLElement; journeyClock: HTMLElement; journeyWait: HTMLElement; journeyWaitCount: HTMLElement; journeyBell: HTMLElement; journeyStock: HTMLElement;
     rating: HTMLElement; ratingFill: HTMLElement;
     side: HTMLElement; menu: HTMLButtonElement; menuDot: HTMLElement; shop: HTMLButtonElement; conductor: HTMLButtonElement; conductorDot: HTMLElement;
     dare: HTMLButtonElement; dareFace: HTMLCanvasElement; dareIcon: HTMLElement; dareCount: HTMLElement;
@@ -243,11 +243,13 @@ export class Ui implements GameUi {
     const journeyWaitCount = h('b');
     const journeyWait = h('span.wait', { hidden: true }, icon('ticket', 14), journeyWaitCount);
     const journeyBell = h('span.bellcue', { hidden: true }, icon('bell', 18));
+    // Owner, 2 Dec: the cupboard's state at a stop, ticked the moment it is restocked (not only on the card after the bell).
+    const journeyStock = h('span.stock', { hidden: true, 'aria-label': 'Supply cupboard' }, icon('crate', 16), h('i.stock-tick', { 'aria-hidden': 'true' }));
     // The Train Rating (fix list 4.2), session 26: one star and the number at the head of the route line (five little
     // stars were one more busy strip).
     const ratingFill = h('span.val', { text: '3.0' });
     const rating = h('div.rating', { role: 'img', 'aria-label': 'Train rating' }, icon('star', 15), ratingFill);
-    const journey = h('div.journey', { 'aria-label': 'Journey' }, rating, h('div.track', {}, journeyFill, journeyTrain), journeyClock, journeyWait, journeyBell);
+    const journey = h('div.journey', { 'aria-label': 'Journey' }, rating, h('div.track', {}, journeyFill, journeyTrain), journeyClock, journeyStock, journeyWait, journeyBell);
 
     const button = (name: IconName, label: string, onclick: () => void): HTMLButtonElement =>
       h('button', { 'aria-label': label, title: label, onclick: () => this.tap(onclick) }, icon(name, 26));
@@ -349,7 +351,7 @@ export class Ui implements GameUi {
     // Rival Watch is switched off (config: RIVALS_ENABLED); its bar only joins the page when it is on.
     if (RIVALS_ENABLED) root.insertBefore(this.rivalBar.el, this.offerLayer);
 
-    this.hud = { top, cash, cashVal, gems, gemsVal, level, levelBadge, levelCount, journey, journeyTrain, journeyFill, journeyClock, journeyWait, journeyWaitCount, journeyBell, rating, ratingFill, side, menu, menuDot, shop, conductor, conductorDot, dare, dareFace, dareIcon, dareCount };
+    this.hud = { top, cash, cashVal, gems, gemsVal, level, levelBadge, levelCount, journey, journeyTrain, journeyFill, journeyClock, journeyWait, journeyWaitCount, journeyBell, journeyStock, rating, ratingFill, side, menu, menuDot, shop, conductor, conductorDot, dare, dareFace, dareIcon, dareCount };
     window.addEventListener('resize', () => {
       this.rectTimer = 0;
       this.snapTimer = 0;
@@ -561,6 +563,15 @@ export class Ui implements GameUi {
     setVisible(hud.journeyWait, waitingFor > 0);
     setText(hud.journeyWaitCount, String(waitingFor));
     setVisible(hud.journeyBell, bell);
+    const stockShown = held && !g.coach?.tutorial;
+    setVisible(hud.journeyStock, stockShown);
+    if (stockShown) {
+      const stocked = g.station.trainStocked();
+      if (stocked !== hud.journeyStock.classList.contains('done')) {
+        hud.journeyStock.classList.toggle('done', stocked);
+        if (stocked) replayClass(hud.journeyStock, ['popped']);
+      }
+    }
     // Session 79: the "All aboard?" pill: the stop is done and nobody has rung the bell for a while.
     const nudge = bell && g.station.aboardNudge() && !this.sheetOpen;
     setVisible(this.aboardPill.el, nudge);

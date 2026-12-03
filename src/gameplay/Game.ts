@@ -429,7 +429,7 @@ export class Game implements World {
     route.stopsCompleted === 0 && route.legsCompleted === 0 ? 'stationStop' : 'onTheMove');
 
     this.flow = new Flow(this);
-    this.map = new TrainMap(this.econ.player.radius);
+    this.map = new TrainMap(this.econ.player.radius, this.econ.player.wallClearance);
     this.demand = new Demand(this);
     this.zones = new ZoneSystem(this.scene);
     // Job pads reach further than their rings, never through a wall, and float their icons over what they serve.

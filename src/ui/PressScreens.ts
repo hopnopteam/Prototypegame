@@ -20,24 +20,37 @@ export class PressScreens {
   }
 
   /**
-   * Session 79 (owner: "naming the train… feels sterile… the interview… in a newspaper form, like a classy newspaper"):
-   * the naming card is tonight's front page waiting for its headline: the Gazette's masthead, "Introducing" over a line
-   * of type where the name is set (the input), the suggestions as typeset alternatives and one gold button that sends
-   * it to press.
+   * The naming card: tonight's front page waiting for its headline (session 79; rebuilt 2 Dec, owner: "more alignment
+   * and depth… too AI generated… much more realistic"). A sheet of newsprint with the Gazette's masthead and folio,
+   * "Introducing" over the headline where the name is set in type (the input), a deck, a halftone photograph of the
+   * player's own train with its caption, readers' suggestions in a ruled box, and a red rubber stamp that sends it to
+   * press. While the name is typed the frame stays put and the page slides up clear of the keyboard (keepAboveKeyboard).
    */
   naming(suggestions: string[], onDone: (name: string) => void): void {
     const g = this.game;
-    const input = h('input.name-input.gz-type', { type: 'text', maxlength: String(TRAIN_NAME_MAX), value: suggestions[0] ?? '', 'aria-label': 'Train name', autocomplete: 'off', spellcheck: 'false' }) as HTMLInputElement;
-    const chips = h('div.name-chips.gz-chips', {}, ...suggestions.map((name) => h('button.name-chip', {
-      onclick: () => {
-        input.value = name;
-        g.audio.play('click');
-      },
-    }, name)));
+    const input = h('input.gz-type', { type: 'text', maxlength: String(TRAIN_NAME_MAX), value: suggestions[0] ?? '', 'aria-label': 'Train name', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'done' }) as HTMLInputElement;
+    const picks: HTMLElement[] = [];
+    const mark = (): void => {
+      for (const p of picks) p.classList.toggle('on', p.dataset.name === input.value.trim());
+    };
+    for (const name of suggestions) {
+      picks.push(h('button.gz-pick', {
+        'data-name': name,
+        onclick: () => {
+          input.value = name;
+          mark();
+          g.audio.play('click');
+        },
+      }, name));
+    }
+    input.addEventListener('input', mark);
     let done = false;
+    let release = (): void => undefined;
     const finish = (): void => {
       if (done) return;
       done = true;
+      input.blur();
+      release();
       paper.classList.add('gz-sent');
       g.audio.play('clunk', { volume: 0.6 });
       g.haptics.light();
@@ -51,43 +64,53 @@ export class PressScreens {
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') finish();
     });
+    const photo = h('canvas.gz-photo', { width: 600, height: 250 }) as HTMLCanvasElement;
+    const livery = g.currentLivery();
+    drawTrainPhoto(photo, { id: 7, livery: livery.body, trim: livery.trim, carriages: g.train.count, paints: g.train.paints() });
+    const station = g.station.currentStation().name;
     const paper = h('article.gz.gz-naming', { role: 'dialog', 'aria-label': 'Name your train' },
-      gazetteMasthead('Stop press', 'Front page'),
-      h('p.gz-kicker', { text: 'A new sleeper joins the country line' }),
-      h('div.gz-slot', {},
-        h('span.gz-small', { text: 'Introducing' }),
-        input,
-        h('span.gz-small.under', { text: 'Name her for the front page' }),
+      gazetteMasthead('Front page', ['Weather', 'Clear, stars by night'], ['Price', 'One penny']),
+      h('div.gz-kicker', {}, h('span', { text: 'Introducing' })),
+      h('label.gz-head', {}, input),
+      h('p.gz-deck', { text: 'A new sleeper joins the country line, and the whole platform turns out to see her off.' }),
+      h('figure.gz-fig', {},
+        photo,
+        h('figcaption', {}, h('b', { text: 'Pride of the line. ' }), `The new sleeper at ${station} station last night. Gazette staff photograph.`),
       ),
-      h('div.gz-or', {}, h('span', { text: 'or set one of these' })),
-      chips,
-      h('button.btn.gold.gz-send', { 'data-default': '', onclick: finish }, icon('news', 22), 'Send to press'),
+      h('section.gz-picks', {},
+        h('h4', { text: 'Our readers suggest' }),
+        h('div.gz-pick-list', {}, ...picks),
+      ),
+      h('button.gz-stamp', { 'data-default': '', onclick: finish }, h('span', { text: 'Send to press' })),
+      h('footer.gz-foot', { text: 'Timetables, p. 4  ·  Weather, p. 6  ·  Letters, p. 9' }),
     );
-    const scrim = h('div.scrim.center.press-scrim.gz-scrim', {}, paper);
+    mark();
+    const wrap = h('div.gz-wrap', {}, paper);
+    const scrim = h('div.scrim.center.press-scrim.gz-scrim', {}, wrap);
     this.ui.root.appendChild(scrim);
+    release = keepAboveKeyboard(wrap, input);
     this.screens.hold();
     g.audio.play('whoosh');
   }
 
   /**
-   * Session 79 (owner: "revamp the whole Gazette interview… a proper question rather than just a prompt"): the interview
-   * is a page of the Gazette. Masthead, dateline, the reporter's byline with an engraved portrait, the question set as
-   * the headline with a drop "Q", columns of print, and the three replies as clippings; the one chosen is stamped
-   * "To print" before the page goes. Every interview is the Gazette's now (the session 4 TV show read as the same
-   * reporter, and its studio card set navy text on navy).
+   * The interview: a page of the Gazette (session 79; rebuilt 2 Dec, owner: "more alignment and depth… much more
+   * realistic"). The question is the headline, over the reporter's byline and engraved portrait, a few lines of real
+   * copy with a drop capital, and a reader's reply coupon: tap a reply, a red tick goes in its box and the coupon is
+   * stamped "To print" before the page goes.
    */
   interview(def: InterviewDef, trainName: string, onAnswer: (index: number) => void): void {
     const g = this.game;
     const host = INTERVIEW_HOSTS[def.show];
     let chosen = false;
-    const slips = def.answers.map((answer, i) => {
-      const slip: HTMLElement = h('button.gz-slip', {
+    const opts = def.answers.map((answer, i) => {
+      const opt: HTMLElement = h('button.gz-opt', {
         'data-default': i === 0 ? '' : undefined,
         onclick: () => {
           if (chosen) return;
           chosen = true;
-          slip.classList.add('picked');
-          paper.classList.add('gz-chosen');
+          opt.classList.add('picked');
+          coupon.classList.add('gz-chosen');
           g.audio.play('clunk', { volume: 0.7 });
           g.haptics.medium();
           window.setTimeout(() => {
@@ -98,30 +121,37 @@ export class PressScreens {
           }, GZ_STAMP_MS);
         },
       },
+      h('span.gz-box', { 'aria-hidden': 'true' }, tickMark()),
       h('span.gz-say', { text: `“${answer.text}”` }),
-      h('span.gz-perk', {}, icon(perkIcon(answer.perk.kind), 15), answer.perk.label),
-      h('span.gz-printed', { 'aria-hidden': 'true', text: 'To print' }));
-      return slip;
+      h('span.gz-perk', {}, icon(perkIcon(answer.perk.kind), 14), answer.perk.label));
+      return opt;
     });
     const portrait = h('canvas.gz-portrait', { width: 96, height: 112 });
     drawReporter(portrait);
     const name = trainName.trim();
+    const who = name ? `the conductor of ${name}` : 'the conductor of the new sleeper';
+    const coupon = h('div.gz-coupon', {},
+      h('div.gz-coupon-head', {}, h('span', { text: '\u2702' }), h('b', { text: 'Your reply' }), h('i', { text: 'tick one' })),
+      ...opts,
+      h('span.gz-printed', { 'aria-hidden': 'true', text: 'To print' }),
+    );
     const paper = h('article.gz.gz-interview', { role: 'dialog', 'aria-label': `${host.title}: interview` },
-      gazetteMasthead('Interview', def.level === 0 ? 'Night edition' : 'Late edition'),
+      gazetteMasthead(def.level === 0 ? 'Night edition' : 'Late edition', ['Inside', 'Timetables, p. 4'], ['Price', 'One penny']),
+      h('div.gz-kicker', {}, h('span', { text: 'Exclusive interview' })),
+      h('h3.gz-headline', { text: `“${quoteWithin(def.question)}”` }),
       h('div.gz-byline', {},
-        portrait,
+        h('figure.gz-portrait-frame', {}, portrait),
         h('div.gz-by', {},
-          h('span.gz-small', { text: 'Exclusive' }),
           h('b', { text: `By ${host.host}` }),
-          h('span', { text: name ? `talks to the conductor of ${name}` : 'Railway correspondent' }),
+          h('span', { text: 'Railway correspondent' }),
         ),
       ),
-      h('h3.gz-q', {}, h('span.gz-drop', { text: 'Q' }), h('span', { text: def.question })),
-      h('div.gz-columns', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-      h('div.gz-reply', {}, h('span', { text: 'Your reply' })),
-      h('div.gz-slips', {}, ...slips),
+      h('p.gz-body', { text: `Our correspondent caught up with ${who} between stations last night, notebook in hand, and put to them the question every platform on the line is asking. Readers will find the reply below; it goes to print tonight.` }),
+      coupon,
+      h('footer.gz-foot', { text: 'Continued on page 3' }),
     );
-    const scrim = h('div.scrim.center.press-scrim.gz-scrim', {}, paper);
+    const wrap = h('div.gz-wrap', {}, paper);
+    const scrim = h('div.scrim.center.press-scrim.gz-scrim', {}, wrap);
     this.ui.root.appendChild(scrim);
     this.screens.hold();
     g.audio.play('whoosh');
@@ -406,14 +436,109 @@ const GZ_SEND_MS = 520;
 /** How long the chosen reply shows its "To print" stamp before the page goes. */
 const GZ_STAMP_MS = 650;
 
-/** The Rail Gazette's masthead: the ears, the name in a big serif and the dateline between rules. */
-function gazetteMasthead(ear: string, edition: string): HTMLElement {
+/**
+ * The Rail Gazette's masthead, set like a real one: two boxed ears either side over the nameplate, then the folio
+ * between a heavy and a fine rule (the volume and number, the edition, today's date).
+ */
+function gazetteMasthead(edition: string, left: [string, string], right: [string, string]): HTMLElement {
+  const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const ear = ([title, line]: [string, string]): HTMLElement => h('div.gz-ear', {}, h('b', { text: title }), h('span', { text: line }));
   return h('header.gz-mast', {},
-    h('div.gz-ears', {}, h('span', { text: ear }), h('span', { text: 'One penny' })),
+    h('div.gz-ears', {}, ear(left), ear(right)),
     h('div.gz-name', { text: 'The Rail Gazette' }),
-    h('div.gz-date', {}, h('span', { text: edition }), h('span', { text: '\u2605' }), h('span', { text: 'Est. 1887' })),
+    h('div.gz-folio', {}, h('span', { text: 'No. 1,204' }), h('b', { text: edition }), h('span', { text: today })),
   );
 }
+
+/** Straight quotes inside a quotation set as single curly ones, as a newspaper does (“…calls you ‘a line’…”). */
+function quoteWithin(text: string): string {
+  let open = true;
+  return text.replace(/"/g, () => {
+    const q = open ? '\u2018' : '\u2019';
+    open = !open;
+    return q;
+  }).replace(/'/g, '\u2019');
+}
+
+/** A hand-drawn red tick, drawn in when a reply is picked (its stroke animates). */
+function tickMark(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M3.5 13.5 C6 15.5 7.5 17.5 9 20.5 C11.5 13 15.5 7 21.5 2.5');
+  svg.appendChild(path);
+  return svg;
+}
+
+/**
+ * The page keeps its size while a name is typed (owner, 2 Dec: "the keyboard space is optimised and the newspaper…
+ * is not changing a lot"). The game's frame is a portrait column as tall as the window, so an Android keyboard that
+ * shortens the window narrowed everything (the page, the HUD, the 3D view). While the input has focus the frame is
+ * held at its pixel size and the page slides up just far enough to keep the name line above the keyboard. Returns
+ * the release (call when the page goes).
+ */
+function keepAboveKeyboard(wrap: HTMLElement, input: HTMLInputElement): () => void {
+  const app = document.getElementById('app');
+  let frozen = false;
+  let lift = 0;
+  const visibleBottom = (): number => {
+    const vv = window.visualViewport;
+    return vv ? vv.offsetTop + vv.height : window.innerHeight;
+  };
+  const place = (): void => {
+    if (!frozen) return;
+    const r = input.getBoundingClientRect();
+    // Where the name line sits with no lift, and how far the keyboard leaves above it.
+    const bottom = r.bottom + lift + KEYBOARD_GAP;
+    const next = Math.max(0, Math.round(bottom - visibleBottom()));
+    if (Math.abs(next - lift) < 2) return;
+    lift = next;
+    wrap.style.setProperty('--gz-lift', `${-lift}px`);
+  };
+  const freeze = (): void => {
+    if (frozen || !app) return;
+    frozen = true;
+    const box = app.getBoundingClientRect();
+    app.style.width = `${box.width}px`;
+    app.style.height = `${box.height}px`;
+    app.style.maxWidth = 'none';
+    wrap.classList.add('gz-typing');
+    // The keyboard takes a moment to come up: look again as it does.
+    for (const ms of [60, 220, 420]) window.setTimeout(place, ms);
+  };
+  const thaw = (): void => {
+    if (!frozen || !app) return;
+    frozen = false;
+    lift = 0;
+    wrap.style.setProperty('--gz-lift', '0px');
+    wrap.classList.remove('gz-typing');
+    app.style.width = '';
+    app.style.height = '';
+    app.style.maxWidth = '';
+  };
+  const onResize = (): void => place();
+  input.addEventListener('focus', freeze);
+  // A tap on a suggestion blurs the input for a moment; only let go once the keyboard has had time to close.
+  const onBlur = (): void => {
+    window.setTimeout(() => {
+      if (document.activeElement !== input) thaw();
+    }, 260);
+  };
+  input.addEventListener('blur', onBlur);
+  window.visualViewport?.addEventListener('resize', onResize);
+  window.addEventListener('resize', onResize);
+  return () => {
+    input.removeEventListener('focus', freeze);
+    input.removeEventListener('blur', onBlur);
+    window.visualViewport?.removeEventListener('resize', onResize);
+    window.removeEventListener('resize', onResize);
+    thaw();
+  };
+}
+
+/** Room left between the name line and the top of the keyboard (px). */
+const KEYBOARD_GAP = 18;
 
 /**
  * Percy Inkwell, engraved: a sepia oval, a bowler, round spectacles, a moustache and a pencil behind the ear, drawn in

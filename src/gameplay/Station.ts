@@ -1,3 +1,4 @@
+import { PRAISE } from '../config/chatter';
 import { CLASS_BY_ID } from '../config/classes';
 import * as THREE from 'three';
 import { STATION_UPGRADES, STATIONS } from '../config/content';
@@ -694,7 +695,12 @@ export class Station {
       pos.x = free.x;
       pos.z = free.z;
     };
-    rescue(player.pos);
+    // The conductor keeps further off walls (TrainMap.playerWalk).
+    if (!w.map.playerWalk.isWalkable(player.pos.x, player.pos.z)) {
+      const free = w.map.playerWalk.nearestWalkable(player.pos.x, player.pos.z);
+      player.pos.x = free.x;
+      player.pos.z = free.z;
+    }
     for (const m of w.staff.members) rescue(m.pos);
     for (const g of w.guests.list) if (g.aboard) rescue(g.pos);
     w.train.setDoors(false);
@@ -1037,6 +1043,9 @@ export class Station {
    * button… a nudge"): the stop is done and the bell has stood ready a while; the HUD's pill and the guide arrow say so.
    */
   aboardNudge(): boolean {
+    // Owner, 2 Dec: the nudge invited the bell before the cupboard was restocked, which cost the stop's star; it waits
+    // until the supplies are in (or nobody is carrying them yet and the cart is not wanted).
+    if (this.cupboardNeed() > 0 || this.supplyInHand) return false;
     return this.bellWaiting() >= this.w.econ.bell.nudgeAfter && !this.w.coach?.tutorial;
   }
 
@@ -1231,6 +1240,9 @@ export class Station {
         if (filled > 0) {
           this.restocksThisStop++;
           w.events.emit('station.restocked', { items: filled });
+          // Owner, 2 Dec: the restock registers the moment it is done, not only on the card after the bell: a word
+          // over the cupboard, and the stop line's cupboard chip ticks green (Ui).
+          if (w.journey.doorsOpen) w.feedback.praise(PRAISE.restock, p.x, p.z - 0.4);
         }
         return true;
       },

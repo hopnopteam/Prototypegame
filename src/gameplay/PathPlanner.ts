@@ -8,7 +8,7 @@ const PASSED_WITHIN = 1.2;
 
 /** True when a straight walk from a to b never leaves the floor. */
 export function lineOfSight(w: World, a: Vec2, b: Vec2): boolean {
-  const walk = w.map.walk;
+  const walk = w.map.playerWalk;
   const d = Math.hypot(b.x - a.x, b.z - a.z);
   const steps = Math.max(2, Math.ceil(d / 0.15));
   for (let i = 1; i < steps; i++) {
@@ -53,7 +53,7 @@ function seenNode(w: World, p: Vec2, within = Infinity): string | null {
  * see a node. Null when there is none within reach.
  */
 function escapeRoute(w: World, from: Vec2): Vec2[] | null {
-  const walk = w.map.walk;
+  const walk = w.map.playerWalk;
   const span = Math.round(ESCAPE_RADIUS / ESCAPE_STEP);
   const size = span * 2 + 1;
   const prev = new Int32Array(size * size).fill(-2);
@@ -96,7 +96,7 @@ const NEIGHBOURS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
  */
 export function pocketExit(w: World, from: Vec2): Vec2 | null {
   if (seenNode(w, from) || escapeRoute(w, from)) return null;
-  const walk = w.map.walk;
+  const walk = w.map.playerWalk;
   for (let r = POCKET_STEP; r <= POCKET_REACH; r += POCKET_STEP) {
     for (let k = 0; k < POCKET_DIRECTIONS; k++) {
       const a = (k / POCKET_DIRECTIONS) * Math.PI * 2;

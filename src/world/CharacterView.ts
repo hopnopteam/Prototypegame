@@ -451,13 +451,41 @@ function propGeometry(kind: PropKind): THREE.BufferGeometry {
       b.add(new THREE.TorusGeometry(0.17, 0.014, 6, 16).rotateX(Math.PI / 2), '#E9E4D8', 0, -0.2, 1.4, 0, 0, 0, style);
       b.add(new THREE.SphereGeometry(0.16, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.7, 1), '#5FA86A', 0, -0.205, 1.4, 0, 0, 0, style);
       break;
-    case 'paper':
-      // An open newspaper held up in front of the face.
-      b.box(-0.11, 0, 0, 0.2, 0.26, 0.012, '#F4EFE3', 0.25, style);
-      b.box(0.11, 0, 0, 0.2, 0.26, 0.012, '#F4EFE3', -0.25, style);
-      b.box(-0.11, 0.08, 0.012, 0.14, 0.03, 0.004, '#6D6A66', 0.25, style);
-      b.box(0.11, 0.05, 0.012, 0.14, 0.02, 0.004, '#9A968F', -0.25, style);
+    case 'paper': {
+      // An open broadsheet (owner, 2 Dec: "fix the animation of NPCs reading"): two pages opened in a shallow V toward
+      // the reader, the fold away from them, held at the outer edges (READ_*). The camera sees the outside pages: the
+      // masthead and columns of print on the back page, a headline, a photo and print on the front.
+      const print = (cx: number, cz: number, a: number, u: number, y: number, w: number, h: number, color: string): void => {
+        // A mark on a page's outer face: page-local (u across, y up), lifted off the paper along its normal.
+        const n = READ_PAGE_D / 2 + 0.002;
+        b.box(cx + u * Math.cos(a) + n * Math.sin(a), y, cz - u * Math.sin(a) + n * Math.cos(a), w, h, 0.003, color, a, style);
+      };
+      for (const s of [-1, 1]) {
+        const a = s * READ_PAGE_ANGLE;
+        const cx = s * READ_PAGE_W / 2 * Math.cos(READ_PAGE_ANGLE);
+        const cz = (READ_PAGE_W / 2) * Math.sin(READ_PAGE_ANGLE);
+        b.box(cx, 0, cz, READ_PAGE_W, READ_PAGE_H, READ_PAGE_D, '#F2ECDD', a, style);
+        const at = (u: number, y: number, w: number, h: number, color: string): void => print(cx, cz, a, u, y, w, h, color);
+        const ox = 0;
+        if (s < 0) {
+          // The front page (on the reader's left, facing out): masthead, a rule, a headline, a photo and two columns.
+          at(ox, 0.11, 0.16, 0.028, '#2B2622');
+          at(ox, 0.088, 0.17, 0.004, '#2B2622');
+          at(ox - 0.01, 0.07, 0.15, 0.014, '#4A4440');
+          at(-0.035, 0.015, 0.09, 0.07, '#8C857A');
+          for (let k = 0; k < 6; k++) at(0.052, 0.04 - k * 0.014, 0.06, 0.005, '#9C968C');
+          for (let k = 0; k < 4; k++) at(-0.035, -0.04 - k * 0.014, 0.09, 0.005, '#9C968C');
+          for (let k = 0; k < 4; k++) at(0.052, -0.054 - k * 0.014, 0.06, 0.005, '#9C968C');
+        } else {
+          // The back page: a headline and three columns of small print.
+          at(ox, 0.1, 0.15, 0.012, '#4A4440');
+          for (const cu of [-0.06, 0, 0.06]) for (let k = 0; k < 11; k++) at(cu, 0.075 - k * 0.016, 0.048, 0.005, '#9C968C');
+        }
+      }
+      // The fold.
+      b.box(0, 0, READ_PAGE_W * Math.sin(READ_PAGE_ANGLE), 0.006, READ_PAGE_H, 0.004, '#D9D1BF', 0, style);
       break;
+    }
     case 'cup':
       b.cylinder(0, 0, 0, 0.045, 0.036, 0.08, PALETTE.porcelain, 10, 'y', style);
       b.cylinder(0, 0.035, 0, 0.038, 0.038, 0.012, '#9B6B45', 10, 'y', style);
@@ -488,13 +516,74 @@ function propGeometry(kind: PropKind): THREE.BufferGeometry {
 }
 
 /** Which prop goes with which action, and where it sits on the body (hand height, in front). */
+/** How often a reader flicks the paper straight, and how long the flick takes (s). */
+const READ_FLICK_EVERY = 4.6;
+const READ_FLICK_SECONDS = 0.4;
+/** The newspaper a guest reads (owner, 2 Dec): its middle in the body's frame, held open below the chin. */
+const READ_Y = 0.63;
+const READ_Z = 0.3;
+/** The paper's tilt (rad): its top leans back toward the reader's eyes a little. */
+const READ_TILT = -0.12;
+/** Each page's size and how far it opens toward the reader from the fold (rad). */
+const READ_PAGE_W = 0.2;
+const READ_PAGE_H = 0.27;
+const READ_PAGE_D = 0.008;
+const READ_PAGE_ANGLE = 0.3;
+/** The arms that hold it, solved once: each hand at a page's outer edge, half way up. */
 const ACTION_PROPS: Partial<Record<CharacterAction, { kind: PropKind; pos: [number, number, number]; rot: [number, number, number] }>> = {
   sweep: { kind: 'broom', pos: [0.08, 0.46, 0.26], rot: [0.75, 0, 0] },
   skim: { kind: 'net', pos: [0.04, 0.62, 0.2], rot: [0.32, 0, 0] },
-  read: { kind: 'paper', pos: [0, 0.74, 0.34], rot: [-0.25, 0, 0] },
+  read: { kind: 'paper', pos: [0, READ_Y, READ_Z], rot: [READ_TILT, 0, 0] },
   stamp: { kind: 'stamp', pos: [0.2, 0.6, 0.3], rot: [0, 0, 0] },
   hug: { kind: 'bundle', pos: [0, 0.58, 0.3], rot: [0, 0, 0] },
 };
+
+/**
+ * The arm pose [pitch x, turn-out z, elbow e] that puts a hand at (tx, ty, tz) from its shoulder (the right arm; the
+ * left mirrors it, `side` in the walk): a small coordinate search, cheap enough when the target changes; callers cache.
+ */
+let readHold: number[] | null = null;
+function readPose(): number[] {
+  if (readHold) return readHold;
+  const edgeX = READ_PAGE_W * Math.cos(READ_PAGE_ANGLE) + 0.012;
+  // The outer edges stand at the paper's own depth (the pages open forward to the fold).
+  const edgeZ = READ_Z - 0.02;
+  readHold = solveArm(edgeX - SHOULDER_X, READ_Y - SHOULDER_Y, edgeZ, [0, 0, 0]);
+  return readHold;
+}
+
+function solveArm(tx: number, ty: number, tz: number, q: number[]): number[] {
+  // The hand anchor's place for a pose, relative to the shoulder (the right arm; the left mirrors it): the arm is
+  // turned out by z, then pitched by x, the forearm bent by e at the elbow (three's XYZ order).
+  const err = (x: number, z: number, e: number): number => {
+    const sy = ELBOW_Y + HAND_AT * Math.cos(e);
+    const sz = HAND_AT * Math.sin(e);
+    const px = -sy * Math.sin(z);
+    const py0 = sy * Math.cos(z);
+    const py = py0 * Math.cos(x) - sz * Math.sin(x);
+    const pz = py0 * Math.sin(x) + sz * Math.cos(x);
+    // Sideways counts most: a hand short of the side is a hand inside the load.
+    return 12 * Math.max(0, tx - px) ** 2 + (px - tx) ** 2 + (py - ty) ** 2 + (pz - tz) ** 2 + 0.002 * (e + 1.1) ** 2;
+  };
+  q[0] = -0.5; q[1] = Math.asin(Math.max(-1, Math.min(1, tx / GRIP_REACH))); q[2] = -1.1;
+  const lo = [-1.9, -0.25, -2.3];
+  const hi = [0.2, 0.9, -0.05];
+  let step = 0.4;
+  let best = err(q[0], q[1], q[2]);
+  for (let it = 0; it < 60 && step > 0.002; it++) {
+    let moved = false;
+    for (let k = 0; k < 3; k++) {
+      for (const d of [step, -step]) {
+        const old = q[k];
+        q[k] = Math.max(lo[k], Math.min(hi[k], old + d));
+        const e = err(q[0], q[1], q[2]);
+        if (e < best) { best = e; moved = true; } else q[k] = old;
+      }
+    }
+    if (!moved) step /= 2;
+  }
+  return q;
+}
 
 /**
  * A chibi character: merged body + separate legs (and arms for staff), a blob shadow, an optional speech
@@ -808,37 +897,7 @@ export class CharacterView {
     const key = `${tx.toFixed(3)} ${tz.toFixed(3)}`;
     if (key === this.holdKey) return this.hold;
     this.holdKey = key;
-    // The hand anchor's place for a pose, relative to the shoulder (the right arm; the left mirrors it): the arm is
-    // turned out by z, then pitched by x, the forearm bent by e at the elbow (three's XYZ order).
-    const err = (x: number, z: number, e: number): number => {
-      const sy = ELBOW_Y + HAND_AT * Math.cos(e);
-      const sz = HAND_AT * Math.sin(e);
-      const px = -sy * Math.sin(z);
-      const py0 = sy * Math.cos(z);
-      const py = py0 * Math.cos(x) - sz * Math.sin(x);
-      const pz = py0 * Math.sin(x) + sz * Math.cos(x);
-      // Sideways counts most: a hand short of the side is a hand inside the load.
-      return 12 * Math.max(0, tx - px) ** 2 + (px - tx) ** 2 + (py - ty) ** 2 + (pz - tz) ** 2 + 0.002 * (e + 1.1) ** 2;
-    };
-    const q = this.hold;
-    q[0] = -0.5; q[1] = Math.asin(Math.max(-1, Math.min(1, tx / GRIP_REACH))); q[2] = -1.1;
-    const lo = [-1.9, -0.25, -2.3];
-    const hi = [0.2, 0.9, -0.05];
-    let step = 0.4;
-    let best = err(q[0], q[1], q[2]);
-    for (let it = 0; it < 60 && step > 0.002; it++) {
-      let moved = false;
-      for (let k = 0; k < 3; k++) {
-        for (const d of [step, -step]) {
-          const old = q[k];
-          q[k] = Math.max(lo[k], Math.min(hi[k], old + d));
-          const e = err(q[0], q[1], q[2]);
-          if (e < best) { best = e; moved = true; } else q[k] = old;
-        }
-      }
-      if (!moved) step /= 2;
-    }
-    return q;
+    return solveArm(tx, ty, tz, this.hold);
   }
   /** Which way each arm was last pushed clear (forward or out), held so it never flips back and forth. */
   private readonly armFront = [false, false];
@@ -1095,12 +1154,24 @@ export class CharacterView {
         this.body.rotation.x += 0.12;
         this.body.rotation.y = Math.sin(t * 2.6) * 0.42;
         break;
-      case 'read':
-        aim(0, -0.75, 0.35, -1.0);
-        aim(1, -0.75, -0.35, -1.0);
-        this.headPitch = 0.22;
-        this.body.rotation.x += Math.sin(t * 1.3) * 0.03;
+      case 'read': {
+        // Both hands at the paper's outer edges (solved, so they hold it; the old pose crossed the arms at the chin and
+        // left the paper floating), the eyes running along the lines, and now and then a flick to straighten it.
+        const hold = readPose();
+        const c = t % READ_FLICK_EVERY;
+        const flick = c < READ_FLICK_SECONDS ? Math.sin((c / READ_FLICK_SECONDS) * Math.PI) : 0;
+        aim(0, hold[0] - flick * 0.08, -hold[1], hold[2]);
+        aim(1, hold[0] - flick * 0.08, hold[1], hold[2]);
+        this.headPitch = 0.34;
+        this.headYaw = Math.sin(t * 1.7) * 0.1;
+        this.body.rotation.x += Math.sin(t * 1.1) * 0.015;
+        const paper = this.props.get('paper');
+        if (paper) {
+          paper.position.y = READ_Y + flick * 0.025;
+          paper.rotation.x = READ_TILT - flick * 0.1;
+        }
         break;
+      }
       case 'sip': {
         // Lift, sip, lower, on a slow loop.
         const cycle = t % 2.2;

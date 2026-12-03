@@ -38,17 +38,24 @@ export class Walkable {
   private areas: Rect[] = [];
   private blocked: Rect[] = [];
 
-  constructor(private readonly radius: number) {}
+  /**
+   * `radius` keeps a character's centre off furniture; `wallRadius` off walls (the room's edges and a doorway's jambs).
+   * Owner, 2 Dec ("the player is still clipping through some walls"): the conductor, drawn 1.1× and reaching 0.34 m
+   * to the side with the arms hanging, sank into a wall at the shared 0.26 m; walls are tall and hide nothing, so they
+   * keep the body clear, while low furniture keeps the old clearance (arms pass over a table).
+   */
+  constructor(private readonly radius: number, private readonly wallRadius = radius) {}
 
   rebuild(carriages: PlacedLayout[], options: WalkableOptions): void {
     const r = this.radius;
+    const wr = this.wallRadius;
     const areas: Rect[] = [];
     const blocked: Rect[] = [];
 
     for (const { layout, originZ, closed, locked } of carriages) {
       const skip = closed && closed.size > 0 ? new Set([...closed].map((i) => layout.props[i]?.rect)) : null;
       for (const room of layout.rooms) {
-        areas.push(rect(room.x0 + r, room.z0 + r + originZ, room.x1 - r, room.z1 - r + originZ));
+        areas.push(rect(room.x0 + wr, room.z0 + wr + originZ, room.x1 - wr, room.z1 - wr + originZ));
       }
       for (const connector of layout.connectors) {
         if (connector.door && (!options.doorsOpen || options.doorsSealed)) continue;
@@ -57,8 +64,8 @@ export class Walkable {
         const c = connector.rect;
         areas.push(
           connector.axis === 'x'
-            ? rect(c.x0, c.z0 + r + originZ, c.x1, c.z1 - r + originZ)
-            : rect(c.x0 + r, c.z0 + originZ, c.x1 - r, c.z1 + originZ),
+            ? rect(c.x0, c.z0 + wr + originZ, c.x1, c.z1 - wr + originZ)
+            : rect(c.x0 + wr, c.z0 + originZ, c.x1 - wr, c.z1 + originZ),
         );
       }
       for (const b of layout.blocked) {

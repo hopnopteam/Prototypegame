@@ -142,9 +142,19 @@ export class GemsUi {
    */
   doubles(now: Node, doubled: Node, spot: AdSpotId, gems: number, pick: (choice: 'none' | 'ad' | 'gems') => void, collectWord = 'Collect'): HTMLElement {
     this.game.gems.offered(spot);
+    // One 2×2 grid (owner: "completely misaligned"): the two amounts share a row, so they are the same height, and the
+    // buttons share the row under them, each under its own amount. With no ad loaded the gem button fills its column.
+    const pair = this.pair(spot, gems, () => pick('ad'), () => pick('gems'));
+    const solo = !pair.querySelector('.ad-free');
+    if (solo) {
+      pair.classList.add('solo');
+      pair.querySelector('.gem-btn')?.prepend(h('span.gb-word', { text: '×2' }));
+    }
     return h('div.doubles', {},
-      h('div.db-col', {}, h('div.db-amt', {}, now), h('button.btn.db-collect', { onclick: (e: Event) => { e.stopPropagation(); pick('none'); } }, collectWord)),
-      h('div.db-col.big', {}, h('div.db-amt', {}, doubled), this.pair(spot, gems, () => pick('ad'), () => pick('gems'))),
+      h('div.db-amt', {}, now),
+      h('div.db-amt.big', {}, doubled),
+      h('button.btn.db-collect', { onclick: (e: Event) => { e.stopPropagation(); pick('none'); } }, collectWord),
+      h('div.db-act.big', {}, pair),
     );
   }
 

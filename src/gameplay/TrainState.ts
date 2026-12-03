@@ -1547,7 +1547,7 @@ export class TrainState {
     w.station?.onTrainChanged();
     // Anyone left where a wall now stands is gently moved onto the floor.
     if (w.player) {
-      const p = w.map.walk.nearestWalkable(w.player.pos.x, w.player.pos.z);
+      const p = w.map.playerWalk.nearestWalkable(w.player.pos.x, w.player.pos.z);
       w.player.pos.x = p.x;
       w.player.pos.z = p.z;
     }

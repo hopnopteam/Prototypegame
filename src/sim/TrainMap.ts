@@ -59,6 +59,8 @@ const PLATFORM_SPINE_STEP = 4;
 export class TrainMap {
   readonly nav = new NavGraph();
   readonly walk: Walkable;
+  /** The conductor's own floor: the same rooms, walls kept further off (the conductor is drawn larger; Walkable). */
+  readonly playerWalk: Walkable;
   carriages: PlacedCarriage[] = [];
   private doorsOpen = false;
   /** Session 22: the opening's covered carriage: its platform doors stay shut until it is opened. */
@@ -69,8 +71,9 @@ export class TrainMap {
   /** Rooms still locked in a carriage (session 22): their doorways are shut until bought. */
   lockedRooms: (index: number) => ReadonlySet<string> | undefined = () => undefined;
 
-  constructor(radius: number) {
+  constructor(radius: number, playerWallRadius = radius) {
     this.walk = new Walkable(radius);
+    this.playerWalk = new Walkable(radius, playerWallRadius);
   }
 
   /**
@@ -308,12 +311,14 @@ export class TrainMap {
       c.closed = this.closedProps(c.index);
       c.locked = this.lockedRooms(c.index);
     }
-    this.walk.rebuild(this.carriages, {
+    const options = {
       doorsOpen: this.doorsOpen,
       doorsSealed: this.sealed,
       platform: this.doorsOpen ? this.platformRoom() : null,
       platformBlocked: this.platformExtras.length ? [...PLATFORM_BLOCKED, ...this.platformExtras] : PLATFORM_BLOCKED,
       rearDeck: this.rearDeckEnabled ? this.rearDeck().room : null,
-    });
+    };
+    this.walk.rebuild(this.carriages, options);
+    this.playerWalk.rebuild(this.carriages, options);
   }
 }

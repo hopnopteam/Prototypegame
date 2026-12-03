@@ -308,7 +308,7 @@ export class Autopilot {
       const a = roll < h.wrong ? away + (this.rand() - 0.5) * 0.8 : this.rand() * Math.PI * 2;
       const r = roll < h.wrong ? 2.5 + this.rand() * 2 : 1.2 + this.rand() * 1.8;
       const to = { x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r };
-      if (w.map.walk.isWalkable(to.x, to.z)) {
+      if (w.map.playerWalk.isWalkable(to.x, to.z)) {
         this.detourTo = to;
         this.detourLeft = 4;
       }

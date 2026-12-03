@@ -77,6 +77,8 @@ export const PRAISE = {
   key: ['Thank you', 'Lovely', 'Wonderful'],
   /** A room tidied by the conductor. */
   tidy: ['Spotless', 'Sparkling', 'Gleaming'],
+  /** The supply cupboard filled at a stop (owner, 2 Dec: it registers there and then). */
+  restock: ['Restocked', 'All stocked', 'Shelves full'],
   /** Shoes polished on the night shift. */
   shoes: ['Shiny', 'Gleaming'],
   /** A venue order served by the conductor, by venue. */

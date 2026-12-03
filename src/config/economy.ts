@@ -112,6 +112,12 @@ export const ECONOMY = {
     wallGlide: 1.6,
     /** Everyone's collision radius (session 15, was 0.3): about the size of a body, so passages feel roomy. */
     radius: 0.26,
+    /**
+     * How far the conductor's centre keeps off walls (owner, 2 Dec: "still clipping through some walls"): drawn 1.1×,
+     * the body and hanging arms reach 0.34 m to the side (measured from the meshes), so 0.26 let them sink into a wall.
+     * Furniture keeps `radius`.
+     */
+    wallClearance: 0.34,
     baseCarryCapacity: 3,
     /** Quick travel (tap a carriage on the train map) walks the route this much faster… */
     dashMultiplier: 1.8,

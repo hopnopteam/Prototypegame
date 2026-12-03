@@ -187,7 +187,7 @@ export class Screens {
         h('div.lvup-title', { text: 'Level up!' }),
         h('div.lvup-sub', { text: this.game.press.trainName }),
       ),
-      perks.length > 0 ? h('div.lvup-perks', {}, ...perks.map((p, i) => h('div.lvup-perk', { style: { animationDelay: `${0.35 + i * 0.12}s` } }, icon(p.icon, 34), h('span', { text: p.text })))) : null,
+      perks.length > 0 ? h('div.lvup-perks', { style: { '--cols': String(perks.length <= 4 ? perks.length : perks.length <= 6 ? 3 : 4) } }, ...perks.map((p, i) => h('div.lvup-perk', { style: { animationDelay: `${0.35 + i * 0.12}s` } }, icon(p.icon, 34), h('span', { text: p.text })))) : null,
       // §8.1: 5 gems and the level's cash, or for an ad 10 gems and double the cash (20 gems and double for 30 gems).
       this.ui.gemsUi.doubles(
         h('span.db-stack', {}, h('span', {}, icon('cash', 24), `+${formatNumber(reward.cash)}`), h('span', {}, icon('gem', 22), `+${this.game.econ.gems.sources.levelUp}`)),
