@@ -182,12 +182,13 @@ const HELPERS = () => {
       try {
         for (const guest of game.guests.list) {
           if (seated.length >= max || !venue.freeSeat()) break;
-          if (guest.trip === 'night' || !guest.cabin) continue;
+          // Session 85: day riders (no cabin) fill venues too, as they do in play.
+          if (guest.trip === 'night' || (!guest.cabin && !guest.dayRider)) continue;
           if (guest.outing) {
             if (guest.outing.venue === venue) continue;
             venues.abandon(guest);
             guest.state = 'resting';
-          } else if (!['resting', 'requesting', 'settling', 'toCabin'].includes(guest.state)) continue;
+          } else if (!['resting', 'requesting', 'settling', 'toCabin', 'strolling', 'lounging'].includes(guest.state)) continue;
           if (!venues.tryOuting(guest, 'evening') && !venues.tryOuting(guest, 'morning')) continue;
           const at = venue.queue.indexOf(guest);
           if (at >= 0) venue.queue.splice(at, 1);
