@@ -24,7 +24,7 @@ const MEDIUM = 0.98;
  */
 async function open(jump, { drop = null, quality = QUALITY, route = null } = {}) {
   const r = route ? `&route=${route}` : '';
-  let page = await openGame(browser, resolve('dist/night-express.html'), `quality=${quality}&jump=${jump}${r}`);
+  let page = await openGame(browser, resolve('dist/night-express.html'), `quality=${quality}&clip=1&jump=${jump}${r}`);
   if (drop) {
     await page.evaluate((d) => {
       const g = window.nightExpress;
@@ -34,7 +34,7 @@ async function open(jump, { drop = null, quality = QUALITY, route = null } = {})
       localStorage.setItem('nightexpress.save', JSON.stringify(data));
       window.__noSave = true;
     }, drop);
-    await page.goto(`file://${resolve('dist/night-express.html')}?quality=${quality}`);
+    await page.goto(`file://${resolve('dist/night-express.html')}?quality=${quality}&clip=1`);
     await page.waitForFunction(() => window.nightExpress && !window.nightExpress.loading, null, { timeout: 180000 });
     await page.evaluate(() => Object.assign(window.nightExpress.econ.service, { impatientSeconds: 1e6, lateSeconds: 1e6, noTipSeconds: 1e6 }));
   }
@@ -77,7 +77,17 @@ async function open(jump, { drop = null, quality = QUALITY, route = null } = {})
     if (await ev(() => { const o = !!document.querySelector('.scrim, .sheet'); window.__s.closeAll(); return o; })) await settle(page, 1200);
     const hidden = await ev(declutter);
     await settle(page, 400);
+    // Zero clipping (owner: "NO CLIP INS… NOTHING CLIPPING AT ALL"): the clip detector reads the still; anyone in a
+    // case is staged out (never the conductor), and a still that still has a case is not saved.
+    const verdict = await ev(verifyStill);
+    if (verdict.cases.length) {
+      console.log(`  REFUSED ${name}: ${JSON.stringify(verdict.cases)}`);
+      refused.push({ name, cases: verdict.cases });
+      return;
+    }
+    if (verdict.staged) await settle(page, 300);
     await page.screenshot({ path: `${out}/${name}.png` });
+    checked.push({ name, staged: verdict.staged });
     console.log('  hidden', JSON.stringify(hidden));
     console.log('shot', name);
   };
@@ -106,6 +116,29 @@ async function open(jump, { drop = null, quality = QUALITY, route = null } = {})
   };
   return { page, ev, shot, look, until, conductor, busyVenue, populate };
 }
+/** Every still's verdict from the clip detector (written next to the shots). */
+const checked = [];
+const refused = [];
+
+/**
+ * Runs the clip detector on the staged still: people in a case (but the conductor) are hidden and the still read
+ * again, up to four times. Effects are hidden on store stills (`declutter`), so only flying bills count there.
+ */
+function verifyStill() {
+  const c = window.__clip;
+  if (!c) return { cases: [{ kind: 'no-detector', a: '', b: '', depth: 0 }], staged: 0 };
+  const conductor = window.nightExpress.player.view.root;
+  let staged = 0;
+  for (let round = 0; round < 5; round++) {
+    const cases = c.still().filter((k) => !/^effect:(?!bill)/.test(k.a));
+    const people = [...c.offenders].filter((r) => r !== conductor);
+    if (!cases.length) return { cases: [], staged };
+    if (round === 4 || !people.length) return { cases, staged };
+    for (const r of people) { r.visible = false; (window.__hidRoots ??= new Set()).add(r); staged++; }
+  }
+  return { cases: [], staged };
+}
+
 const busyMid = (v) => {
   const b = v?.busy;
   if (!b?.length || !v.seats) return v?.seats;
@@ -256,3 +289,6 @@ async function pairs(jump, prefix) {
 }
 for (const name of want.length ? want : Object.keys(scenes)) await scenes[name]();
 await browser.close();
+(await import('node:fs')).writeFileSync(`${out}/clip-verdicts.json`, JSON.stringify({ checked, refused }, null, 1));
+console.log(`${checked.length} still(s) passed the clip detector, ${refused.length} refused.`);
+if (refused.length) process.exit(1);

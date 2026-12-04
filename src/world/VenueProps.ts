@@ -649,7 +649,8 @@ export function buildVenueProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, 
       // The candy bar: a cart with a striped canopy on poles and jars of sweets.
       const cart = tier >= 3 ? LUX.mahogany : tier === 2 ? theme.deep : '#C93B36';
       b.box(cx, Y + 0.38, cz, w - 0.06, 0.46, d - 0.06, cart, 0, { shade: 0.8, surface: 'paint' });
-      for (const fz of [r.z0 + 0.14, r.z1 - 0.14]) b.cylinder(cx, Y + 0.08, fz, 0.07, 0.07, 0.04, '#2B2A2E', 12, 'x', FLAT);
+      // Zero clipping: the wheels touch the floor (they hung 1 cm above it).
+      for (const fz of [r.z0 + 0.14, r.z1 - 0.14]) b.cylinder(cx, Y + 0.07, fz, 0.07, 0.07, 0.04, '#2B2A2E', 12, 'x', FLAT);
       b.slab(rect(r.x0 + 0.02, r.z0 + 0.02, r.x1 - 0.02, r.z1 - 0.02), Y + 0.61, Y + 0.64, tier >= 3 ? '#F1ECE4' : PALETTE.linen, 0, 0, FLAT);
       const sweets = ['#E05A73', '#F2C14E', '#6FB7D9', '#8BC37A', '#C985D6'];
       for (let i = 0; i < 5; i++) b.cylinder(cx + (i % 2 ? 0.06 : -0.06), Y + 0.71, r.z0 + 0.15 + (d - 0.3) * (i / 4), 0.05, 0.05, 0.14, sweets[i], 10, 'y', { shade: 1, surface: 'glass' });
@@ -688,8 +689,11 @@ export function buildVenueProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, 
     case 'premiere': {
       // A red carpet from the door to the seats, edged in gold.
       // (Above the thickest carpet a refit lays, so the two never share a face.)
-      b.slab(r, Y + 0.032, Y + 0.038, PALETTE.gold, 0, 0, FLAT);
-      b.slab(rect(r.x0 + 0.04, r.z0, r.x1 - 0.04, r.z1), Y + 0.038, Y + 0.044, '#B3242E', 0, 0, { ...FLAT, surface: 'velvet' });
+      // Zero clipping: laid down to the floor (a slab 3 cm up floated where no refit carpet lies under it).
+      // Its ends stop 6 mm short of the room's, so no side of it lies in a refit carpet's own end face (that flickered).
+      const run = rect(r.x0, r.z0 + 0.006, r.x1, r.z1 - 0.006);
+      b.slab(run, Y + 0.002, Y + 0.038, PALETTE.gold, 0, 0, FLAT);
+      b.slab(rect(run.x0 + 0.04, run.z0, run.x1 - 0.04, run.z1), Y + 0.038, Y + 0.044, '#B3242E', 0, 0, { ...FLAT, surface: 'velvet' });
       return true;
     }
     case 'reels': {
@@ -1117,8 +1121,10 @@ function buildCinemaSeat(b: GeoBuilder, prop: PropDef, tier: number, seed: numbe
   }
   // A red velvet recliner: rolled arms with gold edging, a tufted back, a footrest folded under.
   for (const az of [r.z0 + 0.05, r.z1 - 0.05]) {
-    b.rounded(cx, Y + 0.3, az, w - 0.06, 0.5, 0.1, 0.04, LUX.velvetRedDeep, { shade: 0.82, surface: 'velvet' });
-    b.box(cx, Y + 0.56, az, w - 0.14, 0.015, 0.1, PALETTE.gold, 0, { ...FLAT, surface: 'paint' });
+    // Zero clipping: the arms stand on the floor (they stopped 5 cm short, so the recliner floated).
+    b.rounded(cx, Y + 0.28, az, w - 0.06, 0.56, 0.1, 0.04, LUX.velvetRedDeep, { shade: 0.82, surface: 'velvet' });
+    // The gold edging a hair wider than the arm, so its ends never share the arm's faces (they flickered).
+    b.box(cx, Y + 0.56, az, w - 0.14, 0.015, 0.106, PALETTE.gold, 0, { ...FLAT, surface: 'paint' });
   }
   b.rounded(cx - 0.03, Y + 0.34, cz, w - 0.1, 0.24, d - 0.2, 0.08, LUX.velvetRed, { shade: 0.88, surface: 'velvet' });
   b.rounded(backX - 0.02, Y + 0.7, cz, 0.16, 0.62, d - 0.16, 0.07, LUX.velvetRed, { shade: 0.85, surface: 'velvet' });

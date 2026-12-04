@@ -338,6 +338,75 @@ def hair():
     return v
 
 
+def srgb_to_linear(c):
+    c = np.asarray(c, dtype=float) / 255.0
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def rug():
+    """The Royal Suite's carpet (owner: "a good high res texture mat that looks luxurious"): an all-over Persian
+    field, a gold diamond lattice with a dark outline on deep crimson, a rosette in every cell (navy and ivory in turn,
+    each with a gold heart), a small gold flower at every crossing, the field's abrash (slow bands of tone, as hand-dyed
+    wool has) and a fine pile. A COLOUR layer: the texel is the colour itself in linear light, drawn over a mid-grey
+    part (#BCBCBC is 0.5 linear, so 2 x texel x part gives the texel back). Seamless, drawn at 2x and filtered down."""
+    n = SIZE * 2
+    y, x = np.mgrid[0:n, 0:n] / n
+    lin = srgb_to_linear
+    crimson, crimson2 = lin((140, 34, 48)), lin((112, 24, 38))
+    gold, gold2 = lin((222, 182, 96)), lin((176, 130, 58))
+    navy, navy2 = lin((34, 52, 98)), lin((60, 84, 140))
+    ivory, ink = lin((240, 228, 202)), lin((58, 14, 22))
+    img = np.zeros((n, n, 3)) + crimson
+    band = 0.5 + 0.5 * np.sin(2 * np.pi * (y * 3 + 0.12 * np.sin(2 * np.pi * x * 2)))
+    img = img * (1 - band[..., None] * 0.22) + crimson2 * (band[..., None] * 0.22)
+
+    def paint(mask, colour):
+        nonlocal img
+        img = img * (1 - mask[..., None]) + colour * mask[..., None]
+
+    def soft(d, w):
+        return np.clip((w - d) / 0.0018, 0, 1)
+
+    step = 0.25
+    du = np.abs((x + y) / step - np.round((x + y) / step)) * step / np.sqrt(2)
+    dv = np.abs((x - y) / step - np.round((x - y) / step)) * step / np.sqrt(2)
+    d = np.minimum(du, dv)
+    paint(soft(d, 0.0085), ink)
+    paint(soft(d, 0.0055), gold)
+    paint(soft(d, 0.0016), gold2)
+    # Cell centres and crossings on a 1/8 grid: (i + j) odd is a cell, even a crossing.
+    g = 0.125
+    for i in range(8):
+        for j in range(8):
+            cx, cy = i * g, j * g
+            dx = (x - cx + 0.5) % 1 - 0.5
+            dy = (y - cy + 0.5) % 1 - 0.5
+            if (i + j) % 2 == 1:
+                rr = np.hypot(dx, dy)
+                th = np.arctan2(dy, dx)
+                r = 0.047
+                outer = navy if (i // 1 + j // 1) % 4 == 1 else ivory
+                inner = ivory if outer is navy else navy2
+                petals = r * (0.6 + 0.4 * np.abs(np.cos(4 * th)))
+                paint(soft(rr, 0), ink)
+                paint(np.clip((petals * 1.14 - rr) / 0.002, 0, 1), ink)
+                paint(np.clip((petals - rr) / 0.002, 0, 1), outer)
+                paint(np.clip((r * 0.52 * (0.82 + 0.18 * np.abs(np.cos(8 * th))) - rr) / 0.002, 0, 1), inner)
+                paint(np.clip((r * 0.3 - rr) / 0.002, 0, 1), gold2)
+                paint(np.clip((r * 0.18 - rr) / 0.002, 0, 1), gold)
+                paint(np.clip((r * 0.07 - rr) / 0.002, 0, 1), crimson)
+            else:
+                dd = np.abs(dx) + np.abs(dy)
+                paint(np.clip((0.028 - dd) / 0.002, 0, 1), ink)
+                paint(np.clip((0.022 - dd) / 0.002, 0, 1), gold)
+                paint(np.clip((0.009 - dd) / 0.002, 0, 1), crimson)
+    knots = 0.95 + 0.05 * (0.5 + 0.5 * np.sin(2 * np.pi * x * 220) * np.sin(2 * np.pi * y * 220))
+    small = Image.fromarray((smooth_noise(20, 2) * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC)
+    mottle = 0.94 + 0.1 * np.asarray(small, dtype=float) / 255.0
+    img = img * (knots * mottle)[..., None]
+    return Image.fromarray(np.clip(img * 255, 0, 255).astype(np.uint8), 'RGB').resize((SIZE, SIZE), Image.LANCZOS)
+
+
 def baked(name, index):
     """A layer baked in Blender (art/blender/<name>_texture.py → assets/textures/src/<name>.png). The bake's output
     is not kept in the repository: without it, the layer already in the sheet (at `index`) is kept as it is."""
@@ -359,11 +428,11 @@ def main():
     sheet = Image.open(OUT).convert('RGB')
     photos = sheet.crop((0, 0, SIZE, SIZE * PHOTO_LAYERS))
     layers = [flagstone(), panel(), carpet(), plank(), plank_worn(), fabric(), baked('sand', PHOTO_LAYERS + 6),
-              twill(), knit(), denim(), tweed(), oxford(), felt(), leather(), straw(), hair()]
+              twill(), knit(), denim(), tweed(), oxford(), felt(), leather(), straw(), hair(), rug()]
     out = Image.new('RGB', (SIZE, SIZE * (PHOTO_LAYERS + len(layers))))
     out.paste(photos, (0, 0))
     for i, v in enumerate(layers):
-        out.paste(to_layer(v), (0, SIZE * (PHOTO_LAYERS + i)))
+        out.paste(v if isinstance(v, Image.Image) else to_layer(v), (0, SIZE * (PHOTO_LAYERS + i)))
     out.save(OUT, quality=88)
     print('wrote', OUT, out.size, os.path.getsize(OUT), 'bytes')
 

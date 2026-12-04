@@ -4,6 +4,7 @@ import type { Tweens } from '../core/Tween';
 import type { ItemKind } from '../core/types';
 import { createItemMesh, createTrayMesh, ITEM_HEIGHT, ON_TRAY, TRAY_TOP } from '../world/ItemMeshes';
 import { BAG_DEPTH, BAG_HANDLE_IN, BAG_SCALE } from '../world/CharacterView';
+import { FLOOR_Y } from '../world/CarriageView';
 
 const tmp = new THREE.Vector3();
 /** A surfboard under the arm is drawn at this size. */
@@ -12,6 +13,11 @@ const BOARD_SCALE = 0.72;
 const FLY_AROUND = 0.5;
 const FLY_LIFT = 0.45;
 const FLY_AHEAD = 0.25;
+/**
+ * Zero clipping: the supplies box tossed from the cart onto the shoulder arcs at least this high over the floor at its
+ * peak, over the top of a carriage's 1.1 m walls when it is caught through a doorway.
+ */
+const SUPPLY_TOSS_TOP = 1.32;
 /** The suitcase model's handle top, above its base (ItemMeshes 'luggage'). */
 const BAG_HANDLE_TOP = 0.32;
 /** Bags held in the hands, at most: two in each (owner: "I liked before how he had two bags in each hand"). */
@@ -139,10 +145,13 @@ export class CarryStack {
         const sy = start.y;
         const sz = start.z;
         const side = sx >= 0 ? 1 : -1;
+        // The curve's peak (a quadratic's middle is a quarter start, half control, a quarter end) clears the walls.
+        const top = SUPPLY_TOSS_TOP + FLOOR_Y - this.anchor.getWorldPosition(tmp).y;
+        const lift = Math.max(Math.max(sy, 0) + FLY_LIFT, 2 * top - sy / 2);
         this.tweens.run(0.3, (t) => {
           const u = 1 - t;
           const cx = sz < 0 ? side * FLY_AROUND : sx / 2;
-          const cy = Math.max(sy, 0) + FLY_LIFT;
+          const cy = lift;
           const cz = Math.max(sz, rz) + FLY_AHEAD;
           mesh.position.set(u * u * sx + 2 * u * t * cx, u * u * sy + 2 * u * t * cy, u * u * sz + 2 * u * t * cz + t * t * this.frontDz);
           mesh.scale.setScalar(SUPPLY_SCALE * (0.6 + 0.4 * t));

@@ -211,6 +211,20 @@ export class GeoBuilder {
    * Multiplies the last part's colours by `factor(x, y, z)` at each vertex (its position as placed): crease shading in
    * cloth, the darker grooves and the sheen of hair. Both colour attributes, so the patterned shade keeps up.
    */
+  /**
+   * Zero clipping: raises every vertex of the last part above height `above` by `by` (the ones below stay), so a long
+   * thin piece (an umbrella's pole) grows and what it holds up (the canopy) rides up whole.
+   */
+  liftLast(above: number, by: number): this {
+    const g = this.parts[this.parts.length - 1];
+    if (!g) return this;
+    const position = g.getAttribute('position');
+    for (let i = 0; i < position.count; i++) if (position.getY(i) > above) position.setY(i, position.getY(i) + by);
+    g.boundingBox = null;
+    g.boundingSphere = null;
+    return this;
+  }
+
   tintLast(factor: (x: number, y: number, z: number) => number): this {
     const g = this.parts[this.parts.length - 1];
     if (!g) return this;
@@ -322,9 +336,19 @@ export class GeoBuilder {
     merged.userData.partLooks = this.looks.slice();
     this.endObject();
     // Objects as vertex ranges [start, end).
-    merged.userData.objects = this.marks
-      .filter((m) => m.to > m.from)
-      .map((m) => ({ label: m.label, start: starts[m.from], end: m.to < starts.length ? starts[m.to] : offset }));
+    const marks = this.marks.filter((m) => m.to > m.from);
+    merged.userData.objects = marks.map((m) => ({ label: m.label, start: starts[m.from], end: m.to < starts.length ? starts[m.to] : offset }));
+    // Zero clipping: each object's box (geometry space), so effects can keep out of solid things (world/SolidField.ts).
+    const box = new THREE.Box3();
+    merged.userData.objectBoxes = marks.map((m) => {
+      box.makeEmpty();
+      for (let p = m.from; p < Math.min(m.to, this.parts.length); p++) {
+        const part = this.parts[p];
+        if (!part.boundingBox) part.computeBoundingBox();
+        box.union(part.boundingBox as THREE.Box3);
+      }
+      return { label: m.label, min: box.min.toArray(), max: box.max.toArray() };
+    });
     for (const part of this.parts) part.dispose();
     this.parts.length = 0;
     this.looks.length = 0;
@@ -513,6 +537,8 @@ export function splitAlongZ(geometry: THREE.BufferGeometry, length: number): THR
     out.userData.partStarts = newStarts;
     out.userData.partLooks = parts.map((p) => looks[p]);
     const objs: { label: string; start: number; end: number }[] = [];
+    const boxes: unknown[] = [];
+    const objectBoxes = (geometry.userData.objectBoxes ?? []) as unknown[];
     // An object's parts are consecutive here too (they share its length and keep their order).
     let cur = -1;
     for (const p of parts) {
@@ -521,10 +547,11 @@ export function splitAlongZ(geometry: THREE.BufferGeometry, length: number): THR
       const start = where.get(p) as number;
       const end = start + ends[p] - starts[p];
       if (i === cur) objs[objs.length - 1].end = end;
-      else objs.push({ label: objects[i].label, start, end });
+      else { objs.push({ label: objects[i].label, start, end }); boxes.push(objectBoxes[i]); }
       cur = i;
     }
     out.userData.objects = objs;
+    if (geometry.userData.objectBoxes) out.userData.objectBoxes = boxes.filter(Boolean);
     out.computeBoundingSphere();
     out.computeBoundingBox();
     return out;

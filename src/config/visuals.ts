@@ -269,6 +269,8 @@ export const VISUALS = {
     leather: { tile: 0.16, strength: 0.75 },
     straw: { tile: 0.2, strength: 0.9 },
     hair: { tile: 0.26, strength: 0.7 },
+    // The Royal Suite's Persian carpet (a colour layer drawn over a mid-grey part): one repeat every 1.6 m.
+    rug: { tile: 1.6, strength: 1.0 },
   },
 };
 

@@ -1,3 +1,4 @@
+import { registerLabel } from './LabelLayout';
 import * as THREE from 'three';
 import { buildCarriageRoof, FLOOR_Y, TARP_TIE_Z, tarpProfile } from './CarriageView';
 import { GeoBuilder } from './geo';
@@ -108,6 +109,8 @@ export class TeaserView {
     this.glow = new THREE.Mesh(glowGeo.build(), this.glowMaterial);
     // The "?" medallion over the bow (world UI: it hides with the rest in the intro and in clean shots).
     this.badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTexture(), transparent: true, depthWrite: false }));
+    this.badge.name = 'teaser-badge';
+    registerLabel(this.badge);
     this.badge.scale.set(BADGE_SIZE, BADGE_SIZE, 1);
     this.top = ye + 0.42;
     this.badge.position.set(BADGE_X, this.top + BADGE_LIFT, BAND_Z + BADGE_BACK);

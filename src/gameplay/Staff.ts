@@ -40,6 +40,17 @@ const LOST_ARRIVAL_SECONDS = 0.6;
 const FAR_ARRIVAL = 1.0;
 const WALK_RETRIES = 2;
 
+/** How far ahead of a helper the nose of their luggage trolley and the front of a carried stack reach (metres). */
+const TROLLEY_NOSE = 0.85;
+const STACK_NOSE = 0.42;
+/** Half the width of a luggage trolley and of a carried tray or stack. */
+const TROLLEY_HALF = 0.3;
+const STACK_HALF = 0.2;
+/** How far clear of a wall a load is kept. */
+const LOAD_MARGIN = 0.03;
+/** How quickly a standing helper turns to clear their load. */
+const SHOWN_TURN_RATE = 8;
+
 export class StaffMember implements Actor {
   readonly isPlayer = false;
   readonly pos: Vec2;
@@ -58,6 +69,48 @@ export class StaffMember implements Actor {
   readonly rest: Vec2;
   /** What was carried last frame (a change plays a pickup or a hand-over). */
   private lastCount = 0;
+
+  /** The way the figure is drawn facing (visual only; `mover.facing` is the gameplay's). */
+  private shown = NaN;
+
+  /**
+   * Zero clipping (people and carry, visual only): standing still with a trolley or a stack in front of them, a helper
+   * is drawn turned to the nearest way their load clears the walls, so a trolley's nose or a tray never sits in a wall.
+   * Their position, path and gameplay facing are untouched.
+   */
+  private shownFacing(dt: number): number {
+    const want = this.mover.facing;
+    let target = want;
+    const reach = this.stack.onTrolley ? TROLLEY_NOSE : this.stack.stacked > 0 ? STACK_NOSE + this.stack.reach : 0;
+    if (reach > 0 && !this.mover.isMoving) {
+      const walk = this.w.map.walk;
+      const half = this.stack.onTrolley ? TROLLEY_HALF : STACK_HALF;
+      const clear = (a: number): boolean => {
+        // The load's nose and its middle, each across its width, clear of the walls and the furniture.
+        const fx = Math.sin(a), fz = Math.cos(a);
+        for (const f of [1, 0.6]) {
+          for (const side of [-1, 0, 1]) {
+            const x = this.pos.x + fx * reach * f + fz * half * side, z = this.pos.z + fz * reach * f - fx * half * side;
+            if (!walk.clearOfWalls(x, z, LOAD_MARGIN) || !walk.clearOfFurniture(x, z, LOAD_MARGIN)) return false;
+          }
+        }
+        return true;
+      };
+      if (!clear(want)) {
+        for (let k = 1; k <= 12; k++) {
+          const a = want + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
+          if (clear(a)) { target = a; break; }
+        }
+      }
+    }
+    if (Number.isNaN(this.shown) || this.mover.isMoving) this.shown = target;
+    else {
+      let d = target - this.shown;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      this.shown += d * Math.min(1, dt * SHOWN_TURN_RATE);
+    }
+    return this.shown;
+  }
 
   constructor(readonly w: World, readonly role: StaffRole, readonly carriage: number, readonly home: Vec2) {
     this.pos = { x: home.x, z: home.z };
@@ -135,7 +188,7 @@ export class StaffMember implements Actor {
       }
     }
     this.view.setPosition(this.pos.x, FLOOR_Y, this.pos.z);
-    this.view.setFacing(this.mover.facing);
+    this.view.setFacing(this.shownFacing(dt));
     this.view.setCarrying(this.stack.stacked > 0, this.stack.board);
     if (this.stack.stacked > 0) this.view.setGrip(this.stack.gripHalf);
     this.view.stackCount = this.stack.stacked;

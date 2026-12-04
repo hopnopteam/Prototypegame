@@ -43,6 +43,9 @@ const BILLBOARD_COUNT = 3;
 /** Phase 2 (≥30 fps on a low-end phone): on Low quality a platform holds at most this many travellers. */
 /** The stop log keeps this many stops (a few hours of play), so it never grows without end. */
 const STOP_LOG_MAX = 400;
+/** Zero clipping: the kiosk's takings leave the barrow at its bed's height on a low arc, under the umbrella. */
+const KIOSK_TAKINGS_FROM = 0.8;
+const KIOSK_TAKINGS_ARC = 0.3;
 /** Session 55: the fruit kiosk's till, at the walkway's edge in front of its stall (the kiosk bay). */
 const KIOSK_TILL = { dx: 5.15, z: 6.0 };
 /** Where a new game's conductor stands on the platform: a few steps from the ticket stand's serving side. */
@@ -63,6 +66,8 @@ const SUPPLY_BOX_SCALE = 0.62;
 
 export class Station {
   readonly view = new PlatformView();
+  /** Zero clipping: the people on the platform this frame (reused, for the strollers to make way). */
+  private readonly platformPeople: { x: number; z: number }[] = [];
   platformOffset = 1e6;
   /**
    * The bags on the barrow, top last (Phase 4: a surfer's board among them). `luggagePile` is their count; setting it
@@ -516,7 +521,14 @@ export class Station {
     }
     this.view.group.visible = visible;
     this.view.setOffset(this.platformOffset);
-    if (visible) this.view.animate(_dt, w.player.pos.x, w.player.pos.z);
+    if (visible) {
+      // Zero clipping: the strollers make way for the travellers and staff on the platform.
+      const others = this.platformPeople;
+      others.length = 0;
+      for (const g of w.guests.list) if (g.view.root.visible && g.pos.x > HALF_WIDTH) others.push(g.pos);
+      for (const m of w.staff.members) if (m.pos.x > HALF_WIDTH) others.push(m.pos);
+      this.view.animate(_dt, w.player.pos.x, w.player.pos.z, others);
+    }
     // The platform's lamps light the deck, the waiting guests and the train's side as it slides in.
     const light = w.stage.lightMap;
     if (visible !== this.lampsShown) {
@@ -937,6 +949,8 @@ export class Station {
 
     // Phase 2: the platform kiosk's till (its takings pile up while the train is in).
     w.cash.create('kiosk', PLATFORM_X0 + KIOSK_TILL.dx, KIOSK_TILL.z);
+    // Zero clipping: the takings fly low from the barrow to the till, under the barrow's umbrella (visual only).
+    w.cashView.pileArc.set('kiosk', KIOSK_TAKINGS_ARC);
 
     // Session 56 (owner: "even if we have other things in our hands, the restock should still work"): the supply cart.
     // Stand by it a moment and the conductor takes the day's supplies as one box in their hand, whatever is on their
@@ -1263,7 +1277,7 @@ export class Station {
     if (this.kioskCarry < 1) return;
     const n = Math.floor(this.kioskCarry);
     this.kioskCarry -= n;
-    w.cash.add('kiosk', n, this.tmp.set(PLATFORM_X0 + KIOSK_TILL.dx + 1.1, FLOOR_Y + 1, KIOSK_TILL.z));
+    w.cash.add('kiosk', n, this.tmp.set(PLATFORM_X0 + KIOSK_TILL.dx + 1.1, FLOOR_Y + KIOSK_TAKINGS_FROM, KIOSK_TILL.z));
   }
 
   /** Session 55, the Supply Porter: a few seconds after the doors open the cupboard is full again. */

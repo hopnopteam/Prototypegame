@@ -1,0 +1,139 @@
+import * as THREE from 'three';
+import { describe, expect, it } from 'vitest';
+import { LabelLayout, registerLabel } from '../src/world/LabelLayout';
+import { WORLD_UI_LAYER } from '../src/world/CameraRig';
+import { SolidField } from '../src/world/SolidField';
+import { Particles } from '../src/world/Particles';
+import { GeoBuilder } from '../src/world/geo';
+import { Walkable } from '../src/sim/Walkable';
+import { rect } from '../src/core/types';
+
+/**
+ * Zero clipping regression tests (docs/CLIPPING_AUDIT.md): each guards a root cause found by the detectors, so it
+ * cannot come back unnoticed.
+ */
+
+const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+
+function label(scene: THREE.Scene, name: string, x: number, y: number, z: number, size = 0.4): THREE.Sprite {
+  const s = registerLabel(new THREE.Sprite(new THREE.SpriteMaterial({ map: tex })));
+  s.name = name;
+  s.scale.setScalar(size);
+  s.position.set(x, y, z);
+  s.layers.set(WORLD_UI_LAYER);
+  scene.add(s);
+  return s;
+}
+
+function screenBox(s: THREE.Sprite, camera: THREE.PerspectiveCamera, w: number, h: number): { x0: number; y0: number; x1: number; y1: number } {
+  const p = s.getWorldPosition(new THREE.Vector3());
+  const depth = -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
+  const k = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / depth;
+  const sw = s.scale.x * k, sh = s.scale.y * k;
+  p.project(camera);
+  const sx = (p.x + 1) / 2 * w, sy = (1 - p.y) / 2 * h;
+  const x0 = sx - sw * s.center.x, y1 = sy + sh * s.center.y;
+  return { x0, y0: y1 - sh, x1: x0 + sw, y1 };
+}
+
+const overlap = (a: { x0: number; y0: number; x1: number; y1: number }, b: typeof a): number => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+
+describe('zero clipping: world labels (LabelLayout)', () => {
+  const W = 390, H = 844;
+  const camera = new THREE.PerspectiveCamera(33, W / H, 0.1, 100);
+  camera.position.set(0, 0, 10);
+  camera.updateMatrixWorld();
+
+  it('stacks two labels at the same spot so they no longer overlap', () => {
+    const scene = new THREE.Scene();
+    const a = label(scene, 'bubble', 0, 0, 0);
+    const b = label(scene, 'job-badge', 0.05, 0, 0);
+    scene.updateMatrixWorld(true);
+    expect(overlap(screenBox(a, camera, W, H), screenBox(b, camera, W, H))).toBeGreaterThan(0);
+    new LabelLayout().update(camera, W, H, []);
+    const shown = [a, b].filter((s) => s.layers.mask & (1 << WORLD_UI_LAYER));
+    if (shown.length === 2) expect(overlap(screenBox(a, camera, W, H), screenBox(b, camera, W, H))).toBeLessThan(4);
+    // The more important one (the job badge) keeps its place.
+    expect(b.center.x).toBeCloseTo(0.5);
+    expect(b.center.y).toBeCloseTo(0.5);
+  });
+
+  it('moves a label off the HUD and back inside the screen', () => {
+    const scene = new THREE.Scene();
+    const s = label(scene, 'bubble', 0, 0, 0);
+    scene.updateMatrixWorld(true);
+    const box = screenBox(s, camera, W, H);
+    // A HUD bar over the label.
+    const hud = { x0: 0, y0: box.y0 - 2, x1: W, y1: box.y1 + 2 };
+    new LabelLayout().update(camera, W, H, [hud]);
+    if (s.layers.mask & (1 << WORLD_UI_LAYER)) expect(overlap(screenBox(s, camera, W, H), hud)).toBe(0);
+    // At the screen's edge it is nudged inside.
+    const edge = label(scene, 'cash-badge', -1.3, 2.8, 0);
+    scene.updateMatrixWorld(true);
+    new LabelLayout().update(camera, W, H, []);
+    if (edge.layers.mask & (1 << WORLD_UI_LAYER)) {
+      const e = screenBox(edge, camera, W, H);
+      expect(e.x0).toBeGreaterThanOrEqual(0);
+      expect(e.y0).toBeGreaterThanOrEqual(0);
+    }
+  });
+});
+
+describe('zero clipping: effects keep out of solid things', () => {
+  it('lifts a particle emitted inside a solid and kills one that flies into it', () => {
+    const g = new GeoBuilder();
+    g.object('bed');
+    g.box(0, 0.5, 0, 1, 1, 1, '#FFFFFF');
+    g.endObject();
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial()));
+    const field = new SolidField();
+    field.refresh([group], () => []);
+    expect(field.topAt(0, 0.5, 0)).toBeCloseTo(1);
+    expect(Number.isNaN(field.topAt(2, 0.5, 0))).toBe(true);
+    const p = new Particles(8);
+    p.solids = field;
+    p.emit('sparkle', 0, 0.5, 0, 1, 0);
+    const pos = (p as unknown as { position: Float32Array }).position;
+    expect(pos[1]).toBeGreaterThan(1);
+  });
+
+  it('notices a mesh rebuilt or moved inside a nested group', () => {
+    const outer = new THREE.Group();
+    const inner = new THREE.Group();
+    outer.add(inner);
+    const field = new SolidField();
+    field.refresh([outer], () => []);
+    expect(Number.isNaN(field.topAt(0, 0.5, 0))).toBe(true);
+    const g = new GeoBuilder();
+    g.object('bed');
+    g.box(0, 0.5, 0, 1, 1, 1, '#FFFFFF');
+    g.endObject();
+    inner.add(new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial()));
+    field.refresh([outer], () => []);
+    expect(field.topAt(0, 0.5, 0)).toBeCloseTo(1);
+  });
+});
+
+describe('zero clipping: a carried load clears walls and furniture', () => {
+  it('tells a point in the open from one in a wall or furniture', () => {
+    const walk = new Walkable(0.26, 0.31);
+    walk.rebuild([{ layout: { rooms: [rect(-1, 0, 1, 4)], connectors: [], blocked: [rect(0.4, 2, 1, 3)] } as never, originZ: 0 }], {} as never);
+    expect(walk.clearOfWalls(0, 1, 0.03)).toBe(true);
+    expect(walk.clearOfWalls(0, -0.1, 0.03)).toBe(false);
+    expect(walk.clearOfFurniture(0, 1, 0.03)).toBe(true);
+    expect(walk.clearOfFurniture(0.7, 2.5, 0.03)).toBe(false);
+  });
+});
+
+describe('zero clipping: an umbrella canopy over a grown-up head', () => {
+  it('liftLast stretches what is above the cut and leaves what is below', () => {
+    const b = new GeoBuilder();
+    b.box(0, 0.5, 0, 0.1, 1, 0.1, '#FFFFFF');
+    b.liftLast(0.6, 0.55);
+    const g = b.build();
+    g.computeBoundingBox();
+    expect(g.boundingBox!.min.y).toBeCloseTo(0);
+    expect(g.boundingBox!.max.y).toBeCloseTo(1.55);
+  });
+});

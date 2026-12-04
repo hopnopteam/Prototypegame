@@ -406,6 +406,11 @@ export class Ui implements GameUi {
    * strip, toasts, the coach line, a tile's close-up label). Floating world labels under one step aside.
    */
   private popupRects: DOMRect[] = [];
+  /** Zero clipping: the screen boxes floating labels keep out of (canvas pixels; see `snapshot`). */
+  private readonly obstacles: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  labelObstacles(): readonly { x0: number; y0: number; x1: number; y1: number }[] {
+    return this.obstacles;
+  }
   private canvasRect: DOMRect = EMPTY_RECT;
 
   private snapshot(): void {
@@ -417,6 +422,13 @@ export class Ui implements GameUi {
       if (r.width > 0 && r.height > 0) this.popupRects.push(r);
     }
     this.canvasRect = this.canvas?.getBoundingClientRect() ?? f.root;
+    // Zero clipping (world UI): what floating labels keep out of, in canvas pixels: the top bar, the quick-travel
+    // strip, the rail's buttons and every pop-up showing.
+    const c = this.canvasRect;
+    this.obstacles.length = 0;
+    const keep = (r: DOMRect): void => { if (r.width > 0 && r.height > 0) this.obstacles.push({ x0: r.left - c.left, y0: r.top - c.top, x1: r.right - c.left, y1: r.bottom - c.top }); };
+    for (const r of this.popupRects) keep(r);
+    for (const el of this.root.querySelectorAll('.hud-top, nav.trainmap, .side > *')) keep(el.getBoundingClientRect());
     f.cash = this.hud.cash.getBoundingClientRect();
     f.level = this.hud.level.getBoundingClientRect();
     f.conductor = this.hud.conductor.getBoundingClientRect();

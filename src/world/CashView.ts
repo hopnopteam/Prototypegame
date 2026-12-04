@@ -125,14 +125,18 @@ export class CashView {
   }
 
   /** Bills fly from a point and land on the pile, growing it. */
+  /** Zero clipping: piles under something (the fruit kiosk's till under its umbrella) take their bills on a low arc. */
+  readonly pileArc = new Map<string, number>();
+
   flyToPile(id: string, from: THREE.Vector3, count: number, onArrive?: () => void): void {
     const pile = this.piles.get(id);
     if (!pile) return;
+    const arc = this.pileArc.get(id) ?? 1.2;
     for (let n = 0; n < count; n++) {
       const slot = pile.indices.length + this.pendingFor(id);
       if (slot >= MAX_BILLS_PER_PILE) break;
       const landing = this.slotPosition(pile, slot, new THREE.Vector3());
-      this.launch(from.clone(), () => landing, n * 0.05, 0.4, 1.2, () => {
+      this.launch(from.clone(), () => landing, n * 0.05, 0.4, arc, () => {
         pile.bounce = 1;
         this.setPileCount(id, pile.indices.length + 1);
         onArrive?.();

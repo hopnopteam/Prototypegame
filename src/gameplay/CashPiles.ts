@@ -46,6 +46,7 @@ export class CashPiles {
     const pile: CashPile = { id, x, z, value: 0, area };
     if (area) {
       const badge = makeSprite(bubbleTexture('cash', 'cash'), TIP_BADGE.size);
+      badge.name = 'cash-badge';
       badge.layers.set(WORLD_UI_LAYER);
       badge.visible = false;
       badge.position.set(x, FLOOR_Y + TIP_BADGE.height, z);

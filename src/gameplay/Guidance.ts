@@ -86,13 +86,14 @@ export class Guidance {
 
   constructor(private readonly w: World) {
     this.arrow = new THREE.Group();
-    this.arrow.add(makeSprite(guideArrowTexture(), ARROW_SIZE));
+    this.arrow.add(Object.assign(makeSprite(guideArrowTexture(), ARROW_SIZE), { name: 'guide-arrow' }));
     this.arrow.visible = false;
     markWorldUi(this.arrow);
     w.scene.add(this.arrow);
     const texture = glowTexture(128, 128, 64, 64, 0, 64, [[0.8, 0], [0.88, 1], [0.95, 1], [1, 0]]);
     this.ringMaterial = new THREE.SpriteMaterial({ map: texture, color: RING_COLOR_HEX, ...ADD_GLOW, depthTest: false });
     this.ring = new THREE.Sprite(this.ringMaterial);
+    this.ring.name = 'guide-ring';
     // Kept in the scene from the start (hidden by its scale) so its shader is compiled with the rest at boot.
     this.ring.scale.setScalar(0.001);
     this.ring.renderOrder = 2;

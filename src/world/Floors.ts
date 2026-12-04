@@ -709,27 +709,28 @@ function venueCarpets(f: GeoBuilder, layout: CarriageLayout, theme: CarriageThem
 }
 
 /**
- * The Royal Suite (session 36, owner: "use suede or some other luxurious mat… old-money aesthetic"; it was a cream
- * and grey marble checker): wall to wall camel suede inside a deep chocolate border with a fine gold line, plain.
+ * The Royal Suite (session 36, owner: "use suede or some other luxurious mat… old-money aesthetic"; then, zero-clipping
+ * pass: "the royal suite floor… add some good high res texture matt that looks luxurious… current floor is too plain"):
+ * a hand-knotted Persian carpet wall to wall, a gold diamond lattice on deep crimson with navy and ivory rosettes (the
+ * detail sheet's `rug` colour layer over a mid-grey part), inside a navy border between two fine gold lines. Every
+ * band is its own slab at the room floor's height, so nothing overlaps (no flicker) and the furniture stands as before.
  */
 function suedeRoom(f: GeoBuilder, r: Rect): void {
-  const border = 0.12;
   const y0 = FLOOR_Y;
   const y1 = FLOOR_Y + ROOM_LIFT;
-  const edge = '#3F2A22';
-  const suede = { shade: 1, surface: 'suede' as const };
-  f.slab(rect(r.x0, r.z0, r.x1, r.z0 + border), y0, y1, edge, 0, 0, suede);
-  f.slab(rect(r.x0, r.z1 - border, r.x1, r.z1), y0, y1, edge, 0, 0, suede);
-  f.slab(rect(r.x0, r.z0 + border, r.x0 + border, r.z1 - border), y0, y1, edge, 0, 0, suede);
-  f.slab(rect(r.x1 - border, r.z0 + border, r.x1, r.z1 - border), y0, y1, edge, 0, 0, suede);
-  const inner = rect(r.x0 + border, r.z0 + border, r.x1 - border, r.z1 - border);
-  // A gold line just inside the border, then the suede field (each a separate, non-overlapping band).
-  const line = 0.02;
-  f.slab(rect(inner.x0, inner.z0, inner.x1, inner.z0 + line), y0, y1, PALETTE.gold, 0, 0, BRASS);
-  f.slab(rect(inner.x0, inner.z1 - line, inner.x1, inner.z1), y0, y1, PALETTE.gold, 0, 0, BRASS);
-  f.slab(rect(inner.x0, inner.z0 + line, inner.x0 + line, inner.z1 - line), y0, y1, PALETTE.gold, 0, 0, BRASS);
-  f.slab(rect(inner.x1 - line, inner.z0 + line, inner.x1, inner.z1 - line), y0, y1, PALETTE.gold, 0, 0, BRASS);
-  f.slab(rect(inner.x0 + line, inner.z0 + line, inner.x1 - line, inner.z1 - line), y0, y1, '#B48E66', 0, 0, suede);
+  const wool = { shade: 1, surface: 'suede' as const, detail: 'wool' as const };
+  const frame = (outer: Rect, width: number, color: string, style: PartStyle): Rect => {
+    f.slab(rect(outer.x0, outer.z0, outer.x1, outer.z0 + width), y0, y1, color, 0, 0, style);
+    f.slab(rect(outer.x0, outer.z1 - width, outer.x1, outer.z1), y0, y1, color, 0, 0, style);
+    f.slab(rect(outer.x0, outer.z0 + width, outer.x0 + width, outer.z1 - width), y0, y1, color, 0, 0, style);
+    f.slab(rect(outer.x1 - width, outer.z0 + width, outer.x1, outer.z1 - width), y0, y1, color, 0, 0, style);
+    return rect(outer.x0 + width, outer.z0 + width, outer.x1 - width, outer.z1 - width);
+  };
+  let inner = frame(r, 0.05, '#2A1A16', wool);
+  inner = frame(inner, 0.02, PALETTE.gold, BRASS);
+  inner = frame(inner, 0.1, '#1E2C52', wool);
+  inner = frame(inner, 0.02, PALETTE.gold, BRASS);
+  f.slab(inner, y0, y1, '#BCBCBC', 0, 0, { shade: 1, surface: 'suede', detail: 'rug' });
 }
 
 /**

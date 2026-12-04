@@ -134,6 +134,27 @@ export class Walkable {
     return false;
   }
 
+  /** Zero clipping (visual): whether a point is clear of the walls by `margin` metres (furniture not counted). */
+  clearOfWalls(x: number, z: number, margin: number): boolean {
+    // The areas are the floor shrunk by the wall radius; grow them back by it, less the margin.
+    const grow = this.wallRadius - margin;
+    for (let i = 0; i < this.areas.length; i++) {
+      const r = this.areas[i];
+      if (x >= r.x0 - grow && x <= r.x1 + grow && z >= r.z0 - grow && z <= r.z1 + grow) return true;
+    }
+    return false;
+  }
+
+  /** Zero clipping (visual): whether a point is clear of every piece of furniture by `margin` metres. */
+  clearOfFurniture(x: number, z: number, margin: number): boolean {
+    const shrink = this.radius - margin;
+    for (let i = 0; i < this.blocked.length; i++) {
+      const r = this.blocked[i];
+      if (x > r.x0 + shrink && x < r.x1 - shrink && z > r.z0 + shrink && z < r.z1 - shrink) return false;
+    }
+    return true;
+  }
+
   isWalkable(x: number, z: number): boolean {
     let inside = false;
     for (let i = 0; i < this.areas.length; i++) {

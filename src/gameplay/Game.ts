@@ -63,6 +63,10 @@ import { setLivery, SHADOW_GEOMETRY } from '../world/materials';
 import { LIVERIES, liveryFor, type Livery } from '../world/palette';
 import { CashView } from '../world/CashView';
 import { Particles } from '../world/Particles';
+import { SolidField } from '../world/SolidField';
+import { LabelLayout } from '../world/LabelLayout';
+/** No obstacles (a UI that does not report any). */
+const NO_BOXES: readonly { x0: number; y0: number; x1: number; y1: number }[] = [];
 import { Scenery, WIDE_OFF, WIDE_ON } from '../world/Scenery';
 import { FarRanges } from '../world/Atmosphere';
 import { Ambient } from '../world/Ambient';
@@ -181,6 +185,12 @@ export class Game implements World {
   readonly stage: Stage;
   readonly scene: THREE.Scene;
   readonly particles = new Particles();
+  /** Zero clipping: the solid things effects keep out of (world/SolidField.ts). */
+  private readonly solidField = new SolidField();
+  /** Zero clipping: the floating labels' layout pass, run just before each frame is drawn. */
+  readonly labelLayout = new LabelLayout();
+  private solidTick = 0;
+  private readonly solidGroupList: THREE.Object3D[] = [];
   readonly cashView = new CashView();
   readonly characters = new CharacterBatch(SHADOW_GEOMETRY);
   readonly audio = new AudioEngine();
@@ -287,6 +297,7 @@ export class Game implements World {
     this.remote = new LocalRemoteConfig(readRemoteCache());
     this.remoteApplied = applyOverrides(ECONOMY as unknown as Record<string, unknown>, this.remote);
     this.econ = structuredClone(ECONOMY);
+    this.particles.solids = this.solidField;
 
     const storage = new BrowserSaveStorage();
     storage.onWrite = (key, contents) => mirrorSave(key, contents);
@@ -574,6 +585,25 @@ export class Game implements World {
   /** The route this game is on (read by the scripts: the smoke run, the pacing simulator). */
   get route(): typeof ACTIVE_ROUTE {
     return ACTIVE_ROUTE;
+  }
+
+  /** The groups whose tagged objects effects keep out of: every carriage and the platform. */
+  private solidGroups(): THREE.Object3D[] {
+    const list = this.solidGroupList;
+    list.length = 0;
+    for (const view of this.train.views) list.push(view.group);
+    list.push(this.station.view.group);
+    return list;
+  }
+
+  /** The carriages' walls as world boxes (each layout's walls, at its carriage). */
+  private wallBoxes(): THREE.Box3[] {
+    const out: THREE.Box3[] = [];
+    for (const view of this.train.views) {
+      view.group.updateMatrixWorld(true);
+      for (const w of view.layout.walls) out.push(new THREE.Box3(new THREE.Vector3(w.x0, FLOOR_Y, w.z0), new THREE.Vector3(w.x1, FLOOR_Y + w.height, w.z1)).applyMatrix4(view.group.matrixWorld));
+    }
+    return out;
   }
 
   lifetimeSeconds(): number {
@@ -962,6 +992,8 @@ export class Game implements World {
     this.cash.update(dt);
     this.cashView.update(dt);
     this.scenery.smokeChimneys(dt, this.stage.rig.target.z, this.emitChimneySmoke);
+    // Zero clipping (§2F): effects keep out of the train's and the platform's solid things (refreshed twice a second).
+    if (++this.solidTick % 30 === 1) this.solidField.refresh(this.solidGroups(), () => this.wallBoxes());
     this.particles.update(dt, trainSpeed);
     this.tweens.update(dt);
     this.guidance.update(dt);
@@ -1113,6 +1145,8 @@ export class Game implements World {
       this.characters.sync(this.stage.rig.camera, blend ? alpha : 1);
       this.station.view.setViewer(this.stage.rig.camera.position, realDt);
       if (NEW_LOOK) this.syncStaticShadow();
+      // Zero clipping (world UI): no floating label over another, under the HUD or cut by the screen's edge.
+      this.labelLayout.update(this.stage.rig.camera, this.stage.width, this.stage.height, this.ui.labelObstacles?.() ?? NO_BOXES);
       this.stage.render(realDt);
       this.perfOverlay?.update(realDt, () => this.perfReport());
       this.characterDebug?.update(realDt);

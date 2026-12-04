@@ -1,3 +1,4 @@
+import { registerLabel } from './LabelLayout';
 import * as THREE from 'three';
 import type { IconName } from '../ui/icons';
 import { FLOOR_Y } from './CarriageView';
@@ -52,8 +53,11 @@ export class JobMarker {
     this.baseIconHeight = iconHeight;
     if (icon) {
       this.badge = makeSprite(bubbleTexture(icon, 'job'), VISUALS.pads.icon);
+      this.badge.name = 'job-badge';
       this.fillMaterial = createFillMaterial(jobFillTexture());
       this.fill = new THREE.Sprite(this.fillMaterial);
+      this.fill.name = 'job-fill';
+      registerLabel(this.fill);
       this.fill.renderOrder = 11;
       this.fill.visible = false;
       this.group.add(this.badge, this.fill);

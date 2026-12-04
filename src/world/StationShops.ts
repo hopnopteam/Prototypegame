@@ -44,6 +44,19 @@ function fit(b: GeoBuilder, id: ModelId, x: number, y: number, z: number, height
   b.model(id, x, y, z, rotY, s, s, s, { recolor, surface: 'matte', shade });
 }
 
+/**
+ * Zero clipping (people under umbrellas): a market umbrella or a parasol fitted to `height` hangs its canopy's rim
+ * under 1 m, below a grown-up's head, so anyone browsing under it put their head through it. The pole is drawn
+ * `UMBRELLA_LIFT` longer (the canopy rides up whole); where it stands and its footprint are unchanged.
+ */
+const UMBRELLA_LIFT = 0.55;
+/** Below this height over the floor an umbrella is its stand and pole (the canopy is all above it). */
+const UMBRELLA_POLE_TO = 0.6;
+function umbrella(b: GeoBuilder, id: ModelId, x: number, y: number, z: number, height: number, recolor: Recolor[], shade: number): void {
+  fit(b, id, x, y, z, height, 0, recolor, shade);
+  b.liftLast(y + UMBRELLA_POLE_TO, UMBRELLA_LIFT);
+}
+
 /** A model's height once fitted (`fit`) to a footprint length along its own x. */
 function along(id: ModelId, length: number): number {
   const e = modelEntry(id);
@@ -181,7 +194,7 @@ export function buildFruitBarrow(b: GeoBuilder, p: { x: number; z: number }): vo
   for (const dz of [-0.28, 0.28]) fit(b, 'fruit_stand', p.x, bed, p.z + dz, 0.42, dz > 0 ? Math.PI / 2 : 0);
   b.endObject();
   b.object('platform:fruitUmbrella');
-  fit(b, 'umbrella_green', UMBRELLA_X, y, p.z, UMBRELLA_H, 0, [{ hue: [80, 170], sat: [0.2, 1], ref: '#4FA85A', to: '#9DB08C' }], 0.85);
+  umbrella(b, 'umbrella_green', UMBRELLA_X, y, p.z, UMBRELLA_H, [{ hue: [80, 170], sat: [0.2, 1], ref: '#4FA85A', to: '#9DB08C' }], 0.85);
   b.endObject();
 }
 
@@ -223,7 +236,7 @@ export function buildShops(b: GeoBuilder, zMax: number, block: (r: Rect) => void
     fit(b, 'espresso', GOODS_X + 0.05, top, z - 0.18, 0.36, -Math.PI / 2);
     fit(b, 'takeaway_stack', GOODS_X - 0.1, top, z + 0.2, 0.22);
     fit(b, 'kettle', GOODS_X + 0.12, top, z + 0.26, 0.17, -Math.PI / 2);
-    fit(b, 'umbrella_yellow', UMBRELLA_X, y, z - 0.35, UMBRELLA_H, 0, [{ hue: [25, 75], sat: [0.2, 1], ref: '#F2C14A', to: '#DCCDA6' }], 0.85);
+    umbrella(b, 'umbrella_yellow', UMBRELLA_X, y, z - 0.35, UMBRELLA_H, [{ hue: [25, 75], sat: [0.2, 1], ref: '#F2C14A', to: '#DCCDA6' }], 0.85);
     b.endObject();
     solid(z - 0.55, z + 0.55);
     shops.push({ id: 'coffee', z0: BAYS.coffee[0], z1: BAYS.coffee[1], keeper: { look: BARISTA, x: KEEPER_X, z: z + 0.15, idles: ['look', 'watch'] } });
@@ -258,7 +271,7 @@ export function buildShops(b: GeoBuilder, zMax: number, block: (r: Rect) => void
     fit(b, 'lolly', GOODS_X - 0.12, top, z + 0.3, 0.16, 0.6);
     // Session 66 (de-slop T21: "the largest, brightest object on screen… steals the focus"): a smaller parasol in a
     // muted canvas cream, so the eye goes to the ticket stand, not to a bay at the back of the platform.
-    fit(b, 'parasol', UMBRELLA_X, y, z - 0.2, 1.5, 0, [{ hue: [10, 70], sat: [0.25, 1], ref: '#F2A83A', to: '#D6C7A2' }], 0.82);
+    umbrella(b, 'parasol', UMBRELLA_X, y, z - 0.2, 1.5, [{ hue: [10, 70], sat: [0.25, 1], ref: '#F2A83A', to: '#D6C7A2' }], 0.82);
     b.endObject();
     solid(z - 0.65, z + 0.65);
     shops.push({ id: 'icecream', z0: BAYS.icecream[0], z1: BAYS.icecream[1], keeper: { look: ICE_CREAM, x: KEEPER_X, z: z + 0.1, idles: ['look', 'wave'] } });
@@ -280,7 +293,7 @@ export function buildShops(b: GeoBuilder, zMax: number, block: (r: Rect) => void
       b.model('baguette', GOODS_X - 0.55, y + 0.08, z + dz, 0.2, s, s, s, { surface: 'matte', shade: 0.95 });
     }
     fit(b, 'bread', GOODS_X - 0.55, y, z + 0.45, 0.14, 0.4);
-    fit(b, 'umbrella_pink', UMBRELLA_X - 0.15, y, z + 0.1, UMBRELLA_H, 0, [{ hue: [300, 360], sat: [0.2, 1], ref: '#E86A9A', to: '#D6A8A2' }], 0.85);
+    umbrella(b, 'umbrella_pink', UMBRELLA_X - 0.15, y, z + 0.1, UMBRELLA_H, [{ hue: [300, 360], sat: [0.2, 1], ref: '#E86A9A', to: '#D6A8A2' }], 0.85);
     b.endObject();
     solid(z - 0.75, z + 0.75, X + 6.05);
     shops.push({ id: 'bakery', z0: BAYS.bakery[0], z1: BAYS.bakery[1], keeper: { look: BAKER, x: KEEPER_X, z: z - 0.1, idles: ['look', 'watch'] } });

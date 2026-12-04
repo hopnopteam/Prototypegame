@@ -111,6 +111,16 @@ const WORKS_Z = (BAYS.smarten[0] + BAYS.smarten[1]) / 2;
 const WORKS: Rect = { x0: PLATFORM_X0 + 6.65, z0: WORKS_Z - 0.75, x1: PLATFORM_X0 + 7.2, z1: WORKS_Z + 0.75 };
 const PAINTER_LOOK: CharacterLook = { body: '#EDE6D6', accent: '#3F6E5A', skin: '#D9A07A', hair: '#5A3A24', pants: '#EDE6D6', hat: 'cap', hatColor: '#3F6E5A', arms: true };
 const PAINTER_POS = { x: PLATFORM_X0 + 7.42, z: WORKS_Z };
+/**
+ * Zero clipping: how far a tended person stands clear of their counter's front (metres: a figure's chest and idle hands
+ * reach about 0.3 m ahead of its centre), the heights the counter is measured between (knee to head), half the width
+ * they look along, and the most they are moved back.
+ */
+const TENDED_REACH = 0.34;
+const TENDED_LOW = 0.15;
+const TENDED_HIGH = 1.75;
+const TENDED_HALF = 0.32;
+const TENDED_MAX_SHIFT = 0.3;
 /** A seated townsperson's root above the floor (resting on a bench seat). */
 const BENCH_SIT_Y = 0.285;
 
@@ -332,7 +342,9 @@ export class PlatformView {
   private readonly keeperView = new CharacterView(KEEPER_LOOK);
   private readonly painter = new CharacterView(PAINTER_LOOK);
   /** Session 57: the keepers of the station's shops (made as the shops are first built), and their idle clocks. */
-  private readonly shopKeepers: { view: CharacterView; idles: readonly CharacterAction[]; next: number }[] = [];
+  private readonly shopKeepers: { id: string; view: CharacterView; idles: readonly CharacterAction[]; next: number }[] = [];
+  /** The shops of a rebuild in progress: their keepers move only once the new shops are in (`placeShopKeepers`). */
+  private pendingShops: readonly Shop[] | null = null;
   /** The ticket stand's board: on its post, or on the booking office's roof once the Ticket Office is bought. */
   private ticketBoard!: THREE.Mesh;
   /** Session 56: townsfolk strolling the platform and browsing its shops. */
@@ -351,6 +363,8 @@ export class PlatformView {
    * walkable floor goes round them. Filled by each rebuild.
    */
   readonly solids: Rect[] = [];
+  /** Zero clipping: the people on the platform this frame, in the platform's own space (for the strollers). */
+  private readonly othersLocal: { x: number; z: number }[] = [];
   solidsVersion = 0;
 
   constructor() {
@@ -378,11 +392,14 @@ export class PlatformView {
     this.group.add(works);
     this.painter.leans = false;
     this.painter.root.userData.object = 'character:painter';
+    this.helperView.root.userData.object = 'character:helper';
+    this.clerkView.root.userData.object = 'character:clerk';
+    this.keeperView.root.userData.object = 'character:keeper';
     this.painter.setPosition(PAINTER_POS.x, FLOOR_Y, PAINTER_POS.z);
     this.painter.setFacing(-Math.PI / 2);
     this.group.add(this.painter.root);
 
-    this.strollers = new Strollers(this.group, PLATFORM_X0, () => this.kioskOwned);
+    this.strollers = new Strollers(this.group, PLATFORM_X0, () => this.kioskOwned, () => [...this.solids, ...this.upgradeSolids, ...this.strollerSolids]);
 
     this.master = new CharacterView(MASTER_LOOK);
     this.master.leans = false;
@@ -456,6 +473,8 @@ export class PlatformView {
     const b = new GeoBuilder();
     const lamps = new GeoBuilder();
     const solids: Rect[] = [];
+    /** Solid to the strollers only (visual): the gameplay walking grid has these pieces' footprints already. */
+    const visual: Rect[] = [];
     const at = (k: string): { x: number; z: number } => {
       const u = STATION_UPGRADES.find((d) => d.key === k);
       return { x: PLATFORM_X0 + (u?.at.dx ?? 0), z: u?.at.z ?? 0 };
@@ -481,10 +500,19 @@ export class PlatformView {
     }
     yield;
     this.kioskOwned = owned.has('kiosk');
-    if (this.kioskOwned) buildFruitBarrow(b, { x: at('kiosk').x + 0.4, z: at('kiosk').z });
+    if (this.kioskOwned) {
+      const k = { x: at('kiosk').x + 0.4, z: at('kiosk').z };
+      buildFruitBarrow(b, k);
+      // Zero clipping: the barrow is solid to the strollers too (the walking grid has its own footprint already).
+      visual.push({ x0: k.x - 0.55, z0: k.z - 0.7, x1: k.x + 0.55, z1: k.z + 0.7 });
+    }
     yield;
     // Phase 4, the coast's Surfboard Rack: a low timber rack along the platform edge, four boards lying in it.
-    if (owned.has('surfrack')) buildSurfRack(b, at('surfrack'));
+    if (owned.has('surfrack')) {
+      const r = at('surfrack');
+      buildSurfRack(b, r);
+      visual.push({ x0: r.x - 0.45, z0: r.z - 0.9, x1: r.x + 0.45, z1: r.z + 0.9 });
+    }
     const dz = gateZ !== null ? gateZ - LOBBY_DOOR_Z : 0;
     if (owned.has('gate2') && gateZ !== null) buildTicketStand(b, lamps, dz, true);
     yield;
@@ -505,6 +533,7 @@ export class PlatformView {
     this.upgradeLamps = new THREE.Mesh(lampGeo, MATERIALS.lamps);
     this.group.add(this.upgradeLamps);
     this.upgradeSolids = solids;
+    this.strollerSolids = visual;
     // The people: the Supply Porter by the supply cart, the clerk behind the second gate's counter, the stall's keeper.
     const helper = owned.has('helper');
     this.helperView.root.visible = helper;
@@ -527,6 +556,70 @@ export class PlatformView {
       this.keeperView.setPosition(p.x + 1.06, FLOOR_Y, p.z);
       this.keeperView.setFacing(-Math.PI / 2);
     }
+    for (const view of [this.clerkView, this.keeperView, this.helperView]) delete view.root.userData.baseX;
+    this.fitTended();
+  }
+
+  /**
+   * Zero clipping (station people): everyone who stands behind a counter (the shop keepers, the painter, the news
+   * vendor, the second gate's clerk, the fruit kiosk's keeper) is set just clear of it, measured from the counter's own
+   * vertices between knee and head height: a counter deeper than its neighbours no longer reaches into its keeper.
+   * Visual only: the platform's solid floor plan (`solids`) is unchanged, a keeper moves within their own footprint.
+   */
+  private fitTended(): void {
+    const people = [...this.shopKeepers.map((k) => k.view), this.painter, this.vendorView, this.clerkView, this.keeperView];
+    this.group.updateMatrixWorld(true);
+    const toLocal = this.group.matrixWorld.clone().invert();
+    const m = new THREE.Matrix4();
+    const box = new THREE.Box3();
+    const p = new THREE.Vector3();
+    const meshes: THREE.Mesh[] = [];
+    // Tagged merged meshes (their objects' ranges), and whole meshes named as one object (the newsstand).
+    this.group.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry) return;
+      const whole = typeof mesh.userData.object === 'string' && !mesh.userData.object.startsWith('character');
+      if (mesh.geometry.userData.objectBoxes || whole) meshes.push(mesh);
+    });
+    for (const view of people) {
+      if (!view.root.visible || view.root.parent !== this.group) continue;
+      const base = (view.root.userData.baseX as number | undefined) ?? view.root.position.x;
+      view.root.userData.baseX = base;
+      const x = base, z = view.root.position.z;
+      let front = -Infinity;
+      for (const mesh of meshes) {
+        m.multiplyMatrices(toLocal, mesh.matrixWorld);
+        const g = mesh.geometry;
+        const pos = g.getAttribute('position');
+        const index = g.getIndex();
+        let objects = g.userData.objects as { label: string; start: number; end: number }[] | undefined;
+        let boxes = g.userData.objectBoxes as { label: string; min: number[]; max: number[] }[] | undefined;
+        if (!objects || !boxes || !objects.length) {
+          if (typeof mesh.userData.object !== 'string') continue;
+          if (!g.boundingBox) g.computeBoundingBox();
+          const bb = g.boundingBox as THREE.Box3;
+          const label = mesh.userData.object as string;
+          objects = [{ label, start: 0, end: index ? index.count : pos.count }];
+          boxes = [{ label, min: bb.min.toArray(), max: bb.max.toArray() }];
+        }
+        const objBoxes = boxes;
+        objects.forEach((o, i) => {
+          if (o.label.startsWith('character') || o.label.startsWith('forecourt') || !objBoxes[i]) return;
+          box.min.fromArray(objBoxes[i].min);
+          box.max.fromArray(objBoxes[i].max);
+          box.applyMatrix4(m);
+          if (box.max.z < z - TENDED_HALF || box.min.z > z + TENDED_HALF || box.min.x > x + 0.05 || box.max.x < x - 1.8) return;
+          if (box.max.y < FLOOR_Y + TENDED_LOW || box.min.y > FLOOR_Y + TENDED_HIGH) return;
+          for (let k = o.start; k < o.end; k++) {
+            p.fromBufferAttribute(pos, index ? index.getX(k) : k).applyMatrix4(m);
+            if (p.y < FLOOR_Y + TENDED_LOW || p.y > FLOOR_Y + TENDED_HIGH || Math.abs(p.z - z) > TENDED_HALF || p.x > x + 0.05) continue;
+            if (p.x > front) front = p.x;
+          }
+        });
+      }
+      const fit = Math.min(base + TENDED_MAX_SHIFT, Math.max(base, front + TENDED_REACH));
+      view.root.position.x = fit;
+    }
   }
 
   /** Session 57: a running clock for the shop keepers' habits. */
@@ -534,29 +627,33 @@ export class PlatformView {
 
   /** Session 57: stands each shop's keeper behind its goods (made the first time), hiding keepers of shops not built. */
   private placeShopKeepers(shops: readonly Shop[]): void {
+    // Zero clipping: each shop keeps its own keeper (a keeper reused by order could mind another shop, in its clothes,
+    // where that shop's counter is shaped differently).
     const tended = shops.filter((s) => s.keeper);
-    tended.forEach((shop, i) => {
+    const ids = new Set(tended.map((s) => s.id));
+    for (const shop of tended) {
       const k = shop.keeper!;
-      let entry = this.shopKeepers[i];
+      let entry = this.shopKeepers.find((e) => e.id === shop.id);
       if (!entry) {
         const view = new CharacterView(k.look);
         view.leans = false;
         view.root.userData.object = `character:keeper-${shop.id}`;
         this.group.add(view.root);
-        entry = { view, idles: k.idles, next: 3 + i * 1.3 };
+        entry = { id: shop.id, view, idles: k.idles, next: 3 + this.shopKeepers.length * 1.3 };
         this.shopKeepers.push(entry);
       }
       entry.idles = k.idles;
-      entry.view.root.userData.object = `character:keeper-${shop.id}`;
       entry.view.root.visible = true;
       entry.view.setPosition(k.x, FLOOR_Y, k.z);
       entry.view.setFacing(-Math.PI / 2);
-    });
-    for (let i = tended.length; i < this.shopKeepers.length; i++) this.shopKeepers[i]!.view.root.visible = false;
+    }
+    for (const e of this.shopKeepers) if (!ids.has(e.id)) e.view.root.visible = false;
   }
 
   /** Session 55: what the station upgrades owned add to the platform's solid floor plan (the extra benches). */
   upgradeSolids: Rect[] = [];
+  /** Zero clipping: upgrade pieces the strollers walk round (visual only, never the gameplay walking grid). */
+  private strollerSolids: Rect[] = [];
 
   /** Phase 2: the second gate's clerk stamps a ticket. */
   clerkStamp(): void {
@@ -724,8 +821,8 @@ export class PlatformView {
     block(PAINTER_POS.x, PAINTER_POS.z, PERSON_FOOT);
     props.endObject();
     // Session 57: the station's own shops, each in its bay, and a little life (a pug, a letter, a picnic).
-    const shops = buildShops(props, z1, (r) => solids.push(r));
-    this.placeShopKeepers(shops);
+    // Their keepers take their places as the new shops are put in (below), never before.
+    this.pendingShops = buildShops(props, z1, (r) => solids.push(r));
     buildStationLife(props, showBench, x1, 14.5, (r) => solids.push(r));
     // The luggage barrow (session 23; the ticket stand is built with the upgrades, `setUpgrades`).
     buildBarrow(props);
@@ -796,6 +893,12 @@ export class PlatformView {
     this.staticMesh = lengths(staticGeo, staticPieces);
     this.houseMesh = lengths(houseGeo, housePieces);
     this.propsMesh = lengths(propsGeo, propsPieces);
+    if (this.pendingShops) {
+      this.placeShopKeepers(this.pendingShops);
+      this.pendingShops = null;
+    }
+    for (const k of this.shopKeepers) delete k.view.root.userData.baseX;
+    this.fitTended();
     this.deckMesh = solid(deckGeo, false);
     this.lampMesh = new THREE.Mesh(lampGeo, MATERIALS.lamps);
     this.group.add(this.lampMesh);
@@ -976,9 +1079,13 @@ export class PlatformView {
   }
 
   /** The band plays while the platform is on screen: a little hop on every beat. */
-  animate(dt: number, playerX = 1e6, playerZ = 1e6): void {
+  animate(dt: number, playerX = 1e6, playerZ = 1e6, others: readonly { x: number; z: number }[] = []): void {
     this.master.update(dt, 0);
-    this.strollers.update(dt, playerX, playerZ - this.group.position.z, this.master.waving);
+    // Strollers keep clear of the travellers and staff on the platform (zero clipping): their positions, platform-local.
+    const oz = this.group.position.z;
+    this.othersLocal.length = 0;
+    for (const o of others) this.othersLocal.push({ x: o.x, z: o.z - oz });
+    this.strollers.update(dt, playerX, playerZ - oz, this.master.waving, this.othersLocal);
     for (const view of [this.helperView, this.clerkView, this.keeperView]) if (view.root.visible) view.update(dt, 0);
     for (const k of this.shopKeepers) {
       if (!k.view.root.visible) continue;

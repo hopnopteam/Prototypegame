@@ -26,6 +26,11 @@ const STOPS_PER_VISIT: [number, number] = [2, 4];
 const PAUSE_NEAR = 0.9;
 /** The walkway's line they keep to (inside the clear lane, off the travellers' line at X+4.6). */
 const LANE_DX = 5.05;
+/** Zero clipping: a stroller's body radius with its arms (metres), kept clear of solids and of other people. */
+const BODY = 0.36;
+/** They wait for someone in their way this close ahead, and step aside after waiting this long. */
+const GIVE_WAY = 0.78;
+const SIDESTEP_AFTER = 1.6;
 
 const LOOKS: CharacterLook[] = [
   { body: '#C9774A', accent: '#F4EEE2', skin: '#E8B894', hair: '#6A4428', pants: '#4A3E36', hat: 'none', arms: true, longHair: true },
@@ -56,6 +61,8 @@ interface Stroller {
   act: CharacterAction;
   /** A per-person step through a fixed sequence, so their choices need no game randomness. */
   seq: number;
+  /** Zero clipping: how long they have waited for someone in their way. */
+  wait?: number;
 }
 
 export class Strollers {
@@ -70,6 +77,8 @@ export class Strollers {
     group: THREE.Group,
     private readonly x0: number,
     kioskOpen: () => boolean,
+    /** Zero clipping: the platform's solid floor plan (platform-local), to browse and walk clear of. */
+    private readonly solids: () => readonly { x0: number; z0: number; x1: number; z1: number }[] = () => [],
   ) {
     const mid = (b: readonly [number, number]): number => (b[0] + b[1]) / 2;
     this.stops = [
@@ -140,7 +149,7 @@ export class Strollers {
    * `playerX`/`playerZ` are the conductor's platform-local position; `waving` while the flag is up (everyone waves
    * the train off).
    */
-  update(dt: number, playerX: number, playerZ: number, waving: boolean): void {
+  update(dt: number, playerX: number, playerZ: number, waving: boolean, others: readonly { x: number; z: number }[] = []): void {
     for (let i = 0; i < this.active; i++) {
       const p = this.people[i];
       const v = p.view;
@@ -194,11 +203,29 @@ export class Strollers {
       const nx = pos.x + (dx / (dist || 1)) * step;
       const nz = pos.z + (dz / (dist || 1)) * step;
       const near = Math.hypot(nx - playerX, nz - playerZ) < PAUSE_NEAR;
-      if (near || waving) {
+      // Zero clipping: nobody walks through anybody. Wait for someone (a traveller, a stroller) just ahead; after a
+      // while, step aside by a body's width and go round.
+      let blocked = false;
+      const ahead = (ox: number, oz: number): boolean => Math.hypot(nx - ox, nz - oz) < GIVE_WAY && (ox - pos.x) * dx + (oz - pos.z) * dz > 0;
+      for (const o of others) if (ahead(o.x, o.z)) { blocked = true; break; }
+      if (!blocked) for (const o of this.people) if (o !== p && o.state !== 'away' && ahead(o.view.root.position.x, o.view.root.position.z)) { blocked = true; break; }
+      if (near || waving || blocked) {
         if (waving) v.act('wave', 0.3);
+        if (blocked && !near && !waving) {
+          p.wait = (p.wait ?? 0) + dt;
+          if (p.wait > SIDESTEP_AFTER) {
+            p.wait = 0;
+            // Round them: a step across the direction of travel, on the side away from the shops.
+            const len = dist || 1;
+            let sx = -dz / len, sz = dx / len;
+            if (sx > 0) { sx = -sx; sz = -sz; }
+            p.path.unshift({ x: pos.x + sx * 0.75, z: pos.z + sz * 0.75 });
+          }
+        }
         v.update(dt, 0);
         continue;
       }
+      p.wait = 0;
       if (dist < 0.02) p.path.shift();
       else {
         v.setPosition(nx, FLOOR_Y, nz);
@@ -208,13 +235,30 @@ export class Strollers {
     }
   }
 
+  /**
+   * Zero clipping: a browsing spot a whole body clear of everything solid (a bench, a counter, a lamp post), stepping
+   * out toward the walkway until it is (the spots were typed numbers; a shop deeper than its bay reached into them).
+   */
+  private clearSpot(x: number, z: number): { x: number; z: number } {
+    const solids = this.solids();
+    const free = (px: number, pz: number): boolean => solids.every((r) => px < r.x0 - BODY || px > r.x1 + BODY || pz < r.z0 - BODY || pz > r.z1 + BODY);
+    for (let step = 0; step < 12; step++) {
+      const px = x - step * 0.1;
+      if (free(px, z)) return { x: px, z };
+      if (free(px, z + 0.35)) return { x: px, z: z + 0.35 };
+      if (free(px, z - 0.35)) return { x: px, z: z - 0.35 };
+    }
+    return { x: this.x0 + LANE_DX, z };
+  }
+
   private goToStop(p: Stroller): void {
     const i = this.pickStop(p);
     p.lastStop = i;
     const s = this.stops[i];
     // A little apart if someone is already there.
     const taken = this.people.some((o) => o !== p && o.state !== 'away' && o.lastStop === i);
-    this.routeTo(p, s.x, s.z + (taken ? 0.7 : 0));
+    const spot = this.clearSpot(s.x, s.z + (taken ? 0.7 : 0));
+    this.routeTo(p, spot.x, spot.z);
     p.state = 'walk';
   }
 }

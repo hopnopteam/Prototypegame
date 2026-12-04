@@ -786,6 +786,7 @@ export class CharacterView {
     this.root.add(this.trolleyAnchor);
 
     this.shadow = new THREE.Mesh(SHADOW_GEOMETRY, MATERIALS.shadow);
+    this.shadow.userData.noAudit = true;
     this.shadow.position.y = 0.012;
     this.root.add(this.shadow);
     this.root.scale.setScalar(scale);
@@ -1406,6 +1407,7 @@ export class CharacterView {
     if (!this.bubble) {
       // Fix list 3.4: a small bubble with just the wanted thing (was 0.9, with a countdown ring round it).
       this.bubble = makeSprite(bubbleTexture(icon, style, ring), BUBBLE_SIZE);
+      this.bubble.name = 'bubble';
       // Bubbles are world UI: hidden with the pads on the title screen and in the intro.
       this.bubble.layers.set(WORLD_UI_LAYER);
       this.root.add(this.bubble);
@@ -1443,6 +1445,7 @@ export class CharacterView {
     const texture = moodBubbleTexture(mood, icon);
     if (!this.bubble) {
       this.bubble = makeSprite(texture, MOOD_BUBBLE_SIZE);
+      this.bubble.name = 'bubble';
       this.bubble.layers.set(WORLD_UI_LAYER);
       this.root.add(this.bubble);
     } else {

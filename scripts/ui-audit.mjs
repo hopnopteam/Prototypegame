@@ -19,6 +19,13 @@ const problems = [];
 
 // Runs inside the page: checks the currently visible HUD for overlaps, clipping and escapes.
 const auditPage = () => {
+  // Zero clipping (§2E): with a large system font, every piece of text is drawn 30% bigger (sizes read first, then set,
+  // so nested text is never scaled twice).
+  if (window.__bigText) {
+    const els = [...document.querySelectorAll('#ui *')].filter((e) => !e.dataset.big);
+    const sizes = els.map((e) => parseFloat(getComputedStyle(e).fontSize));
+    els.forEach((e, i) => { e.style.fontSize = `${sizes[i] * 1.3}px`; e.dataset.big = '1'; });
+  }
   const root = document.getElementById('ui');
   const rootRect = root.getBoundingClientRect();
   const visible = (el) => {
@@ -111,13 +118,18 @@ const settle = (page) => page.waitForFunction(
   null, { timeout: 8000 },
 ).catch(() => undefined);
 
-for (const [width, height] of SIZES) {
+// Zero clipping (§2E): the same busiest screens on a notched phone (safe areas at the top and bottom) and with the
+// system's text at 130% (an Android "large font" setting), on top of every size above.
+const VARIANTS = process.env.SIZES ? SIZES.map((s) => [...s, '']) : [...SIZES.map((s) => [...s, '']), [390, 844, 'notch'], [393, 852, 'notch'], [360, 640, 'bigtext'], [390, 844, 'bigtext']];
+for (const [width, height, variant] of VARIANTS) {
   const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  if (variant === 'notch') await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const r = document.documentElement.style; r.setProperty('--safe-top', '47px'); r.setProperty('--safe-bottom', '34px'); }));
   await page.goto(`file://${file}`);
   await page.waitForTimeout(700);
-  const report = (label, issues) => { for (const issue of issues) problems.push(`${width}×${height} ${label}: ${issue}`); };
+  const tag = variant ? ` ${variant}` : '';
+  const report = (label, issues) => { for (const issue of issues) problems.push(`${width}×${height}${tag} ${label}: ${issue}`); };
 
   // Boot (session 23: no title screen; the short story intro is back for a brand-new player): no splash and no
   // sheet over the intro; once it is skipped (or over) the game is playing with no caption left on screen.
@@ -140,6 +152,8 @@ for (const [width, height] of SIZES) {
     return out;
   }));
 
+  // A large system font (130%): Android's WebView scales the page's text by the system's font size.
+  if (variant === 'bigtext') await page.evaluate(() => { window.__bigText = true; });
   // Busiest HUD: maxed numbers, longest station name, everything that can share the screen at once.
   await page.evaluate(() => {
     const g = window.nightExpress;
@@ -206,6 +220,10 @@ for (const [width, height] of SIZES) {
     ['mail train', "window.nightExpress.ui.gemsUi.mailCard()"],
     ['offline', "window.nightExpress.ui.showOffline(123456, 7200, 10, () => {})"],
     ['dev', 'window.nightExpress.ui.screens.devPanel()'],
+    // Zero clipping (§2E): two things at once.
+    ['toast over a sheet', "const g = window.nightExpress; g.ui.screens.settings(); g.ui.toast('Quest done', 'quest'); g.ui.toast('Refund +1,234', 'cash')"],
+    ['level up over a banner', "const g = window.nightExpress; g.ui.stationBanner('Larkspur Halt', 'larkspur-halt'); g.ui.showLevelUp(8, { cash: 999999 }, 30, () => {})"],
+    ['offline with a toast', "const g = window.nightExpress; g.ui.showOffline(9876543, 7200, 10, () => {}); g.ui.toast('Quest done', 'quest')"],
     ['progress', 'window.nightExpress.ui.screens.progress()'],
     ['naming', "window.nightExpress.ui.showNaming(['The Night Owl', 'Silver Swallow', 'Moonlight Limited', 'The Dandelion', 'Lucky Clover', 'The Starling'], () => {})"],
     ['interview', "window.nightExpress.ui.showInterview({ level: 4, show: 'tv', question: 'The Orient Belle calls you \"a local line with ideas\". Your reply?', answers: [{ text: 'See you at the Golden Whistles.', perk: { kind: 'fareBonus', amount: 0.06, label: 'Fares +6%' } }, { text: 'Our passengers would disagree.', perk: { kind: 'tipBonus', amount: 0.08, label: 'Tips +8%' } }, { text: 'Local, and proud of it.', perk: { kind: 'speedBonus', amount: 0.06, label: 'Walk +6%' } }] }, 'The Moonlight Limited', () => {})"],

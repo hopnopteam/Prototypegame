@@ -51,6 +51,12 @@ const tmpColor = new THREE.Color();
  */
 export class Particles {
   readonly points: THREE.Points;
+  /**
+   * Zero clipping (§2F): the solid things nearby. An effect born inside one (a sparkle at a nightstand's middle, a
+   * coin inside a counter) starts on its top instead, and one that flies into a solid (a wall, a bed) is gone at once,
+   * so nothing ever shows inside or through a solid. Positions only: the random draws are the same.
+   */
+  solids: { topAt(x: number, y: number, z: number): number } | null = null;
   private readonly capacity: number;
   private readonly position: Float32Array;
   private readonly velocity: Float32Array;
@@ -194,6 +200,10 @@ export class Particles {
       this.maxLife[i] = rng.range(spec.life[0], spec.life[1]);
       this.life[i] = this.maxLife[i];
       this.kind[i] = this.kinds.indexOf(kind);
+      if (this.solids && !spec.rides) {
+        const top = this.solids.topAt(this.position[i * 3], this.position[i * 3 + 1], this.position[i * 3 + 2]);
+        if (!Number.isNaN(top)) this.position[i * 3 + 1] = top + 0.03;
+      }
     }
   }
 
@@ -214,6 +224,12 @@ export class Particles {
       this.position[i * 3] += this.velocity[i * 3] * dt;
       this.position[i * 3 + 1] += this.velocity[i * 3 + 1] * dt;
       this.position[i * 3 + 2] += (this.velocity[i * 3 + 2] + (spec.rides ? ground : 0)) * dt;
+      if (this.solids && !spec.rides && !Number.isNaN(this.solids.topAt(this.position[i * 3], this.position[i * 3 + 1], this.position[i * 3 + 2]))) {
+        // Into something solid: gone at once (never seen inside or through it).
+        this.life[i] = 0;
+        this.alpha[i] = 0;
+        continue;
+      }
       this.size[i] = Math.max(0.01, this.baseSize[i] * (1 + spec.grow * t));
       this.alpha[i] = this.baseAlpha[i] * (t < 0.1 ? t / 0.1 : 1 - Math.max(0, t - 0.6) / 0.4);
     }

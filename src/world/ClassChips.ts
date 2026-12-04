@@ -1,3 +1,4 @@
+import { registerLabel } from './LabelLayout';
 import * as THREE from 'three';
 import type { ClassDef } from '../config/classes';
 import { drawIcon, INK } from '../ui/icons';
@@ -125,6 +126,8 @@ export class ClassChips {
       if (!chip) {
         const material = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false });
         const sprite = new THREE.Sprite(material);
+        sprite.name = 'class-chip';
+        registerLabel(sprite);
         sprite.layers.set(WORLD_UI_LAYER);
         sprite.renderOrder = 9;
         sprite.center.set(0.5, 0.1);

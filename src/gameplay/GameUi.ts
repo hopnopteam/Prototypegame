@@ -37,6 +37,8 @@ export interface GameUi extends UiApi, MockAdPresenter, MockStorePresenter, Test
   closeTopSheet(): boolean;
   /** Fix list 6.3: whether a point (normalised device coordinates of the canvas) is under a pop-up or label. */
   underPopupAt(ndcX: number, ndcY: number): boolean;
+  /** Zero clipping: screen boxes (canvas pixels) floating world labels keep out of. */
+  labelObstacles?(): readonly { x0: number; y0: number; x1: number; y1: number }[];
   /** Phase 4: the offer to open the next line (`onBoard` when the player chooses to go). */
   showNextLine(info: NextLineInfo, onBoard: () => void, onStay?: () => void): void;
   /** Phase 4: the way into the tunnel (the screen goes dark), then `onDark`. */

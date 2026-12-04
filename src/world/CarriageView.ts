@@ -1343,6 +1343,7 @@ export class CarriageView {
     const cabin = this.layout.cabins[index];
     if (!sign && cabin) {
       sign = makeSprite(bubbleTexture('dnd', 'plain'), 0.5);
+      sign.name = 'dnd-sign';
       sign.layers.set(WORLD_UI_LAYER);
       sign.position.set(PARTITION_X0 - 0.2, FLOOR_Y + 1.45, (cabin.door[0] + cabin.door[1]) / 2);
       this.group.add(sign);
@@ -1532,6 +1533,7 @@ export class CarriageView {
     const texture = bubbleTexture(icon, 'intent', ring);
     if (!this.venueSign) {
       this.venueSign = makeSprite(texture, 0.62);
+      this.venueSign.name = 'venue-sign';
       this.venueSign.layers.set(WORLD_UI_LAYER);
       this.venueSign.position.set(sign.x, FLOOR_Y + 1.7, sign.z);
       this.group.add(this.venueSign);
@@ -1847,7 +1849,9 @@ export class CarriageView {
     mess.items.length = 0;
     mess.parts.length = 0;
     const rand = seeded(seed);
-    const floor = FLOOR_Y + LIFT;
+    // Zero clipping: on the room's rag rug a piece lies on the rug, not inside it.
+    const rug = ragRug(cabin, this.tier);
+    const floorAt = (x: number, z: number): number => (rug && x > rug.x0 - 0.12 && x < rug.x1 + 0.12 && z > rug.z0 - 0.12 && z < rug.z1 + 0.12 ? FLOOR_Y + RAG_RUG_TOP + 0.001 : FLOOR_Y + LIFT);
     const add = (role: MessRole, k: number, build: (b: GeoBuilder) => void, x: number, y: number, z: number, ry: number, scale: number, name: string): THREE.Mesh => {
       const b = new GeoBuilder();
       build(b);
@@ -1867,12 +1871,12 @@ export class CarriageView {
     for (let k = 0; k < litter; k++) {
       const angle = LITTER_ANGLES[k] + (rand() - 0.5) * 0.3;
       const r = LITTER_RING[k];
-      add('litter', k, (b) => buildLitter(b, LITTER_KINDS[(k + seed) % LITTER_KINDS.length]), mess.heart.x + Math.cos(angle) * r, floor, mess.heart.z + Math.sin(angle) * r, rand() * Math.PI, LITTER_SCALE, 'litter');
+      add('litter', k, (b) => buildLitter(b, LITTER_KINDS[(k + seed) % LITTER_KINDS.length]), mess.heart.x + Math.cos(angle) * r, floorAt(mess.heart.x + Math.cos(angle) * r, mess.heart.z + Math.sin(angle) * r), mess.heart.z + Math.sin(angle) * r, rand() * Math.PI, LITTER_SCALE, 'litter');
     }
     const slot = this.messSlot(cabin);
     const piece = pieces[0];
     // Quarter turns only: a piece's square cell stays a square cell.
-    if (piece) add('floor', 0, (b) => buildMessPiece(b, piece, 0), slot.x, floor, slot.z, Math.floor(rand() * 4) * (Math.PI / 2), MESS_SCALE, piece);
+    if (piece) add('floor', 0, (b) => buildMessPiece(b, piece, 0), slot.x, floorAt(slot.x, slot.z), slot.z, Math.floor(rand() * 4) * (Math.PI / 2), MESS_SCALE, piece);
     // The bed: its pieces sit on the made cover, round their own pivots.
     const r = cabin.bed;
     const w = r.x1 - r.x0 - 0.1;
@@ -4255,6 +4259,19 @@ export function roomBedding(color: string, index: number): string {
   return shadeHex(color, roomSet(index).shade);
 }
 
+/** The rag rug's thickness over the floor. */
+const RAG_RUG_TOP = 0.012;
+/** The rag rug beside the bed in every other repaired Basic room (De-Slop B4), or null; with its 8 mm overhang. */
+function ragRug(cabin: CabinLayout, tier: number): Rect | null {
+  if (tier !== 1 || !roomSet(cabin.index).rug || cabin.style !== 'berth') return null;
+  const bed = cabin.bed;
+  const rx1 = bed.x0 - 0.12;
+  const rx0 = Math.max(PARTITION_X1 + 0.14, rx1 - 0.62);
+  const rz0 = bed.z0 + 0.38;
+  const rz1 = Math.min(bed.z1 - 0.06, rz0 + 0.9);
+  return rx1 - rx0 > 0.3 && rz1 - rz0 > 0.4 ? rect(rx0 - 0.008, rz0 - 0.008, rx1 + 0.008, rz1 + 0.008) : null;
+}
+
 function buildClassDressing(b: GeoBuilder, lamps: GeoBuilder, cabin: CabinLayout, tier: number, theme: CarriageTheme): void {
   const y = FLOOR_Y;
   const room = cabin.room;
@@ -4262,16 +4279,11 @@ function buildClassDressing(b: GeoBuilder, lamps: GeoBuilder, cabin: CabinLayout
   const set = roomSet(cabin.index);
   // A rag rug beside the bed on the repaired boards, in every other room (the fitted carpets of Comfort and up
   // already dress the floor; the run-down tier has none).
-  if (tier === 1 && set.rug && cabin.style === 'berth') {
-    const rx1 = bed.x0 - 0.12;
-    const rx0 = Math.max(PARTITION_X1 + 0.14, rx1 - 0.62);
-    const rz0 = bed.z0 + 0.38;
-    const rz1 = Math.min(bed.z1 - 0.06, rz0 + 0.9);
-    if (rx1 - rx0 > 0.3 && rz1 - rz0 > 0.4) {
-      b.object('room:rug');
-      b.slab(rect(rx0, rz0, rx1, rz1), y, y + 0.012, set.rug, 0, -0.008, { pattern: PATTERN.stripesX, color2: shadeHex(set.rug, 34), scale: 0.09, shade: 0.95, surface: 'fabric', detail: 'wool' });
-      b.endObject();
-    }
+  const rug = ragRug(cabin, tier);
+  if (rug && set.rug) {
+    b.object('room:rug');
+    b.slab(rug, y, y + RAG_RUG_TOP, set.rug, 0, 0, { pattern: PATTERN.stripesX, color2: shadeHex(set.rug, 34), scale: 0.09, shade: 0.95, surface: 'fabric', detail: 'wool' });
+    b.endObject();
   }
   // Session 17: no hanging lights. The roof is cut away, so a lamp on a wire hung from nothing above the walls
   // (and threw a dark disc onto the floor). Each class's light stands on its furniture instead: a lantern on the

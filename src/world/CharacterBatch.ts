@@ -366,6 +366,8 @@ function reference(attributes: string[], from: THREE.BufferGeometry | null, inde
 export class CharacterBatch {
   /** The Grand Departure: nobody is drawn while the old train rolls into its shed and the new one runs for the tunnel. */
   hideEveryone = false;
+  /** Zero clipping (dev tool, `?clip=1`): treat everyone as on screen, so every figure is posed in full and checked. */
+  everyoneInView = false;
   /** Add to the scene once: it holds the batched meshes. */
   readonly group = new THREE.Group();
   private readonly lit: Batch;
@@ -476,7 +478,7 @@ export class CharacterBatch {
       this.projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       this.frustum.setFromProjectionMatrix(this.projScreen);
     }
-    const cull = camera !== undefined;
+    const cull = camera !== undefined && !this.everyoneInView;
     for (const [root, lastSeen] of this.roots) {
       if (!attached(root)) {
         // Off the stage (a platform character between stations): nothing to draw, and after a while forget it.

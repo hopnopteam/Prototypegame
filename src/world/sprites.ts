@@ -1,3 +1,4 @@
+import { registerLabel } from './LabelLayout';
 import { CLASS_BY_ID, type ClassId } from '../config/classes';
 import * as THREE from 'three';
 import { formatNumber } from '../core/math';
@@ -390,7 +391,7 @@ export function makeSprite(texture: THREE.Texture, size: number): THREE.Sprite {
   const sprite = new THREE.Sprite(material);
   sprite.scale.set(size, size, 1);
   sprite.renderOrder = 10;
-  return sprite;
+  return registerLabel(sprite);
 }
 
 /**
@@ -1055,6 +1056,8 @@ export class TileMarker {
     // UI in the world: true colours (no night grade or fog), drawn over walls.
     // A constant size on screen (like a HUD label pinned to the world), so it reads at any zoom.
     this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texture, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false, sizeAttenuation: false }));
+    this.sprite.name = 'tile-marker';
+    registerLabel(this.sprite);
     this.sprite.scale.set(TILE_MARKER_WIDTH, TILE_MARKER_WIDTH * TILE_MARKER_ASPECT, 1);
     this.sprite.renderOrder = 9;
   }

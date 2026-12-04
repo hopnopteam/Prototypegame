@@ -327,6 +327,86 @@ export function groupAudit(group: THREE.Object3D, walls: ObjBox[] = []): ClipIss
   return issues;
 }
 
+/** Zero clipping: a floor-standing object floating this far over the floor, or sunk this far into it, is a finding. */
+const FLOAT_MIN = 0.008;
+const FLOAT_MAX = 0.09;
+const SINK = 0.03;
+/**
+ * Floating and sunk (zero clipping, §2A): every tagged object whose bottom sits just over the floor with nothing under
+ * it (it should stand on the floor), or that passes down through the floor. Things hung on walls, stood on furniture
+ * or lying in a floor hole by design are above FLOAT_MAX, on another object, or listed in RESTING_ALLOW.
+ */
+export function restingAudit(view: CarriageView): ClipIssue[] {
+  const group = view.group;
+  group.updateMatrixWorld(true);
+  const boxes: ObjBox[] = [];
+  const v = new THREE.Vector3();
+  group.traverseVisible((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const ranges = mesh.geometry.userData.objects as { label: string; start: number; end: number }[] | undefined;
+    const pos = mesh.geometry.getAttribute('position');
+    const index = mesh.geometry.getIndex();
+    if (!ranges || !pos) return;
+    for (const r of ranges) {
+      const box = new THREE.Box3();
+      for (let i = r.start; i < r.end; i++) box.expandByPoint(v.fromBufferAttribute(pos, index ? index.getX(i) : i).applyMatrix4(mesh.matrixWorld));
+      boxes.push({ label: r.label, box });
+    }
+  });
+  const floor = FLOOR_Y + group.position.y;
+  // Every low upward-facing surface (a carpet, deck boards, the sand, a raised floor), tagged or not: a piece resting on
+  // one rests on the floor.
+  const surfaces: number[] = [];
+  const a = new THREE.Vector3(), b2 = new THREE.Vector3(), c2 = new THREE.Vector3(), n = new THREE.Vector3();
+  group.traverseVisible((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const pos = mesh.geometry.getAttribute('position');
+    if (!pos) return;
+    const index = mesh.geometry.getIndex();
+    const count = index ? index.count : pos.count;
+    // A piece is never its own support: skip every tagged object's triangles but the floor dressing's.
+    const ranges = ((mesh.geometry.userData.objects ?? []) as { label: string; start: number; end: number }[]).filter((r) => !RESTING_ALLOW.some((re) => re.test(r.label.split('#')[0])));
+    for (let i = 0; i + 2 < count; i += 3) {
+      if (ranges.some((r) => i >= r.start && i < r.end)) continue;
+      const at = (k: number, out: THREE.Vector3): THREE.Vector3 => out.fromBufferAttribute(pos, index ? index.getX(k) : k).applyMatrix4(mesh.matrixWorld);
+      at(i, a); at(i + 1, b2); at(i + 2, c2);
+      const y = (a.y + b2.y + c2.y) / 3;
+      if (y < floor - 0.005 || y > floor + FLOAT_MAX + 0.02) continue;
+      n.subVectors(b2, a).cross(c2.clone().sub(a));
+      if (n.y <= 0 || n.y * n.y < 0.9 * n.lengthSq()) continue;
+      surfaces.push(Math.max(a.y, b2.y, c2.y), Math.min(a.x, b2.x, c2.x), Math.max(a.x, b2.x, c2.x), Math.min(a.z, b2.z, c2.z), Math.max(a.z, b2.z, c2.z));
+    }
+  });
+  const onSurface = (box: THREE.Box3): boolean => {
+    for (let i = 0; i < surfaces.length; i += 5) {
+      const y = surfaces[i];
+      if (y > box.min.y + 0.02 || y < box.min.y - 0.04) continue;
+      if (surfaces[i + 2] > box.min.x && surfaces[i + 1] < box.max.x && surfaces[i + 4] > box.min.z && surfaces[i + 3] < box.max.z) return true;
+    }
+    return false;
+  };
+  const issues: ClipIssue[] = [];
+  for (const o of boxes) {
+    const base = o.label.split('#')[0];
+    if (RESTING_ALLOW.some((re) => re.test(base))) continue;
+    const lift = o.box.min.y - floor;
+    let bad: string | null = null;
+    if (lift > FLOAT_MIN && lift < FLOAT_MAX) {
+      // Resting on something else (a rug, a crate, a counter) is fine.
+      const under = boxes.some((u) => u !== o && u.box.max.y <= o.box.min.y + 0.02 && u.box.max.y >= o.box.min.y - 0.04 && u.box.max.x > o.box.min.x && u.box.min.x < o.box.max.x && u.box.max.z > o.box.min.z && u.box.min.z < o.box.max.z);
+      if (!under && !onSurface(o.box)) bad = 'floating';
+    } else if (lift < -SINK && o.box.max.y > floor + 0.02) bad = 'sunk';
+    if (!bad) continue;
+    const c = o.box.getCenter(new THREE.Vector3());
+    issues.push({ a: o.label, b: bad, carriage: group.name, at: [+c.x.toFixed(2), +c.y.toFixed(2), +(c.z - group.position.z).toFixed(2)], overlap: [0, +lift.toFixed(3), 0] });
+  }
+  return issues;
+}
+/** Floor dressing and pieces built to sit off the floor or below it by design (each with its reason in docs/CLIPPING_AUDIT.md). */
+const RESTING_ALLOW: RegExp[] = [/^mess:/, /^wear:/, /^floor/, /^rug/, /^carpet/, /^hole/, /^debris/, /^puddle/, /^pool/, /^lagoon/, /^blind$/, /^roof$/];
+
 /** Hung inside a wall's window opening by design (session 22: the cabins' blinds), so never checked against walls. */
 const IN_WALL = new Set(['blind']);
 /**
@@ -410,7 +490,11 @@ const holds = (container: string, item: string): boolean => (HOLDS[container] ??
 let messTurn = 0;
 
 /** The whole train at one tier (passenger carriages up to the Royal Suite), every exterior upgrade, a platform with its marketing. */
-function scene(tier: number, locked: boolean, views: CarriageView[] = [], extras: THREE.Object3D[] = []): THREE.Group {
+/**
+ * Zero clipping: `partial` builds a part-bought train (every other room locked, every other venue table and extra
+ * bought, half the comforts), so a tile's piece is checked against its neighbours bought and not bought.
+ */
+function scene(tier: number, locked: boolean, views: CarriageView[] = [], extras: THREE.Object3D[] = [], partial = false): THREE.Group {
   const root = new THREE.Group();
   const types: CarriageType[] = [...DEFAULT_TRAIN];
   types.forEach((type, i) => {
@@ -421,7 +505,7 @@ function scene(tier: number, locked: boolean, views: CarriageView[] = [], extras
     view.group.position.z = carriageOriginZ(i);
     const layout = getLayout(type, t);
     layout.cabins.forEach((c) => {
-      view.setCabinLocked(c.index, locked);
+      view.setCabinLocked(c.index, locked || (partial && c.index % 2 === 1));
       view.setDirt(c.index, [true, true, true]);
       // Every mess piece in turn (a guest leaves one, beside the bed) with the unmade bed.
       const pieces = [MESS_PIECES[messTurn % MESS_PIECES.length]];
@@ -430,14 +514,14 @@ function scene(tier: number, locked: boolean, views: CarriageView[] = [], extras
       // Session 22: every blind down (lights out).
       if (!locked) view.setBlind(c.index, 1);
     });
-    layout.bathrooms.forEach((b) => view.setBathroomLocked(b.index, locked));
+    layout.bathrooms.forEach((b) => view.setBathroomLocked(b.index, locked || (partial && b.index % 2 === 1)));
     // Session 22: the opening's covered first carriage (its roof on, every blind down).
     if (locked && i === 0) {
       view.setCarriageCovered(true);
       view.setAllBlinds(1);
     }
     // Every comfort, so their props are checked against every tier's furniture.
-    if (!locked) view.setComforts(['lamp', 'flowers', 'minibar', 'soap', 'rail', 'tv']);
+    if (!locked) view.setComforts(partial ? ['lamp', 'minibar', 'rail'] : ['lamp', 'flowers', 'minibar', 'soap', 'rail', 'tv']);
     // Full stock everywhere: the busiest the rooms ever look.
     layout.bathrooms.forEach((b) => view.setBathroomStock(b.index, 99, 99));
     view.setShelfStock(99, 99);
@@ -446,10 +530,10 @@ function scene(tier: number, locked: boolean, views: CarriageView[] = [], extras
     // A venue at its fullest: every table, stool and row, every extra, plates on every table and on the pass.
     if (layout.venue) {
       for (const g of layout.venue.groups) {
-        view.setVenueGroupOpen(g.index, true);
+        view.setVenueGroupOpen(g.index, !partial || g.index % 2 === 0);
         view.setVenueDirty(g.index, true);
       }
-      view.setVenueExtras(layout.venue.extras.map((e) => e.key));
+      view.setVenueExtras(layout.venue.extras.filter((_, k) => !partial || k % 2 === 0).map((e) => e.key));
       view.setVenuePass(3);
     }
     views.push(view);
@@ -483,12 +567,13 @@ function scene(tier: number, locked: boolean, views: CarriageView[] = [], extras
 
 const results: Record<string, AuditIssue[]> = {};
 const clips: Record<string, ClipIssue[]> = {};
-for (const [tier, locked] of [[0, true], [0, false], [1, false], [2, false], [3, false], [4, false], [5, false]] as [number, boolean][]) {
-  const key = `tier${tier}${locked ? '-locked' : ''}`;
+const SCENES: [number, boolean, boolean][] = [[0, true, false], [0, false, false], [1, false, false], [2, false, false], [3, false, false], [4, false, false], [5, false, false], [1, false, true], [2, false, true], [3, false, true]];
+for (const [tier, locked, partial] of SCENES) {
+  const key = `tier${tier}${locked ? '-locked' : ''}${partial ? '-partial' : ''}`;
   const views: CarriageView[] = [];
   const extras: THREE.Object3D[] = [];
-  results[key] = audit(scene(tier, locked, views, extras));
-  clips[key] = [...views.flatMap((view) => objectAudit(view)), ...extras.flatMap((g) => groupAudit(g))];
+  results[key] = audit(scene(tier, locked, views, extras, partial));
+  clips[key] = [...views.flatMap((view) => [...objectAudit(view), ...restingAudit(view)]), ...extras.flatMap((g) => groupAudit(g))];
 }
 (window as unknown as { geoAudit: typeof results }).geoAudit = results;
 (window as unknown as { clipAudit: typeof clips }).clipAudit = clips;

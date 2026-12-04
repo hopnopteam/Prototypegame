@@ -1,0 +1,114 @@
+# Zero clipping audit
+
+What passes through what in Night Express, how it was found, why it happened, what fixed it, and what the detectors
+still cannot see. Rules for new work: `docs/GUARDRAILS.md`.
+
+## The detectors
+
+| | What it checks | How | Where |
+|---|---|---|---|
+| **A. Static** | Every carriage at every tier (both routes, both looks, part-bought trains), the locomotive, the rear deck, the exterior dressing, the platform with every upgrade: faces sharing a plane (flicker), tagged objects passing through each other or a wall, pieces floating or sunk | Geometry audit | `npm run audit:geo`, `GEO_ROUTE=riviera`, `GEO_LOOK=classic` (`src/geoaudit.ts`) |
+| **B. People and carry** | The conductor, staff, guests, children, strollers, keepers and townsfolk (and everything they carry) against walls, furniture and each other, every second of play | Dynamic clip detector in lockstep bot runs | `node scripts/clip-run.mjs` (`src/debug/ClipDetector.ts`, `?clip=1`) |
+| **C. Camera** | The near plane cutting into geometry | Same run | same |
+| **D. World UI** | Bubbles, badges, markers, chips and signs over each other, under the HUD or cut by the screen's edge | Same run (after the label layout pass) | same |
+| **E. Screens** | Sheets, cards and the HUD at 7 phones and 3 tablets, a notch, big system text, two pop-ups at once, long text and big numbers | UI audit | `npm run audit:ui` (`scripts/ui-audit.mjs`) |
+| **F. Effects** | Particles and flying bills inside solid things | Same dynamic run | same |
+| **Characters** | Every look, gesture, carry and seat, frame by frame | Unit tests | `tests/classicClip.test.ts`, `tests/carryClip.test.ts`, `tests/walkSmooth.test.ts` |
+
+The dynamic runs: the autopilot plays in lockstep on the fake clock (as the pacing simulator does), seed 1, Low tier,
+390×844, sampling every second of game time, on seven scenarios: a new game (`new`), the finished Countryside train
+(`full`, `jump=8:3:s`), the run-down one (`broken`, `jump=8:0:s`), a mid-game train (`mid`, `jump=5:2:s`), the
+finished Riviera (`riviera`), a new Riviera game (`riviera-new`) and the run-down Riviera (`riviera-broken`).
+Repro of any case: `node scripts/clip-run.mjs --runs=<scenario> --minutes=10` and read `<out>/<scenario>.json`
+(each case has the time `t` in seconds of play, where, the depth and a ringed proof shot in `<out>/shots/`).
+
+## Tolerances (for approval)
+
+| Check | Counts as a clip when | Why this number |
+|---|---|---|
+| Person or carried item into a wall | deeper than **1 cm** | below 1 cm the overlap is under a pixel at the gameplay camera |
+| Person into furniture or another person | deeper than **1 cm**, measured against the object's own shape (convex hulls in 12 cm height bands, part by part) | as above; bands follow a counter's or a chair's real profile |
+| Effect inside a solid | deeper than **3 cm** | a particle is a soft dot about 4 cm across: 3 cm in is its middle inside |
+| Floor dressing (rugs, litter, puddles) | ignored below **4.5 cm** tall | walked over by design |
+| Label over label | more than **12%** of the smaller one covered | a label's soft rim and pointer may touch |
+| Label under the HUD | more than **12%** of it under a bar or the rail | same |
+| Label cut by the screen's edge | more than **2 px** cut | |
+| Coplanar faces (flicker) | any overlap of two faces of different paint in one plane | z-fighting shows at any size |
+| Floating | a piece's bottom **8 mm–9 cm** over the floor with nothing (floor covering included) under it | |
+| Sunk | a piece's bottom more than **3 cm** under the floor | |
+
+## Allow-list (for approval; each pair shares space by design)
+
+| Pair | Why |
+|---|---|
+| A body sitting × its seat (chairs, stools, sofas, benches, banquettes, recliners, poufs, thrones…) | the body rests on and in its cushion |
+| A sleeper × their bed (mattress, pillow, blanket, bunk, berth, cot, massage table) | lying in bed under the covers |
+| A sunbather × their lounger, deckchair, cabana or daybed | lying on it |
+| A swimmer × the pool or lagoon water | in the water |
+| The tutorial's ripple ring (`guide-ring`) × the badge or arrow it rings, and the screen's edge | a thin ring with a clear middle that grows round the badge it points at and fades as it goes |
+| A container × what it holds (`HOLDS` in `geoaudit.ts`: a counter and its till, a booking office round its counter and clerk, an umbrella over its barrow) | built to hold it |
+| Hung inside a window opening (a cabin's blind); the opening's tarp draped over the whole carriage | by design |
+| Floor dressing for the resting audit (mess, wear, rugs, carpets, holes, debris, puddles, pools, lagoons) | lies on or in the floor |
+
+## Before (first run, 4 minutes a scenario)
+
+205 cases (2,198 samples) over the seven scenarios: 74 effects in solids (669), 48 labels cut by the edge (440), 33
+labels under the HUD (172), 25 labels over labels (219), 19 people in objects (671), 6 people in walls (27). The
+static audit: 0 flicker and 0 object clips on the Countryside, 3 floating pieces; the Riviera 9 floating.
+
+## Root causes and fixes
+
+Counts are cases (samples) in the first run; *after* is the final run.
+
+1. **No layout for world labels** (ui-edge 48, ui-hud 33, ui-ui 25). Every label drew where its owner was, whatever
+   was there. *Fix:* one layout pass before each frame (`world/LabelLayout.ts`): labels in order of importance, a label
+   that would cover one already placed is stacked just above it, one under the HUD or a pop-up moves clear, one cut by
+   the edge is nudged inside, one that cannot be placed readably is held back that frame. It moves a label by its
+   sprite's anchor and holds one by its render layer, nothing the game reads.
+2. **Effects with no idea of solids** (fx 74). Particles spawned inside furniture and flew through walls; flying bills
+   arced through an umbrella. *Fix:* `world/SolidField.ts`, a coarse grid of every tagged object's box, the layouts'
+   walls and instanced stock, rebuilt when the meshes change; a particle emitted inside a solid is lifted to its top,
+   one that enters a solid dies at once (`Particles.solids`). The fruit kiosk's takings fly low under its umbrella
+   (`CashView.pileArc`).
+3. **Keepers placed by number behind counters of other depths** (person-object: painter, news vendor, coffee keeper).
+   *Fix:* each keeper is fitted to the counter's own vertices (`PlatformView.fitTended`), including whole named meshes
+   (the newsstand). A rebuilt platform now places its keepers only when its new shops are in (they stood in empty
+   bays beside a bench meanwhile), and each shop keeps its own keeper (keepers were reused by order: a barista could
+   mind the parcels office).
+4. **Market umbrellas lower than a head** (a stroller under the bakery's umbrella, 37 cm). The canopy's rim hung at
+   0.95 m, a grown-up's head is up to 1.27 m. *Fix:* the pole is drawn 55 cm longer, the canopy rides up whole
+   (`GeoBuilder.liftLast`, `umbrella()` in `StationShops.ts`).
+5. **Strollers with no solids** (extras in lamp posts, benches, the gate, the surf rack). *Fix:* the strollers walk round
+   everything standing on the platform (including the fruit barrow and the surf rack, a list of their own so the
+   gameplay walking grid is untouched) and give way to the travellers and staff there.
+6. **A carried load pointing into a wall** (the porter's trolley in the lobby's end wall, 7.7 cm; an attendant's tray in a
+   partition, 3–6 cm; a waiter's plate in the pass). *Fix:* a helper standing still is drawn turned to the nearest way
+   their load clears the walls and furniture across its width (`StaffMember.shownFacing`); their gameplay facing,
+   position and path are untouched.
+7. **The supplies box tossed through a wall** (caught through the lobby door from the platform cart). *Fix:* the toss
+   arcs over the 1.1 m walls (`SUPPLY_TOSS_TOP`).
+8. **Props built floating, sunk or sharing faces.** Recliner arms 5 cm off the floor, candy-cart wheels in the floor,
+   the premiere carpet floating; then the recliner's gold edging and the premiere carpet sharing end faces with the
+   arm and the room's carpet (flicker); a guest's sock or litter sunk into a rag rug. *Fix:* measured heights, edging
+   a hair wider, coverings stopped 6 mm short of the room's ends, mess laid on the rug.
+9. **Detector artefacts** (found and fixed in the detector, not the game): a figure's soft floor shadow counted as its
+   body (keepers "in" their counters at floor level), pooled characters parked off stage, the sliding platform
+   compared in the wrong space, the camera culling people the detector needed, pieces on a carpet or sand counted
+   as floating.
+
+## After
+
+_Final run results, proof shots and the static, UI and character test results are filled in at the end of the pass._
+
+## What the detectors cannot catch
+
+- **Textures.** A texture's own picture (a printed shadow, a stretched pattern) is not geometry.
+- **Between samples.** The dynamic runs sample once a second of game time; a clip shorter than a second can be missed
+  (each scenario samples 600 seconds, so anything that happens often is caught).
+- **What the autopilot never does.** A route through the train or a combination of upgrades no run reaches.
+- **Convex shapes.** A piece's shape is hulled per 12 cm band and per part: a person standing inside an L-shaped
+  counter's notch, or under an arch, can read as inside it (we check every such case by its proof shot).
+- **Real devices.** Fonts, notches and system text sizes are emulated (Chromium, SwiftShader); a phone's own WebView
+  may lay text out a pixel differently.
+- **Quality tiers.** The runs are on Low; geometry is the same on every tier (only post-processing and resolution
+  differ), so a clip on Low is a clip everywhere and vice versa.
