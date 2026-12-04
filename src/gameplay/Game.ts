@@ -184,6 +184,9 @@ const CARRY_ROOM = 0.44;
 /** Zero clipping: from a spot already tight against something, a figure keeps at least this far out of it. */
 const HARD_ROOM = 0.2;
 
+/** The game's own consent card (Play Store compliance, session 86). Off: AppLovin handles consent on its own. */
+const OWN_CONSENT_CARD = false;
+
 export class Game implements World {
   readonly econ: Economy;
   readonly events = new EventBus<GameEvents>();
@@ -567,7 +570,8 @@ export class Game implements World {
     this.applySettings();
     this.seedFunnel();
     this.startSession(this.save.secondsAwayOnLoad, true);
-    void this.askConsent();
+    // Owner (4 Dec): no consent card in the game; AppLovin handles consent itself (the plugin no longer holds MAX back).
+    if (OWN_CONSENT_CARD) void this.askConsent();
     // One zero-length step places everything before the first frame (the title card starts paused).
     this.step(0);
     document.addEventListener('visibilitychange', () => this.onVisibility());

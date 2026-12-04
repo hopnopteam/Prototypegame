@@ -31,8 +31,8 @@ AppLovin's, Adjust's and GameAnalytics' current data-safety pages when filling t
 | App info and performance → **Diagnostics** | Yes | Yes | No | Required | Analytics; App functionality | Analytics; Advertising or marketing; Fraud prevention, security and compliance |
 | Device or other IDs → **Device or other IDs** (advertising ID, the SDKs' install IDs) | Yes | Yes | No | Required | Analytics; Advertising or marketing; Fraud prevention, security and compliance | Advertising or marketing; Analytics; Fraud prevention, security and compliance |
 
-"Required" because a player cannot turn the collection off inside the game (the consent card turns off
-personalisation, not collection). "Shared" because AppLovin and the ad companies it works with use the data for their
+"Required" because a player cannot turn the collection off inside the game (consent for personalised ads is
+handled by AppLovin's own flow, not by a card in the game; it turns off personalisation, not collection). "Shared" because AppLovin and the ad companies it works with use the data for their
 own advertising; Adjust and GameAnalytics act for us as service providers, which Play does not count as sharing.
 
 **Not collected (leave unticked):** Personal info (name, email, user IDs, address, phone, race, religion, sexual

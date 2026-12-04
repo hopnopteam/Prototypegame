@@ -107,9 +107,16 @@ public class MaxAdsPlugin extends Plugin {
         return !BuildConfig.PRIVACY_POLICY_URL.isEmpty() && !BuildConfig.ADMOB_APP_ID.isEmpty();
     }
 
-    /** The game's own consent card is used: ads are on and Google's form is not (no AdMob id). */
+    /**
+     * The game's own consent card. Off (owner, 4 Dec: "AppLovin would handle that on its own. No popups in game"):
+     * MAX starts at once and AppLovin's own flow (with Google's form, when an AdMob id is in the build) decides what
+     * to ask. The card's code stays behind this switch.
+     */
+    private static final boolean OWN_CONSENT_CARD = false;
+
+    /** The game's own consent card is used: switched on, ads are on and Google's form is not (no AdMob id). */
     private static boolean ownConsent() {
-        return configured() && !consentConfigured();
+        return OWN_CONSENT_CARD && configured() && !consentConfigured();
     }
 
     /**
