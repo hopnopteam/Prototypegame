@@ -422,6 +422,7 @@ export class PlatformView {
     for (const t of TOWNSFOLK) {
       const view = new CharacterView(t.look);
       view.leans = false;
+      view.root.userData.object = `character:townsfolk${this.townsfolk.length}`;
       if (t.seated) view.setPose('sit');
       this.group.add(view.root);
       this.townsfolk.push({ view, idles: t.idles, act: t.idles[0], left: 0, next: 1 + Math.random() * 3, seated: t.seated });
@@ -1049,6 +1050,7 @@ export class PlatformView {
       BAND.forEach((spot, i) => {
         const view = new CharacterView({ ...BAND_LOOK, skin: BAND_SKIN[i % BAND_SKIN.length] });
         view.leans = false;
+        view.root.userData.object = `character:band${i}`;
         view.setPosition(spot.x, FLOOR_Y, spot.z);
         view.setFacing(-Math.PI / 4);
         view.setCarrying(spot.instrument !== 'tuba');

@@ -10,6 +10,11 @@ const CAPACITY = 1600;
 const BILLS = ECONOMY.money.bills;
 const BILLS_PER_LAYER = BILLS.perLayer;
 const LAYER_HEIGHT = 0.052;
+/** A stack's footprint (two bills across, three rows deep, each bill's own size round its middle), probed for solids. */
+const PILE_PROBES: readonly [number, number][] = [[0, 0], [-0.36, -0.3], [0.36, -0.3], [-0.36, 0.3], [0.36, 0.3], [0, -0.3], [0, 0.3], [-0.36, 0], [0.36, 0]];
+const PILE_PROBE_Y = 0.04;
+const PILE_SEARCH_STEP = 0.08;
+const PILE_SEARCH_MAX = 0.64;
 export const MAX_BILLS_PER_PILE = BILLS.maxPerPile;
 const DRAIN_MAX_INTERVAL = 0.05;
 /** A bill streamed into a tile: one smooth ease from the conductor's hands, a gentle arc, a slight sway. */
@@ -24,6 +29,9 @@ interface Pile {
   indices: number[];
   /** 1 → 0 after a bill lands: the stack squashes and springs back. */
   bounce: number;
+  /** Zero clipping: where the stack is drawn, off its spot, so it never stands in furniture (visual only). */
+  ox: number;
+  oz: number;
 }
 
 interface Drain {
@@ -94,7 +102,7 @@ export class CashView {
   }
 
   createPile(id: string, x: number, y: number, z: number): void {
-    if (!this.piles.has(id)) this.piles.set(id, { x, y, z, indices: [], bounce: 0 });
+    if (!this.piles.has(id)) this.piles.set(id, { x, y, z, indices: [], bounce: 0, ox: 0, oz: 0 });
   }
 
   movePile(id: string, x: number, y: number, z: number): void {
@@ -103,6 +111,7 @@ export class CashView {
     pile.x = x;
     pile.y = y;
     pile.z = z;
+    this.fitPile(pile);
     this.layoutPile(pile);
   }
 
@@ -301,11 +310,37 @@ export class CashView {
   }
 
   private slotPosition(pile: Pile, slot: number, out: THREE.Vector3): THREE.Vector3 {
+    if (slot === 0) this.fitPile(pile);
     const layer = Math.floor(slot / BILLS_PER_LAYER);
     const inLayer = slot % BILLS_PER_LAYER;
     const col = inLayer % 2;
     const row = Math.floor(inLayer / 2);
-    return out.set(pile.x + (col - 0.5) * 0.38, pile.y + 0.025 + layer * LAYER_HEIGHT, pile.z + (row - 1) * 0.21);
+    return out.set(pile.x + pile.ox + (col - 0.5) * 0.38, pile.y + 0.025 + layer * LAYER_HEIGHT, pile.z + pile.oz + (row - 1) * 0.21);
+  }
+
+  /**
+   * Zero clipping (a tip beside a bed stood in the nightstand): the stack is drawn at the nearest spot round its own
+   * where its whole footprint is clear of furniture and walls. Only where it is drawn moves; the pile's spot (what play
+   * reads) is unchanged. Worked out as the first bill lands, so the stack never jumps while it grows.
+   */
+  private fitPile(pile: Pile): void {
+    pile.ox = 0;
+    pile.oz = 0;
+    const solids = this.solids;
+    if (!solids) return;
+    const y = pile.y + PILE_PROBE_Y;
+    const clear = (ox: number, oz: number): boolean => {
+      for (const [dx, dz] of PILE_PROBES) if (!Number.isNaN(solids.topAt(pile.x + ox + dx, y, pile.z + oz + dz))) return false;
+      return true;
+    };
+    if (clear(0, 0)) return;
+    for (let r = PILE_SEARCH_STEP; r <= PILE_SEARCH_MAX + 1e-6; r += PILE_SEARCH_STEP) {
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const ox = Math.cos(a) * r, oz = Math.sin(a) * r;
+        if (clear(ox, oz)) { pile.ox = ox; pile.oz = oz; return; }
+      }
+    }
   }
 
   private layoutPile(pile: Pile): void {
