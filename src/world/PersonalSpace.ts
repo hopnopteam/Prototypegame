@@ -89,8 +89,10 @@ export class PersonalSpace {
         ox *= f;
         oz *= f;
       }
-      s.ox += (ox - s.ox) * k;
-      s.oz += (oz - s.oz) * k;
+      // Making room happens at once (two people walking into each other close the gap faster than any easing);
+      // settling back onto the spot is eased.
+      if (ox * ox + oz * oz > s.ox * s.ox + s.oz * s.oz) { s.ox = ox; s.oz = oz; }
+      else { s.ox += (ox - s.ox) * k; s.oz += (oz - s.oz) * k; }
       if (p.fixed) { s.ox = 0; s.oz = 0; }
       p.root.position.x = bx[i] + s.ox;
       p.root.position.z = bz[i] + s.oz;

@@ -996,8 +996,8 @@ export class Game implements World {
     this.cash.update(dt);
     this.cashView.update(dt);
     this.scenery.smokeChimneys(dt, this.stage.rig.target.z, this.emitChimneySmoke);
-    // Zero clipping (§2F): effects keep out of the train's and the platform's solid things (refreshed twice a second).
-    if (++this.solidTick % 30 === 1) this.solidField.refresh(this.solidGroups(), () => this.wallBoxes());
+    // Zero clipping (§2F): effects keep out of the train's and the platform's solid things (checked six times a second).
+    if (++this.solidTick % 10 === 1) this.solidField.refresh(this.solidGroups(), () => this.wallBoxes());
     this.particles.update(dt, trainSpeed);
     this.tweens.update(dt);
     this.guidance.update(dt);

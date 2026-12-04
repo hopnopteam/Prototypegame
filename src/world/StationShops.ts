@@ -331,7 +331,7 @@ export function buildShops(b: GeoBuilder, zMax: number, block: (r: Rect) => void
     fit(b, 'sack_truck', X + 5.95, y, z + 1.15, 0.95, -Math.PI / 2);
     b.endObject();
     solid(z - 1.4, z + 1.45, X + 5.7);
-    shops.push({ id: 'parcels', z0: BAYS.parcels[0], z1: BAYS.parcels[1], keeper: { look: PARCELS, x: X + 7.42, z: z, idles: ['stamp', 'look'] } });
+    shops.push({ id: 'parcels', z0: BAYS.parcels[0], z1: BAYS.parcels[1], keeper: { look: PARCELS, x: X + 7.42, z: z, idles: ['watch', 'look'] } });
   }
   return shops;
 }
