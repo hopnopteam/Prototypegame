@@ -45,6 +45,8 @@ Repro of any case: `node scripts/clip-run.mjs --runs=<scenario> --minutes=10` an
 | A sleeper × their bed (mattress, pillow, blanket, bunk, berth, cot, massage table) | lying in bed under the covers |
 | A sunbather × their lounger, deckchair, cabana or daybed | lying on it |
 | A swimmer × the pool or lagoon water | in the water |
+| A child playing × their play corner (`prop:play`: the sandpit, the ball pit, the toys on the mat) | the child sits in the sand or among the balls; only while their parent is seated at the play car (pose `play`) |
+| A guest sitting on the edge of their bed while settling in | the sit pose's seat is the bed |
 | The tutorial's ripple ring (`guide-ring`) × the badge or arrow it rings, and the screen's edge | a thin ring with a clear middle that grows round the badge it points at and fades as it goes |
 | A container × what it holds (`HOLDS` in `geoaudit.ts`: a counter and its till, a booking office round its counter and clerk, an umbrella over its barrow) | built to hold it |
 | Hung inside a window opening (a cabin's blind); the opening's tarp draped over the whole carriage | by design |
@@ -91,10 +93,30 @@ Counts are cases (samples) in the first run; *after* is the final run.
    the premiere carpet floating; then the recliner's gold edging and the premiere carpet sharing end faces with the
    arm and the room's carpet (flicker); a guest's sock or litter sunk into a rag rug. *Fix:* measured heights, edging
    a hair wider, coverings stopped 6 mm short of the room's ends, mess laid on the rug.
-9. **Detector artefacts** (found and fixed in the detector, not the game): a figure's soft floor shadow counted as its
+9. **People standing too close for their bodies** (person-person on platforms, at the desk queue, in venue aisles). The
+   crowd's spacing is play (positions the pacing simulator replays), and it lets two middles stand 0.52 m apart while
+   arms and coats reach further. *Fix:* the drawing keeps standing figures apart (`world/PersonalSpace.ts`): each is
+   drawn up to 32 cm off its spot, away from anyone nearer than 0.64 m and out of furniture and walls (the conductor
+   never moves, everyone else makes way); the platform's strollers join it in their own sliding space. Play positions,
+   paths and the walking grid are untouched.
+10. **A child drawn where the parent's spot left no room** (a child in a bunk or a bed, at the desk). *Fix:* a child is
+    drawn behind, beside or further back from the parent, wherever their whole body clears furniture and walls, and
+    jumps there rather than easing through a bed on the way.
+11. **Seated hands reaching into the table** (diners, bar stools). *Fix:* a seated figure is drawn 10 cm back from the
+    table, never back into a wall.
+12. **Fixtures built into a guest's spot.** The shower tray stood 6 cm tall where a guest stands to shower (now a 1 cm
+    walk-in tray); the cubicle door's leaf brushed a guest at the loo (it opens further, flat to the front); the parcels
+    office's counter left its keeper no room (12 cm shallower); a beach parasol's canopy hung through the guests lying
+    under it (a longer pole); a swimmer resting on a pool lounger had their head over the coping (drawn 12 cm up it).
+13. **Cash stacks fitted once.** A tip waiting in a room was fitted round the furniture as its first bill landed; a
+    nightstand bought later stood in it. *Fix:* a stack is fitted again whenever the solids round it change
+    (`SolidField.version`).
+14. **Detector artefacts** (found and fixed in the detector, not the game): a figure's soft floor shadow counted as its
    body (keepers "in" their counters at floor level), pooled characters parked off stage, the sliding platform
    compared in the wrong space, the camera culling people the detector needed, pieces on a carpet or sand counted
-   as floating.
+   as floating; in lockstep runs no frame is drawn, so the characters' matrices were stale (now composed by the
+   detector); a platform that had left the station is a detached tree whose strollers still read as visible, in its own
+   space (they appeared to stand in the lobby; now only what is attached to the scene counts).
 
 ## After
 
