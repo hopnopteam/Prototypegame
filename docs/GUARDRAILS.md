@@ -20,7 +20,12 @@ Rules every change to Night Express keeps. Run the gate before pushing:
 5. **Props drawn floating or sunk.** A piece must rest on the floor, a floor covering or another piece (the resting audit in `geoaudit.ts`). Measure from the model, never guess a height.
 6. **Slabs that end in another's face.** Two floor coverings whose ends share a plane flicker. Stop a covering a few millimetres short of the room's ends.
 7. **A carried load pointing into a wall.** A helper standing still turns (drawing only) so a trolley or a tray clears the walls and furniture (`StaffMember.shownFacing`).
-8. **A detector fooled by its own setup.** Exclude what is not a body (a soft floor shadow, `userData.noAudit`), what is off stage (pooled characters), and compare moving groups (the platform) in their own space.
+8. **A detector fooled by its own setup.** Exclude what is not a body (a soft floor shadow, `userData.noAudit`), what is off stage (pooled characters, a platform that has left: count only what is attached to the scene), compare moving groups (the platform) in their own space, and compose the characters' matrices yourself in a lockstep run (no frame is drawn, so the batch's are stale; the proof shot fills the batch before drawing).
+9. **People drawn exactly where play puts them.** Play lets two people stand closer than their bodies are wide, and a seat or a queue spot can be closer to furniture than arms reach. Standing figures are drawn apart and clear of furniture (`world/PersonalSpace.ts`, with a wider berth while carrying); a new kind of figure that stands about is added to `Game.keepPersonalSpace`, in its own space and with its own room check if it lives in a moving group.
+10. **A companion placed relative to someone else.** A child or a partner drawn "behind the parent" lands in whatever is behind them. Check the spot (and the way there) for a whole body's room, and jump rather than ease through furniture.
+11. **Fixtures that stand where people do.** A shower tray, a cubicle door, a rain head, a parasol's canopy, a counter's depth: measure them against the spot the person uses (and the height of their head and arms in the gesture they make there), not just against the walls.
+12. **Something fitted once.** A cash stack fitted round the furniture as its first bill landed did not see a nightstand bought later. Fit again when the solids change (`SolidField.version`), and have a compact fallback for cramped rooms.
+13. **A figure posed from the wrong end.** A lying figure's origin is at its feet: placing it from the middle of a lounger laid it on the deck. Measure where the body ends up.
 
 ## How to add things without clipping
 
