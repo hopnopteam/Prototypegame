@@ -69,6 +69,8 @@ export interface World {
   readonly particles: Particles;
   readonly scenery: Scenery;
   readonly cashView: CashView;
+  /** Zero clipping: the boxes of everything solid (visual only; nothing in play may read it). */
+  readonly solids: { topAt(x: number, y: number, z: number): number };
   readonly audio: AudioEngine;
   readonly haptics: Haptics;
   readonly analytics: AnalyticsService;

@@ -177,6 +177,8 @@ const EDGE_BOTTOM_PX = 86;
 const BODY_ROOM = 0.33;
 /** Zero clipping: a figure on the platform is drawn at least this far out from the train's side. */
 const PLATFORM_EDGE_ROOM = 0.34;
+/** Zero clipping: how far a figure on the platform is drawn from a stall, a bench or a lamp post. */
+const PLATFORM_BODY_ROOM = 0.24;
 /** Zero clipping: how far someone carrying a tray, a stack or bags reaches from their middle. */
 const CARRY_ROOM = 0.44;
 
@@ -195,6 +197,9 @@ export class Game implements World {
   readonly particles = new Particles();
   /** Zero clipping: the solid things effects keep out of (world/SolidField.ts). */
   private readonly solidField = new SolidField();
+  get solids(): SolidField {
+    return this.solidField;
+  }
   /** Zero clipping: the floating labels' layout pass, run just before each frame is drawn. */
   readonly labelLayout = new LabelLayout();
   private solidTick = 0;
@@ -1029,10 +1034,14 @@ export class Game implements World {
   private readonly strollerRoots: THREE.Object3D[] = [];
   private readonly strollerOpen = (x: number, z: number): boolean => {
     const g = this.station.view.group;
-    return this.station.view.strollerFree(x - g.position.x, z - g.position.z);
+    return this.station.view.strollerFree(x - g.position.x, z - g.position.z, PLATFORM_BODY_ROOM);
   };
 
-  private readonly platformOpen = (x: number, z: number): boolean => x > HALF_WIDTH + PLATFORM_EDGE_ROOM && this.strollerOpen(x, z);
+  // A body's own reach from the stalls (the strollers' browsing margin is wider; walkers pass closer than it).
+  private readonly platformOpen = (x: number, z: number): boolean => {
+    const g = this.station.view.group;
+    return x > HALF_WIDTH + PLATFORM_EDGE_ROOM && this.station.view.strollerFree(x - g.position.x, z - g.position.z, PLATFORM_BODY_ROOM);
+  };
 
   private keepPersonalSpace(dt: number): void {
     const list = this.spacedList;

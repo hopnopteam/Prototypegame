@@ -174,7 +174,7 @@ const visibleChain = (o: THREE.Object3D | null): boolean => {
 /** Pairs where contact is intended (the allow-list; docs/CLIPPING_AUDIT.md gives each its reason). */
 export const ALLOW: { pose: RegExp; solid: RegExp; why: string }[] = [
   { pose: /^sit$/, solid: /chair|stool|seat|sofa|bench|banquette|armchair|couch|ottoman|pouf|wing|cinema|recliner|throne|loveseat|bed|bunk|berth|cot/i, why: 'a body sitting on its seat (a guest settling in sits on the edge of their bed)' },
-  { pose: /^sleep$/, solid: /bed|bunk|berth|cot|mattress|pillow|blanket|duvet|sheet|hammock|spa_table|massage/i, why: 'a sleeper lying in their bed, a guest lying on the massage table' },
+  { pose: /^sleep$/, solid: /bed|bunk|berth|cot|mattress|pillow|blanket|duvet|sheet|hammock|spa_table|massage|lounger/i, why: 'a sleeper lying in their bed, a guest lying on the massage table, a swimmer resting on their pool lounger under a towel' },
   { pose: /^lounge$/, solid: /lounger|deckchair|cabana|chaise|daybed|towel/i, why: 'a sunbather lying on their lounger' },
   { pose: /^swim$/, solid: /pool|water|lagoon/i, why: 'a swimmer in the water' },
   { pose: /^play$/, solid: /prop:play/i, why: 'a child playing in their play corner (in the sandpit, the ball pit, among the toys on the mat)' },

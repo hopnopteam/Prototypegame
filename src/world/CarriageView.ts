@@ -36,7 +36,7 @@ import {
   type WallBox,
 } from './layout';
 import { ADD_GLOW, glowTexture, litMaterial, MATERIALS, PATTERN } from './materials';
-import { compactSteps, mergePlanes } from './geo';
+import { compactSteps, mergePlanes, shiftObjectBoxes } from './geo';
 import { CARRIAGE_THEMES, CLASS_THEMES, PALETTE, shadeHex, type CarriageTheme } from './palette';
 import { smoothstep01 } from '../core/math';
 import { classOfTier, isPassengerType, type ClassDef } from '../config/classes';
@@ -1069,6 +1069,7 @@ export class CarriageView {
         if (builder.isEmpty) continue;
         const geometry = builder.build();
         geometry.translate(-pivot.x, -FLOOR_Y, -pivot.z);
+        shiftObjectBoxes(geometry, -pivot.x, -FLOOR_Y, -pivot.z);
         const mesh = new THREE.Mesh(geometry, material);
         mesh.castShadow = material === MATERIALS.solid;
         mesh.receiveShadow = true;
@@ -2655,6 +2656,7 @@ export class CarriageView {
       const centerZ = (cabin.bed.z0 + cabin.bed.z1) / 2;
       const geometry = bed.build();
       geometry.translate(-centerX, -FLOOR_Y, -centerZ);
+      shiftObjectBoxes(geometry, -centerX, -FLOOR_Y, -centerZ);
       const mesh = new THREE.Mesh(geometry, MATERIALS.solid);
       mesh.castShadow = true;
       mesh.receiveShadow = true;

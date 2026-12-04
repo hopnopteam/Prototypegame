@@ -251,8 +251,8 @@ export class Strollers {
   }
 
   /** A body's room round a point, clear of everything solid (platform-local). */
-  free(px: number, pz: number): boolean {
-    return this.solids().every((r) => px < r.x0 - BODY || px > r.x1 + BODY || pz < r.z0 - BODY || pz > r.z1 + BODY);
+  free(px: number, pz: number, margin = BODY): boolean {
+    return this.solids().every((r) => px < r.x0 - margin || px > r.x1 + margin || pz < r.z0 - margin || pz > r.z1 + margin);
   }
 
   private clearSpot(x: number, z: number): { x: number; z: number } {

@@ -1220,8 +1220,8 @@ export class PlatformView {
     this.strollers.out(into);
   }
 
-  strollerFree(x: number, z: number): boolean {
-    return this.strollers.free(x, z);
+  strollerFree(x: number, z: number, margin?: number): boolean {
+    return this.strollers.free(x, z, margin);
   }
 
   /** Phase 4c: how many strollers walk (the quality tier's `strollers`; looks only, never gameplay). */

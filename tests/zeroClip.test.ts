@@ -164,3 +164,23 @@ describe('zero clipping: people are drawn apart', () => {
     expect(guest.position.x).toBeLessThanOrEqual(0.11);
   });
 });
+
+describe('zero clipping: a geometry moved after it is built keeps its solid boxes in place', () => {
+  it('shifts the object boxes with the geometry (comforts and beds are built, then moved to a pivot)', async () => {
+    const { shiftObjectBoxes } = await import('../src/world/geo');
+    const g = new GeoBuilder();
+    g.object('comfort:nightstand');
+    g.box(2, 0.25, 9, 0.3, 0.5, 0.3, '#FFFFFF');
+    g.endObject();
+    const geometry = g.build();
+    geometry.translate(-2, 0, -9);
+    shiftObjectBoxes(geometry, -2, 0, -9);
+    const group = new THREE.Group();
+    group.position.set(2, 0, 9);
+    group.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial()));
+    const field = new SolidField();
+    field.refresh([group], () => []);
+    expect(field.topAt(2, 0.2, 9)).toBeCloseTo(0.5);
+    expect(Number.isNaN(field.topAt(4, 0.2, 18))).toBe(true);
+  });
+});

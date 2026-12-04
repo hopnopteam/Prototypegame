@@ -14,6 +14,8 @@ const MAX_OFFSET = 0.4;
 /** The search for room round a figure crowded by furniture. */
 const ROOM_STEP = 0.04;
 const ROOM_MAX = 0.2;
+/** Relaxation passes over the pairs. */
+const PASSES = 3;
 /** How quickly the drawn offset follows (1/s). */
 const EASE = 9;
 
@@ -64,17 +66,19 @@ export class PersonalSpace {
       tx[i] = 0;
       tz[i] = 0;
     }
-    // The pushes that would part everyone too close.
+    // The pushes that would part everyone too close, settled over a few passes (in a line of people one push
+    // undoes another).
+    for (let pass = 0; pass < PASSES; pass++)
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
-        const dx = bx[j] - bx[i], dz = bz[j] - bz[i];
+        const dx = bx[j] + tx[j] - bx[i] - tx[i], dz = bz[j] + tz[j] - bz[i] - tz[i];
         const d2 = dx * dx + dz * dz;
         const apart = (people[i].reach ?? APART / 2) + (people[j].reach ?? APART / 2);
         if (d2 >= apart * apart) continue;
         const d = Math.sqrt(d2);
         // Exactly on one spot: part them along a fixed direction (never a random one: the drawing is repeatable).
         const ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0;
-        const gap = apart - d;
+        const gap = (apart - d) * (pass === 0 ? 1 : 0.6);
         const fi = people[i].fixed, fj = people[j].fixed;
         if (fi && fj) continue;
         const si = fi ? 0 : fj ? 1 : 0.5;

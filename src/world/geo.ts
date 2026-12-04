@@ -642,3 +642,13 @@ export function* compactSteps(root: THREE.Object3D): Generator<void, void, void>
     yield;
   }
 }
+
+/** Zero clipping: a geometry moved after it was built takes its objects' boxes (world/SolidField.ts) with it. */
+export function shiftObjectBoxes(geometry: THREE.BufferGeometry, x: number, y: number, z: number): void {
+  const boxes = geometry.userData.objectBoxes as { min: number[]; max: number[] }[] | undefined;
+  if (!boxes) return;
+  for (const b of boxes) {
+    b.min = [b.min[0] + x, b.min[1] + y, b.min[2] + z];
+    b.max = [b.max[0] + x, b.max[1] + y, b.max[2] + z];
+  }
+}

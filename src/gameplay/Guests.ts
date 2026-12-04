@@ -318,7 +318,9 @@ const SEAT_BACK = 0.16;
 const CHILD_ROOM = 0.2;
 /** Zero clipping: where a swimmer resting on a pool lounger lies from, past the lounger's middle (their feet). */
 const POOL_REST_IN = 0.5;
-const SEAT_BEHIND = 0.22;
+const SEAT_BEHIND = 0.3;
+/** A seated head's height over the seat. */
+const SEAT_HEAD = 0.55;
 
 export class Guests {
   readonly list: Guest[] = [];
@@ -1245,7 +1247,10 @@ export class Guests {
           // its top (they reached into it), never back into a wall behind the seat.
           const f = seat.layout.facing, fx = Math.sin(f), fz = Math.cos(f);
           let back = SEAT_BACK;
-          while (back > 0 && !w.map.walk.clearOfWalls(seat.sit.x - fx * (back + SEAT_BEHIND), seat.sit.z - fz * (back + SEAT_BEHIND), 0.02)) back -= 0.02;
+          // Clear of walls, and of anything at head height behind (a tall plant; the chair itself is lower).
+          const headY = y + seat.layout.top + SEAT_HEAD;
+          const clear = (d: number): boolean => w.map.walk.clearOfWalls(seat.sit.x - fx * d, seat.sit.z - fz * d, 0.02) && Number.isNaN(w.solids.topAt(seat.sit.x - fx * d, headY, seat.sit.z - fz * d));
+          while (back > 0 && !clear(back + SEAT_BEHIND)) back -= 0.02;
           back = Math.max(0, back);
           guest.view.setPosition(seat.sit.x - fx * back, y + seat.layout.top - 0.24, seat.sit.z - fz * back);
           guest.view.setFacing(f);
