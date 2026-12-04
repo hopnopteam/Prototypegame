@@ -1,6 +1,9 @@
 // Google Play screenshots, step 2 (session 85): grades the raw shots from `store-play.mjs` (a little more colour and
 // snap, as a phone's display would), adds a short caption in the game's own display face, and builds the
-// before/after pairs, at 1080×1920. Usage: node scripts/store-compose.mjs <rawdir> <outdir> (the list is below).
+// before/after pairs, at 1080×1920. Session 87 (owner, with Clash of Clans and My Perfect Hotel store shots): each one
+// has a character of its own standing big in a bottom corner, rendered from the game's figures in Blender
+// (scripts/store-characters.mjs, art/blender/store_characters.py).
+// Usage: node scripts/store-compose.mjs <rawdir> <outdir> [<characters dir>] (the list is below).
 import { mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -10,21 +13,22 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 
 const raw = resolve(process.argv[2]);
 const out = resolve(process.argv[3]);
+const chars = process.argv[4] ? resolve(process.argv[4]) : null;
 mkdirSync(out, { recursive: true });
 mkdirSync(`${out}/plain`, { recursive: true });
 
 /** The ten, in store order: a raw shot (or a before/after pair), its caption and its kicker. */
 const SHOTS = [
-  { file: 'c-station-wide', head: 'Run your own\nsleeper train', kicker: 'Stations, crowds, tickets' },
-  { pair: ['b-cafe', 'a-cafe'], head: 'From wreck\nto wonder', kicker: 'Restore every carriage' },
-  { file: 'c-cafe-hud', head: 'Serve coffee\nand croissants', kicker: 'A café on rails' },
-  { file: 'c-dining', head: 'Dinner is\nserved', kicker: 'The dining car' },
-  { file: 'c-bar', head: 'Happy Hour\nat the bar', kicker: 'Cocktails and tips' },
-  { file: 'c-cinema', head: 'Movie night\non board', kicker: 'Your own cinema car' },
-  { pair: ['b-sleeper', 'a-sleeper'], head: 'Upgrade to\nRoyal Suites', kicker: 'Basic berths to luxury' },
-  { file: 'c-train-mid', head: 'Your train grows\ncarriage by carriage', kicker: 'Build the whole train' },
-  { file: 'r-smoothie', head: 'Ride on to\nthe Riviera', kicker: 'A whole new line' },
-  { file: 'r-beach', head: 'Beach lounge\non wheels', kicker: 'Pool, spa and more' },
+  { file: 'c-station-wide', head: 'Run your own\nsleeper train', kicker: 'Stations, crowds, tickets', char: 'conductor', side: 'right' },
+  { pair: ['b-cafe', 'a-cafe'], head: 'From wreck\nto wonder', kicker: 'Restore every carriage', char: 'attendant', side: 'left' },
+  { file: 'c-cafe-hud', head: 'Serve coffee\nand croissants', kicker: 'A café on rails', char: 'barista', side: 'right' },
+  { file: 'c-dining', head: 'Dinner is\nserved', kicker: 'The dining car', char: 'chef', side: 'left' },
+  { file: 'c-bar', head: 'Happy Hour\nat the bar', kicker: 'Cocktails and tips', char: 'bartender', side: 'right' },
+  { file: 'c-cinema', head: 'Movie night\non board', kicker: 'Your own cinema car', char: 'projectionist', side: 'left' },
+  { pair: ['b-sleeper', 'a-sleeper'], head: 'Upgrade to\nRoyal Suites', kicker: 'Basic berths to luxury', char: 'royal', side: 'right' },
+  { file: 'c-train-mid', head: 'Your train grows\ncarriage by carriage', kicker: 'Build the whole train', char: 'porter', side: 'left' },
+  { file: 'r-smoothie', head: 'Ride on to\nthe Riviera', kicker: 'A whole new line', char: 'surfer', side: 'right' },
+  { file: 'r-beach', head: 'Beach lounge\non wheels', kicker: 'Pool, spa and more', char: 'lifeguard', side: 'left' },
 ];
 
 const font = (w) => readFileSync(resolve(`node_modules/@fontsource/fredoka/files/fredoka-latin-${w}-normal.woff2`)).toString('base64');
@@ -50,6 +54,10 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #2a184
 .tag.after { right: 28px; top: 806px; background: linear-gradient(#7fd36b, #3ea83a); }
 .caption { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
 .kicker { display: inline-block; padding: 12px 30px 14px; border-radius: 34px; background: linear-gradient(#ffcf6e, #f39a2d); font: 700 32px/1 F; letter-spacing: 3px; text-transform: uppercase; color: #3a1f45; box-shadow: 0 0 0 5px #3a1f45, 0 6px 14px rgba(0,0,0,.35); }
+.hero { position: absolute; bottom: -250px; width: 640px; height: 853px; background-size: contain; background-repeat: no-repeat; background-position: bottom center; filter: drop-shadow(0 18px 26px rgba(30,12,40,.55)) drop-shadow(0 0 2px rgba(30,12,40,.6)); }
+.hero.right { right: -70px; } .hero.left { left: -70px; }
+.glow { position: absolute; bottom: -120px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(rgba(255,214,140,.55), rgba(255,214,140,0) 65%); }
+.glow.right { right: -60px; } .glow.left { left: -60px; }
 .head { margin-top: 22px; font: 700 92px/1.0 F; color: #fff; white-space: pre-line; -webkit-text-stroke: 15px #3a1f45; paint-order: stroke fill; text-shadow: 0 9px 0 #3a1f45, 0 16px 28px rgba(0,0,0,.45); }
 `;
 
@@ -71,10 +79,14 @@ for (const s of SHOTS) {
     : `<div class="shot grade" style="background-image:url(${uri(s.file)})"></div>`;
   const bgFile = s.pair ? s.pair[1] : s.file;
   const name = String(n).padStart(2, '0');
+  const heroFile = chars && s.char ? `${chars}/${s.char}.png` : null;
+  const hero = heroFile && existsSync(heroFile)
+    ? `<div class="glow ${s.side}"></div><div class="hero ${s.side}" style="background-image:url(data:image/png;base64,${readFileSync(heroFile).toString('base64')})"></div>`
+    : '';
   await page.setContent(`<html><head><style>${CSS}</style></head><body>
     <div class="bg" style="background-image:url(${uri(bgFile)})"></div><div class="wash"></div><div class="dots"></div>
     <div class="caption"><div class="kicker">${s.kicker}</div><div class="head">${s.head}</div></div>
-    <div class="card">${inner}</div></body></html>`);
+    <div class="card">${inner}</div>${hero}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${name}.png` });

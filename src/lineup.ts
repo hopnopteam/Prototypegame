@@ -19,14 +19,17 @@ stage.lighting.setTime(Number(params.get('t') ?? '0.25'));
 const floor = new THREE.Mesh(new GeoBuilder().box(0, -0.05, 0, 80, 0.1, 80, '#8C8F96', 0, { shade: 1 }).build(), MATERIALS.solid);
 floor.receiveShadow = true;
 stage.scene.add(floor);
-const looks: { look: CharacterLook; scale?: number }[] = [];
+const looks: { look: CharacterLook; scale?: number; id?: string }[] = [];
 const variants = Number(params.get('v') ?? '1');
 for (const a of ARCHETYPES) {
   const base: CharacterLook = { ...a.colors, ...a.figure, accessory: a.accessory === 'child' ? 'none' : a.accessory, hat: a.hat ?? 'none', hatColor: a.hatColor };
-  for (let v = 0; v < variants; v++) looks.push({ look: guestLook(base, a, v) });
+  for (let v = 0; v < variants; v++) looks.push({ look: guestLook(base, a, v), id: a.id });
 }
-looks.push({ look: CONDUCTOR_LOOK, scale: 1.1 });
-for (const r of Object.keys(STAFF_LOOKS) as (keyof typeof STAFF_LOOKS)[]) looks.push({ look: STAFF_LOOKS[r] });
+looks.push({ look: CONDUCTOR_LOOK, scale: 1.1, id: 'conductor' });
+for (const r of Object.keys(STAFF_LOOKS) as (keyof typeof STAFF_LOOKS)[]) looks.push({ look: STAFF_LOOKS[r], id: r });
+// ?who=chef: one figure by archetype id, staff role or 'conductor' (the store-art export, session 87).
+const who = params.get('who');
+if (who) { const keep = looks.filter((l) => l.id === who).slice(0, 1); looks.splice(0, looks.length, ...keep); }
 // ?conductor=1: the conductor alone.
 if (params.get('conductor') === '1') looks.splice(0, looks.length - Object.keys(STAFF_LOOKS).length - 1, ), looks.splice(1);
 const from = Number(params.get('from') ?? '0');
@@ -100,3 +103,42 @@ function frame(now: number): void {
 if (params.get('manual') !== '1') requestAnimationFrame(frame);
 (window as unknown as { __frame: (n: number) => void }).__frame = (n: number) => { for (let i = 0; i < n; i++) frame(last + 1000 / 60); };
 (window as unknown as { __ready: boolean }).__ready = true;
+
+/**
+ * Store art (session 87): every visible mesh of the figures and what they carry, in world space, with its vertex
+ * colours, for a Cycles render in Blender (art/blender/store_characters.py).
+ */
+(window as unknown as { __export: () => unknown }).__export = () => {
+  const out: { position: number[]; color: number[] | null; index: number[] | null; name: string }[] = [];
+  const v3 = new THREE.Vector3();
+  for (const view of views) {
+    view.root.updateMatrixWorld(true);
+    view.root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry) return;
+      for (let p: THREE.Object3D | null = mesh; p; p = p.parent) if (!p.visible) return;
+      const g = mesh.geometry;
+      const pos = g.getAttribute('position');
+      if (!pos || pos.count === 0) return;
+      // The blob shadow under the feet is not part of the figure.
+      if (mesh.userData.noAudit || /shadow/i.test(mesh.name)) return;
+      const col = g.getAttribute('color');
+      const position: number[] = [];
+      for (let i = 0; i < pos.count; i++) {
+        v3.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+        position.push(v3.x, v3.y, v3.z);
+      }
+      let color: number[] | null = null;
+      if (col) {
+        color = [];
+        for (let i = 0; i < col.count; i++) color.push(col.getX(i), col.getY(i), col.getZ(i));
+      } else {
+        const m = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
+        if (m?.color) { color = []; for (let i = 0; i < pos.count; i++) color.push(m.color.r, m.color.g, m.color.b); }
+      }
+      const index = g.index ? Array.from(g.index.array as ArrayLike<number>) : null;
+      out.push({ position, color, index, name: mesh.name || mesh.parent?.name || 'part' });
+    });
+  }
+  return out;
+};
