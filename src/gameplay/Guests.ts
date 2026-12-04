@@ -313,7 +313,7 @@ export function* warmPassengerLooks(): Generator<void, void> {
  * and they leave with a frown. Nothing the player owns is ever taken.
  */
 /** Zero clipping: how far a seated diner is drawn back from their table, and how far behind them their back reaches. */
-const SEAT_BACK = 0.16;
+const SEAT_BACK = 0.2;
 /** Zero clipping: how far a child's body and arms reach from their middle. */
 const CHILD_ROOM = 0.2;
 /** Zero clipping: where a swimmer resting on a pool lounger lies from, past the lounger's middle (their feet). */

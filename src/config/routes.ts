@@ -543,7 +543,7 @@ export const RIVIERA_COAST: RouteDef = {
       theme: { wall: '#F6E7C8', wallLow: '#E9C98E', carpet: '#EFD9AE', deep: '#2E9AA8', blanket: '#F28C6B', curtain: '#F7F4EE' } },
   },
   menu: { latte: 'smoothie', pastry: 'icecream', meal: 'seafood' },
-  layout: { lobbyRooms: 4, washrooms: ['shower', 'shower', 'shower'], diningRows: 5, surfboards: true, keepRooms: true, beachLounge: true, sleeperDown: 0.11 },
+  layout: { lobbyRooms: 4, washrooms: ['shower', 'shower', 'shower'], diningRows: 5, surfboards: true, keepRooms: true, beachLounge: true, sleeperDown: 0.16 },
   // Cold drinks and aloe on the coast: a welcome lemonade in the evening, aloe for the sunburnt in the morning; the
   // Sea-View Sleeper's guests have their beds turned down from Comfort up.
   requests: {

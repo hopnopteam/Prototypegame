@@ -172,6 +172,8 @@ const SHOWER = { rail: 1.0, shelf: 0.74 };
 const SHOWER_TRAY = 0.01;
 /** How far out from the wall the shower's rain head hangs. */
 const SHOWER_HEAD_OUT = 0.15;
+/** The rail's stub across the open side, from the wall to just past the gathered curtain. */
+const SHOWER_STUB = 0.28;
 const WASH_SHELF = { side: 0.03, middle: 0.33, top: 0.6, height: 0.64 };
 /**
  * Room doors (session 16, owner: "the doors are half animated… make them feel like part of the train"): two
@@ -3521,9 +3523,13 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
       const px = r.x0 + 0.02;
       const pzFront = r.z0 + 0.03;
       const pzOpen = r.z1 - 0.02;
-      for (const pz of [pzFront, pzOpen]) b.cylinder(px, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY) / 2, pz, 0.014, 0.014, SHOWER.rail - SHOWER_TRAY, metal, 8, 'y', metalStyle);
-      b.cylinder(px, top, (pzFront + pzOpen) / 2, 0.012, 0.012, pzOpen - pzFront, metal, 8, 'z', metalStyle);
-      b.cylinder((px + r.x1) / 2, top, pzOpen, 0.012, 0.012, r.x1 - px - 0.004, metal, 8, 'x', metalStyle);
+      // Zero clipping: one post by the front wall and a stub of rail over its gathered curtain (a rail right along the
+      // room side, on a second post, was at a guest's head height as they stepped in).
+      b.cylinder(px, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY) / 2, pzFront, 0.014, 0.014, SHOWER.rail - SHOWER_TRAY, metal, 8, 'y', metalStyle);
+      b.cylinder(px, top, pzFront + SHOWER_STUB / 2, 0.012, 0.012, SHOWER_STUB, metal, 8, 'z', metalStyle);
+      // Zero clipping: across the open side only as far as the gathered curtain (a rail at 1 m right across it was at
+      // a guest's head height as they stepped in).
+      b.cylinder(r.x1 - SHOWER_STUB / 2 - 0.002, top, pzOpen, 0.012, 0.012, SHOWER_STUB, metal, 8, 'x', metalStyle);
       // The curtain, gathered in soft folds at the outer wall and by the front post.
       const folds = (x0: number, x1: number, z0: number, z1: number, along: 'x' | 'z'): void => {
         const n = 4;
