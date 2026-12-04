@@ -297,7 +297,7 @@ export class Ui implements GameUi {
     this.floatLayer.appendChild(this.burst.el);
     this.toastLayer = h('div.toasts');
     this.offerLayer = h('div.offers');
-    const aboardNote = h('small', { text: 'Ring the bell on the platform' });
+    const aboardNote = h('small', { text: '' });
     this.aboardPill = {
       el: h('button.aboard-nudge', {
         hidden: true,

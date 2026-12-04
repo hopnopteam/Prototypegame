@@ -5,6 +5,14 @@ Everything the game sends to GameAnalytics, for the publisher. The mapping from 
 plays a new player's first 15 minutes, a return three hours later, the route change and a Riviera stop with analytics
 in capture mode, and checks each of these fired, once where it must, in order, with sane values.
 
+## Switched off in this build
+
+These features are off by their Remote Config switch (`switches.*` in `src/config/economy.ts`), so their events do not
+fire until a switch is turned on: gems and the shop (`Gems:*`, `Shop:*`, the `Gems` resource, business events,
+`Ads:Rewarded:PaidGems`), daily rewards (`Daily:*`), the Gazette, its critic and awards (`Press:*`, `Critic:*`,
+`Award:*`), Rush, the goal chain (`Objective:*`) and the mail train (the `mailTrain` reward spot). Everything else below
+is live.
+
 ## Setup
 
 | What | Where | Notes |

@@ -1,3 +1,5 @@
+import { STORE_BUILD } from './god';
+
 /**
  * Phase 1, a debug shortcut (owner: "a debug shortcut to jump to any carriage or tier"): the game opens with the route's
  * first N carriages coupled (1–8 on the Countryside Express), every room, washroom and seat open, and every carriage at
@@ -64,7 +66,8 @@ declare const __START_JUMP__: string;
  */
 const BUILD_JUMP: string | null = typeof __START_JUMP__ !== 'undefined' && __START_JUMP__ ? __START_JUMP__ : null;
 
-export const DEBUG_JUMP: DebugJump | null = parseJump(fromAddress() ?? stored() ?? BUILD_JUMP);
+/** The Google Play build (session 85, owner: "the final aab… as clean as possible") never opens a debug train. */
+export const DEBUG_JUMP: DebugJump | null = STORE_BUILD ? null : parseJump(fromAddress() ?? stored() ?? BUILD_JUMP);
 
 /** Remembers a jump for the next load without reloading (Phase 4: the caller reloads). */
 export function setDebugJumpQuietly(jump: DebugJump): void {

@@ -134,8 +134,9 @@ export class GemsUi {
     // Gems off (config `switches.gems`): the ad alone; with none loaded a quiet note says so.
     if (!this.game.gems.on) {
       return h('div.ad-pair.ad-only', {},
+        // Session 85: with nothing to pay instead, "Free" said nothing the button did not; it reads "Watch ad" alone.
         adReady ? h('button.ad-free', { 'aria-label': 'Watch an ad, free', onclick: (e: Event) => { e.stopPropagation(); onAd(); } },
-          icon('ad', 24), h('span.af-words', {}, h('b', { text: 'Free' }), h('small', { text: adNote ? `Watch ad · ${adNote}` : 'Watch ad' })))
+          icon('ad', 24), h('span.af-words', {}, h('b', { text: 'Watch ad' }), adNote ? h('small', { text: adNote }) : null))
           : h('span.ad-wait', { text: 'No ad right now' }));
     }
     const gemBtn = this.gemButton(gems, onGems);
@@ -482,7 +483,8 @@ export class GemsUi {
           offer.free
             ? h('div.ad-pair', {}, h('button.ad-free.first', { onclick: (e: Event) => { e.stopPropagation(); finish(); } }, h('span.af-words', {}, h('b', { text: 'Finish free' }), h('small', { text: 'First one’s on us' }))))
             : this.pair('payRest', g.econ.gems.ads.payRest.gems, () => g.gems.reward('payRest', 'ad', 0, (got) => { if (got !== 'none') finish(); }), () => g.gems.reward('payRest', 'gems', g.econ.gems.ads.payRest.gems, (got) => { if (got !== 'none') finish(); })),
-          h('small.left-today', { text: !offer.free && left !== null ? `${left} left today` : '' }),
+          // In play the bubble stays short (the UI audit's text budget): the day's count shows only beside a gem price.
+          h('small.left-today', { text: g.gems.on && !offer.free && left !== null ? `${left} left today` : '' }),
         );
       }
     }
@@ -504,9 +506,9 @@ export class GemsUi {
       this.bubble.className = 'gem-bubble payrest skip';
       this.bubble.replaceChildren(
         h('div.gb-title', {}, h('b', { text: `${label} ready now` })),
-        h('span.gb-sub', { text: 'Skip the hand-work count' }),
+        h('span.gb-sub', { text: 'Skip the count' }),
         this.pair('hireSkip', cost, () => g.gems.reward('hireSkip', 'ad', 0, skip), () => g.gems.reward('hireSkip', 'gems', cost, skip)),
-        h('small.left-today', { text: left !== null ? `${left} left today` : '' }),
+        h('small.left-today', { text: g.gems.on && left !== null ? `${left} left today` : '' }),
       );
     }
     this.bubble.style.setProperty('--p', '1');

@@ -880,14 +880,15 @@ export class Screens {
       confirmReset,
       // Final build (owner: "a better more intuitive way to get into the debug option"; then "we'll remove it later but
       // for now we need it"): a plain Debug button in every build, the Google Play one included. `STORE_BUILD` hides it
-      // there once it should go (five taps on the build line still open the sheet).
-      h('button.btn.debug-open', { onclick: () => { close(); this.debugSheet(); } }, icon('wrench', 22), DEBUG_JUMP ? 'Debug (playing a debug train)' : 'Debug'),
+      // there (session 85, owner: "the final aab… as clean as possible"): no button and no five taps in the Play build;
+      // the test, god and preview builds keep both.
+      STORE_BUILD ? null : h('button.btn.debug-open', { onclick: () => { close(); this.debugSheet(); } }, icon('wrench', 22), DEBUG_JUMP ? 'Debug (playing a debug train)' : 'Debug'),
       h('p', { style: { fontSize: '13px', opacity: '0.7' }, text: `Night Express · Session ${g.data.profile.sessionCount} · ${formatDuration(g.lifetimeSeconds())} played` }),
       h('p', {
         style: { fontSize: '12px', opacity: '0.55' },
         text: `Build ${ANALYTICS.build} · Analytics ${g.analyticsStatus}${DEBUG_JUMP ? ' · DEBUG' : ''}${SAFE_MODE ? ` · Safe mode (${SAFE_REASON})` : ''}`,
         onclick: () => {
-          if (++buildTaps < DEBUG_TAPS) return;
+          if (STORE_BUILD || ++buildTaps < DEBUG_TAPS) return;
           buildTaps = 0;
           close();
           this.debugSheet();
