@@ -11,6 +11,9 @@ import * as THREE from 'three';
 const APART = 0.64;
 /** The most a figure is drawn off its spot. */
 const MAX_OFFSET = 0.32;
+/** The search for room round a figure crowded by furniture. */
+const ROOM_STEP = 0.04;
+const ROOM_MAX = 0.2;
 /** How quickly the drawn offset follows (1/s). */
 const EASE = 9;
 
@@ -39,7 +42,7 @@ export class PersonalSpace {
    * `people` are the standing figures this step (their roots in world space, positioned by play); `open(x, z)` says
    * whether a point is clear floor for a figure.
    */
-  apply(people: readonly Spaced[], open: (x: number, z: number) => boolean, dt: number): void {
+  apply(people: readonly Spaced[], open: (x: number, z: number) => boolean, dt: number, roomy: (x: number, z: number) => boolean = () => true): void {
     const n = people.length;
     const bx = this.bx, bz = this.bz, tx = this.tx, tz = this.tz;
     bx.length = bz.length = tx.length = tz.length = n;
@@ -81,6 +84,18 @@ export class PersonalSpace {
       let ox = tx[i], oz = tz[i];
       const len = Math.hypot(ox, oz);
       if (len > MAX_OFFSET) { ox *= MAX_OFFSET / len; oz *= MAX_OFFSET / len; }
+      // A body's room from the furniture and the walls too (a queue spot by the desk, a cubicle): the nearest drawn
+      // spot round the pushed one where the whole body clears them.
+      if (!p.fixed && !roomy(bx[i] + ox, bz[i] + oz)) {
+        let best: [number, number] | null = null;
+        for (let r = ROOM_STEP; r <= ROOM_MAX + 1e-6 && !best; r += ROOM_STEP) {
+          for (let a = 0; a < 8; a++) {
+            const cx = ox + Math.cos((a * Math.PI) / 4) * r, cz = oz + Math.sin((a * Math.PI) / 4) * r;
+            if (Math.hypot(cx, cz) <= MAX_OFFSET && roomy(bx[i] + cx, bz[i] + cz) && open(bx[i] + cx, bz[i] + cz)) { best = [cx, cz]; break; }
+          }
+        }
+        if (best) { ox = best[0]; oz = best[1]; }
+      }
       // Never into a wall or a piece of furniture: shorten the step until it is clear floor (or none).
       if (ox !== 0 || oz !== 0) {
         let f = 1;

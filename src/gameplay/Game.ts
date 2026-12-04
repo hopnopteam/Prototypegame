@@ -173,6 +173,9 @@ const EDGE_SAFE_PX = 6;
 /** …and how far below the top bar and above the bottom strip (CSS pixels from the canvas's edges). */
 const EDGE_TOP_PX = 118;
 const EDGE_BOTTOM_PX = 86;
+/** Zero clipping: how far a standing figure's body (arms and coat) reaches from its middle. */
+const BODY_ROOM = 0.33;
+
 export class Game implements World {
   readonly econ: Economy;
   readonly events = new EventBus<GameEvents>();
@@ -1018,6 +1021,7 @@ export class Game implements World {
   }
 
   /** Zero clipping (people through people): standing figures are drawn apart (`PersonalSpace`; visual only). */
+  // A standing body with its arms reaches BODY_ROOM from its middle.
   private keepPersonalSpace(dt: number): void {
     const list = this.spacedList;
     list.length = 0;
@@ -1030,7 +1034,7 @@ export class Game implements World {
     for (const m of this.staff.members) add(m.view, false);
     for (const g of this.guests.list) { add(g.view, false); add(g.child, false); }
     const walk = this.map.walk;
-    this.personalSpace.apply(list, (x, z) => walk.isWalkable(x, z), dt);
+    this.personalSpace.apply(list, (x, z) => walk.isWalkable(x, z), dt, (x, z) => walk.clearOfFurniture(x, z, BODY_ROOM) && walk.clearOfWalls(x, z, BODY_ROOM));
   }
 
   /** God mode (config/god.ts): the wallet never runs dry. */

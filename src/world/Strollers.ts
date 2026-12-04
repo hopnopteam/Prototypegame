@@ -28,6 +28,9 @@ const PAUSE_NEAR = 0.9;
 const LANE_DX = 5.05;
 /** Zero clipping: a stroller's body radius with its arms (metres), kept clear of solids and of other people. */
 const BODY = 0.36;
+/** The strip of the platform the strollers keep to (platform-local x over its edge): the walkway and the back lane. */
+const WALKWAY_MIN_DX = 3.9;
+const WALKWAY_MAX_DX = 6.4;
 /** They wait for someone in their way this close ahead, and step aside after waiting this long. */
 const GIVE_WAY = 0.78;
 const SIDESTEP_AFTER = 1.6;
@@ -219,7 +222,10 @@ export class Strollers {
             const len = dist || 1;
             let sx = -dz / len, sz = dx / len;
             if (sx > 0) { sx = -sx; sz = -sz; }
-            p.path.unshift({ x: pos.x + sx * 0.75, z: pos.z + sz * 0.75 });
+            // Zero clipping: never off the walkway (repeated steps aside had walked strollers through the train's door);
+            // with no room to step round, they simply wait.
+            const ax = pos.x + sx * 0.75, az = pos.z + sz * 0.75;
+            if (ax >= this.x0 + WALKWAY_MIN_DX && ax <= this.x0 + WALKWAY_MAX_DX && this.free(ax, az)) p.path.unshift({ x: ax, z: az });
           }
         }
         v.update(dt, 0);
@@ -239,9 +245,13 @@ export class Strollers {
    * Zero clipping: a browsing spot a whole body clear of everything solid (a bench, a counter, a lamp post), stepping
    * out toward the walkway until it is (the spots were typed numbers; a shop deeper than its bay reached into them).
    */
+  /** A body's room round a point, clear of everything solid. */
+  private free(px: number, pz: number): boolean {
+    return this.solids().every((r) => px < r.x0 - BODY || px > r.x1 + BODY || pz < r.z0 - BODY || pz > r.z1 + BODY);
+  }
+
   private clearSpot(x: number, z: number): { x: number; z: number } {
-    const solids = this.solids();
-    const free = (px: number, pz: number): boolean => solids.every((r) => px < r.x0 - BODY || px > r.x1 + BODY || pz < r.z0 - BODY || pz > r.z1 + BODY);
+    const free = (px: number, pz: number): boolean => this.free(px, pz);
     for (let step = 0; step < 12; step++) {
       const px = x - step * 0.1;
       if (free(px, z)) return { x: px, z };

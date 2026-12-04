@@ -312,6 +312,10 @@ export function* warmPassengerLooks(): Generator<void, void> {
  * alighting. Everyone gets off at their stop (session 27); what they asked for and never got makes their tip smaller
  * and they leave with a frown. Nothing the player owns is ever taken.
  */
+/** Zero clipping: how far a seated diner is drawn back from their table, and how far behind them their back reaches. */
+const SEAT_BACK = 0.1;
+const SEAT_BEHIND = 0.22;
+
 export class Guests {
   readonly list: Guest[] = [];
   /** Session 32: every guest's character comes from this pool and goes back to it. */
@@ -1231,8 +1235,14 @@ export class Guests {
           guest.view.setFacing(seat.layout.facing + Math.sin(w.time * 0.7 + seat.sit.z) * 0.4);
         } else {
           guest.view.setPose('sit');
-          guest.view.setPosition(seat.sit.x, y + seat.layout.top - 0.24, seat.sit.z);
-          guest.view.setFacing(seat.layout.facing);
+          // Zero clipping (drawing only): sat back from the table or the bar a little, so hands resting on it stay on
+          // its top (they reached into it), never back into a wall behind the seat.
+          const f = seat.layout.facing, fx = Math.sin(f), fz = Math.cos(f);
+          let back = SEAT_BACK;
+          while (back > 0 && !w.map.walk.clearOfWalls(seat.sit.x - fx * (back + SEAT_BEHIND), seat.sit.z - fz * (back + SEAT_BEHIND), 0.02)) back -= 0.02;
+          back = Math.max(0, back);
+          guest.view.setPosition(seat.sit.x - fx * back, y + seat.layout.top - 0.24, seat.sit.z - fz * back);
+          guest.view.setFacing(f);
         }
       } else if (guest.state === 'settling' && guest.cabin && !guest.mover.isMoving) {
         guest.view.setPose('sit');
@@ -1251,8 +1261,16 @@ export class Guests {
 
       if (guest.child) {
         const cz = guest.childPos;
-        const behindX = guest.pos.x - Math.sin(guest.mover.facing) * 0.55 + 0.25;
-        const behindZ = guest.pos.z - Math.cos(guest.mover.facing) * 0.55;
+        let behindX = guest.pos.x - Math.sin(guest.mover.facing) * 0.55 + 0.25;
+        let behindZ = guest.pos.z - Math.cos(guest.mover.facing) * 0.55;
+        // Zero clipping (drawing only): a child never stands in a bed, a desk or a wall. Behind the parent if that is
+        // clear floor, else beside them, else close behind.
+        if (guest.aboard && !w.map.walk.isWalkable(behindX, behindZ)) {
+          const f = guest.mover.facing, fx = Math.sin(f), fz = Math.cos(f);
+          for (const [bx, bz] of [[fz * 0.45, -fx * 0.45], [-fz * 0.45, fx * 0.45], [-fx * 0.35, -fz * 0.35]]) {
+            if (w.map.walk.isWalkable(guest.pos.x + bx, guest.pos.z + bz)) { behindX = guest.pos.x + bx; behindZ = guest.pos.z + bz; break; }
+          }
+        }
         const moving = guest.mover.speedNow > 0;
         cz.x += (behindX - cz.x) * Math.min(1, dt * 6);
         cz.z += (behindZ - cz.z) * Math.min(1, dt * 6);
