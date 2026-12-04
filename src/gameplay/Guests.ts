@@ -1286,7 +1286,7 @@ export class Guests {
           : (x: number, z: number): boolean => w.station.view.strollerFree(x - pg.position.x, z + (guest.onPlatform ? platformOffset : 0) - pg.position.z, CHILD_ROOM);
         if (!fits(behindX, behindZ)) {
           const f = guest.mover.facing, fx = Math.sin(f), fz = Math.cos(f);
-          for (const [bx, bz] of [[fz * 0.45, -fx * 0.45], [-fz * 0.45, fx * 0.45], [-fx * 0.35, -fz * 0.35], [fz * 0.6, -fx * 0.6], [-fz * 0.6, fx * 0.6], [-fx * 0.7, -fz * 0.7]]) {
+          for (const [bx, bz] of [[fz * 0.45, -fx * 0.45], [-fz * 0.45, fx * 0.45], [-fx * 0.35, -fz * 0.35], [fz * 0.6, -fx * 0.6], [-fz * 0.6, fx * 0.6], [-fx * 0.7, -fz * 0.7], [fx * 0.5, fz * 0.5], [fx * 0.5 + fz * 0.4, fz * 0.5 - fx * 0.4], [fx * 0.5 - fz * 0.4, fz * 0.5 + fx * 0.4]]) {
             if (fits(guest.pos.x + bx, guest.pos.z + bz)) { behindX = guest.pos.x + bx; behindZ = guest.pos.z + bz; break; }
           }
         }

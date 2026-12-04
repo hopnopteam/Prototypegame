@@ -11,15 +11,25 @@ const BILLS = ECONOMY.money.bills;
 const BILLS_PER_LAYER = BILLS.perLayer;
 const LAYER_HEIGHT = 0.052;
 /** A stack's footprint (two bills across, three rows deep, each bill's own size round its middle), probed for solids. */
-const PILE_PROBES: readonly [number, number][] = [[0, 0], [-0.36, -0.3], [0.36, -0.3], [-0.36, 0.3], [0.36, 0.3], [0, -0.3], [0, 0.3], [-0.36, 0], [0.36, 0]];
+/**
+ * Points over a stack's whole footprint, at most 12 cm apart (a corner-and-middle sample let a 28 cm nightstand stand
+ * between its points).
+ */
+function footprint(hx: number, hz: number): [number, number][] {
+  const out: [number, number][] = [];
+  const nx = Math.ceil((2 * hx) / 0.12), nz = Math.ceil((2 * hz) / 0.12);
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) out.push([-hx + (2 * hx * i) / nx, -hz + (2 * hz * j) / nz]);
+  return out;
+}
+const PILE_PROBES = footprint(0.37, 0.31);
 const PILE_PROBE_Y = 0.04;
 /** Zero clipping: a cramped room's stack, two bills by two to a layer. */
 const COMPACT_PER_LAYER = 4;
 /** Where nothing wider fits (a cabana mostly bed): one bill wide, two deep, at most this many layers drawn. */
 const NARROW_PER_LAYER = 2;
 const NARROW_MAX_LAYERS = 12;
-const NARROW_PROBES: readonly [number, number][] = [[0, 0], [-0.18, -0.2], [0.18, -0.2], [-0.18, 0.2], [0.18, 0.2], [0, -0.2], [0, 0.2], [-0.18, 0], [0.18, 0]];
-const COMPACT_PROBES: readonly [number, number][] = [[0, 0], [-0.36, -0.2], [0.36, -0.2], [-0.36, 0.2], [0.36, 0.2], [0, -0.2], [0, 0.2], [-0.36, 0], [0.36, 0]];
+const NARROW_PROBES = footprint(0.18, 0.21);
+const COMPACT_PROBES = footprint(0.37, 0.21);
 const PILE_SEARCH_STEP = 0.08;
 const PILE_SEARCH_MAX = 0.64;
 /** A compact stack may go further to find room (anywhere clear in a small cabin, never through its walls). */
@@ -241,9 +251,13 @@ export class CashView {
     const version = this.solids?.version ?? 0;
     for (const pile of this.piles.values()) {
       if (pile.indices.length > 0 && pile.fit !== version) {
-        this.fitPile(pile);
-        this.layoutPile(pile);
-        dirty = true;
+        // Still clear where it is: keep it (a refit searches; most changes are elsewhere on the train).
+        if (this.stillClear(pile)) pile.fit = version;
+        else {
+          this.fitPile(pile);
+          this.layoutPile(pile);
+          dirty = true;
+        }
       }
       if (pile.bounce <= 0) continue;
       pile.bounce = Math.max(0, pile.bounce - dt * 5);
@@ -344,6 +358,15 @@ export class CashView {
    * where its whole footprint is clear of furniture and walls. Only where it is drawn moves; the pile's spot (what play
    * reads) is unchanged. Worked out as the first bill lands, so the stack never jumps while it grows.
    */
+  private stillClear(pile: Pile): boolean {
+    const solids = this.solids;
+    if (!solids) return true;
+    const probes = pile.per === BILLS_PER_LAYER ? PILE_PROBES : pile.per === COMPACT_PER_LAYER ? COMPACT_PROBES : NARROW_PROBES;
+    const y = pile.y + PILE_PROBE_Y;
+    for (const [dx, dz] of probes) if (!Number.isNaN(solids.topAt(pile.x + pile.ox + dx, y, pile.z + pile.oz + dz))) return false;
+    return true;
+  }
+
   private fitPile(pile: Pile): void {
     pile.ox = 0;
     pile.oz = 0;
