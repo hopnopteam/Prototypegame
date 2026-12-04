@@ -167,7 +167,7 @@ const visibleChain = (o: THREE.Object3D | null): boolean => { for (let n = o; n;
 
 /** Pairs where contact is intended (the allow-list; docs/CLIPPING_AUDIT.md gives each its reason). */
 export const ALLOW: { pose: RegExp; solid: RegExp; why: string }[] = [
-  { pose: /^sit$/, solid: /chair|stool|seat|sofa|bench|banquette|armchair|couch|ottoman|pouf|wing|cinema|recliner|throne|loveseat/i, why: 'a body sitting on its seat' },
+  { pose: /^sit$/, solid: /chair|stool|seat|sofa|bench|banquette|armchair|couch|ottoman|pouf|wing|cinema|recliner|throne|loveseat|bed|bunk|berth|cot/i, why: 'a body sitting on its seat (a guest settling in sits on the edge of their bed)' },
   { pose: /^sleep$/, solid: /bed|bunk|berth|cot|mattress|pillow|blanket|duvet|sheet|hammock|spa_table|massage/i, why: 'a sleeper lying in their bed, a guest lying on the massage table' },
   { pose: /^lounge$/, solid: /lounger|deckchair|cabana|chaise|daybed|towel/i, why: 'a sunbather lying on their lounger' },
   { pose: /^swim$/, solid: /pool|water|lagoon/i, why: 'a swimmer in the water' },
@@ -426,7 +426,7 @@ export class ClipDetector {
       if (!this.inWorld(v.x, v.z)) { this.offstage++; continue; }
       const n = names.get(root) ?? { label: `extra:${root.userData.object ?? root.name ?? 'person'}`, owner: `x${root.id}` };
       const view = (root.userData.view ?? null) as { pose?: string } | null;
-      const pose = n.pose ?? ((root as unknown as { __pose?: string }).__pose ?? this.poseOf(root, view));
+      const pose = n.pose ?? ((view as unknown as { pose?: string } | null)?.pose ?? this.poseOf(root, view));
       const pts: number[] = [];
       const box = new THREE.Box3();
       const parts: Solid[] = [];

@@ -687,6 +687,10 @@ export class CharacterView {
   private phase = Math.random() * 10;
   private carrying = false;
   private pose: 'stand' | 'sleep' | 'sit' | 'lounge' = 'stand';
+  /** Standing (or walking), not sitting, lying or lounging. */
+  get standing(): boolean {
+    return this.pose === 'stand';
+  }
   private bubbleTime = 0;
   private bubbleBaseY = 1.85;
   private bubbleZ = 0;
@@ -730,6 +734,8 @@ export class CharacterView {
   private readonly foreMeshes: THREE.Mesh[] = [];
 
   constructor(public look: CharacterLook, scale = 1) {
+    // Debug tools (the clip detector) find a figure's view, and so its pose, from its root.
+    Object.defineProperty(this.root.userData, 'view', { value: this, enumerable: false });
     this.root.add(this.body);
     for (const side of [-1, 1] as const) {
       const pivot = new THREE.Object3D();

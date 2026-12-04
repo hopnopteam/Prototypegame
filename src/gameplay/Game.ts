@@ -64,6 +64,7 @@ import { LIVERIES, liveryFor, type Livery } from '../world/palette';
 import { CashView } from '../world/CashView';
 import { Particles } from '../world/Particles';
 import { SolidField } from '../world/SolidField';
+import { PersonalSpace, type Spaced } from '../world/PersonalSpace';
 import { LabelLayout } from '../world/LabelLayout';
 /** No obstacles (a UI that does not report any). */
 const NO_BOXES: readonly { x0: number; y0: number; x1: number; y1: number }[] = [];
@@ -190,6 +191,8 @@ export class Game implements World {
   /** Zero clipping: the floating labels' layout pass, run just before each frame is drawn. */
   readonly labelLayout = new LabelLayout();
   private solidTick = 0;
+  private readonly personalSpace = new PersonalSpace();
+  private readonly spacedList: Spaced[] = [];
   private readonly solidGroupList: THREE.Object3D[] = [];
   readonly cashView = new CashView();
   readonly characters = new CharacterBatch(SHADOW_GEOMETRY);
@@ -1011,6 +1014,23 @@ export class Game implements World {
     if (this.creativeMode && this.wallet.get('cash') < 5000) this.wallet.add('cash', 5000, 'creative');
     if (GOD_MODE) this.topUpGod();
     if (this.lifetimeSeconds() > 720) this.ftue('session_12min');
+    this.keepPersonalSpace(dt);
+  }
+
+  /** Zero clipping (people through people): standing figures are drawn apart (`PersonalSpace`; visual only). */
+  private keepPersonalSpace(dt: number): void {
+    const list = this.spacedList;
+    list.length = 0;
+    const add = (view: { root: THREE.Object3D; standing: boolean } | null | undefined, fixed: boolean): void => {
+      // Only figures standing in the world itself (aboard or on the platform, positioned in world space).
+      if (!view || !view.standing || !view.root.visible || view.root.parent !== this.stage.scene) return;
+      list.push({ root: view.root, fixed });
+    };
+    add(this.player.view, true);
+    for (const m of this.staff.members) add(m.view, false);
+    for (const g of this.guests.list) { add(g.view, false); add(g.child, false); }
+    const walk = this.map.walk;
+    this.personalSpace.apply(list, (x, z) => walk.isWalkable(x, z), dt);
   }
 
   /** God mode (config/god.ts): the wallet never runs dry. */

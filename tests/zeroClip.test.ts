@@ -137,3 +137,30 @@ describe('zero clipping: an umbrella canopy over a grown-up head', () => {
     expect(g.boundingBox!.max.y).toBeCloseTo(1.55);
   });
 });
+
+describe('zero clipping: people are drawn apart', () => {
+  it('parts two figures on one spot, never moves the conductor, and leaves play positions alone', async () => {
+    const { PersonalSpace } = await import('../src/world/PersonalSpace');
+    const space = new PersonalSpace();
+    const conductor = new THREE.Object3D();
+    const guest = new THREE.Object3D();
+    const other = new THREE.Object3D();
+    conductor.position.set(0, 0, 0);
+    guest.position.set(0.1, 0, 0);
+    other.position.set(5, 0, 5);
+    const people = [{ root: conductor, fixed: true }, { root: guest, fixed: false }, { root: other, fixed: false }];
+    for (let i = 0; i < 120; i++) space.apply(people, () => true, 1 / 60);
+    expect(conductor.position.x).toBe(0);
+    expect(guest.position.x - conductor.position.x).toBeGreaterThan(0.4);
+    expect(other.position.x).toBe(5);
+    // Play moves the guest: the offset rides on its new spot, never accumulating.
+    guest.position.set(3, 0, 3);
+    for (let i = 0; i < 120; i++) space.apply(people, () => true, 1 / 60);
+    expect(guest.position.x).toBeCloseTo(3, 3);
+    // A wall in the way: the figure stays on its spot.
+    guest.position.set(0.1, 0, 0);
+    const wallSpace = new PersonalSpace();
+    for (let i = 0; i < 60; i++) wallSpace.apply(people, (x) => x < 0.11, 1 / 60);
+    expect(guest.position.x).toBeLessThanOrEqual(0.11);
+  });
+});

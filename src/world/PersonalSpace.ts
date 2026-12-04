@@ -1,0 +1,101 @@
+import * as THREE from 'three';
+
+/**
+ * Zero clipping (people through people): the crowd's own spacing is part of play (where everyone walks and stands, which
+ * the pacing simulator replays byte for byte), and it lets two people stand closer than their bodies are wide (arms
+ * and coats reach past the 0.26 m everyone walks with). So the drawing keeps them apart instead: every standing figure
+ * is drawn a little off its spot, eased, away from anyone too close (the conductor never moves; everyone else makes
+ * way for them), never into a wall or furniture. Visual only: nothing in play reads where a figure is drawn.
+ */
+/** Two standing figures' middles are kept at least this far apart (a body with its arms is about 0.32 m each side). */
+const APART = 0.64;
+/** The most a figure is drawn off its spot. */
+const MAX_OFFSET = 0.32;
+/** How quickly the drawn offset follows (1/s). */
+const EASE = 9;
+
+export interface Spaced {
+  root: THREE.Object3D;
+  /** The conductor: never moved, everyone else makes way. */
+  fixed: boolean;
+}
+
+interface State {
+  ox: number;
+  oz: number;
+  /** Where it was last drawn, to tell a figure play has moved from one it left where it was. */
+  wx: number;
+  wz: number;
+}
+
+export class PersonalSpace {
+  private readonly states = new WeakMap<THREE.Object3D, State>();
+  private readonly bx: number[] = [];
+  private readonly bz: number[] = [];
+  private readonly tx: number[] = [];
+  private readonly tz: number[] = [];
+
+  /**
+   * `people` are the standing figures this step (their roots in world space, positioned by play); `open(x, z)` says
+   * whether a point is clear floor for a figure.
+   */
+  apply(people: readonly Spaced[], open: (x: number, z: number) => boolean, dt: number): void {
+    const n = people.length;
+    const bx = this.bx, bz = this.bz, tx = this.tx, tz = this.tz;
+    bx.length = bz.length = tx.length = tz.length = n;
+    // Where play put each one (take off last step's offset if play left it where it was drawn).
+    for (let i = 0; i < n; i++) {
+      const r = people[i].root;
+      let s = this.states.get(r);
+      if (!s) this.states.set(r, (s = { ox: 0, oz: 0, wx: NaN, wz: NaN }));
+      const same = Math.abs(r.position.x - s.wx) < 1e-9 && Math.abs(r.position.z - s.wz) < 1e-9;
+      bx[i] = same ? r.position.x - s.ox : r.position.x;
+      bz[i] = same ? r.position.z - s.oz : r.position.z;
+      tx[i] = 0;
+      tz[i] = 0;
+    }
+    // The pushes that would part everyone too close.
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const dx = bx[j] - bx[i], dz = bz[j] - bz[i];
+        const d2 = dx * dx + dz * dz;
+        if (d2 >= APART * APART) continue;
+        const d = Math.sqrt(d2);
+        // Exactly on one spot: part them along a fixed direction (never a random one: the drawing is repeatable).
+        const ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0;
+        const gap = APART - d;
+        const fi = people[i].fixed, fj = people[j].fixed;
+        if (fi && fj) continue;
+        const si = fi ? 0 : fj ? 1 : 0.5;
+        const sj = fj ? 0 : fi ? 1 : 0.5;
+        tx[i] -= ux * gap * si;
+        tz[i] -= uz * gap * si;
+        tx[j] += ux * gap * sj;
+        tz[j] += uz * gap * sj;
+      }
+    }
+    const k = Math.min(1, dt * EASE);
+    for (let i = 0; i < n; i++) {
+      const p = people[i];
+      const s = this.states.get(p.root) as State;
+      let ox = tx[i], oz = tz[i];
+      const len = Math.hypot(ox, oz);
+      if (len > MAX_OFFSET) { ox *= MAX_OFFSET / len; oz *= MAX_OFFSET / len; }
+      // Never into a wall or a piece of furniture: shorten the step until it is clear floor (or none).
+      if (ox !== 0 || oz !== 0) {
+        let f = 1;
+        while (f > 0.01 && !open(bx[i] + ox * f, bz[i] + oz * f)) f *= 0.5;
+        if (f <= 0.01) f = 0;
+        ox *= f;
+        oz *= f;
+      }
+      s.ox += (ox - s.ox) * k;
+      s.oz += (oz - s.oz) * k;
+      if (p.fixed) { s.ox = 0; s.oz = 0; }
+      p.root.position.x = bx[i] + s.ox;
+      p.root.position.z = bz[i] + s.oz;
+      s.wx = p.root.position.x;
+      s.wz = p.root.position.z;
+    }
+  }
+}
