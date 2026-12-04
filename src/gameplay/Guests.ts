@@ -317,10 +317,12 @@ const SEAT_BACK = 0.2;
 /** Zero clipping: how far a child's body and arms reach from their middle. */
 const CHILD_ROOM = 0.2;
 /** Zero clipping: where a swimmer resting on a pool lounger lies from, past the lounger's middle (their feet). */
-const POOL_REST_IN = 0.5;
+const POOL_REST_IN = 0.3;
 const SEAT_BEHIND = 0.3;
 /** A seated head's height over the seat. */
 const SEAT_HEAD = 0.55;
+/** How far either side of a seated head is checked for something tall. */
+const SEAT_HEAD_SIDE = 0.2;
 
 export class Guests {
   readonly list: Guest[] = [];
@@ -1249,7 +1251,14 @@ export class Guests {
           let back = SEAT_BACK;
           // Clear of walls, and of anything at head height behind (a tall plant; the chair itself is lower).
           const headY = y + seat.layout.top + SEAT_HEAD;
-          const clear = (d: number): boolean => w.map.walk.clearOfWalls(seat.sit.x - fx * d, seat.sit.z - fz * d, 0.02) && Number.isNaN(w.solids.topAt(seat.sit.x - fx * d, headY, seat.sit.z - fz * d));
+          const clear = (d: number): boolean => {
+            if (!w.map.walk.clearOfWalls(seat.sit.x - fx * d, seat.sit.z - fz * d, 0.02)) return false;
+            // Behind and to either side of the head (a plant stands beside the chair as often as behind it).
+            for (const side of [-SEAT_HEAD_SIDE, 0, SEAT_HEAD_SIDE]) {
+              if (!Number.isNaN(w.solids.topAt(seat.sit.x - fx * d + fz * side, headY, seat.sit.z - fz * d - fx * side))) return false;
+            }
+            return true;
+          };
           while (back > 0 && !clear(back + SEAT_BEHIND)) back -= 0.02;
           back = Math.max(0, back);
           guest.view.setPosition(seat.sit.x - fx * back, y + seat.layout.top - 0.24, seat.sit.z - fz * back);

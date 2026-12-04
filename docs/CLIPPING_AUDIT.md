@@ -135,9 +135,37 @@ Counts are cases (samples) in the first run; *after* is the final run.
    detector); a platform that had left the station is a detached tree whose strollers still read as visible, in its own
    space (they appeared to stand in the lobby; now only what is attached to the scene counts).
 
-## After
+## After (so far: not zero yet)
 
-_Final run results, proof shots and the static, UI and character test results are filled in at the end of the pass._
+Static: the geometry audit reads **0 flicker and 0 object clipping** on the Countryside, the Riviera and the classic look
+(every carriage, every tier, part-bought trains, the platform with every upgrade). UI audit: passes at every size and
+variant. Character tests (`classicClip`, `carryClip`, `walkSmooth`): 0. Pacing: byte-identical after every change.
+
+Dynamic, the latest complete round (5 minutes a scenario, 300 samples each):
+
+| Scenario | Cases | Samples by kind |
+|---|---|---|
+| new | 7 | people 2, wall 2, object 4 |
+| full | 76 | people 111, object 199, wall 14 |
+| end | 81 | people 158, object 171, wall 14 |
+| broken | 99 | people 129, object 89, wall 11 |
+| mid | 59 | people 47, object 62, wall 7 |
+| riviera | 137 | people 139, object 44, wall 255 |
+| riviera-new | 1 | object 41 (a child by a station bench) |
+| riviera-broken | 172 | people 161, object 53, wall 237 |
+
+What remains, largest first (samples over all eight scenarios):
+
+| What | Samples | Status |
+|---|---|---|
+| A swimmer resting on a pool lounger, feet and blanket at the outer wall | 374 | fixed since (drawn 20 cm further from the wall), to be measured |
+| Guests at the Family Sleeper's desk line (G1 below) | 207 + ~120 of the people pairs | waits for the owner's decision |
+| A seated diner's head by a dining planter | 161 | fixed since (the check now looks either side of the head), to be measured |
+| People standing close in queues and aisles (2–20 cm) | ~400 over many pairs | partly fixed (spacing passes, side-by-side walkers); the rest are crowded spots where the drawing has no room to part them |
+| Guests at a washroom's cubicle panel or shower (1–4 cm) | ~100 | fittings reworked twice; still brushed |
+| A family's child by a station bench | 41 | to look at |
+| Staff and guests' arms at a wall (3–8 cm) | ~100 | to look at |
+| Guests at the platform's ticket kiosk window (2–6 cm) | 22 | to look at |
 
 ## Gameplay positions for the owner's decision (§4)
 
