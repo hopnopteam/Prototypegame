@@ -7,7 +7,7 @@ import type { Walkable } from '../sim/Walkable';
  */
 /** How far ahead the nose of a luggage trolley and the front of a carried stack reach (metres). */
 export const TROLLEY_NOSE = 0.85;
-export const STACK_NOSE = 0.42;
+export const STACK_NOSE = 0.56;
 /** Half the width of a luggage trolley and of a carried tray or stack. */
 export const TROLLEY_HALF = 0.3;
 export const STACK_HALF = 0.2;

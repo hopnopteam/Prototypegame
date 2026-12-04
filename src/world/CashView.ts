@@ -15,6 +15,10 @@ const PILE_PROBES: readonly [number, number][] = [[0, 0], [-0.36, -0.3], [0.36, 
 const PILE_PROBE_Y = 0.04;
 /** Zero clipping: a cramped room's stack, two bills by two to a layer. */
 const COMPACT_PER_LAYER = 4;
+/** Where nothing wider fits (a cabana mostly bed): one bill wide, two deep, at most this many layers drawn. */
+const NARROW_PER_LAYER = 2;
+const NARROW_MAX_LAYERS = 12;
+const NARROW_PROBES: readonly [number, number][] = [[0, 0], [-0.18, -0.2], [0.18, -0.2], [-0.18, 0.2], [0.18, 0.2], [0, -0.2], [0, 0.2], [-0.18, 0], [0.18, 0]];
 const COMPACT_PROBES: readonly [number, number][] = [[0, 0], [-0.36, -0.2], [0.36, -0.2], [-0.36, 0.2], [0.36, 0.2], [0, -0.2], [0, 0.2], [-0.36, 0], [0.36, 0]];
 const PILE_SEARCH_STEP = 0.08;
 const PILE_SEARCH_MAX = 0.64;
@@ -39,8 +43,8 @@ interface Pile {
   oz: number;
   /** The solids' version the stack was fitted round (a nightstand bought beside a waiting tip refits it). */
   fit: number;
-  /** Laid two rows deep instead of three (a cramped room with no clear spot for the full footprint). */
-  compact: boolean;
+  /** Bills to a layer: 6 (three rows of two), 4 in a cramped room, 2 (one wide) where nothing wider fits. */
+  per: number;
 }
 
 interface Drain {
@@ -111,7 +115,7 @@ export class CashView {
   }
 
   createPile(id: string, x: number, y: number, z: number): void {
-    if (!this.piles.has(id)) this.piles.set(id, { x, y, z, indices: [], bounce: 0, ox: 0, oz: 0, fit: -1, compact: false });
+    if (!this.piles.has(id)) this.piles.set(id, { x, y, z, indices: [], bounce: 0, ox: 0, oz: 0, fit: -1, per: BILLS_PER_LAYER });
   }
 
   movePile(id: string, x: number, y: number, z: number): void {
@@ -326,12 +330,12 @@ export class CashView {
 
   private slotPosition(pile: Pile, slot: number, out: THREE.Vector3): THREE.Vector3 {
     if (slot === 0) this.fitPile(pile);
-    const per = pile.compact ? COMPACT_PER_LAYER : BILLS_PER_LAYER;
-    const layer = Math.floor(slot / per);
+    const per = pile.per;
+    const layer = Math.min(Math.floor(slot / per), per === NARROW_PER_LAYER ? NARROW_MAX_LAYERS - 1 : Infinity);
     const inLayer = slot % per;
-    const col = inLayer % 2;
-    const row = Math.floor(inLayer / 2);
-    const rowZ = pile.compact ? (row - 0.5) * 0.21 : (row - 1) * 0.21;
+    const col = per === NARROW_PER_LAYER ? 0.5 : inLayer % 2;
+    const row = per === NARROW_PER_LAYER ? inLayer : Math.floor(inLayer / 2);
+    const rowZ = per === BILLS_PER_LAYER ? (row - 1) * 0.21 : (row - 0.5) * 0.21;
     return out.set(pile.x + pile.ox + (col - 0.5) * 0.38, pile.y + 0.025 + layer * LAYER_HEIGHT, pile.z + pile.oz + rowZ);
   }
 
@@ -343,7 +347,7 @@ export class CashView {
   private fitPile(pile: Pile): void {
     pile.ox = 0;
     pile.oz = 0;
-    pile.compact = false;
+    pile.per = BILLS_PER_LAYER;
     const solids = this.solids;
     pile.fit = solids?.version ?? 0;
     if (!solids) return;
@@ -353,10 +357,10 @@ export class CashView {
       return true;
     };
     // The full footprint where it fits; in a cramped room (a cabana) the stack two rows deep and taller instead.
-    for (const [probes, compact] of [[PILE_PROBES, false], [COMPACT_PROBES, true]] as const) {
-      pile.compact = compact;
+    for (const [probes, per] of [[PILE_PROBES, BILLS_PER_LAYER], [COMPACT_PROBES, COMPACT_PER_LAYER], [NARROW_PROBES, NARROW_PER_LAYER]] as const) {
+      pile.per = per;
       if (clear(0, 0, probes)) return;
-      for (let r = PILE_SEARCH_STEP; r <= (compact ? COMPACT_SEARCH_MAX : PILE_SEARCH_MAX) + 1e-6; r += PILE_SEARCH_STEP) {
+      for (let r = PILE_SEARCH_STEP; r <= (per === BILLS_PER_LAYER ? PILE_SEARCH_MAX : COMPACT_SEARCH_MAX) + 1e-6; r += PILE_SEARCH_STEP) {
         for (let k = 0; k < 16; k++) {
           const a = (k / 16) * Math.PI * 2;
           const ox = Math.cos(a) * r, oz = Math.sin(a) * r;
@@ -364,7 +368,7 @@ export class CashView {
         }
       }
     }
-    pile.compact = false;
+    pile.per = BILLS_PER_LAYER;
   }
 
   private layoutPile(pile: Pile): void {
@@ -377,7 +381,10 @@ export class CashView {
       dummy.position.copy(tmp);
       dummy.rotation.set(0, (slot % 3) * 0.05 - 0.05, 0);
       const spread = 1 + (1 - squash) * 0.5;
-      dummy.scale.set(spread, squash, spread);
+      // A narrow stack stops growing at its cap: the bills over it are kept (and fly when collected), not drawn.
+      const shown = pile.per !== NARROW_PER_LAYER || slot < NARROW_PER_LAYER * NARROW_MAX_LAYERS;
+      if (shown) dummy.scale.set(spread, squash, spread);
+      else dummy.scale.set(0, 0, 0);
       dummy.updateMatrix();
       this.mesh.setMatrixAt(pile.indices[slot], dummy.matrix);
     }

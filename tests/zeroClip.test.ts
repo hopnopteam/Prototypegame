@@ -184,3 +184,23 @@ describe('zero clipping: a geometry moved after it is built keeps its solid boxe
     expect(Number.isNaN(field.topAt(4, 0.2, 18))).toBe(true);
   });
 });
+
+describe('zero clipping: walkers in single file', () => {
+  it('draws two walking one behind the other side by side, never along the line', async () => {
+    const { PersonalSpace } = await import('../src/world/PersonalSpace');
+    const space = new PersonalSpace();
+    const a = new THREE.Object3D();
+    const b = new THREE.Object3D();
+    const people = [{ root: a, fixed: false }, { root: b, fixed: false }];
+    for (let i = 0; i < 90; i++) {
+      // Play walks both along +z, 0.3 m apart.
+      const z = i * 0.02;
+      a.position.set(0, 0, z + 0.3);
+      b.position.set(0, 0, z);
+      space.apply(people, () => true, 1 / 60);
+    }
+    const apart = Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z);
+    expect(apart).toBeGreaterThan(0.6);
+    expect(Math.abs(a.position.x - b.position.x)).toBeGreaterThan(0.4);
+  });
+});

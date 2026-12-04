@@ -13,7 +13,11 @@ const APART = 0.64;
 const MAX_OFFSET = 0.5;
 /** The search for room round a figure crowded by furniture. */
 const ROOM_STEP = 0.04;
-const ROOM_MAX = 0.2;
+const ROOM_MAX = 0.3;
+/** A figure moving faster than this (m/s) is walking. */
+const WALKING = 0.3;
+/** How close to straight behind (the cosine) two walkers are drawn side by side instead. */
+const IN_LINE = 0.7;
 /** Relaxation passes over the pairs. */
 const PASSES = 6;
 /** How quickly the drawn offset follows (1/s). */
@@ -37,6 +41,11 @@ interface State {
   /** Where it was last drawn, to tell a figure play has moved from one it left where it was. */
   wx: number;
   wz: number;
+  /** Where play put it last step (its walking direction). */
+  px: number;
+  pz: number;
+  vx: number;
+  vz: number;
 }
 
 export class PersonalSpace {
@@ -45,6 +54,8 @@ export class PersonalSpace {
   private readonly bz: number[] = [];
   private readonly tx: number[] = [];
   private readonly tz: number[] = [];
+  private readonly vx: number[] = [];
+  private readonly vz: number[] = [];
 
   /**
    * Takes the drawn offset off a figure that keeps its own state in its position (a stroller walks on from wherever it
@@ -70,18 +81,28 @@ export class PersonalSpace {
   apply(people: readonly Spaced[], open: (x: number, z: number) => boolean, dt: number, roomy: (x: number, z: number) => boolean = () => true): void {
     const n = people.length;
     const bx = this.bx, bz = this.bz, tx = this.tx, tz = this.tz;
-    bx.length = bz.length = tx.length = tz.length = n;
+    const vx = this.vx, vz = this.vz;
+    bx.length = bz.length = tx.length = tz.length = vx.length = vz.length = n;
     // Where play put each one (take off last step's offset if play left it where it was drawn).
     for (let i = 0; i < n; i++) {
       const r = people[i].root;
       let s = this.states.get(r);
-      if (!s) this.states.set(r, (s = { ox: 0, oz: 0, wx: NaN, wz: NaN }));
+      if (!s) this.states.set(r, (s = { ox: 0, oz: 0, wx: NaN, wz: NaN, px: NaN, pz: NaN, vx: 0, vz: 0 }));
       const fx = people[i].frame?.position.x ?? 0, fz = people[i].frame?.position.z ?? 0;
       const same = Math.abs(r.position.x - s.wx) < 1e-9 && Math.abs(r.position.z - s.wz) < 1e-9;
       bx[i] = (same ? r.position.x - s.ox : r.position.x) + fx;
       bz[i] = (same ? r.position.z - s.oz : r.position.z) + fz;
       tx[i] = 0;
       tz[i] = 0;
+      // Walking direction, from where play put it last step (no jump counts as a walk).
+      const mx = bx[i] - s.px, mz = bz[i] - s.pz;
+      const ok = dt > 0 && Number.isFinite(mx) && Math.hypot(mx, mz) < 0.2;
+      s.vx = ok ? mx / dt : 0;
+      s.vz = ok ? mz / dt : 0;
+      s.px = bx[i];
+      s.pz = bz[i];
+      vx[i] = s.vx;
+      vz[i] = s.vz;
     }
     // The pushes that would part everyone too close, settled over a few passes (in a line of people one push
     // undoes another).
@@ -94,7 +115,21 @@ export class PersonalSpace {
         if (d2 >= apart * apart) continue;
         const d = Math.sqrt(d2);
         // Exactly on one spot: part them along a fixed direction (never a random one: the drawing is repeatable).
-        const ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0;
+        let ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0;
+        // Two walking the same way, one behind the other: step aside (side by side) instead of along the line, where
+        // a whole file has no room to spread.
+        const si2 = Math.hypot(vx[i], vz[i]), sj2 = Math.hypot(vx[j], vz[j]);
+        if (si2 > WALKING && sj2 > WALKING) {
+          const wx = (vx[i] + vx[j]) / 2, wz = (vz[i] + vz[j]) / 2, wl = Math.hypot(wx, wz);
+          if (wl > WALKING && Math.abs(ux * wx + uz * wz) / wl > IN_LINE) {
+            // Sideways, the one on the left of the walk going left (a fixed rule: the drawing is repeatable).
+            let sx = -wz / wl, sz = wx / wl;
+            const side = (bx[j] - bx[i]) * sx + (bz[j] - bz[i]) * sz;
+            if (side < 0 || (side === 0 && people[i].root.id > people[j].root.id)) { sx = -sx; sz = -sz; }
+            ux = sx;
+            uz = sz;
+          }
+        }
         const gap = (apart - d) * (pass === 0 ? 1 : 0.6);
         const fi = people[i].fixed, fj = people[j].fixed;
         if (fi && fj) continue;

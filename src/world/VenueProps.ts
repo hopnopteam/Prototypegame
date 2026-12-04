@@ -1241,7 +1241,8 @@ function buildPlanter(b: GeoBuilder, prop: PropDef, theme: CarriageTheme, tier: 
   b.cylinder(cx, Y + 0.82, cz, 0.03, 0.04, 0.6, '#7A6248', 6, 'y', { shade: 0.85 });
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
-    const len = half * 0.95;
+    // Zero clipping: the fronds spread at a seated diner's head height, so they keep within the urn's own width.
+    const len = half * 0.72;
     b.add(new THREE.BoxGeometry(len, 0.012, 0.09), i % 2 ? PALETTE.treeGreen : PALETTE.cypress, cx + Math.cos(a) * len * 0.42, Y + 1.12, cz + Math.sin(a) * len * 0.42, 0, -a, -0.45, { shade: 0.9, surface: 'foliage' });
   }
 }
