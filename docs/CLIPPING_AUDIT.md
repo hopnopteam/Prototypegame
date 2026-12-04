@@ -102,7 +102,7 @@ Counts are cases (samples) in the first run; *after* is the final run.
 10. **A child drawn where the parent's spot left no room** (a child in a bunk or a bed, at the desk). *Fix:* a child is
     drawn behind, beside or further back from the parent, wherever their whole body clears furniture and walls, and
     jumps there rather than easing through a bed on the way.
-11. **Seated hands reaching into the table** (diners, bar stools). *Fix:* a seated figure is drawn 16 cm back from the
+11. **Seated hands reaching into the table** (diners, bar stools). *Fix:* a seated figure is drawn 20 cm back from the
     table, never back into a wall.
 12. **Fixtures built into a guest's spot.** The shower tray stood 6 cm tall where a guest stands to shower (now a 1 cm
     walk-in tray); the cubicle door's leaf brushed a guest at the loo (it opens further, just past flat); the rain head hung where a showering guest's head is (it hangs by the wall); the parcels
@@ -111,7 +111,24 @@ Counts are cases (samples) in the first run; *after* is the final run.
 13. **Cash stacks fitted once.** A tip waiting in a room was fitted round the furniture as its first bill landed; a
     nightstand bought later stood in it. *Fix:* a stack is fitted again whenever the solids round it change
     (`SolidField.version`).
-14. **Detector artefacts** (found and fixed in the detector, not the game): a figure's soft floor shadow counted as its
+14. **Solid boxes left behind when a build is moved.** Comforts (nightstands, lamps, televisions) and beds are built
+    in place and then shifted to a pivot, but the boxes the effects and the cash stacks read stayed where they were
+    built: effects passed into beds, and tip stacks stood in nightstands they could not see. *Fix:* the boxes move with
+    the geometry (`shiftObjectBoxes` in `geo.ts`, a regression test).
+15. **A stack's footprint sampled too sparsely.** Corner-and-middle points let a 28 cm nightstand stand between them.
+    *Fix:* the whole footprint on a 12 cm grid; a compact (two by two) and a narrow (one bill wide, its height capped,
+    the bills over the cap kept but not drawn) layout for rooms that are mostly bed; a stack refits only when its own
+    spot stops being clear.
+16. **Spacing that could not act.** Figures already tight against a stall or a desk could not be pushed at all, a
+    single file of walkers had no room to spread along its line, and platform walkers were checked with the strollers'
+    wider browsing margin. *Fix:* from a tight spot a figure may still be drawn apart (kept out of the thing itself);
+    walkers one behind the other are drawn side by side; platform figures use a body's own margin; the strollers walk
+    on from where play left them (their drawn offset had piled up into their walk, behind a bench).
+17. **Shower and washroom fittings at head height.** The curtain rail ran right across the shower's open sides at
+    1 m, and washing guests faced the way they walked in (their hands in the cubicle's side panel or the curtain).
+    *Fix:* stubs of rail over the gathered curtain on one post, washing guests face the fixtures, a wider cubicle
+    doorway.
+18. **Detector artefacts** (found and fixed in the detector, not the game): a figure's soft floor shadow counted as its
    body (keepers "in" their counters at floor level), pooled characters parked off stage, the sliding platform
    compared in the wrong space, the camera culling people the detector needed, pieces on a carpet or sand counted
    as floating; in lockstep runs no frame is drawn, so the characters' matrices were stale (now composed by the
