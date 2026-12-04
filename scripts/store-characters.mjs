@@ -14,14 +14,14 @@ mkdirSync(out, { recursive: true });
 /** One figure per screenshot: who, what they do, what they hold, and how many 1/60 s frames into the move. */
 export const CHARACTERS = [
   { name: 'conductor', who: 'conductor', act: 'wave', frames: 15 },
-  { name: 'attendant', who: 'attendant', act: 'sweep', frames: 30 },
+  { name: 'attendant', who: 'attendant', items: 'towel,towel', frames: 30 },
   { name: 'barista', who: 'barista', items: 'latte', frames: 30 },
   { name: 'chef', who: 'chef', items: 'meal', frames: 30 },
   { name: 'bartender', who: 'bartender', items: 'cocktail', frames: 30 },
   { name: 'projectionist', who: 'projectionist', items: 'popcorn', frames: 30 },
   { name: 'royal', who: 'royal', act: 'wave', frames: 15 },
   { name: 'porter', who: 'porter', items: 'luggage,luggage', frames: 30 },
-  { name: 'surfer', who: 'surfer', items: 'surfboard', frames: 30 },
+  { name: 'surfer', who: 'surfer', act: 'wave', frames: 15 },
   { name: 'lifeguard', who: 'lifeguard', act: 'wave', frames: 15 },
 ];
 const only = process.argv[3]?.split(',');

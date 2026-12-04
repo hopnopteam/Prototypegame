@@ -54,8 +54,8 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #2a184
 .tag.after { right: 28px; top: 806px; background: linear-gradient(#7fd36b, #3ea83a); }
 .caption { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
 .kicker { display: inline-block; padding: 12px 30px 14px; border-radius: 34px; background: linear-gradient(#ffcf6e, #f39a2d); font: 700 32px/1 F; letter-spacing: 3px; text-transform: uppercase; color: #3a1f45; box-shadow: 0 0 0 5px #3a1f45, 0 6px 14px rgba(0,0,0,.35); }
-.hero { position: absolute; bottom: -250px; width: 640px; height: 853px; background-size: contain; background-repeat: no-repeat; background-position: bottom center; filter: drop-shadow(0 18px 26px rgba(30,12,40,.55)) drop-shadow(0 0 2px rgba(30,12,40,.6)); }
-.hero.right { right: -70px; } .hero.left { left: -70px; }
+.hero { position: absolute; bottom: -330px; width: 780px; height: 1040px; background-size: contain; background-repeat: no-repeat; background-position: bottom center; filter: drop-shadow(0 18px 26px rgba(30,12,40,.55)) drop-shadow(0 0 2px rgba(30,12,40,.6)); }
+.hero.right { right: -110px; } .hero.left { left: -110px; }
 .glow { position: absolute; bottom: -120px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(rgba(255,214,140,.55), rgba(255,214,140,0) 65%); }
 .glow.right { right: -60px; } .glow.left { left: -60px; }
 .head { margin-top: 22px; font: 700 92px/1.0 F; color: #fff; white-space: pre-line; -webkit-text-stroke: 15px #3a1f45; paint-order: stroke fill; text-shadow: 0 9px 0 #3a1f45, 0 16px 28px rgba(0,0,0,.45); }
