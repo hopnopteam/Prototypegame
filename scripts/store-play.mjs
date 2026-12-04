@@ -139,7 +139,10 @@ function declutter() {
   add(g.player.view, 0);
   for (const m of g.staff.members) add(m.view, 1);
   for (const gu of g.guests.list) add(gu.view, 2);
-  for (const gu of g.guests.list) if (gu.child) add(gu.child, 2);
+  // Children stand beside a parent who sits, in the aisle or between seats: kept out of store shots.
+  for (const gu of g.guests.list) if (gu.child?.root.visible) { gu.child.root.visible = false; window.__hidRoots.add(gu.child.root); }
+  // Floating particles (hearts, sparkles) read as specks on a still.
+  g.particles.points.visible = false;
   people.sort((a, b) => a.rank - b.rank || b.depth - a.depth);
   const kept = [];
   let bodies = 0, bubbles = 0;
@@ -160,7 +163,7 @@ function declutter() {
   }
   if (!window.__declutterLoop) {
     window.__declutterLoop = true;
-    const tick = () => { for (const r of window.__hidRoots) r.visible = false; for (const b of window.__hidBubbles) b.visible = false; requestAnimationFrame(tick); };
+    const tick = () => { window.nightExpress.particles.points.visible = false; for (const r of window.__hidRoots) r.visible = false; for (const b of window.__hidBubbles) b.visible = false; requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
   return { people: people.length, bodies, bubbles };
