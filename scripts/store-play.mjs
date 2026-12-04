@@ -75,7 +75,10 @@ async function open(jump, { drop = null, quality = QUALITY, route = null } = {})
     }, [hud, keepTiles]);
     await settle(page, wait);
     if (await ev(() => { const o = !!document.querySelector('.scrim, .sheet'); window.__s.closeAll(); return o; })) await settle(page, 1200);
+    const hidden = await ev(declutter);
+    await settle(page, 400);
     await page.screenshot({ path: `${out}/${name}.png` });
+    console.log('  hidden', JSON.stringify(hidden));
     console.log('shot', name);
   };
   const look = (x, z, zoom) => ev(([a, b, c]) => window.__s.look(a, b, c), [x, z, zoom]);
@@ -108,6 +111,60 @@ const busyMid = (v) => {
   if (!b?.length || !v.seats) return v?.seats;
   return { x: v.seats.x, z: b.reduce((a, s) => a + s.z, 0) / b.length };
 };
+
+/**
+ * No clip-ins on a store shot (owner): on screen, nobody may overlap anybody else and no bubble may overlap another
+ * bubble or someone else. The conductor is kept, then staff, then guests nearest the camera; whoever would overlap is
+ * hidden (kept hidden by a frame loop until the next shot), and a bubble that would is taken off.
+ */
+function declutter() {
+  const g = window.nightExpress;
+  const cam = g.stage.rig.camera;
+  const v = g.stage.rig.target.clone();
+  const W = innerWidth, H = innerHeight;
+  const at = (obj, dy = 0) => { obj.getWorldPosition(v); v.y += dy; v.project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, z: v.z }; };
+  const inter = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  const area = (a) => (a.x1 - a.x0) * (a.y1 - a.y0);
+  // Clear what the last shot hid.
+  for (const r of window.__hidRoots ?? []) r.visible = true;
+  window.__hidRoots = new Set(); window.__hidBubbles = new Set();
+  const people = [];
+  const add = (view, rank) => {
+    if (!view?.root?.visible) return;
+    const f = at(view.root, 0), h = at(view.root, 1.2 * view.root.scale.y);
+    if (f.z > 1 || f.x < -200 || f.x > W + 200 || f.y < -200 || f.y > H + 200) return;
+    const tall = Math.abs(f.y - h.y), w = tall * 0.42;
+    people.push({ view, rank, depth: f.y, body: { x0: f.x - w / 2, x1: f.x + w / 2, y0: Math.min(f.y, h.y), y1: Math.max(f.y, h.y) }, px: tall / 1.2 });
+  };
+  add(g.player.view, 0);
+  for (const m of g.staff.members) add(m.view, 1);
+  for (const gu of g.guests.list) add(gu.view, 2);
+  for (const gu of g.guests.list) if (gu.child) add(gu.child, 2);
+  people.sort((a, b) => a.rank - b.rank || b.depth - a.depth);
+  const kept = [];
+  let bodies = 0, bubbles = 0;
+  for (const p of people) {
+    const hit = kept.some((k) => inter(k.body, p.body) > 0.12 * Math.min(area(k.body), area(p.body)));
+    if (hit && p.rank > 0) { p.view.root.visible = false; window.__hidRoots.add(p.view.root); bodies++; continue; }
+    kept.push(p);
+  }
+  const boxes = [];
+  for (const p of kept) {
+    const b = p.view.bubble;
+    if (!b || !b.visible) continue;
+    const c = at(b), r = b.scale.x * p.px * 0.55;
+    const box = { x0: c.x - r, x1: c.x + r, y0: c.y - r, y1: c.y + r };
+    const hit = boxes.some((o) => inter(o, box) > 0) || kept.some((o) => o !== p && inter(o.body, box) > 0.15 * area(box));
+    if (hit) { b.visible = false; window.__hidBubbles.add(b); bubbles++; continue; }
+    boxes.push(box);
+  }
+  if (!window.__declutterLoop) {
+    window.__declutterLoop = true;
+    const tick = () => { for (const r of window.__hidRoots) r.visible = false; for (const b of window.__hidBubbles) b.visible = false; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  return { people: people.length, bodies, bubbles };
+}
 
 const scenes = {
   async countryside() {
