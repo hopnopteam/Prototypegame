@@ -267,6 +267,8 @@ export function buildTropicalProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDe
         case 'umbrella':
           // A rainbow umbrella over the heads of a pair of loungers, its pole by the wall.
           place(b, 'rainbow_umbrella', cx - 0.32, floor, cz, 0.8, 1.25);
+          // Zero clipping: the canopy rides up on a longer pole, clear of the guests lying under it.
+          b.liftLast(floor + 0.45, 0.45);
           break;
         case 'lagoon': {
           // Rocks round the lagoon's rim (the water is the view's), shells and a starfish on the sand by it.

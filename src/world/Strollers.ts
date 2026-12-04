@@ -245,8 +245,13 @@ export class Strollers {
    * Zero clipping: a browsing spot a whole body clear of everything solid (a bench, a counter, a lamp post), stepping
    * out toward the walkway until it is (the spots were typed numbers; a shop deeper than its bay reached into them).
    */
-  /** A body's room round a point, clear of everything solid. */
-  private free(px: number, pz: number): boolean {
+  /** Zero clipping (people through people): the strollers out on the platform, for the drawing's spacing pass. */
+  out(into: THREE.Object3D[]): void {
+    for (const p of this.people) if (p.state !== 'away' && p.view.root.visible) into.push(p.view.root);
+  }
+
+  /** A body's room round a point, clear of everything solid (platform-local). */
+  free(px: number, pz: number): boolean {
     return this.solids().every((r) => px < r.x0 - BODY || px > r.x1 + BODY || pz < r.z0 - BODY || pz > r.z1 + BODY);
   }
 

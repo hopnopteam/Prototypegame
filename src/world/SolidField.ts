@@ -12,6 +12,8 @@ export class SolidField {
   private boxes: Float32Array = new Float32Array(0);
   private grid = new Map<number, number[]>();
   private signature = '';
+  /** Counts the rebuilds (what was fitted round the old solids is fitted again). */
+  version = 0;
 
   /** Rebuilds from the groups' merged meshes and the extra wall boxes (world space), if anything changed. */
   refresh(groups: readonly THREE.Object3D[], walls: () => THREE.Box3[]): void {
@@ -30,6 +32,7 @@ export class SolidField {
     }
     if (sig === this.signature) return;
     this.signature = sig;
+    this.version++;
     const out: number[] = [];
     const box = new THREE.Box3();
     const m = new THREE.Matrix4();

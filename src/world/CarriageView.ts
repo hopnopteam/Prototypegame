@@ -163,9 +163,12 @@ const LITTER_SCALE = 1.35;
 /** The washroom stock stand: panel width, board tops and overall height (metres above the floor). */
 /** Session 53: a toilet cubicle's panels (thickness, the gap at the floor, height), the stub by the front wall, the post
  * by the front panel, and how far its door stands open (radians from shut). */
-const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.24, post: 0.16, open: 1.35 };
+// Zero clipping: the door swings open almost flat to the front (at 1.35 its leaf brushed a guest at the loo's spot).
+const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.24, post: 0.16, open: 1.5 };
 /** Session 53: the shower's curtain rail and corner shelf heights. */
 const SHOWER = { rail: 1.0, shelf: 0.74 };
+/** The shower tray's height (a low walk-in tray, under the 1 cm a foot may rest in). */
+const SHOWER_TRAY = 0.01;
 const WASH_SHELF = { side: 0.03, middle: 0.33, top: 0.6, height: 0.64 };
 /**
  * Room doors (session 16, owner: "the doors are half animated… make them feel like part of the train"): two
@@ -3490,14 +3493,15 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
       const curtain = tier <= 0 ? '#B9C3C0' : tier === 1 ? '#FBF8F2' : tier === 2 ? theme.blanket : theme.deep;
       const top = y + SHOWER.rail;
       // The tray and its drain.
-      b.rounded(cx, y + 0.03, cz, w - 0.02, 0.06, d - 0.02, 0.05, tile2, { shade: 0.95, surface: 'ceramic' });
-      b.rounded(cx, y + 0.062, cz, w - 0.12, 0.006, d - 0.12, 0.04, tile, { shade: 1, surface: 'ceramic' });
-      b.cylinder(cx + 0.1, y + 0.067, cz, 0.05, 0.05, 0.004, metal, 12, 'y', metalStyle);
+      // Zero clipping: a low walk-in tray (a showering guest's feet stood 6 cm into the old one).
+      b.rounded(cx, y + SHOWER_TRAY / 2, cz, w - 0.02, SHOWER_TRAY, d - 0.02, 0.004, tile2, { shade: 0.95, surface: 'ceramic' });
+      b.rounded(cx, y + SHOWER_TRAY + 0.001, cz, w - 0.12, 0.002, d - 0.12, 0.001, tile, { shade: 1, surface: 'ceramic' });
+      b.cylinder(cx + 0.1, y + SHOWER_TRAY + 0.003, cz, 0.05, 0.05, 0.002, metal, 12, 'y', metalStyle);
       // The tiled panel on the outer wall (small square tiles in two tones).
-      b.box(r.x1 - 0.008, y + 0.06 + (SHOWER.rail - 0.06) / 2, cz, 0.012, SHOWER.rail - 0.06, d - 0.02, tile, 0, { shade: 0.95, surface: 'ceramic', pattern: PATTERN.checker, color2: tile2, scale: 0.09 });
+      b.box(r.x1 - 0.008, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY) / 2, cz, 0.012, SHOWER.rail - SHOWER_TRAY, d - 0.02, tile, 0, { shade: 0.95, surface: 'ceramic', pattern: PATTERN.checker, color2: tile2, scale: 0.09 });
       // The riser, the rain head on its arm, and the mixer.
       const rz = cz + 0.05;
-      b.cylinder(r.x1 - 0.04, y + 0.06 + (SHOWER.rail - 0.1) / 2, rz, 0.014, 0.014, SHOWER.rail - 0.1, metal, 8, 'y', metalStyle);
+      b.cylinder(r.x1 - 0.04, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY - 0.04) / 2, rz, 0.014, 0.014, SHOWER.rail - SHOWER_TRAY - 0.04, metal, 8, 'y', metalStyle);
       b.cylinder(r.x1 - 0.04 - 0.11, top - 0.04, rz, 0.012, 0.012, 0.22, metal, 8, 'x', metalStyle);
       b.cylinder(r.x1 - 0.3, top - 0.06, rz, 0.1, 0.1, 0.025, metal, 16, 'y', metalStyle);
       b.cylinder(r.x1 - 0.3, top - 0.075, rz, 0.085, 0.085, 0.006, '#9FB4C2', 16, 'y', FLAT);
@@ -3511,7 +3515,7 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
       const px = r.x0 + 0.02;
       const pzFront = r.z0 + 0.03;
       const pzOpen = r.z1 - 0.02;
-      for (const pz of [pzFront, pzOpen]) b.cylinder(px, y + SHOWER.rail / 2 + 0.03, pz, 0.014, 0.014, SHOWER.rail - 0.06, metal, 8, 'y', metalStyle);
+      for (const pz of [pzFront, pzOpen]) b.cylinder(px, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY) / 2, pz, 0.014, 0.014, SHOWER.rail - SHOWER_TRAY, metal, 8, 'y', metalStyle);
       b.cylinder(px, top, (pzFront + pzOpen) / 2, 0.012, 0.012, pzOpen - pzFront, metal, 8, 'z', metalStyle);
       b.cylinder((px + r.x1) / 2, top, pzOpen, 0.012, 0.012, r.x1 - px - 0.004, metal, 8, 'x', metalStyle);
       // The curtain, gathered in soft folds at the outer wall and by the front post.

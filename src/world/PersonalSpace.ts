@@ -21,6 +21,10 @@ export interface Spaced {
   root: THREE.Object3D;
   /** The conductor: never moved, everyone else makes way. */
   fixed: boolean;
+  /** A figure kept in a moving group's space (a platform stroller): its parent, which only slides. */
+  frame?: THREE.Object3D;
+  /** Its own room check (world space), in place of the shared floor's. */
+  open?: (x: number, z: number) => boolean;
 }
 
 interface State {
@@ -51,9 +55,10 @@ export class PersonalSpace {
       const r = people[i].root;
       let s = this.states.get(r);
       if (!s) this.states.set(r, (s = { ox: 0, oz: 0, wx: NaN, wz: NaN }));
+      const fx = people[i].frame?.position.x ?? 0, fz = people[i].frame?.position.z ?? 0;
       const same = Math.abs(r.position.x - s.wx) < 1e-9 && Math.abs(r.position.z - s.wz) < 1e-9;
-      bx[i] = same ? r.position.x - s.ox : r.position.x;
-      bz[i] = same ? r.position.z - s.oz : r.position.z;
+      bx[i] = (same ? r.position.x - s.ox : r.position.x) + fx;
+      bz[i] = (same ? r.position.z - s.oz : r.position.z) + fz;
       tx[i] = 0;
       tz[i] = 0;
     }
@@ -81,17 +86,20 @@ export class PersonalSpace {
     for (let i = 0; i < n; i++) {
       const p = people[i];
       const s = this.states.get(p.root) as State;
+      const own = p.open;
+      const free = own ? own : open;
+      const room = own ? own : roomy;
       let ox = tx[i], oz = tz[i];
       const len = Math.hypot(ox, oz);
       if (len > MAX_OFFSET) { ox *= MAX_OFFSET / len; oz *= MAX_OFFSET / len; }
       // A body's room from the furniture and the walls too (a queue spot by the desk, a cubicle): the nearest drawn
       // spot round the pushed one where the whole body clears them.
-      if (!p.fixed && !roomy(bx[i] + ox, bz[i] + oz)) {
+      if (!p.fixed && !room(bx[i] + ox, bz[i] + oz)) {
         let best: [number, number] | null = null;
         for (let r = ROOM_STEP; r <= ROOM_MAX + 1e-6 && !best; r += ROOM_STEP) {
           for (let a = 0; a < 8; a++) {
             const cx = ox + Math.cos((a * Math.PI) / 4) * r, cz = oz + Math.sin((a * Math.PI) / 4) * r;
-            if (Math.hypot(cx, cz) <= MAX_OFFSET && roomy(bx[i] + cx, bz[i] + cz) && open(bx[i] + cx, bz[i] + cz)) { best = [cx, cz]; break; }
+            if (Math.hypot(cx, cz) <= MAX_OFFSET && room(bx[i] + cx, bz[i] + cz) && free(bx[i] + cx, bz[i] + cz)) { best = [cx, cz]; break; }
           }
         }
         if (best) { ox = best[0]; oz = best[1]; }
@@ -99,7 +107,7 @@ export class PersonalSpace {
       // Never into a wall or a piece of furniture: shorten the step until it is clear floor (or none).
       if (ox !== 0 || oz !== 0) {
         let f = 1;
-        while (f > 0.01 && !open(bx[i] + ox * f, bz[i] + oz * f)) f *= 0.5;
+        while (f > 0.01 && !free(bx[i] + ox * f, bz[i] + oz * f)) f *= 0.5;
         if (f <= 0.01) f = 0;
         ox *= f;
         oz *= f;
@@ -109,8 +117,8 @@ export class PersonalSpace {
       if (ox * ox + oz * oz > s.ox * s.ox + s.oz * s.oz) { s.ox = ox; s.oz = oz; }
       else { s.ox += (ox - s.ox) * k; s.oz += (oz - s.oz) * k; }
       if (p.fixed) { s.ox = 0; s.oz = 0; }
-      p.root.position.x = bx[i] + s.ox;
-      p.root.position.z = bz[i] + s.oz;
+      p.root.position.x = bx[i] + s.ox - (p.frame?.position.x ?? 0);
+      p.root.position.z = bz[i] + s.oz - (p.frame?.position.z ?? 0);
       s.wx = p.root.position.x;
       s.wz = p.root.position.z;
     }

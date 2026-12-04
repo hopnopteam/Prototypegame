@@ -32,6 +32,8 @@ interface Pile {
   /** Zero clipping: where the stack is drawn, off its spot, so it never stands in furniture (visual only). */
   ox: number;
   oz: number;
+  /** The solids' version the stack was fitted round (a nightstand bought beside a waiting tip refits it). */
+  fit: number;
 }
 
 interface Drain {
@@ -102,7 +104,7 @@ export class CashView {
   }
 
   createPile(id: string, x: number, y: number, z: number): void {
-    if (!this.piles.has(id)) this.piles.set(id, { x, y, z, indices: [], bounce: 0, ox: 0, oz: 0 });
+    if (!this.piles.has(id)) this.piles.set(id, { x, y, z, indices: [], bounce: 0, ox: 0, oz: 0, fit: -1 });
   }
 
   movePile(id: string, x: number, y: number, z: number): void {
@@ -135,7 +137,7 @@ export class CashView {
 
   /** Bills fly from a point and land on the pile, growing it. */
   /** Zero clipping: what is solid (`SolidField`), so a bill is never drawn inside it. */
-  solids: { topAt(x: number, y: number, z: number): number } | null = null;
+  solids: { topAt(x: number, y: number, z: number): number; readonly version?: number } | null = null;
 
   /** Zero clipping: piles under something (the fruit kiosk's till under its umbrella) take their bills on a low arc. */
   readonly pileArc = new Map<string, number>();
@@ -225,7 +227,13 @@ export class CashView {
       }
       if (d.pile.indices.length === 0) this.drains.splice(i, 1);
     }
+    const version = this.solids?.version ?? 0;
     for (const pile of this.piles.values()) {
+      if (pile.indices.length > 0 && pile.fit !== version) {
+        this.fitPile(pile);
+        this.layoutPile(pile);
+        dirty = true;
+      }
       if (pile.bounce <= 0) continue;
       pile.bounce = Math.max(0, pile.bounce - dt * 5);
       this.layoutPile(pile);
@@ -327,6 +335,7 @@ export class CashView {
     pile.ox = 0;
     pile.oz = 0;
     const solids = this.solids;
+    pile.fit = solids?.version ?? 0;
     if (!solids) return;
     const y = pile.y + PILE_PROBE_Y;
     const clear = (ox: number, oz: number): boolean => {

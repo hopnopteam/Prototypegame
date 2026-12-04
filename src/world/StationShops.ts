@@ -63,6 +63,9 @@ function along(id: ModelId, length: number): number {
   return length / (e.max[0] - e.min[0]);
 }
 
+/** Zero clipping: how much shallower the parcels office's counter is than the office (room for its keeper). */
+const PARCELS_BACK = 0.12;
+
 /**
  * The booking office (Ticket Office upgrade): Tiny Treats' bakery walls round the ticket counter, two big windows on the
  * train side (the ticket window the queue stands at), a small window at each end, open at the back where the clerk
@@ -321,9 +324,11 @@ export function buildShops(b: GeoBuilder, zMax: number, block: (r: Rect) => void
     const r = { x0: X + 6.65, z0: z - 0.8, x1: X + 7.2, z1: z + 0.8 };
     buildBookingOffice(b, r, '#5A3C30', '#6A7385');
     b.object('platform:parcelsCounter');
-    b.model('counter', (r.x0 + r.x1) / 2, y, z, Math.PI / 2, 0.8, 0.98, (r.x1 - r.x0) / 1.5, { surface: 'varnish', shade: 0.85 });
-    fit(b, 'scales', (r.x0 + r.x1) / 2, y + 0.98, z - 0.35, 0.24, -Math.PI / 2);
-    fit(b, 'parcel', (r.x0 + r.x1) / 2, y + 0.98, z + 0.3, 0.2, 0.2);
+    // Zero clipping: the counter stops 12 cm short of the back of the office, so its keeper stands clear of it.
+    const cx = (r.x0 + r.x1 - PARCELS_BACK) / 2;
+    b.model('counter', cx, y, z, Math.PI / 2, 0.8, 0.98, (r.x1 - r.x0 - PARCELS_BACK) / 1.5, { surface: 'varnish', shade: 0.85 });
+    fit(b, 'scales', cx, y + 0.98, z - 0.35, 0.24, -Math.PI / 2);
+    fit(b, 'parcel', cx, y + 0.98, z + 0.3, 0.2, 0.2);
     b.endObject();
     b.object('platform:parcelsOutside');
     fit(b, 'parcel', X + 5.95, y, z - 1.15, 0.3, 0.1);

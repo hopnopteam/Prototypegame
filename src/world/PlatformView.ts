@@ -1215,6 +1215,15 @@ export class PlatformView {
     return { x: PLATFORM_X0 + 2.2, z: carriageOriginZ(supplyCarIndex) + DOOR_Z0 - 1.2 };
   }
 
+  /** Zero clipping: the strollers out on the platform (their roots, in the platform's space) and their own room check. */
+  strollersOut(into: THREE.Object3D[]): void {
+    this.strollers.out(into);
+  }
+
+  strollerFree(x: number, z: number): boolean {
+    return this.strollers.free(x, z);
+  }
+
   /** Phase 4c: how many strollers walk (the quality tier's `strollers`; looks only, never gameplay). */
   setStrollers(count: number): void {
     this.strollers.setCount(count);

@@ -163,7 +163,13 @@ function trianglesOf(mesh: THREE.Mesh, start: number, end: number, matrix: THREE
   return { tris, count: n };
 }
 
-const visibleChain = (o: THREE.Object3D | null): boolean => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
+/** Shown and on the stage: every parent visible, up to the scene (a platform that has left is a detached tree whose
+ * strollers are still "visible", in its own space). */
+const visibleChain = (o: THREE.Object3D | null): boolean => {
+  let n = o, last: THREE.Object3D | null = null;
+  for (; n; n = n.parent) { if (!n.visible) return false; last = n; }
+  return (last as THREE.Scene | null)?.isScene === true;
+};
 
 /** Pairs where contact is intended (the allow-list; docs/CLIPPING_AUDIT.md gives each its reason). */
 export const ALLOW: { pose: RegExp; solid: RegExp; why: string }[] = [
@@ -171,6 +177,7 @@ export const ALLOW: { pose: RegExp; solid: RegExp; why: string }[] = [
   { pose: /^sleep$/, solid: /bed|bunk|berth|cot|mattress|pillow|blanket|duvet|sheet|hammock|spa_table|massage/i, why: 'a sleeper lying in their bed, a guest lying on the massage table' },
   { pose: /^lounge$/, solid: /lounger|deckchair|cabana|chaise|daybed|towel/i, why: 'a sunbather lying on their lounger' },
   { pose: /^swim$/, solid: /pool|water|lagoon/i, why: 'a swimmer in the water' },
+  { pose: /^play$/, solid: /prop:play/i, why: 'a child playing in their play corner (in the sandpit, the ball pit, among the toys on the mat)' },
 ];
 
 /**
@@ -406,7 +413,8 @@ export class ClipDetector {
     for (const gu of g.guests.list) {
       const id = (gu.archetype as { id?: string }).id ?? 'guest';
       names.set(gu.view.root, { label: `guest:${id}:${gu.state}`, owner: `guest${gu.id}`, pose: gu.view.root.position.y < FLOOR_Y - 0.15 ? 'swim' : undefined });
-      if (gu.child) names.set(gu.child.root, { label: `child:${id}:${gu.state}`, owner: `guest${gu.id}` });
+      const playing = gu.outing?.venue.kind === 'kids' && gu.outing.seated && (gu.state === 'seated' || gu.state === 'consuming');
+      if (gu.child) names.set(gu.child.root, { label: `child:${id}:${gu.state}`, owner: `guest${gu.id}`, pose: playing ? 'play' : undefined });
     }
     const out: Person[] = [];
     for (const root of batch?.roots.keys() ?? []) {

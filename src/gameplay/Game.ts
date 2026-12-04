@@ -1022,6 +1022,12 @@ export class Game implements World {
 
   /** Zero clipping (people through people): standing figures are drawn apart (`PersonalSpace`; visual only). */
   // A standing body with its arms reaches BODY_ROOM from its middle.
+  private readonly strollerRoots: THREE.Object3D[] = [];
+  private readonly strollerOpen = (x: number, z: number): boolean => {
+    const g = this.station.view.group;
+    return this.station.view.strollerFree(x - g.position.x, z - g.position.z);
+  };
+
   private keepPersonalSpace(dt: number): void {
     const list = this.spacedList;
     list.length = 0;
@@ -1033,6 +1039,14 @@ export class Game implements World {
     add(this.player.view, true);
     for (const m of this.staff.members) add(m.view, false);
     for (const g of this.guests.list) { add(g.view, false); add(g.child, false); }
+    // The platform's strollers, in its own sliding space, with their own room (they walk round its shops).
+    const pv = this.station.view;
+    if (pv.group.visible && pv.group.parent) {
+      const roots = this.strollerRoots;
+      roots.length = 0;
+      pv.strollersOut(roots);
+      for (const root of roots) list.push({ root, fixed: false, frame: pv.group, open: this.strollerOpen });
+    }
     const walk = this.map.walk;
     this.personalSpace.apply(list, (x, z) => walk.isWalkable(x, z), dt, (x, z) => walk.clearOfFurniture(x, z, BODY_ROOM) && walk.clearOfWalls(x, z, BODY_ROOM));
   }
