@@ -24,7 +24,7 @@ export class SolidField {
         const mesh = c as THREE.Mesh;
         const inst = c as THREE.InstancedMesh;
         if (inst.isInstancedMesh && typeof inst.userData.stock === 'string') sig += `s${inst.id}:${inst.count}:${inst.instanceMatrix.version}:${inst.visible ? 1 : 0},`;
-        else if (mesh.isMesh && mesh.geometry?.userData.objectBoxes) sig += `${mesh.geometry.id}${mesh.visible ? '' : '-'}@${mesh.matrixWorld.elements[13].toFixed(2)}/${mesh.matrixWorld.elements[0].toFixed(2)},`;
+        else if (mesh.isMesh && (mesh.geometry?.userData.objectBoxes || typeof mesh.userData.object === 'string')) sig += `${mesh.geometry.id}${mesh.visible ? '' : '-'}@${mesh.matrixWorld.elements[13].toFixed(2)}/${mesh.matrixWorld.elements[0].toFixed(2)},`;
         else if (!c.visible) sig += `h${c.id},`;
       });
     }
@@ -53,7 +53,13 @@ export class SolidField {
           }
           return;
         }
-        const list = mesh.geometry?.userData.objectBoxes as { label: string; min: number[]; max: number[] }[] | undefined;
+        let list = mesh.geometry?.userData.objectBoxes as { label: string; min: number[]; max: number[] }[] | undefined;
+        // A whole mesh named as one object (a guest's mess, the lobby cat, a sign): its own box.
+        if ((!list || !list.length) && typeof mesh.userData.object === 'string' && mesh.geometry) {
+          if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+          const bb = mesh.geometry.boundingBox as THREE.Box3;
+          list = [{ label: mesh.userData.object, min: bb.min.toArray(), max: bb.max.toArray() }];
+        }
         if (!list) return;
         for (const b of list) {
           if (b.label.startsWith('character')) continue;
