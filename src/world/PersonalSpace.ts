@@ -10,12 +10,12 @@ import * as THREE from 'three';
 /** Two standing figures' middles are kept at least this far apart (a body with its arms is about 0.32 m each side). */
 const APART = 0.64;
 /** The most a figure is drawn off its spot. */
-const MAX_OFFSET = 0.4;
+const MAX_OFFSET = 0.5;
 /** The search for room round a figure crowded by furniture. */
 const ROOM_STEP = 0.04;
 const ROOM_MAX = 0.2;
 /** Relaxation passes over the pairs. */
-const PASSES = 3;
+const PASSES = 6;
 /** How quickly the drawn offset follows (1/s). */
 const EASE = 9;
 
@@ -45,6 +45,23 @@ export class PersonalSpace {
   private readonly bz: number[] = [];
   private readonly tx: number[] = [];
   private readonly tz: number[] = [];
+
+  /**
+   * Takes the drawn offset off a figure that keeps its own state in its position (a stroller walks on from wherever it
+   * is drawn): call before it moves, so offsets never pile up into its walk.
+   */
+  restore(root: THREE.Object3D): void {
+    const s = this.states.get(root);
+    if (!s) return;
+    if (Math.abs(root.position.x - s.wx) < 1e-9 && Math.abs(root.position.z - s.wz) < 1e-9) {
+      root.position.x -= s.ox;
+      root.position.z -= s.oz;
+    }
+    s.ox = 0;
+    s.oz = 0;
+    s.wx = NaN;
+    s.wz = NaN;
+  }
 
   /**
    * `people` are the standing figures this step (their roots in world space, positioned by play); `open(x, z)` says

@@ -97,6 +97,8 @@ const SEEING_OFF = [{ x: PLATFORM_X0 + 5.7, z: -10.4, facing: -Math.PI / 2 - 0.5
 const LAMP_FOOT = 0.16;
 const PLANTER_FOOT = 0.36;
 const PERSON_FOOT = 0.22;
+/** Zero clipping: how far the two seeing someone off are drawn apart from their spots (each way). */
+const SEEING_OFF_APART = 0.18;
 /**
  * Session 56 (owner: "a shop, you stand on it, and it gives you train upgrades… it shows up on the train"): the Train
  * Works, a coachbuilder's workbench against the railing in the Smarten the Train bay, its tile in front of it.
@@ -974,8 +976,11 @@ export class PlatformView {
     let seated = 0;
     for (const t of this.townsfolk) {
       if (!t.seated) {
-        const spot = SEEING_OFF[standing++ % SEEING_OFF.length];
-        t.view.setPosition(spot.x, FLOOR_Y, spot.z);
+        const i = standing++ % SEEING_OFF.length;
+        const spot = SEEING_OFF[i];
+        // Zero clipping (drawing only): drawn a little apart within their footprints (chatting, their arms met).
+        const apart = i === 0 ? SEEING_OFF_APART : -SEEING_OFF_APART;
+        t.view.setPosition(spot.x + apart * 0.6, FLOOR_Y, spot.z + apart * 0.8);
         t.view.setFacing(spot.facing);
         continue;
       }

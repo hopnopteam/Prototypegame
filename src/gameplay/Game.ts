@@ -976,6 +976,8 @@ export class Game implements World {
 
   /** One simulation step. */
   step(dt: number): void {
+    // Zero clipping: the strollers walk on from where play left them, not from where they were drawn apart.
+    for (const root of this.strollerRoots) this.personalSpace.restore(root);
     this.time += dt;
     this.stage.rig.tickGlide(dt);
     beginMaskFrame();

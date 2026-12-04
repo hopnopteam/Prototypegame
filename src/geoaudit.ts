@@ -447,7 +447,7 @@ const HOLDS: Record<string, string[]> = {
   'platform:bakery': ['character:keeper-bakery'],
   'platform:parcelsCounter': ['character:keeper-parcels'],
   'platform:worksCounter': ['character:painter'],
-  'platform:bench': ['platform:letter'],
+  'platform:bench': ['platform:letter', 'character:townsfolk2', 'character:townsfolk3'],
   // Session 55: the news vendor stands under the stall's awning, behind its counter.
   'platform:newsstand': ['character:newsvendor'],
   'platform:trolley': ['platform:trolleyCases'],

@@ -163,8 +163,9 @@ const LITTER_SCALE = 1.35;
 /** The washroom stock stand: panel width, board tops and overall height (metres above the floor). */
 /** Session 53: a toilet cubicle's panels (thickness, the gap at the floor, height), the stub by the front wall, the post
  * by the front panel, and how far its door stands open (radians from shut). */
-// Zero clipping: the door swings open just past flat, toward the front (at 1.35 its leaf brushed a guest at the loo's spot).
-const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.24, post: 0.16, open: 1.66 };
+// Zero clipping: a wider doorway (guests brushed its edges walking in) and a door that swings just past flat, toward
+// the front (at 1.35 its leaf brushed a guest at the loo's spot).
+const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.16, post: 0.1, open: 1.66 };
 /** Session 53: the shower's curtain rail and corner shelf heights. */
 const SHOWER = { rail: 1.0, shelf: 0.74 };
 /** The shower tray's height (a low walk-in tray, under the 1 cm a foot may rest in). */
@@ -3499,8 +3500,8 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
       // The tray and its drain.
       // Zero clipping: a low walk-in tray (a showering guest's feet stood 6 cm into the old one).
       b.rounded(cx, y + SHOWER_TRAY / 2, cz, w - 0.02, SHOWER_TRAY, d - 0.02, 0.004, tile2, { shade: 0.95, surface: 'ceramic' });
-      b.rounded(cx, y + SHOWER_TRAY + 0.001, cz, w - 0.12, 0.002, d - 0.12, 0.001, tile, { shade: 1, surface: 'ceramic' });
-      b.cylinder(cx + 0.1, y + SHOWER_TRAY + 0.003, cz, 0.05, 0.05, 0.002, metal, 12, 'y', metalStyle);
+      b.rounded(cx, y + SHOWER_TRAY + 0.003, cz, w - 0.12, 0.006, d - 0.12, 0.002, tile, { shade: 1, surface: 'ceramic' });
+      b.cylinder(cx + 0.1, y + SHOWER_TRAY + 0.008, cz, 0.05, 0.05, 0.004, metal, 12, 'y', metalStyle);
       // The tiled panel on the outer wall (small square tiles in two tones).
       b.box(r.x1 - 0.008, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY) / 2, cz, 0.012, SHOWER.rail - SHOWER_TRAY, d - 0.02, tile, 0, { shade: 0.95, surface: 'ceramic', pattern: PATTERN.checker, color2: tile2, scale: 0.09 });
       // The riser, the rain head on its arm, and the mixer.
@@ -3530,14 +3531,17 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
           const f = (i + 0.5) / n;
           const fx = along === 'x' ? x0 + (x1 - x0) * f : x0;
           const fz = along === 'z' ? z0 + (z1 - z0) * f : z0;
-          b.cylinder(fx, y + 0.2 + (SHOWER.rail - 0.24) / 2, fz, 0.032, 0.04, SHOWER.rail - 0.24, i % 2 ? curtain : shadeHex(curtain, -10), 8, 'y', { shade: 0.92, surface: 'fabric' });
+          // Each fold a hair shorter than the last, so overlapping folds never share a top face (flicker).
+          const h = SHOWER.rail - 0.24 - i * 0.006;
+          b.cylinder(fx, y + 0.2 + h / 2, fz, 0.032, 0.04, h, i % 2 ? curtain : shadeHex(curtain, -10), 8, 'y', { shade: 0.92, surface: 'fabric' });
         }
         for (let i = 0; i < n; i++) {
           const f = (i + 0.5) / n;
           b.cylinder(along === 'x' ? x0 + (x1 - x0) * f : x0, top - 0.015, along === 'z' ? z0 + (z1 - z0) * f : z0, 0.02, 0.02, 0.012, metal, 8, 'y', metalStyle);
         }
       };
-      folds(r.x1 - 0.3, r.x1 - 0.06, pzOpen, pzOpen, 'x');
+      // Zero clipping: gathered tight into the corner (bunched wider, it stood where guests step in).
+      folds(r.x1 - 0.17, r.x1 - 0.05, pzOpen, pzOpen, 'x');
       folds(px, px, pzFront + 0.05, pzFront + 0.25, 'z');
       break;
     }

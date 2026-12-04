@@ -18,6 +18,8 @@ const COMPACT_PER_LAYER = 4;
 const COMPACT_PROBES: readonly [number, number][] = [[0, 0], [-0.36, -0.2], [0.36, -0.2], [-0.36, 0.2], [0.36, 0.2], [0, -0.2], [0, 0.2], [-0.36, 0], [0.36, 0]];
 const PILE_SEARCH_STEP = 0.08;
 const PILE_SEARCH_MAX = 0.64;
+/** A compact stack may go further to find room (anywhere clear in a small cabin, never through its walls). */
+const COMPACT_SEARCH_MAX = 1.2;
 export const MAX_BILLS_PER_PILE = BILLS.maxPerPile;
 const DRAIN_MAX_INTERVAL = 0.05;
 /** A bill streamed into a tile: one smooth ease from the conductor's hands, a gentle arc, a slight sway. */
@@ -354,7 +356,7 @@ export class CashView {
     for (const [probes, compact] of [[PILE_PROBES, false], [COMPACT_PROBES, true]] as const) {
       pile.compact = compact;
       if (clear(0, 0, probes)) return;
-      for (let r = PILE_SEARCH_STEP; r <= PILE_SEARCH_MAX + 1e-6; r += PILE_SEARCH_STEP) {
+      for (let r = PILE_SEARCH_STEP; r <= (compact ? COMPACT_SEARCH_MAX : PILE_SEARCH_MAX) + 1e-6; r += PILE_SEARCH_STEP) {
         for (let k = 0; k < 16; k++) {
           const a = (k / 16) * Math.PI * 2;
           const ox = Math.cos(a) * r, oz = Math.sin(a) * r;
