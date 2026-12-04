@@ -367,6 +367,14 @@ const FIGURE_LIFT = NEW_LOOK ? FIGURE_RIM.lift : 0.16;
  */
 const MIN_ROUGHNESS = 0.32;
 const SPECULAR_MAX = Math.min(0.9, VISUALS.night.bloom.threshold * 0.9);
+/**
+ * Lit surfaces (not lamps) never pass the bloom threshold (High, Ultra): the light they reflect is eased into a soft
+ * shoulder from `LIT_KNEE` up to `LIT_CEILING` of the threshold. Owner (4 Dec: "that flashbang reflection where it hits
+ * insanely hard"): a white marble café table in the golden-hour sun sat right at the threshold, so the smallest gleam
+ * tipped it over and the whole table flared into a halo, on and off as the camera moved.
+ */
+const LIT_KNEE = 0.72 * VISUALS.night.bloom.threshold;
+const LIT_CEILING = 0.94 * VISUALS.night.bloom.threshold;
 
 const LIT_LIGHTS = /* glsl */ `
 #if defined( RE_IndirectSpecular )
@@ -392,10 +400,16 @@ float nxAo = 1.0;
 {
   // Highlights glint but never bloom: only lamps and glowing things pass the bloom threshold, so a gold rail
   // catching the moon stays a gleam instead of a smear (scaled as a whole, so gold stays gold).
-  float nxDs = max(max(reflectedLight.directSpecular.r, reflectedLight.directSpecular.g), reflectedLight.directSpecular.b);
-  reflectedLight.directSpecular *= min(1.0, ${SPECULAR_MAX.toFixed(2)} / max(nxDs, 1e-4));
-  float nxIs = max(max(reflectedLight.indirectSpecular.r, reflectedLight.indirectSpecular.g), reflectedLight.indirectSpecular.b);
-  reflectedLight.indirectSpecular *= min(1.0, ${SPECULAR_MAX.toFixed(2)} / max(nxIs, 1e-4));
+  // Owner (4 Dec: "that flashbang reflection where it hits insanely hard"): capped on its own, a highlight still sat
+  // on top of a bright surface (a white marble café table in the golden-hour sun), so the sum went white. The
+  // highlight now only fills the headroom the lit surface leaves under the cap (dark polished wood keeps its gleam).
+  vec3 nxSp = reflectedLight.directSpecular + reflectedLight.indirectSpecular;
+  float nxSm = max(max(nxSp.r, nxSp.g), nxSp.b);
+  vec3 nxDf = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+  float nxRoom = max(${SPECULAR_MAX.toFixed(2)} - max(max(nxDf.r, nxDf.g), nxDf.b), 0.0);
+  float nxK = min(1.0, nxRoom / max(nxSm, 1e-4));
+  reflectedLight.directSpecular *= nxK;
+  reflectedLight.indirectSpecular *= nxK;
 }
 #ifdef NX_LIGHT
 reflectedLight.indirectDiffuse *= nxAo;
@@ -409,6 +423,19 @@ reflectedLight.indirectSpecular *= nxAo;
     float nxRim = pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 3.0);
     reflectedLight.directDiffuse *= 1.0 + nxSheen * nxRim * 1.4;
     reflectedLight.indirectDiffuse *= 1.0 + nxSheen * nxRim * 1.4;
+  }
+}
+{
+  // A soft shoulder under the bloom threshold for everything lit (see LIT_KNEE): only lamps and glows bloom.
+  vec3 nxT = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular;
+  float nxTm = max(max(nxT.r, nxT.g), nxT.b);
+  if (nxTm > ${LIT_KNEE.toFixed(3)}) {
+    float nxW = ${(LIT_CEILING - LIT_KNEE).toFixed(3)};
+    float nxS = (${LIT_KNEE.toFixed(3)} + nxW * (1.0 - exp(-(nxTm - ${LIT_KNEE.toFixed(3)}) / nxW))) / nxTm;
+    reflectedLight.directDiffuse *= nxS;
+    reflectedLight.indirectDiffuse *= nxS;
+    reflectedLight.directSpecular *= nxS;
+    reflectedLight.indirectSpecular *= nxS;
   }
 }
 if (vNxHighlight > 0.001) {
@@ -551,7 +578,10 @@ reflectedLight.directDiffuse = nxDiffuse * vNxMoon.rgb * nxShadow * mix(1.0, nxA
 {
   vec3 nxSpec = nxF0 * (vNxEnv * nxAo + uNxMoonColor * (vNxMoon.a * nxShadow));
   float nxM = max(max(nxSpec.r, nxSpec.g), nxSpec.b);
-  reflectedLight.indirectSpecular = nxSpec * min(1.0, ${SPECULAR_MAX.toFixed(2)} / max(nxM, 1e-4));
+  // Only the headroom the lit surface leaves (see LIT_LIGHTS): no white flare on a bright table top.
+  vec3 nxLit = reflectedLight.indirectDiffuse + reflectedLight.directDiffuse;
+  float nxRoom = max(${SPECULAR_MAX.toFixed(2)} - max(max(nxLit.r, nxLit.g), nxLit.b), 0.0);
+  reflectedLight.indirectSpecular = nxSpec * min(1.0, nxRoom / max(nxM, 1e-4));
 }
 {
   float nxSheen = 1.0 - nxS.w;
