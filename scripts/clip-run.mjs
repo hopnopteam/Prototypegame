@@ -67,7 +67,13 @@ for (const name of runs) {
   for (let t = 0; t < minutes * 60; t += 10) {
     await page.evaluate(({ every }) => {
       const g = window.nightExpress;
-      for (let s = 0; s < 10; s += every) { g.simulate(every); window.__clip.sample(); }
+      // Cards are answered as the pacing simulator answers them (play stops behind a card otherwise).
+      const answer = () => {
+        const choice = document.querySelector('.scrim [data-default]');
+        if (choice) { choice.click(); return; }
+        for (const b of document.querySelectorAll('.scrim .btn')) if (/^(Collect|Maybe later|Claim|Continue|Nice!|OK)$/.test(b.textContent.trim())) { b.click(); break; }
+      };
+      for (let s = 0; s < 10; s += every) { g.simulate(every); window.__clip.sample(); answer(); }
     }, { every });
     await page.clock.runFor(10000);
   }
