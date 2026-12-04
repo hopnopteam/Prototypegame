@@ -1279,8 +1279,12 @@ export class Guests {
         // Zero clipping (drawing only): a child never stands in a bed, a desk or a wall. Behind the parent if that is
         // clear floor, else beside them, else close behind.
         const walk = w.map.walk;
-        const fits = (x: number, z: number): boolean => walk.isWalkable(x, z) && walk.clearOfFurniture(x, z, CHILD_ROOM) && walk.clearOfWalls(x, z, CHILD_ROOM);
-        if (guest.aboard && !fits(behindX, behindZ)) {
+        // On the platform its own furniture (benches, stalls) counts; aboard the train's floor.
+        const pg = w.station.view.group;
+        const fits = guest.aboard
+          ? (x: number, z: number): boolean => walk.isWalkable(x, z) && walk.clearOfFurniture(x, z, CHILD_ROOM) && walk.clearOfWalls(x, z, CHILD_ROOM)
+          : (x: number, z: number): boolean => w.station.view.strollerFree(x - pg.position.x, z + (guest.onPlatform ? platformOffset : 0) - pg.position.z, CHILD_ROOM);
+        if (!fits(behindX, behindZ)) {
           const f = guest.mover.facing, fx = Math.sin(f), fz = Math.cos(f);
           for (const [bx, bz] of [[fz * 0.45, -fx * 0.45], [-fz * 0.45, fx * 0.45], [-fx * 0.35, -fz * 0.35], [fz * 0.6, -fx * 0.6], [-fz * 0.6, fx * 0.6], [-fx * 0.7, -fz * 0.7]]) {
             if (fits(guest.pos.x + bx, guest.pos.z + bz)) { behindX = guest.pos.x + bx; behindZ = guest.pos.z + bz; break; }
@@ -1290,7 +1294,7 @@ export class Guests {
         cz.x += (behindX - cz.x) * Math.min(1, dt * 6);
         cz.z += (behindZ - cz.z) * Math.min(1, dt * 6);
         // Easing toward a new spot never cuts through a bed or a desk on the way: it jumps there instead.
-        if (guest.aboard && !fits(cz.x, cz.z) && fits(behindX, behindZ)) { cz.x = behindX; cz.z = behindZ; }
+        if (!fits(cz.x, cz.z) && fits(behindX, behindZ)) { cz.x = behindX; cz.z = behindZ; }
         // Session 39: a family's child walks with them, but stays out of view while the parent is sat down (a venue's
         // seat, the bed's edge): there is no seat for a second figure there, and a child left standing behind a chair
         // stood in the aisle or inside the next chair.

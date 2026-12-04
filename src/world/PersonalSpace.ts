@@ -25,7 +25,7 @@ const EASE = 9;
 
 export interface Spaced {
   root: THREE.Object3D;
-  /** The conductor: never moved, everyone else makes way. */
+  /** The conductor: never pushed by anyone (everyone else makes way), only drawn clear of furniture and walls. */
   fixed: boolean;
   /** A figure kept in a moving group's space (a platform stroller): its parent, which only slides. */
   frame?: THREE.Object3D;
@@ -153,7 +153,8 @@ export class PersonalSpace {
       if (len > MAX_OFFSET) { ox *= MAX_OFFSET / len; oz *= MAX_OFFSET / len; }
       // A body's room from the furniture and the walls too (a queue spot by the desk, a cubicle): the nearest drawn
       // spot round the pushed one where the whole body clears them.
-      if (!p.fixed && !room(bx[i] + ox, bz[i] + oz)) {
+      // (The conductor too: never pushed by anyone, but drawn clear of furniture and walls like everyone else.)
+      if (!room(bx[i] + ox, bz[i] + oz)) {
         let best: [number, number] | null = null;
         for (let r = ROOM_STEP; r <= ROOM_MAX + 1e-6 && !best; r += ROOM_STEP) {
           for (let a = 0; a < 8; a++) {
@@ -175,7 +176,6 @@ export class PersonalSpace {
       // settling back onto the spot is eased.
       if (ox * ox + oz * oz > s.ox * s.ox + s.oz * s.oz) { s.ox = ox; s.oz = oz; }
       else { s.ox += (ox - s.ox) * k; s.oz += (oz - s.oz) * k; }
-      if (p.fixed) { s.ox = 0; s.oz = 0; }
       p.root.position.x = bx[i] + s.ox - (p.frame?.position.x ?? 0);
       p.root.position.z = bz[i] + s.oz - (p.frame?.position.z ?? 0);
       s.wx = p.root.position.x;
