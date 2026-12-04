@@ -410,7 +410,16 @@ export class ClipDetector {
     }
     const out: Person[] = [];
     for (const root of batch?.roots.keys() ?? []) {
-      if (root.userData.nxDrawn !== true || !visibleChain(root)) continue;
+      // On the stage and shown (the batch's own "drawn" flag is as old as the last drawn frame in a lockstep run).
+      const hidden = (batch as unknown as { hideEveryone?: boolean }).hideEveryone && root.userData.cinematic !== true;
+      if (hidden || !root.parent || !visibleChain(root)) continue;
+      // A batched figure's matrices are composed only when a frame is drawn (the lockstep runs draw none): compose
+      // them here from where the figure is now, or every check reads where it stood at the last drawn frame.
+      const parent = root.parent as THREE.Object3D;
+      parent.updateWorldMatrix(true, false);
+      if (root.matrixAutoUpdate) root.updateMatrix();
+      root.matrixWorld.multiplyMatrices(parent.matrixWorld, root.matrix);
+      for (const c of root.children) c.updateMatrixWorld(true);
       // Only where play happens and the camera goes: the train, the platform, the rear deck (people walking in from
       // off stage are counted once they arrive).
       root.getWorldPosition(v);
@@ -418,7 +427,6 @@ export class ClipDetector {
       const n = names.get(root) ?? { label: `extra:${root.userData.object ?? root.name ?? 'person'}`, owner: `x${root.id}` };
       const view = (root.userData.view ?? null) as { pose?: string } | null;
       const pose = n.pose ?? ((root as unknown as { __pose?: string }).__pose ?? this.poseOf(root, view));
-      root.updateMatrixWorld(true);
       const pts: number[] = [];
       const box = new THREE.Box3();
       const parts: Solid[] = [];
