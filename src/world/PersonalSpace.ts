@@ -31,6 +31,9 @@ export interface Spaced {
   frame?: THREE.Object3D;
   /** Its own room check (world space), in place of the shared floor's. */
   open?: (x: number, z: number) => boolean;
+  /** Only "not inside anything" (a hair's margin): from a spot already tight against a stall or a desk, a figure may
+   * still be drawn apart as long as it stays out of the thing itself. */
+  hard?: (x: number, z: number) => boolean;
   /** How far its body (and what it carries) reaches from its middle; APART / 2 when unset. */
   reach?: number;
 }
@@ -78,7 +81,7 @@ export class PersonalSpace {
    * `people` are the standing figures this step (their roots in world space, positioned by play); `open(x, z)` says
    * whether a point is clear floor for a figure.
    */
-  apply(people: readonly Spaced[], open: (x: number, z: number) => boolean, dt: number, roomy: (x: number, z: number) => boolean = () => true): void {
+  apply(people: readonly Spaced[], open: (x: number, z: number) => boolean, dt: number, roomy: (x: number, z: number) => boolean = () => true, hardDefault?: (x: number, z: number) => boolean): void {
     const n = people.length;
     const bx = this.bx, bz = this.bz, tx = this.tx, tz = this.tz;
     const vx = this.vx, vz = this.vz;
@@ -166,8 +169,11 @@ export class PersonalSpace {
       }
       // Never into a wall or a piece of furniture: shorten the step until it is clear floor (or none).
       if (ox !== 0 || oz !== 0) {
+        const tight = !free(bx[i], bz[i]);
+        const hard = p.hard ?? hardDefault;
+        const ok = (x: number, z: number): boolean => free(x, z) || (tight && !!hard && hard(x, z));
         let f = 1;
-        while (f > 0.01 && !free(bx[i] + ox * f, bz[i] + oz * f)) f *= 0.5;
+        while (f > 0.01 && !ok(bx[i] + ox * f, bz[i] + oz * f)) f *= 0.5;
         if (f <= 0.01) f = 0;
         ox *= f;
         oz *= f;

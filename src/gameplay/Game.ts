@@ -181,6 +181,8 @@ const PLATFORM_EDGE_ROOM = 0.34;
 const PLATFORM_BODY_ROOM = 0.24;
 /** Zero clipping: how far someone carrying a tray, a stack or bags reaches from their middle. */
 const CARRY_ROOM = 0.44;
+/** Zero clipping: from a spot already tight against something, a figure keeps at least this far out of it. */
+const HARD_ROOM = 0.2;
 
 export class Game implements World {
   readonly econ: Economy;
@@ -1045,6 +1047,11 @@ export class Game implements World {
     return x > HALF_WIDTH + PLATFORM_EDGE_ROOM && this.station.view.strollerFree(x - g.position.x, z - g.position.z, PLATFORM_BODY_ROOM);
   };
 
+  private readonly platformHard = (x: number, z: number): boolean => {
+    const g = this.station.view.group;
+    return x > HALF_WIDTH + HARD_ROOM && this.station.view.strollerFree(x - g.position.x, z - g.position.z, HARD_ROOM);
+  };
+
   private keepPersonalSpace(dt: number): void {
     const list = this.spacedList;
     list.length = 0;
@@ -1056,7 +1063,7 @@ export class Game implements World {
       // benches and lamp posts), and never back over the train's side.
       const out = platformUp && view.root.position.x > HALF_WIDTH + 0.2;
       const reach = carrying ? CARRY_ROOM : undefined;
-      list.push(out ? { root: view.root, fixed, open: this.platformOpen, reach } : { root: view.root, fixed, reach });
+      list.push(out ? { root: view.root, fixed, open: this.platformOpen, hard: this.platformHard, reach } : { root: view.root, fixed, reach });
     };
     add(this.player.view, true, this.player.stack.count > 0);
     for (const m of this.staff.members) add(m.view, false, m.stack.count > 0);
@@ -1067,10 +1074,10 @@ export class Game implements World {
       const roots = this.strollerRoots;
       roots.length = 0;
       pv.strollersOut(roots);
-      for (const root of roots) list.push({ root, fixed: false, frame: pv.group, open: this.strollerOpen });
+      for (const root of roots) list.push({ root, fixed: false, frame: pv.group, open: this.strollerOpen, hard: this.platformHard });
     }
     const walk = this.map.walk;
-    this.personalSpace.apply(list, (x, z) => walk.isWalkable(x, z), dt, (x, z) => walk.clearOfFurniture(x, z, BODY_ROOM) && walk.clearOfWalls(x, z, BODY_ROOM));
+    this.personalSpace.apply(list, (x, z) => walk.isWalkable(x, z), dt, (x, z) => walk.clearOfFurniture(x, z, BODY_ROOM) && walk.clearOfWalls(x, z, BODY_ROOM), (x, z) => walk.clearOfFurniture(x, z, HARD_ROOM) && walk.clearOfWalls(x, z, HARD_ROOM));
   }
 
   /** God mode (config/god.ts): the wallet never runs dry. */
