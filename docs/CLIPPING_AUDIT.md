@@ -102,10 +102,10 @@ Counts are cases (samples) in the first run; *after* is the final run.
 10. **A child drawn where the parent's spot left no room** (a child in a bunk or a bed, at the desk). *Fix:* a child is
     drawn behind, beside or further back from the parent, wherever their whole body clears furniture and walls, and
     jumps there rather than easing through a bed on the way.
-11. **Seated hands reaching into the table** (diners, bar stools). *Fix:* a seated figure is drawn 10 cm back from the
+11. **Seated hands reaching into the table** (diners, bar stools). *Fix:* a seated figure is drawn 16 cm back from the
     table, never back into a wall.
 12. **Fixtures built into a guest's spot.** The shower tray stood 6 cm tall where a guest stands to shower (now a 1 cm
-    walk-in tray); the cubicle door's leaf brushed a guest at the loo (it opens further, flat to the front); the parcels
+    walk-in tray); the cubicle door's leaf brushed a guest at the loo (it opens further, just past flat); the rain head hung where a showering guest's head is (it hangs by the wall); the parcels
     office's counter left its keeper no room (12 cm shallower); a beach parasol's canopy hung through the guests lying
     under it (a longer pole); a swimmer resting on a pool lounger had their head over the coping (drawn 12 cm up it).
 13. **Cash stacks fitted once.** A tip waiting in a room was fitted round the furniture as its first bill landed; a
@@ -121,6 +121,14 @@ Counts are cases (samples) in the first run; *after* is the final run.
 ## After
 
 _Final run results, proof shots and the static, UI and character test results are filled in at the end of the pass._
+
+## Gameplay positions for the owner's decision (§4)
+
+Not changed: each moves where play puts someone, so it waits for approval.
+
+| Case | What happens | Proposed fix | Measured effect |
+|---|---|---|---|
+| **G1. The Family Sleeper's desk line** | The desk has two places in line; a third guest and on wait in a group worked out from the carriage's door (`Guests.slotPosition`: 0.3–0.8 m in from the door, 0.4 m along). In the lobby that is open floor; in the Family Sleeper the desk stands there, so the third and fourth guests stand inside it (17–19 cm deep, the biggest group left on the Countryside train: 53–76 samples in 5 minutes). | Give each desk its own overflow places in its layout (in the Family Sleeper: along the corridor past the line, on open floor), used only from the third guest on. | To measure once approved (the pacing simulator's first 30 minutes never reach the Family Sleeper; the long runs would show it). |
 
 ## What the detectors cannot catch
 

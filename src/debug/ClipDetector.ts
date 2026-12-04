@@ -275,6 +275,9 @@ export class ClipDetector {
       const centre = main.position.clone().addScaledVector(dir, t);
       cam.position.add(new THREE.Vector3(at[0], at[1], at[2]).sub(centre)).addScaledVector(dir, t * 0.35);
       cam.updateMatrixWorld();
+      // The crowd is drawn from the batch, which is filled only on a drawn frame (none in a lockstep run): fill it for
+      // this shot, or the people in it are where they stood at the last drawn frame.
+      (g.player.view.constructor as unknown as { batch: { sync(c?: THREE.Camera, a?: number): void } | null }).batch?.sync(cam, 1);
       r.render(g.stage.scene, cam);
       const src = r.domElement;
       const c = document.createElement('canvas');

@@ -163,12 +163,14 @@ const LITTER_SCALE = 1.35;
 /** The washroom stock stand: panel width, board tops and overall height (metres above the floor). */
 /** Session 53: a toilet cubicle's panels (thickness, the gap at the floor, height), the stub by the front wall, the post
  * by the front panel, and how far its door stands open (radians from shut). */
-// Zero clipping: the door swings open almost flat to the front (at 1.35 its leaf brushed a guest at the loo's spot).
-const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.24, post: 0.16, open: 1.5 };
+// Zero clipping: the door swings open just past flat, toward the front (at 1.35 its leaf brushed a guest at the loo's spot).
+const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.24, post: 0.16, open: 1.66 };
 /** Session 53: the shower's curtain rail and corner shelf heights. */
 const SHOWER = { rail: 1.0, shelf: 0.74 };
 /** The shower tray's height (a low walk-in tray, under the 1 cm a foot may rest in). */
 const SHOWER_TRAY = 0.01;
+/** How far out from the wall the shower's rain head hangs. */
+const SHOWER_HEAD_OUT = 0.15;
 const WASH_SHELF = { side: 0.03, middle: 0.33, top: 0.6, height: 0.64 };
 /**
  * Room doors (session 16, owner: "the doors are half animated… make them feel like part of the train"): two
@@ -3502,9 +3504,10 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
       // The riser, the rain head on its arm, and the mixer.
       const rz = cz + 0.05;
       b.cylinder(r.x1 - 0.04, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY - 0.04) / 2, rz, 0.014, 0.014, SHOWER.rail - SHOWER_TRAY - 0.04, metal, 8, 'y', metalStyle);
-      b.cylinder(r.x1 - 0.04 - 0.11, top - 0.04, rz, 0.012, 0.012, 0.22, metal, 8, 'x', metalStyle);
-      b.cylinder(r.x1 - 0.3, top - 0.06, rz, 0.1, 0.1, 0.025, metal, 16, 'y', metalStyle);
-      b.cylinder(r.x1 - 0.3, top - 0.075, rz, 0.085, 0.085, 0.006, '#9FB4C2', 16, 'y', FLAT);
+      // Zero clipping: the rain head on a short arm, close to the wall (it hung over the showering guest's head).
+      b.cylinder(r.x1 - 0.04 - 0.05, top - 0.04, rz, 0.012, 0.012, 0.1, metal, 8, 'x', metalStyle);
+      b.cylinder(r.x1 - SHOWER_HEAD_OUT, top - 0.06, rz, 0.075, 0.075, 0.025, metal, 16, 'y', metalStyle);
+      b.cylinder(r.x1 - SHOWER_HEAD_OUT, top - 0.075, rz, 0.062, 0.062, 0.006, '#9FB4C2', 16, 'y', FLAT);
       b.cylinder(r.x1 - 0.03, y + 0.52, rz, 0.05, 0.05, 0.03, metal, 12, 'x', metalStyle);
       b.box(r.x1 - 0.06, y + 0.52, rz, 0.05, 0.016, 0.016, metal, 0, metalStyle);
       // The corner shelf with a bottle of shampoo and one of gel.

@@ -175,6 +175,8 @@ const EDGE_TOP_PX = 118;
 const EDGE_BOTTOM_PX = 86;
 /** Zero clipping: how far a standing figure's body (arms and coat) reaches from its middle. */
 const BODY_ROOM = 0.33;
+/** Zero clipping: a figure on the platform is drawn at least this far out from the train's side. */
+const PLATFORM_EDGE_ROOM = 0.34;
 
 export class Game implements World {
   readonly econ: Economy;
@@ -1028,13 +1030,19 @@ export class Game implements World {
     return this.station.view.strollerFree(x - g.position.x, z - g.position.z);
   };
 
+  private readonly platformOpen = (x: number, z: number): boolean => x > HALF_WIDTH + PLATFORM_EDGE_ROOM && this.strollerOpen(x, z);
+
   private keepPersonalSpace(dt: number): void {
     const list = this.spacedList;
     list.length = 0;
+    const platformUp = this.station.view.group.visible && !!this.station.view.group.parent;
     const add = (view: { root: THREE.Object3D; standing: boolean } | null | undefined, fixed: boolean): void => {
       // Only figures standing in the world itself (aboard or on the platform, positioned in world space).
       if (!view || !view.standing || !view.root.visible || view.root.parent !== this.stage.scene) return;
-      list.push({ root: view.root, fixed });
+      // Out on the platform the walking grid stops short of the walkway: room there is the platform's own (its shops,
+      // benches and lamp posts), and never back over the train's side.
+      const out = platformUp && view.root.position.x > HALF_WIDTH + 0.2;
+      list.push(out ? { root: view.root, fixed, open: this.platformOpen } : { root: view.root, fixed });
     };
     add(this.player.view, true);
     for (const m of this.staff.members) add(m.view, false);
