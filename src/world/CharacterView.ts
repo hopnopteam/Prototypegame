@@ -399,7 +399,8 @@ function blanketGeometry(color: string): THREE.BufferGeometry {
   let g = blanketCache.get(color);
   if (!g) {
     g = new GeoBuilder()
-      .rounded(0, 0.22, -0.15, 0.64, 0.3, 1.0, 0.12, color, { shade: 0.9 })
+      // Zero clipping: 20 cm past the feet (35 cm reached the next cabana's wall past a short bed's foot).
+      .rounded(0, 0.22, -0.225, 0.64, 0.3, 0.85, 0.12, color, { shade: 0.9 })
       .rounded(0, 0.235, -0.64, 0.66, 0.28, 0.12, 0.05, PALETTE.linen, { shade: 0.95 })
       .build();
     blanketCache.set(color, g);

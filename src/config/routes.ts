@@ -204,8 +204,6 @@ export interface RouteLayout {
   keepRooms?: boolean;
   /** The dome is a beach: loungers on sand, a lagoon, a volleyball net (the Riviera's Beach Lounge). */
   beachLounge?: boolean;
-  /** Zero clipping: how much further down the bed a sleeper is drawn (a bed whose headboard stands inside it). */
-  sleeperDown?: number;
 }
 
 /** Phase 4: a class's requests on one route (weights, as in config/classes.ts). */
@@ -543,7 +541,7 @@ export const RIVIERA_COAST: RouteDef = {
       theme: { wall: '#F6E7C8', wallLow: '#E9C98E', carpet: '#EFD9AE', deep: '#2E9AA8', blanket: '#F28C6B', curtain: '#F7F4EE' } },
   },
   menu: { latte: 'smoothie', pastry: 'icecream', meal: 'seafood' },
-  layout: { lobbyRooms: 4, washrooms: ['shower', 'shower', 'shower'], diningRows: 5, surfboards: true, keepRooms: true, beachLounge: true, sleeperDown: 0.16 },
+  layout: { lobbyRooms: 4, washrooms: ['shower', 'shower', 'shower'], diningRows: 5, surfboards: true, keepRooms: true, beachLounge: true },
   // Cold drinks and aloe on the coast: a welcome lemonade in the evening, aloe for the sunburnt in the morning; the
   // Sea-View Sleeper's guests have their beds turned down from Comfort up.
   requests: {
