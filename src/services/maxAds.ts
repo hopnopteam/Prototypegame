@@ -23,6 +23,22 @@ export interface MaxStatus {
   consentSet?: boolean;
   consent?: boolean;
   debugGdpr?: boolean;
+  /** The game's own consent card is in use (no AdMob id for Google's form). */
+  ownConsent?: boolean;
+  /** Its answer: 'granted', 'denied', or '' (never asked). */
+  choice?: string;
+  waitingForConsent?: boolean;
+}
+
+/** What the plugin says about consent at start-up. */
+export interface ConsentState {
+  /** none: no ads in this build; ump: MAX's own flow with Google's form; own: the game's card. */
+  mode: 'none' | 'ump' | 'own';
+  /** The card must ask now: MAX waits for the answer. */
+  needed: boolean;
+  /** The player looks to be where the GDPR applies (EEA, UK, Switzerland). */
+  region: boolean;
+  choice: string;
 }
 
 type ShowResult = Promise<{ result: 'completed' | 'skipped' | 'failed' | 'notAvailable' }>;
@@ -32,6 +48,9 @@ interface MaxAdsNative {
   showInterstitial(options: { placement: string }): ShowResult;
   showRewarded(options: { placement: string }): ShowResult;
   showPrivacy(): Promise<{ shown: boolean; error?: string }>;
+  consentState(): Promise<ConsentState>;
+  setConsent(options: { granted: boolean }): Promise<void>;
+  openUrl(options: { url: string }): Promise<{ opened: boolean }>;
   showDebugger(): Promise<void>;
   setDebugConsentRegion(options: { on: boolean }): Promise<void>;
   addListener(event: 'interstitialReady' | 'rewardedReady', handler: (data: { ready: boolean }) => void): Promise<PluginListenerHandle>;
@@ -129,6 +148,35 @@ export class MaxAdService implements AdService {
     try {
       const { shown } = await MaxAds.showPrivacy();
       return shown;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Start-up: what the consent card has to do (null when the plugin cannot say: the card is not shown). */
+  async consentState(): Promise<ConsentState | null> {
+    try {
+      return await MaxAds.consentState();
+    } catch (error) {
+      log.warn('Ads', 'Consent state unknown', error);
+      return null;
+    }
+  }
+
+  /** The player's answer on the card: MAX starts with it (if it was waiting) and Adjust's sharing follows it. */
+  async setConsent(granted: boolean): Promise<void> {
+    try {
+      await MaxAds.setConsent({ granted });
+    } catch (error) {
+      log.warn('Ads', 'Consent not stored', error);
+    }
+    void this.refreshStatus();
+  }
+
+  /** A web page in the phone's browser (the app's web view opens no windows of its own). */
+  async openUrl(url: string): Promise<boolean> {
+    try {
+      return (await MaxAds.openUrl({ url })).opened;
     } catch {
       return false;
     }

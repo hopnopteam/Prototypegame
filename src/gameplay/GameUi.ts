@@ -25,6 +25,8 @@ export interface GameUi extends UiApi, MockAdPresenter, MockStorePresenter, Test
   update(dt: number): void;
   showLevelUp(level: number, reward: { cash: number }, gemCost: number, onCollect: (choice: DoubleChoice) => void): void;
   showOffline(amount: number, seconds: number, gemCost: number, onCollect: (choice: DoubleChoice) => void): void;
+  /** The consent card at the first launch where the GDPR applies (Play Store compliance). */
+  showConsent(choice: string, onChoice: (granted: boolean) => void): void;
   showFirstClassOffer(discounted: boolean, price: string, onBuy: () => void, onClose: () => void): void;
   setHidden(hidden: boolean): void;
   /** The soft curtain before and after a forced ad (resolves once its fade is done). */

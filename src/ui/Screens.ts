@@ -898,19 +898,73 @@ export class Screens {
   }
 
   /**
-   * Settings → Privacy: the consent form again where the player's region has one (MAX's UMP form, in the app), and the
-   * privacy policy otherwise. A choice made here applies to every ad from now on (refusals get non-personalised ads).
+   * Settings → Privacy: the consent choice again. With Google's form in the build (an AdMob id), MAX shows it where the
+   * region has one; with the game's own card (the Play build today), the card, anywhere; otherwise the policy.
+   * A choice made here applies to every ad from now on (refusals get non-personalised ads).
    */
   private async privacy(): Promise<void> {
     const g = this.game;
     g.analytics.log('setting_changed', { setting: 'Privacy', value: 'opened' });
     const max = g.ads instanceof MaxAdService ? g.ads : null;
-    if (max && (await max.showPrivacy())) return;
+    const st = max ? (max.status ?? (await max.refreshStatus())) : null;
+    if (max && st?.consentFlow && (await max.showPrivacy())) return;
+    if (max && st?.ownConsent) {
+      this.consent(false, st.choice ?? '', (granted) => void max.setConsent(granted));
+      return;
+    }
     if (PRIVACY_POLICY_URL) {
-      window.open(PRIVACY_POLICY_URL, '_blank', 'noopener');
+      this.openPolicy();
       return;
     }
     g.ui.toast('No privacy choices to make here', 'check');
+  }
+
+  /** The privacy policy in the phone's browser (the app's web view opens no windows), or a new tab on the web. */
+  openPolicy(): void {
+    const max = this.game.ads instanceof MaxAdService ? this.game.ads : null;
+    if (!PRIVACY_POLICY_URL) return;
+    if (max) {
+      void max.openUrl(PRIVACY_POLICY_URL).then((opened) => {
+        if (!opened) window.open(PRIVACY_POLICY_URL, '_blank', 'noopener');
+      });
+      return;
+    }
+    window.open(PRIVACY_POLICY_URL, '_blank', 'noopener');
+  }
+
+  /**
+   * The game's own consent card (Play Store compliance: no AdMob id, so no Google form). Shown once at the first
+   * launch to a player where the GDPR applies, before any ad is requested (MAX waits for it), and from Settings →
+   * Privacy to anyone. Both answers are one equal tap (no nudging), and either way the game plays the same: a "no"
+   * still gets ads, just not personalised ones. `first`: the launch ask, which cannot be closed without an answer.
+   */
+  consent(first: boolean, current: string, choose: (granted: boolean) => void): void {
+    const g = this.game;
+    let close: () => void = () => undefined;
+    const pick = (granted: boolean): void => {
+      g.audio.play('click');
+      g.analytics.log('setting_changed', { setting: 'Consent', value: granted ? 'allow' : 'deny' });
+      choose(granted);
+      close();
+      if (!first) g.ui.toast(granted ? 'Personalised ads on' : 'Personalised ads off', 'check');
+    };
+    const now = current === 'granted' ? 'Right now: personalised ads.' : current === 'denied' ? 'Right now: ads that are not personalised.' : null;
+    close = this.sheet('Your privacy', 'lock', [
+      h('div.consent', {},
+        h('p.consent-lead', { text: 'Night Express is free to play, paid for by ads.' }),
+        h('p', { text: 'With your OK, our ad partner AppLovin and the companies it works with may use your phone\'s advertising ID to show you ads that suit you and to measure how they do.' }),
+        h('p', { text: 'Say no and you still see ads, just not personalised ones. The game plays exactly the same either way.' }),
+        now ? h('p.consent-now', { text: now }) : null,
+        h('div.consent-buttons', {},
+          h('button.btn.consent-yes', { onclick: () => pick(true) }, 'Allow'),
+          h('button.btn.consent-no', { onclick: () => pick(false) }, 'Don\'t allow'),
+        ),
+        h('p.consent-foot', {},
+          'You can change this any time in Settings, Privacy. ',
+          PRIVACY_POLICY_URL ? h('a', { href: '#', onclick: (e: Event) => { e.preventDefault(); this.openPolicy(); } }, 'Privacy policy') : null,
+        ),
+      ),
+    ], { closable: !first, center: true, className: 'consent-sheet', guardMs: first ? 600 : 0 });
   }
 
   /** Debug: the ad network's state, the forced-ad rules' last decisions, and analytics (keys masked). */
@@ -933,7 +987,7 @@ export class Screens {
         rows.push(row('MAX', `${st.configured ? (st.initialized ? 'initialised' : 'starting') : 'not configured'} · SDK ${st.sdkVersion ?? '?'}`));
         rows.push(row('Ad units', `interstitial ${st.interstitialUnit ? 'set' : 'MISSING'} · rewarded ${st.rewardedUnit ? 'set' : 'MISSING'}`));
         rows.push(row('Test mode', `${st.testMode ? 'on' : 'off'} · ${st.testDevices ?? 0} test device(s) in the build`));
-        rows.push(row('Consent', `${st.consentFlow ? 'flow on' : 'flow off (no privacy URL / AdMob id)'} · region ${st.geography ?? '?'} · ${st.consentSet ? (st.consent ? 'consented' : 'refused') : 'not asked'}${st.debugGdpr ? ' · pretend EU' : ''}`));
+        rows.push(row('Consent', `${st.consentFlow ? 'Google form (UMP)' : st.ownConsent ? `game's card · ${st.choice || 'not asked'}${st.waitingForConsent ? ' · MAX waiting' : ''}` : 'off'} · region ${st.geography ?? '?'} · ${st.consentSet ? (st.consent ? 'consented' : 'refused') : 'not set'}${st.debugGdpr ? ' · pretend EU' : ''}`));
       }
       rows.push(row('Departures (lifetime)', String(g.monetization.departures)));
       rows.push(row('Rules', `stops ${e.noAdStopsNewPlayer} · grace ${e.firstSessionGraceSeconds}/${e.sessionGraceSeconds}s · cooldown ${e.cooldownSeconds}s · after reward ${e.afterRewardedSeconds}s · cap ${e.maxPerSession || 'none'}`));

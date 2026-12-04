@@ -93,19 +93,18 @@ change to the game, `npm run app:sync` again. The app icon and launch screen are
   SDK Key, about 86 characters) and **the interstitial ad unit** (`maxInterstitialAdUnit`, 16 characters, format
   Interstitial, platform Android, package `io.heseri.night`) are two lines at the top of `android/app/build.gradle`;
   either empty means no ads. Session 46: the owner first gave `1a85254db169f142` as "the SDK key"; its 16-character
-  form is an ad unit id, so it is the interstitial unit; the real SDK key followed and is set. No consent flow yet (owner's choice for now): needed before release in the EU/UK. No mediated
+  form is an ad unit id, so it is the interstitial unit; the real SDK key followed and is set. Consent: see below (the game's own card until an AdMob id is added). No mediated
   networks yet (AppLovin's own exchange only); each one is an adapter dependency.
 - The Play Console's Advertising ID declaration: yes, the app uses an advertising ID, for analytics, attribution
   (Adjust) and advertising (MAX). App content > Ads: yes, the app contains ads.
-- The data-safety form with MAX: add that device or other IDs, approximate location (from the IP address), app
-  interactions and diagnostics are collected and **shared** with AppLovin for advertising, analytics and fraud
-  prevention (AppLovin's own data-safety guidance lists what its SDK sends).
-- The data-safety form: GameAnalytics and Adjust are on, so declare app activity (app interactions, in-app
-  actions), app info and performance (crash logs, diagnostics) and device or other IDs (a random install id,
-  the advertising id and Android id for Adjust), collected, encrypted in transit; Adjust's device ids are shared
-  with Adjust as a service provider for analytics and attribution (Play counts a service provider acting for you
-  as not "shared"), used for analytics and advertising or marketing (attribution of installs to campaigns). No
-  personal data, precise location, contacts or payments.
+- The data-safety form: every answer, type by type, is in `docs/DATA_SAFETY.md` (approximate location, app
+  interactions, crash logs, diagnostics and device IDs, collected and shared; no accounts; encrypted in transit).
+- The privacy policy: `site/privacy/index.html`, published by `.github/workflows/pages.yml` on GitHub Pages at
+  https://hopnopteam.github.io/Prototypegame/privacy/ (one-time: Settings → Pages → Source: GitHub Actions). The same
+  address is in `src/config/privacy.ts` and `privacyPolicyUrl` in `android/app/build.gradle`.
+- Consent: with no AdMob app id in the build, the game asks with its own card (EEA, UK, Switzerland; MAX is held back
+  until the answer, which goes to AppLovin `setHasUserConsent` and Adjust's third-party sharing). Add the AdMob app id
+  and Google's form (UMP, through MAX's flow) takes over instead.
 
 ## Purchases and ads
 

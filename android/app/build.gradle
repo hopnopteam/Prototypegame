@@ -13,8 +13,9 @@ def maxRewardedAdUnit = "0e341b7fe15cffed"
 def maxTestDevices = ""
 // Consent (MAX's Terms and Privacy Policy flow, with Google's UMP form). Both are needed for the form to show: the
 // privacy policy's web address and the AdMob app id (AdMob > Apps > App settings, "ca-app-pub-…~…"), whose
-// "Privacy & messaging" holds the GDPR message the form shows. The terms page is optional.
-def privacyPolicyUrl = ""
+// "Privacy & messaging" holds the GDPR message the form shows. The terms page is optional. Without an AdMob id the
+// game asks with its own card instead (MaxAdsPlugin.java), which links to this policy (site/privacy, GitHub Pages).
+def privacyPolicyUrl = "https://hopnopteam.github.io/Prototypegame/privacy/"
 def termsUrl = ""
 def admobAppId = ""
 

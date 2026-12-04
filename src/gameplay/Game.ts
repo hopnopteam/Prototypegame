@@ -538,6 +538,7 @@ export class Game implements World {
     this.applySettings();
     this.seedFunnel();
     this.startSession(this.save.secondsAwayOnLoad, true);
+    void this.askConsent();
     // One zero-length step places everything before the first frame (the title card starts paused).
     this.step(0);
     document.addEventListener('visibilitychange', () => this.onVisibility());
@@ -1315,6 +1316,20 @@ export class Game implements World {
   }
 
   // ─── Sessions, offline earnings, visibility ────────────────────────────────
+
+  /**
+   * Play Store compliance: a player where the GDPR applies is asked once, at the first launch, before any ad is
+   * requested (the plugin holds MAX back until the answer). The card waits behind the loading screen like every
+   * start-up sheet. `?consent=1` shows it anywhere (the web build: a preview, the answer goes nowhere).
+   */
+  private async askConsent(): Promise<void> {
+    const preview = typeof location !== 'undefined' && new URLSearchParams(location.search).get('consent') === '1';
+    const max = this.ads instanceof MaxAdService ? this.ads : null;
+    if (!max && !preview) return;
+    const state = max ? await max.consentState() : null;
+    if (!preview && !state?.needed) return;
+    this.ui.showConsent(state?.choice ?? '', (granted) => void max?.setConsent(granted));
+  }
 
   private startSession(secondsAway: number, coldStart: boolean): void {
     const profile = this.data.profile;

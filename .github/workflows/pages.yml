@@ -1,0 +1,35 @@
+# The Night Express privacy policy (site/privacy/index.html) on GitHub Pages, at
+# https://hopnopteam.github.io/Prototypegame/privacy/ (the address in src/config/privacy.ts and android/app/build.gradle).
+# Only the site/ folder is published. One-time setup by a repository admin: Settings → Pages → Build and deployment →
+# Source: "GitHub Actions"; then this runs on every change to site/ (or by hand from the Actions tab).
+name: Privacy policy page
+
+on:
+  push:
+    branches: [claude/new-session-zlmzpt]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

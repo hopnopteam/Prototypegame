@@ -1889,3 +1889,14 @@ body.safe-mode .scrim:not(.press-scrim) { background: radial-gradient(ellipse 95
 
 /* The All aboard? pill without its sentence: the empty note takes no room. */
 .aboard-nudge .an-words small:empty { display: none; }
+
+/* Play Store compliance: the game's own consent card. Both answers the same size and weight (no nudging). */
+.consent-sheet { max-width: 360px; }
+.consent { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.consent p { margin: 0; font-size: 14.5px; line-height: 1.42; }
+.consent .consent-lead { font-weight: 700; font-size: 16px; }
+.consent .consent-now { font-size: 13px; opacity: 0.75; }
+.consent-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.consent-buttons .btn { width: 100%; min-height: 48px; justify-content: center; font-size: 16px; }
+.consent .consent-foot { font-size: 12.5px; opacity: 0.8; text-align: center; }
+.consent .consent-foot a { color: inherit; font-weight: 700; text-decoration: underline; }

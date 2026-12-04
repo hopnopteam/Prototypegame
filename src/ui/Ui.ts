@@ -1610,6 +1610,14 @@ export class Ui implements GameUi {
     this.screens.offline(amount, seconds, gemCost, onCollect);
   }
 
+  showConsent(choice: string, onChoice: (granted: boolean) => void): void {
+    if (!this.game) {
+      this.beforeBind.push(() => this.showConsent(choice, onChoice));
+      return;
+    }
+    this.screens.consent(true, choice, onChoice);
+  }
+
   showFirstClassOffer(discounted: boolean, price: string, onBuy: () => void, onClose: () => void): void {
     this.screens.firstClass(discounted, price, onBuy, onClose);
   }
