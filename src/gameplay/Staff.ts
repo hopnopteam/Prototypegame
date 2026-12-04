@@ -7,6 +7,7 @@ import { FLOOR_Y } from '../world/CarriageView';
 import { CharacterView, EXPERT_STAFF_LOOKS, STAFF_LOOKS } from '../world/CharacterView';
 import { Mover, type Actor } from './Actor';
 import { CarryStack } from './CarryStack';
+import { clearFacing, STACK_HALF, STACK_NOSE, TROLLEY_HALF, TROLLEY_NOSE } from './loadClear';
 import type { Guest } from './Guests';
 import type { Bathroom, Cabin } from './TrainState';
 import type { World } from './World';
@@ -40,14 +41,6 @@ const LOST_ARRIVAL_SECONDS = 0.6;
 const FAR_ARRIVAL = 1.0;
 const WALK_RETRIES = 2;
 
-/** How far ahead of a helper the nose of their luggage trolley and the front of a carried stack reach (metres). */
-const TROLLEY_NOSE = 0.85;
-const STACK_NOSE = 0.42;
-/** Half the width of a luggage trolley and of a carried tray or stack. */
-const TROLLEY_HALF = 0.3;
-const STACK_HALF = 0.2;
-/** How far clear of a wall a load is kept. */
-const LOAD_MARGIN = 0.03;
 /** How quickly a standing helper turns to clear their load. */
 const SHOWN_TURN_RATE = 8;
 
@@ -82,27 +75,7 @@ export class StaffMember implements Actor {
     const want = this.mover.facing;
     let target = want;
     const reach = this.stack.onTrolley ? TROLLEY_NOSE : this.stack.stacked > 0 ? STACK_NOSE + this.stack.reach : 0;
-    if (reach > 0 && !this.mover.isMoving) {
-      const walk = this.w.map.walk;
-      const half = this.stack.onTrolley ? TROLLEY_HALF : STACK_HALF;
-      const clear = (a: number): boolean => {
-        // The load's nose and its middle, each across its width, clear of the walls and the furniture.
-        const fx = Math.sin(a), fz = Math.cos(a);
-        for (const f of [1, 0.6]) {
-          for (const side of [-1, 0, 1]) {
-            const x = this.pos.x + fx * reach * f + fz * half * side, z = this.pos.z + fz * reach * f - fx * half * side;
-            if (!walk.clearOfWalls(x, z, LOAD_MARGIN) || !walk.clearOfFurniture(x, z, LOAD_MARGIN)) return false;
-          }
-        }
-        return true;
-      };
-      if (!clear(want)) {
-        for (let k = 1; k <= 12; k++) {
-          const a = want + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
-          if (clear(a)) { target = a; break; }
-        }
-      }
-    }
+    if (reach > 0 && !this.mover.isMoving) target = clearFacing(this.w.map.walk, this.pos.x, this.pos.z, want, reach, this.stack.onTrolley ? TROLLEY_HALF : STACK_HALF);
     if (Number.isNaN(this.shown) || this.mover.isMoving) this.shown = target;
     else {
       let d = target - this.shown;

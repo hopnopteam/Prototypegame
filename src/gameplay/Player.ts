@@ -9,6 +9,8 @@ const SHOE_TILES = 4;
 const DASH_CORNER_SPEED = 1.2;
 /** How briskly the conductor turns to face the way they walk (session 20: 22, was 14: near on the spot, as in MPH). */
 const TURN_SHARPNESS = 22;
+/** How quickly the standing conductor is drawn turning to clear a carried stack. */
+const SHOWN_TURN = 8;
 import type { Vec2 } from '../core/types';
 import { FLOOR_Y } from '../world/CarriageView';
 
@@ -17,6 +19,7 @@ const POCKET_CHECK_SECONDS = 1.5;
 import { CharacterView, CONDUCTOR_LOOK, type CharacterAction } from '../world/CharacterView';
 import type { Actor } from './Actor';
 import { CarryStack } from './CarryStack';
+import { clearFacing, STACK_HALF, STACK_NOSE } from './loadClear';
 import { OUTFITS, type OutfitDef } from '../config/wardrobe';
 import { ConductorGear } from '../world/ConductorGear';
 import type { Input } from './Input';
@@ -46,6 +49,8 @@ export class Player implements Actor {
   private vx = 0;
   private vz = 0;
   private facing = Math.PI;
+  /** The way the conductor is drawn facing (zero clipping; `facing` is the one play keeps). */
+  private shownFacing = NaN;
   idleSeconds = 0;
   speedNow = 0;
   /** How long the conductor has pushed without moving (a sealed pocket is checked for after `POCKET_CHECK_SECONDS`). */
@@ -234,7 +239,13 @@ export class Player implements Actor {
       this.idleSeconds += dt;
     }
     this.view.setPosition(this.pos.x, FLOOR_Y, this.pos.z);
-    this.view.setFacing(this.facing);
+    // Zero clipping (drawing only): standing still with a stack in front, the conductor is drawn turned so it clears
+    // the walls and furniture (a tray over the desk dipped into it). `facing` itself is unchanged.
+    const reach = this.stack.stacked > 0 ? STACK_NOSE + this.stack.reach : 0;
+    const target = reach > 0 && !moving ? clearFacing(w.map.playerWalk, this.pos.x, this.pos.z, this.facing, reach, STACK_HALF) : this.facing;
+    if (Number.isNaN(this.shownFacing) || moving) this.shownFacing = target;
+    else this.shownFacing = dampAngle(this.shownFacing, target, SHOWN_TURN, dt);
+    this.view.setFacing(this.shownFacing);
     // Character pass 2: what is carried sets the arms, and every item taken or handed over gets its own quick move.
     // The supplies box is the bottom of the stack (CarryStack.setSupply); a relaunch or a reset never leaves it behind.
     if (this.stack.supply && !w.station.supplyInHand) this.stack.setSupply(false);
