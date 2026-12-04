@@ -316,8 +316,8 @@ export function* warmPassengerLooks(): Generator<void, void> {
 const SEAT_BACK = 0.16;
 /** Zero clipping: how far a child's body and arms reach from their middle. */
 const CHILD_ROOM = 0.2;
-/** Zero clipping: a swimmer resting on a pool lounger is drawn this far further up it, off the coping. */
-const POOL_REST_IN = 0.12;
+/** Zero clipping: where a swimmer resting on a pool lounger lies from, past the lounger's middle (their feet). */
+const POOL_REST_IN = 0.5;
 const SEAT_BEHIND = 0.22;
 
 export class Guests {
@@ -1230,8 +1230,9 @@ export class Guests {
         } else if (rest) {
           // Phase 4, the pool: out of the water, stretched out on their lounger waiting for a towel.
           guest.view.setPose('sleep', '#F2C94C');
-          // Zero clipping (drawing only): far enough up the lounger that the head clears the pool's coping.
-          guest.view.setPosition(rest.x - 0.5 + POOL_REST_IN, y + 0.36, guest.pos.z);
+          // Zero clipping (drawing only): lying on the lounger itself, feet toward the wall (the figure lies from its
+          // feet; drawn from the lounger's middle it lay on the deck with its head over the pool's coping).
+          guest.view.setPosition(rest.x + POOL_REST_IN, y + 0.36, guest.pos.z);
           guest.view.setFacing(Math.PI / 2);
         } else if (guest.outing.venue.kind === 'pool') {
           // Phase 4: swimming, up to the shoulders in the water, bobbing.
@@ -1258,7 +1259,9 @@ export class Guests {
       } else {
         guest.view.setPose('stand');
         guest.view.setPosition(guest.pos.x, y, z);
-        guest.view.setFacing(guest.mover.facing);
+        // Zero clipping (drawing only): washing faces the outer wall, where the loo and the shower's riser are (facing
+        // the way they walked in, their hands went into the cubicle's side panel or the shower curtain).
+        guest.view.setFacing(guest.state === 'inBathroom' ? Math.PI / 2 : guest.mover.facing);
         this.idleAction(guest, dt);
       }
       if (guest.aboard && !guest.mover.isMoving) this.acknowledge(guest);

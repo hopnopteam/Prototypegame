@@ -554,7 +554,8 @@ export function buildTropicalProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDe
           b.slab(r, sy, sy + 0.006, '#7FCFDC', 0, 0, { shade: 1, surface: 'glass' });
           b.slab({ x0: r.x0 + 0.06, z0: r.z0 + 0.04, x1: r.x1 - 0.06, z1: r.z1 - 0.04 }, sy + 0.009, sy + 0.011, '#B8EBF0', 0, 0, { shade: 1, pattern: PATTERN.stripesZ, color2: '#7FCFDC', scale: 0.12, surface: 'glass' });
           const n = Math.floor(d / 0.22);
-          for (let i = 0; i < n; i++) for (const ex of [r.x0, r.x1]) b.sphere(ex, sy + 0.012, r.z0 + (i + 0.5) * (d / n), 0.03 + (i % 3) * 0.006, i % 2 ? '#CFC7B8' : '#9F978A', 1, 0.5, { shade: 1 });
+          // Zero clipping: flat pebbles (they stood 8 cm proud on the walkway, through every foot passing).
+          for (let i = 0; i < n; i++) for (const ex of [r.x0, r.x1]) b.sphere(ex, sy + 0.004, r.z0 + (i + 0.5) * (d / n), 0.03 + (i % 3) * 0.006, i % 2 ? '#CFC7B8' : '#9F978A', 1, 0.24, { shade: 1 });
           break;
         }
         default:

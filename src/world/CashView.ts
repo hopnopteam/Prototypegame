@@ -13,6 +13,9 @@ const LAYER_HEIGHT = 0.052;
 /** A stack's footprint (two bills across, three rows deep, each bill's own size round its middle), probed for solids. */
 const PILE_PROBES: readonly [number, number][] = [[0, 0], [-0.36, -0.3], [0.36, -0.3], [-0.36, 0.3], [0.36, 0.3], [0, -0.3], [0, 0.3], [-0.36, 0], [0.36, 0]];
 const PILE_PROBE_Y = 0.04;
+/** Zero clipping: a cramped room's stack, two bills by two to a layer. */
+const COMPACT_PER_LAYER = 4;
+const COMPACT_PROBES: readonly [number, number][] = [[0, 0], [-0.36, -0.2], [0.36, -0.2], [-0.36, 0.2], [0.36, 0.2], [0, -0.2], [0, 0.2], [-0.36, 0], [0.36, 0]];
 const PILE_SEARCH_STEP = 0.08;
 const PILE_SEARCH_MAX = 0.64;
 export const MAX_BILLS_PER_PILE = BILLS.maxPerPile;
@@ -34,6 +37,8 @@ interface Pile {
   oz: number;
   /** The solids' version the stack was fitted round (a nightstand bought beside a waiting tip refits it). */
   fit: number;
+  /** Laid two rows deep instead of three (a cramped room with no clear spot for the full footprint). */
+  compact: boolean;
 }
 
 interface Drain {
@@ -104,7 +109,7 @@ export class CashView {
   }
 
   createPile(id: string, x: number, y: number, z: number): void {
-    if (!this.piles.has(id)) this.piles.set(id, { x, y, z, indices: [], bounce: 0, ox: 0, oz: 0, fit: -1 });
+    if (!this.piles.has(id)) this.piles.set(id, { x, y, z, indices: [], bounce: 0, ox: 0, oz: 0, fit: -1, compact: false });
   }
 
   movePile(id: string, x: number, y: number, z: number): void {
@@ -319,11 +324,13 @@ export class CashView {
 
   private slotPosition(pile: Pile, slot: number, out: THREE.Vector3): THREE.Vector3 {
     if (slot === 0) this.fitPile(pile);
-    const layer = Math.floor(slot / BILLS_PER_LAYER);
-    const inLayer = slot % BILLS_PER_LAYER;
+    const per = pile.compact ? COMPACT_PER_LAYER : BILLS_PER_LAYER;
+    const layer = Math.floor(slot / per);
+    const inLayer = slot % per;
     const col = inLayer % 2;
     const row = Math.floor(inLayer / 2);
-    return out.set(pile.x + pile.ox + (col - 0.5) * 0.38, pile.y + 0.025 + layer * LAYER_HEIGHT, pile.z + pile.oz + (row - 1) * 0.21);
+    const rowZ = pile.compact ? (row - 0.5) * 0.21 : (row - 1) * 0.21;
+    return out.set(pile.x + pile.ox + (col - 0.5) * 0.38, pile.y + 0.025 + layer * LAYER_HEIGHT, pile.z + pile.oz + rowZ);
   }
 
   /**
@@ -334,22 +341,28 @@ export class CashView {
   private fitPile(pile: Pile): void {
     pile.ox = 0;
     pile.oz = 0;
+    pile.compact = false;
     const solids = this.solids;
     pile.fit = solids?.version ?? 0;
     if (!solids) return;
     const y = pile.y + PILE_PROBE_Y;
-    const clear = (ox: number, oz: number): boolean => {
-      for (const [dx, dz] of PILE_PROBES) if (!Number.isNaN(solids.topAt(pile.x + ox + dx, y, pile.z + oz + dz))) return false;
+    const clear = (ox: number, oz: number, probes: readonly (readonly [number, number])[]): boolean => {
+      for (const [dx, dz] of probes) if (!Number.isNaN(solids.topAt(pile.x + ox + dx, y, pile.z + oz + dz))) return false;
       return true;
     };
-    if (clear(0, 0)) return;
-    for (let r = PILE_SEARCH_STEP; r <= PILE_SEARCH_MAX + 1e-6; r += PILE_SEARCH_STEP) {
-      for (let k = 0; k < 16; k++) {
-        const a = (k / 16) * Math.PI * 2;
-        const ox = Math.cos(a) * r, oz = Math.sin(a) * r;
-        if (clear(ox, oz)) { pile.ox = ox; pile.oz = oz; return; }
+    // The full footprint where it fits; in a cramped room (a cabana) the stack two rows deep and taller instead.
+    for (const [probes, compact] of [[PILE_PROBES, false], [COMPACT_PROBES, true]] as const) {
+      pile.compact = compact;
+      if (clear(0, 0, probes)) return;
+      for (let r = PILE_SEARCH_STEP; r <= PILE_SEARCH_MAX + 1e-6; r += PILE_SEARCH_STEP) {
+        for (let k = 0; k < 16; k++) {
+          const a = (k / 16) * Math.PI * 2;
+          const ox = Math.cos(a) * r, oz = Math.sin(a) * r;
+          if (clear(ox, oz, probes)) { pile.ox = ox; pile.oz = oz; return; }
+        }
       }
     }
+    pile.compact = false;
   }
 
   private layoutPile(pile: Pile): void {

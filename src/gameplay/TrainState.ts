@@ -1,5 +1,6 @@
 import { LINEN_ITEMS, SERVICE_ITEMS } from './Demand';
 import { iconFor } from '../config/itemIcons';
+import { ACTIVE_ROUTE } from '../config/routes';
 import * as THREE from 'three';
 import { CARRIAGE_CATALOGUE, CARRIAGE_ICON, MAX_CARRIAGES, type ArchetypeId, type BedMess, type ComfortKey, type MessPiece, type UnlockDef } from '../config/content';
 import { buildUnlocks, nextCarriage } from '../sim/unlockPlan';
@@ -77,7 +78,7 @@ export class Cabin {
     this.spots = layout.spots.map(w);
     this.dirty = layout.spots.map(() => false);
     this.bedPose = w(layout.bedPose);
-    this.sleepPose = { x: this.bedPose.x, z: layout.bed.z0 + originZ + PILLOW_Z + SLEEPER_HEAD };
+    this.sleepPose = { x: this.bedPose.x, z: layout.bed.z0 + originZ + PILLOW_Z + SLEEPER_HEAD + (ACTIVE_ROUTE.layout?.sleeperDown ?? 0) };
     this.bedSide = { x: layout.bed.x0 - 0.24, z: this.bedPose.z };
     this.sitPose = { x: layout.bed.x0 + 0.12, z: this.bedPose.z };
     this.tipPile = w(layout.tipPile);

@@ -10,7 +10,7 @@ import * as THREE from 'three';
 /** Two standing figures' middles are kept at least this far apart (a body with its arms is about 0.32 m each side). */
 const APART = 0.64;
 /** The most a figure is drawn off its spot. */
-const MAX_OFFSET = 0.32;
+const MAX_OFFSET = 0.4;
 /** The search for room round a figure crowded by furniture. */
 const ROOM_STEP = 0.04;
 const ROOM_MAX = 0.2;
@@ -25,6 +25,8 @@ export interface Spaced {
   frame?: THREE.Object3D;
   /** Its own room check (world space), in place of the shared floor's. */
   open?: (x: number, z: number) => boolean;
+  /** How far its body (and what it carries) reaches from its middle; APART / 2 when unset. */
+  reach?: number;
 }
 
 interface State {
@@ -67,11 +69,12 @@ export class PersonalSpace {
       for (let j = i + 1; j < n; j++) {
         const dx = bx[j] - bx[i], dz = bz[j] - bz[i];
         const d2 = dx * dx + dz * dz;
-        if (d2 >= APART * APART) continue;
+        const apart = (people[i].reach ?? APART / 2) + (people[j].reach ?? APART / 2);
+        if (d2 >= apart * apart) continue;
         const d = Math.sqrt(d2);
         // Exactly on one spot: part them along a fixed direction (never a random one: the drawing is repeatable).
         const ux = d > 1e-4 ? dx / d : 1, uz = d > 1e-4 ? dz / d : 0;
-        const gap = APART - d;
+        const gap = apart - d;
         const fi = people[i].fixed, fj = people[j].fixed;
         if (fi && fj) continue;
         const si = fi ? 0 : fj ? 1 : 0.5;

@@ -177,6 +177,8 @@ const EDGE_BOTTOM_PX = 86;
 const BODY_ROOM = 0.33;
 /** Zero clipping: a figure on the platform is drawn at least this far out from the train's side. */
 const PLATFORM_EDGE_ROOM = 0.34;
+/** Zero clipping: how far someone carrying a tray, a stack or bags reaches from their middle. */
+const CARRY_ROOM = 0.44;
 
 export class Game implements World {
   readonly econ: Economy;
@@ -1036,16 +1038,17 @@ export class Game implements World {
     const list = this.spacedList;
     list.length = 0;
     const platformUp = this.station.view.group.visible && !!this.station.view.group.parent;
-    const add = (view: { root: THREE.Object3D; standing: boolean } | null | undefined, fixed: boolean): void => {
+    const add = (view: { root: THREE.Object3D; standing: boolean } | null | undefined, fixed: boolean, carrying = false): void => {
       // Only figures standing in the world itself (aboard or on the platform, positioned in world space).
       if (!view || !view.standing || !view.root.visible || view.root.parent !== this.stage.scene) return;
       // Out on the platform the walking grid stops short of the walkway: room there is the platform's own (its shops,
       // benches and lamp posts), and never back over the train's side.
       const out = platformUp && view.root.position.x > HALF_WIDTH + 0.2;
-      list.push(out ? { root: view.root, fixed, open: this.platformOpen } : { root: view.root, fixed });
+      const reach = carrying ? CARRY_ROOM : undefined;
+      list.push(out ? { root: view.root, fixed, open: this.platformOpen, reach } : { root: view.root, fixed, reach });
     };
-    add(this.player.view, true);
-    for (const m of this.staff.members) add(m.view, false);
+    add(this.player.view, true, this.player.stack.count > 0);
+    for (const m of this.staff.members) add(m.view, false, m.stack.count > 0);
     for (const g of this.guests.list) { add(g.view, false); add(g.child, false); }
     // The platform's strollers, in its own sliding space, with their own room (they walk round its shops).
     const pv = this.station.view;
