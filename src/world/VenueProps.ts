@@ -1124,7 +1124,7 @@ function buildCinemaSeat(b: GeoBuilder, prop: PropDef, tier: number, seed: numbe
     // Zero clipping: the arms stand on the floor (they stopped 5 cm short, so the recliner floated).
     b.rounded(cx, Y + 0.28, az, w - 0.06, 0.56, 0.1, 0.04, LUX.velvetRedDeep, { shade: 0.82, surface: 'velvet' });
     // The gold edging a hair wider than the arm, so its ends never share the arm's faces (they flickered).
-    b.box(cx, Y + 0.56, az, w - 0.14, 0.015, 0.106, PALETTE.gold, 0, { ...FLAT, surface: 'paint' });
+    b.box(cx, Y + 0.56, az, w - 0.14, 0.015, 0.12, PALETTE.gold, 0, { ...FLAT, surface: 'paint' });
   }
   b.rounded(cx - 0.03, Y + 0.34, cz, w - 0.1, 0.24, d - 0.2, 0.08, LUX.velvetRed, { shade: 0.88, surface: 'velvet' });
   b.rounded(backX - 0.02, Y + 0.7, cz, 0.16, 0.62, d - 0.16, 0.07, LUX.velvetRed, { shade: 0.85, surface: 'velvet' });

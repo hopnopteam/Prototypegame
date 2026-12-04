@@ -298,6 +298,7 @@ export class Game implements World {
     this.remoteApplied = applyOverrides(ECONOMY as unknown as Record<string, unknown>, this.remote);
     this.econ = structuredClone(ECONOMY);
     this.particles.solids = this.solidField;
+    this.cashView.solids = this.solidField;
 
     const storage = new BrowserSaveStorage();
     storage.onWrite = (key, contents) => mirrorSave(key, contents);

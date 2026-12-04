@@ -82,6 +82,32 @@ function depthIn(h: Pt[], x: number, z: number): number {
 }
 
 /** Slices triangles (world space) into bands of height, each band the hull of the triangles' pieces in it. */
+/** Splits triangles into connected pieces (sharing a corner, to 0.1 mm); at most 64 pieces, the rest kept together. */
+function components(tris: Float32Array, count: number): { tris: Float32Array; count: number }[] {
+  if (count < 2 || count > 40000) return [{ tris, count }];
+  const parent = new Int32Array(count);
+  for (let i = 0; i < count; i++) parent[i] = i;
+  const find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  const seen = new Map<string, number>();
+  for (let t = 0; t < count; t++) {
+    for (let k = 0; k < 3; k++) {
+      const o = t * 9 + k * 3;
+      const key = `${Math.round(tris[o] * 1e4)},${Math.round(tris[o + 1] * 1e4)},${Math.round(tris[o + 2] * 1e4)}`;
+      const other = seen.get(key);
+      if (other === undefined) seen.set(key, t);
+      else { const a = find(t), b = find(other); if (a !== b) parent[a] = b; }
+    }
+  }
+  const groups = new Map<number, number[]>();
+  for (let t = 0; t < count; t++) { const r = find(t); let g = groups.get(r); if (!g) groups.set(r, (g = [])); g.push(t); }
+  if (groups.size === 1 || groups.size > 64) return [{ tris, count }];
+  return [...groups.values()].map((list) => {
+    const out = new Float32Array(list.length * 9);
+    list.forEach((t, i) => out.set(tris.subarray(t * 9, t * 9 + 9), i * 9));
+    return { tris: out, count: list.length };
+  });
+}
+
 function bandsOf(tris: Float32Array, count: number): { bands: Band[]; box: THREE.Box3 } {
   const box = new THREE.Box3();
   if (count === 0) return { bands: [], box };
@@ -89,6 +115,8 @@ function bandsOf(tris: Float32Array, count: number): { bands: Band[]; box: THREE
   for (let i = 0; i < count * 9; i += 3) { const y = tris[i + 1]; if (y < y0) y0 = y; if (y > y1) y1 = y; box.expandByPoint(v.set(tris[i], y, tris[i + 2])); }
   const n = Math.max(1, Math.ceil((y1 - y0) / BAND));
   const pts: Pt[][] = Array.from({ length: n }, () => []);
+  const ylo = new Array<number>(n).fill(Infinity), yhi = new Array<number>(n).fill(-Infinity);
+  const at = (b: number, y: number): void => { if (y < ylo[b]) ylo[b] = y; if (y > yhi[b]) yhi[b] = y; };
   for (let t = 0; t < count; t++) {
     const o = t * 9;
     const ys = [tris[o + 1], tris[o + 4], tris[o + 7]];
@@ -100,18 +128,20 @@ function bandsOf(tris: Float32Array, count: number): { bands: Band[]; box: THREE
       for (let k = 0; k < 3; k++) {
         const p = o + k * 3, q = o + ((k + 1) % 3) * 3;
         const py = tris[p + 1], qy = tris[q + 1];
-        if (py >= ya && py <= yb) pts[b].push([tris[p], tris[p + 2]]);
+        if (py >= ya && py <= yb) { pts[b].push([tris[p], tris[p + 2]]); at(b, py); }
         for (const yy of [ya, yb]) {
           if ((py - yy) * (qy - yy) < 0) {
             const s = (yy - py) / (qy - py);
             pts[b].push([tris[p] + (tris[q] - tris[p]) * s, tris[p + 2] + (tris[q + 2] - tris[p + 2]) * s]);
+            at(b, yy);
           }
         }
       }
     }
   }
+  // Each band only as tall as what is in it (a counter's top band ends at its top, so a plate set on it is not "in" it).
   const bands: Band[] = [];
-  for (let b = 0; b < n; b++) if (pts[b].length >= 3) bands.push({ y0: y0 + b * BAND, y1: y0 + (b + 1) * BAND, hull: hull(pts[b]) });
+  for (let b = 0; b < n; b++) if (pts[b].length >= 3) bands.push({ y0: Math.max(y0 + b * BAND, ylo[b]), y1: Math.min(y0 + (b + 1) * BAND, yhi[b]), hull: hull(pts[b]) });
   return { bands, box };
 }
 
@@ -347,6 +377,16 @@ export class ClipDetector {
   }
 
   private push(out: Solid[], label: string, owner: string, tris: Float32Array, count: number): void {
+    // Each connected piece on its own (a counter and the rail posts over it are two pieces, not one hull).
+    const pieces = components(tris, count);
+    if (pieces.length > 1) {
+      for (const piece of pieces) this.pushPiece(out, label, owner, piece.tris, piece.count);
+      return;
+    }
+    this.pushPiece(out, label, owner, tris, count);
+  }
+
+  private pushPiece(out: Solid[], label: string, owner: string, tris: Float32Array, count: number): void {
     const { bands, box } = bandsOf(tris, count);
     if (!bands.length) return;
     // Floor dressing (litter, mats, puddles) is walked over.

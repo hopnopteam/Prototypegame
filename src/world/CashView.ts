@@ -125,6 +125,9 @@ export class CashView {
   }
 
   /** Bills fly from a point and land on the pile, growing it. */
+  /** Zero clipping: what is solid (`SolidField`), so a bill is never drawn inside it. */
+  solids: { topAt(x: number, y: number, z: number): number } | null = null;
+
   /** Zero clipping: piles under something (the fruit kiosk's till under its umbrella) take their bills on a low arc. */
   readonly pileArc = new Map<string, number>();
 
@@ -234,7 +237,10 @@ export class CashView {
       tmp.x += Math.sin(t * Math.PI) * f.swirl;
       dummy.position.copy(tmp);
       dummy.rotation.set(t * f.spin, t * f.spin * 1.7, 0);
-      const s = t > 0.85 ? 1 - (t - 0.85) / 0.15 * 0.6 : 1;
+      let s = t > 0.85 ? 1 - (t - 0.85) / 0.15 * 0.6 : 1;
+      // Zero clipping: a bill passing through a wall or a piece of furniture is not drawn there (it is a few
+      // centimetres across and out again within a frame or two; nothing is drawn inside a solid thing).
+      if (this.solids && t > 0.02 && t < 0.98 && !Number.isNaN(this.solids.topAt(tmp.x, tmp.y, tmp.z))) s = 0;
       dummy.scale.set(s, s, s);
       dummy.updateMatrix();
       this.mesh.setMatrixAt(f.index, dummy.matrix);
