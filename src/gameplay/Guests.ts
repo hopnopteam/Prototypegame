@@ -2349,6 +2349,14 @@ export class Guests {
   }
 
   /** A desk's places in line, in world coordinates. */
+  /** A desk's own overflow places (G1), in world coordinates, or none. */
+  private overflowSlots(desk: Desk): Vec2[] {
+    const local = this.w.map.layoutOf(desk.carriage)?.queueOverflow ?? [];
+    if (desk.carriage === 0) return local;
+    const oz = carriageOriginZ(desk.carriage);
+    return local.map((p) => ({ x: p.x, z: p.z + oz }));
+  }
+
   private queueSlots(desk: Desk): Vec2[] {
     const local = this.w.map.layoutOf(desk.carriage)?.queue ?? [];
     if (desk.carriage === 0) return local;
@@ -2359,6 +2367,8 @@ export class Guests {
   slotPosition(i: number, desk: Desk = this.desks[0]): Vec2 {
     const slots = this.queueSlots(desk);
     if (i < slots.length) return slots[i];
+    const extra = this.overflowSlots(desk);
+    if (i - slots.length < extra.length) return extra[i - slots.length];
     // Overflow waits in a loose group by the door.
     const door = this.deskDoor(desk);
     return { x: door.inside.x - 0.3 - (i % 2) * 0.5, z: door.inside.z + 0.4 + Math.floor((i - slots.length) / 2) * 0.5 };

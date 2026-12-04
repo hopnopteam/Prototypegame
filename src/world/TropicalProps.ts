@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ACTIVE_ROUTE } from '../config/routes';
 import { isPassengerType } from '../config/classes';
 import type { GeoBuilder } from './geo';
+import { softSlab } from './Cloth';
 import { PATTERN } from './materials';
 import type { PropDef } from './layout';
 import { modelEntry, type ModelId } from './models/library';
@@ -294,8 +295,9 @@ export function buildTropicalProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDe
           // A beach towel laid out flat: a colour with white stripes across it, a pair of flip-flops by it.
           const base = prop.variant === 'towel' ? '#F28C6B' : '#3FA9D8';
           const t = floor + 0.004;
-          b.slab({ x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1 }, t, t + 0.006, base, 0, 0, { shade: 1, surface: 'fabric', detail: 'fabric' });
-          for (const k of [0.22, 0.5, 0.78]) b.slab({ x0: r.x0 + 0.01, z0: r.z0 + d * k - 0.03, x1: r.x1 - 0.01, z1: r.z0 + d * k + 0.03 }, t + 0.01, t + 0.011, '#FBF7EE', 0, 0, { shade: 1, surface: 'fabric' });
+          // Owner (4 Dec: "too stiff"): a soft towel lying in gentle ripples, its corners rounded, the stripes woven in.
+          b.add(softSlab(w, 0.009, d, { radius: 0.004, wrinkle: 0.0025, seed: prop.variant === 'towel' ? 1 : 2, step: 0.05 }), base, cx, t + 0.0065, cz, 0, 0, 0, { shade: 1, surface: 'fabric', detail: 'fabric' })
+            .blendLast('#FBF7EE', (_x, _y, pz) => ([0.22, 0.5, 0.78].some((k) => Math.abs(pz - (r.z0 + d * k)) < 0.03) ? 1 : 0));
           break;
         }
         case 'lights': {

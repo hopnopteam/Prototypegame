@@ -37,13 +37,13 @@ Repro of any case: `node scripts/clip-run.mjs --runs=<scenario> --minutes=10` an
 | Floating | a piece's bottom **8 mm–9 cm** over the floor with nothing (floor covering included) under it | |
 | Sunk | a piece's bottom more than **3 cm** under the floor | |
 
-## Allow-list (for approval; each pair shares space by design)
+## Allow-list (approved by the owner, 4 Dec; each pair shares space by design)
 
 | Pair | Why |
 |---|---|
 | A body sitting × its seat (chairs, stools, sofas, benches, banquettes, recliners, poufs, thrones…) | the body rests on and in its cushion |
 | A sleeper × their bed (mattress, pillow, blanket, bunk, berth, cot, massage table) | lying in bed under the covers |
-| A sunbather × their lounger, deckchair, cabana or daybed | lying on it |
+| A sunbather × their lounger, deckchair, cabana or daybed (a swimmer resting on their pool lounger too) | lying on it |
 | A swimmer × the pool or lagoon water | in the water |
 | A child playing × their play corner (`prop:play`: the sandpit, the ball pit, the toys on the mat) | the child sits in the sand or among the balls; only while their parent is seated at the play car (pose `play`) |
 | A guest sitting on the edge of their bed while settling in | the sit pose's seat is the bed |
@@ -159,7 +159,7 @@ What remains, largest first (samples over all eight scenarios):
 | What | Samples | Status |
 |---|---|---|
 | A swimmer resting on a pool lounger, feet and blanket at the outer wall | 374 | fixed since (drawn 20 cm further from the wall), to be measured |
-| Guests at the Family Sleeper's desk line (G1 below) | 207 + ~120 of the people pairs | waits for the owner's decision |
+| Guests at the Family Sleeper's desk line (G1 below) | 207 + ~120 of the people pairs | approved and built (4 Dec): its own overflow places on open floor, to be measured |
 | A seated diner's head by a dining planter | 161 | fixed since (the check now looks either side of the head), to be measured |
 | People standing close in queues and aisles (2–20 cm) | ~400 over many pairs | partly fixed (spacing passes, side-by-side walkers); the rest are crowded spots where the drawing has no room to part them |
 | Guests at a washroom's cubicle panel or shower (1–4 cm) | ~100 | fittings reworked twice; still brushed |
@@ -167,13 +167,21 @@ What remains, largest first (samples over all eight scenarios):
 | Staff and guests' arms at a wall (3–8 cm) | ~100 | to look at |
 | Guests at the platform's ticket kiosk window (2–6 cm) | 22 | to look at |
 
+## Hidden by the audit's own cap (found 4 Dec)
+
+The coplanar check stops looking at a pair of labels after four hidden hits, and labels are shared by many unnamed
+meshes (`mesh/… part 6`), so an overlap can stay unreported until other geometry changes the order the triangles are
+visited. With the cap lifted (400), the shipped look on the Countryside reads 0; the classic look shows one pre-existing
+overlap in the Family Sleeper's bunk rooms (upper-bunk height, tiers 2–5, present on the previous commit too) and the
+Riviera one. Both are to fix, and the cap should become per mesh rather than per label.
+
 ## Gameplay positions for the owner's decision (§4)
 
-Not changed: each moves where play puts someone, so it waits for approval.
+Each moves where play puts someone, so each waits for approval.
 
 | Case | What happens | Proposed fix | Measured effect |
 |---|---|---|---|
-| **G1. The Family Sleeper's desk line** | The desk has two places in line; a third guest and on wait in a group worked out from the carriage's door (`Guests.slotPosition`: 0.3–0.8 m in from the door, 0.4 m along). In the lobby that is open floor; in the Family Sleeper the desk stands there, so the third and fourth guests stand inside it (17–19 cm deep, the biggest group left on the Countryside train: 53–76 samples in 5 minutes). | Give each desk its own overflow places in its layout (in the Family Sleeper: along the corridor past the line, on open floor), used only from the third guest on. | To measure once approved (the pacing simulator's first 30 minutes never reach the Family Sleeper; the long runs would show it). |
+| **G1. The Family Sleeper's desk line** (approved, built 4 Dec) | The desk has two places in line; a third guest and on waited in a group worked out from the carriage's door (`Guests.slotPosition`), which in the Family Sleeper is where the desk stands, so the third and fourth guests stood inside it (17–19 cm deep). | The desk now has its own overflow places (`SIDE_QUEUE_OVERFLOW` in `layout.ts`, `CarriageLayout.queueOverflow`, `Guests.overflowSlots`): the lounge's open corner on the lake side, off every walkway, each reached in a straight line from the door clear of the desk (tested in `tests/zeroClip.test.ts`). The lobby is unchanged. | Fast seed 1: identical until the Family Sleeper couples (carriage 7 at 91 min); route complete 163.7 → 162.2 min, the eighth carriage 129.0 → 130.7, level 8 130.7 → 131.8, the longest stop 131 → 108 s. |
 
 ## What the detectors cannot catch
 

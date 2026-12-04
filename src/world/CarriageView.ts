@@ -7,6 +7,7 @@ import { rect, type CarriageType, type Rect, type VenueKind } from '../core/type
 import type { ComfortKey } from '../config/content';
 import { bedMessParts, buildLitter, buildMessPiece, buildMessPillow, LITTER_KINDS, seeded, type BedMess, type MessPiece } from './Mess';
 import { GeoBuilder, PaneBuilder, type PartStyle } from './geo';
+import { hangingTowel, rolledTowel, softSlab } from './Cloth';
 import { key, modelEntry, type ModelId } from './models/library';
 import { seatModel } from './models/place';
 import {
@@ -2780,8 +2781,9 @@ export class CarriageView {
   private buildStock(): void {
     // Trims stand a clear centimetre proud of what they wrap (flush trims flicker).
     const towelGeo = new GeoBuilder()
-      .rounded(0, 0, 0, 0.26, 0.09, 0.2, 0.03, PALETTE.towel)
-      .box(0, 0.006, 0.07, 0.28, 0.07, 0.03, PALETTE.towelStripe, 0, FLAT)
+      // A folded towel, soft at every edge, its stripe woven across the folded front (it was a box with a band on it).
+      .add(softSlab(0.26, 0.09, 0.2, { radius: 0.038, puff: 0.006, wrinkle: 0.004, seed: 2 }), PALETTE.towel, 0, 0, 0, 0, 0, 0, { shade: 0.8, surface: 'fabric', detail: 'wool' })
+      .blendLast(PALETTE.towelStripe, (_x, _y, z) => (z > 0.055 && z < 0.085 ? 1 : 0))
       .build();
     const rollGeo = new GeoBuilder().cylinder(0, 0, 0, 0.065, 0.065, 0.12, PALETTE.rollPaper, 12, 'x', { shade: 0.9 }).build();
     const suitcaseGeos = ['#C98A5E', '#5E7FA0', '#D9B45E', '#6E9C86'].map((color) =>
@@ -3090,11 +3092,15 @@ function buildBathComforts(b: GeoBuilder, glow: GeoBuilder, room: Rect, fixtures
     for (const px of [x0, x1]) b.cylinder(px, y + 0.012, z, 0.04, 0.04, 0.024, metal, 10, 'y', { surface: 'brass' });
     for (const px of [x0, x1]) b.sphere(px, y + 0.81, z, 0.024, metal, 1, 1, { surface: 'brass' });
     // Two thick towels folded over the bars, each with a stripe, and rolled towels stacked on the foot.
-    b.rounded((x0 + x1) / 2 - 0.12, y + 0.62, z + 0.035, 0.23, 0.3, 0.06, 0.025, theme.blanket, { shade: 0.95, surface: 'fabric' });
-    b.box((x0 + x1) / 2 - 0.12, y + 0.51, z + 0.067, 0.23, 0.03, 0.006, PALETTE.towelStripe, 0, FLAT);
-    b.rounded((x0 + x1) / 2 + 0.13, y + 0.44, z + 0.035, 0.21, 0.28, 0.06, 0.025, '#FBF6EE', { shade: 0.95, surface: 'fabric' });
-    b.box((x0 + x1) / 2 + 0.13, y + 0.34, z + 0.067, 0.21, 0.03, 0.006, theme.blanket, 0, FLAT);
-    for (let i = 0; i < 3; i++) b.cylinder((x0 + x1) / 2 - 0.1 + i * 0.1, y + 0.08 + (i === 1 ? 0.07 : 0), z + 0.02, 0.04, 0.04, 0.12, i === 1 ? theme.blanket : '#FBF6EE', 12, 'z', { shade: 0.95, surface: 'fabric' });
+    // Owner (4 Dec: "too stiff"): each towel hangs over its bar as one soft cloth (up the back, round the bar, down the
+    // front) with folds down its length and a woven stripe near the hem.
+    const t1 = (x0 + x1) / 2 - 0.12;
+    b.add(hangingTowel(0.23, 0.3, { gap: 0.028, thickness: 0.014, fold: 0.004, seed: 1 }), theme.blanket, t1, y + 0.74, z, 0, 0, 0, { shade: 0.95, surface: 'fabric', detail: 'wool' })
+      .blendLast(PALETTE.towelStripe, (_x, py) => (Math.abs(py - (y + 0.52)) < 0.018 ? 1 : 0));
+    const t2 = (x0 + x1) / 2 + 0.13;
+    b.add(hangingTowel(0.21, 0.24, { gap: 0.028, thickness: 0.014, fold: 0.004, seed: 4 }), '#FBF6EE', t2, y + 0.56, z, 0, 0, 0, { shade: 0.95, surface: 'fabric', detail: 'wool' })
+      .blendLast(theme.blanket, (_x, py) => (Math.abs(py - (y + 0.38)) < 0.016 ? 1 : 0));
+    for (let i = 0; i < 3; i++) b.add(rolledTowel(0.12, 0.04, i), i === 1 ? theme.blanket : '#FBF6EE', (x0 + x1) / 2 - 0.1 + i * 0.1, y + 0.08 + (i === 1 ? 0.07 : 0), z + 0.02, 0, Math.PI / 2, 0, { shade: 0.95, surface: 'fabric', detail: 'wool' });
     b.endObject();
   }
 }
@@ -3274,8 +3280,9 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
         // Session 66 (de-slop T09: "a flat pale-grey mattress… no blanket, pillow shape or fabric folds"): a faded russet
         // wool blanket with soft edges and a turned-down fold at the head end (it was a grey box on a grey mattress).
         // Owner (after De-Slop B: "far too clean"): a moth-eaten, grimy army-surplus blanket, its fold a touch paler.
-        b.rounded(cx, y + BED_TOP, r.z0 + d * 0.64, w - 0.06, 0.05, d * 0.64, 0.022, '#6C6152', { shade: 0.95, surface: 'fabric', detail: 'wool' });
-        b.rounded(cx, y + BED_TOP + 0.03, r.z0 + d * 0.34, w - 0.08, 0.028, 0.09, 0.012, '#827563', { shade: 0.95, surface: 'fabric', detail: 'wool' });
+        // Owner (4 Dec: "too stiff"): soft wool, rumpled, every edge rounded.
+        b.add(softSlab(w - 0.06, 0.05, d * 0.64, { radius: 0.022, puff: 0.006, wrinkle: 0.012, seed: roomIndex ?? 0 }), '#6C6152', cx, y + BED_TOP, r.z0 + d * 0.64, 0, 0, 0, { shade: 0.95, surface: 'fabric', detail: 'wool' });
+        b.add(softSlab(w - 0.08, 0.028, 0.09, { radius: 0.013, wrinkle: 0.004, seed: 7 }), '#827563', cx, y + BED_TOP + 0.03, r.z0 + d * 0.34, 0, 0, 0, { shade: 0.95, surface: 'fabric', detail: 'wool' });
         b.box(cx, y + 0.5, r.z0 + 0.02, w, 0.04, 0.04, PALETTE.iron, 0, FLAT);
         for (const px of [r.x0 + 0.04, r.x1 - 0.04]) b.box(px, y + 0.38, r.z0 + 0.02, 0.04, 0.3, 0.04, PALETTE.iron, 0, FLAT);
         break;
@@ -3625,7 +3632,7 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
       const split = r.z0 + d * 0.5;
       for (const [step, top] of [[low, SHELF_LOW], [high, SHELF_HIGH]] as [Rect, number][]) {
         const sx = (step.x0 + step.x1) / 2;
-        for (let z = r.z0 + 0.22; z < split - 0.1; z += 0.26) b.rounded(sx, y + top + SHELF_TOP + 0.05, z, step.x1 - step.x0 - 0.12, 0.09, 0.2, 0.03, towel, { shade: 0.9 });
+        for (let z = r.z0 + 0.22; z < split - 0.1; z += 0.26) b.add(softSlab(step.x1 - step.x0 - 0.12, 0.09, 0.2, { radius: 0.035, puff: 0.006, wrinkle: 0.004, seed: z * 7 }), towel, sx, y + top + SHELF_TOP + 0.05, z, 0, 0, 0, { shade: 0.9, surface: 'fabric', detail: 'wool' });
         for (let z = split + 0.18; z < r.z1 - 0.12; z += 0.22) b.cylinder(sx, y + top + SHELF_TOP + 0.07, z, 0.075, 0.075, 0.13, PALETTE.rollPaper, 10, 'y', { shade: 0.92 });
       }
       for (const pz of [r.z0 + 0.03, split, r.z1 - 0.03]) b.box(cx, y + SHELF_HIGH / 2 + 0.05, pz, w, SHELF_HIGH + 0.1, 0.05, body, 0, { shade: 0.85 });
@@ -4070,9 +4077,11 @@ function buildGrandBed(b: GeoBuilder, r: Rect, theme: CarriageTheme, tier: numbe
   b.rounded(cx, y + 0.31, cz + 0.02, w - 0.06, BED_TOP - 0.24, d - 0.08, 0.06, PALETTE.mattress, { shade: 0.92, surface: 'fabric' });
   for (const side of [-1, 1]) b.rounded(cx + side * (w / 4 - 0.02), y + BED_TOP + 0.035, r.z0 + 0.27, w / 2 - 0.1, 0.1, 0.26, 0.07, PALETTE.pillow, { shade: 0.9, surface: 'fabric' });
   b.cylinder(cx, y + BED_TOP + 0.05, r.z0 + 0.46, 0.055, 0.055, w - 0.24, theme.deep, 12, 'x', { shade: 0.9, surface: 'velvet' });
-  b.rounded(cx, y + BED_TOP - 0.005, r.z0 + d * 0.63, w - 0.02, 0.07, d * 0.68, 0.04, theme.blanket, { shade: 0.9, surface: 'velvet' });
-  b.box(cx, y + BED_TOP + 0.03, r.z0 + d * 0.3, w - 0.02, 0.012, 0.1, PALETTE.linen, 0, FLAT);
-  b.box(cx, y + BED_TOP + 0.031, r.z1 - 0.1, w - 0.02, 0.012, 0.05, PALETTE.gold, 0, { shade: 1, surface: 'brass' });
+  // Owner (4 Dec: "too stiff"): a soft velvet coverlet, every edge rounded, a gentle puff and folds, the sheet turned
+  // down over it in a soft roll; the gold band woven into its foot (it was a strip of brass laid on top).
+  b.add(softSlab(w - 0.02, 0.07, d * 0.68, { radius: 0.032, puff: 0.012, wrinkle: 0.009, seed: tier }), theme.blanket, cx, y + BED_TOP - 0.005, r.z0 + d * 0.63, 0, 0, 0, { shade: 0.9, surface: 'velvet' })
+    .blendLast(PALETTE.gold, (_x, py, pz) => (pz > r.z1 - 0.125 && pz < r.z1 - 0.075 && py > y + BED_TOP + 0.01 ? 1 : 0));
+  b.add(softSlab(w - 0.02, 0.022, 0.1, { radius: 0.01, wrinkle: 0.003, seed: tier + 9 }), PALETTE.linen, cx, y + BED_TOP + 0.033, r.z0 + d * 0.3, 0, 0, 0, { shade: 1, surface: 'fabric' });
   // Headboard: buttoned velvet in a gilt frame.
   b.box(cx, y + 0.55, r.z0 + 0.04, w, 0.7, 0.08, frame, 0, { shade: 0.82, surface: 'varnish' });
   b.rounded(cx, y + 0.6, r.z0 + 0.095, w - 0.14, 0.5, 0.03, 0.08, theme.deep, { shade: 0.9, surface: 'velvet' });
@@ -4468,7 +4477,7 @@ function buildBunk(b: GeoBuilder, r: Rect, theme: CarriageTheme, tier: number): 
   b.slab({ x0: r.x0 + inset, z0: r.z0 + inset, x1: r.x1 - inset, z1: r.z1 - inset }, top - 0.12, top - 0.07, frame, 0, 0, FLAT);
   b.slab({ x0: r.x0 + 0.08, z0: r.z0 + 0.08, x1: r.x1 - 0.08, z1: r.z1 - 0.08 }, top - 0.07, top - 0.01, tier <= 0 ? '#BFB49C' : PALETTE.mattress, 0, 0.03, { shade: 0.92 });
   const blanket = tier <= 0 ? PALETTE.greyWool : theme.blanket;
-  b.box(cx, top + 0.005, r.z0 + (r.z1 - r.z0) * 0.62, w - 0.14, 0.03, (r.z1 - r.z0) * 0.62, blanket, 0, { shade: 0.95, detail: 'wool' });
+  b.add(softSlab(w - 0.14, 0.03, (r.z1 - r.z0) * 0.62, { radius: 0.014, puff: 0.006, wrinkle: 0.006, seed: tier + 3 }), blanket, cx, top + 0.005, r.z0 + (r.z1 - r.z0) * 0.62, 0, 0, 0, { shade: 0.95, surface: 'fabric', detail: 'wool' });
   b.rounded(cx, top + 0.04, r.z0 + 0.24, w - 0.34, 0.06, 0.22, 0.04, tier <= 0 ? '#D3C8B0' : '#FBF6EC', { shade: 0.95 });
   // A guard rail on the room side (toward the corridor), leaving the foot open for the ladder.
   b.box(r.x0 + inset, top + 0.09, r.z0 + (r.z1 - r.z0) * 0.4, 0.035, 0.035, (r.z1 - r.z0) * 0.68, frame, 0, FLAT);

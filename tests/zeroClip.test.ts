@@ -204,3 +204,36 @@ describe('zero clipping: walkers in single file', () => {
     expect(Math.abs(a.position.x - b.position.x)).toBeGreaterThan(0.4);
   });
 });
+
+describe('zero clipping: the Family Sleeper desk line (G1, owner-approved)', () => {
+  it('waits past its two places on open floor, each spot reached in a straight line from the door', async () => {
+    const { TrainMap } = await import('../src/sim/TrainMap');
+    const { ECONOMY } = await import('../src/config/economy');
+    const { DEFAULT_TRAIN } = await import('../src/config/content');
+    const map = new TrainMap(ECONOMY.player.radius, ECONOMY.player.wallClearance, ECONOMY.player.npcWallClearance);
+    const train = [...DEFAULT_TRAIN];
+    map.rebuild(train, false);
+    const index = train.indexOf('familySleeper');
+    expect(index).toBeGreaterThan(0);
+    const layout = map.carriages[index].layout;
+    const spots = layout.queueOverflow ?? [];
+    expect(spots.length).toBeGreaterThanOrEqual(4);
+    const local = layout.doors[0].inside;
+    for (const s of spots) {
+      const w = map.toWorld(index, s);
+      expect(map.walk.clearOfFurniture(w.x, w.z, 0.33), `${s.x},${s.z} clear of furniture`).toBe(true);
+      expect(map.walk.clearOfWalls(w.x, w.z, 0.33), `${s.x},${s.z} clear of walls`).toBe(true);
+      // Walked to straight from inside the door: every point on the way keeps a body clear of the desk.
+      const from = map.toWorld(index, local);
+      for (let t = 0; t <= 1; t += 0.05) {
+        const x = from.x + (w.x - from.x) * t;
+        const z = from.z + (w.z - from.z) * t;
+        expect(map.walk.clearOfFurniture(x, z, 0.2), `path to ${s.x},${s.z} at ${t.toFixed(2)}`).toBe(true);
+      }
+    }
+    // Apart from one another (no two waiting guests drawn into each other).
+    for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) {
+      expect(Math.hypot(spots[i].x - spots[j].x, spots[i].z - spots[j].z)).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+});

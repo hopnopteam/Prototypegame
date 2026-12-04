@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rect } from '../core/types';
 import type { GeoBuilder, PartStyle } from './geo';
+import { rolledTowel, softSlab } from './Cloth';
 import type { PropDef } from './layout';
 import { PATTERN } from './materials';
 import { PALETTE, shadeHex, type CarriageTheme } from './palette';
@@ -168,9 +169,10 @@ export function buildRivieraProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef
         for (const x of [r.x0 + 0.1, r.x1 - 0.1]) b.box(x, Y + 0.11, z, 0.04, 0.22, 0.04, frame, 0, { surface: 'varnish' });
       }
       const cushion = tier <= 0 ? '#BDB4A2' : tier >= 2 ? theme.blanket : '#F7F4EE';
-      b.box(cx + out * 0.18, Y + 0.29, cz, w - 0.5, 0.06, d - 0.1, cushion, 0, { pattern: tier >= 2 ? PATTERN.stripesZ : PATTERN.none, color2: '#FFFFFF', scale: 0.1, shade: 0.9, surface: 'fabric' });
-      b.box(headX + out * 0.16, Y + 0.44, cz, 0.08, 0.34, d - 0.1, cushion, 0, { shade: 0.9, surface: 'fabric' });
-      if (tier >= 2) b.cylinder(cx + out * 0.32, Y + 0.36, cz, 0.05, 0.05, d - 0.2, '#FFFFFF', 10, 'z', { pattern: PATTERN.stripesX, color2: theme.deep, scale: 0.06, shade: 0.95 });
+      // Owner (4 Dec: "too stiff"): padded cushions with soft rounded edges, a rolled towel that looks rolled.
+      b.add(softSlab(w - 0.5, 0.06, d - 0.1, { radius: 0.026, puff: 0.008, wrinkle: 0.004, seed: 3 }), cushion, cx + out * 0.18, Y + 0.29, cz, 0, 0, 0, { pattern: tier >= 2 ? PATTERN.stripesZ : PATTERN.none, color2: '#FFFFFF', scale: 0.1, shade: 0.9, surface: 'fabric' });
+      b.add(softSlab(0.08, 0.34, d - 0.1, { radius: 0.035, wrinkle: 0.003, seed: 6 }), cushion, headX + out * 0.16, Y + 0.44, cz, 0, 0, 0, { shade: 0.9, surface: 'fabric' });
+      if (tier >= 2) b.add(rolledTowel(d - 0.2, 0.05, 2), '#FFFFFF', cx + out * 0.32, Y + 0.36, cz, 0, Math.PI / 2, 0, { pattern: PATTERN.stripesX, color2: theme.deep, scale: 0.06, shade: 0.95, surface: 'fabric' });
       return true;
     }
     case 'skimmer': {
@@ -190,7 +192,7 @@ export function buildRivieraProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef
       const rows = Math.max(2, Math.round((d - 0.1) / 0.17));
       for (const y of [0.3, 0.7]) for (let i = 0; i < rows; i++) {
         const z = r.z0 + 0.08 + (d - 0.16) * ((i + 0.5) / rows);
-        b.cylinder(cx, Y + y + 0.06, z, 0.07, 0.07, w - 0.16, i % 2 ? '#FFFFFF' : theme.blanket, 12, 'x', { pattern: PATTERN.stripesX, color2: '#FFFFFF', scale: 0.08, shade: 0.95, surface: 'fabric' });
+        b.add(rolledTowel(w - 0.16, 0.07, i), i % 2 ? '#FFFFFF' : theme.blanket, cx, Y + y + 0.06, z, 0, 0, 0, { pattern: PATTERN.stripesX, color2: '#FFFFFF', scale: 0.08, shade: 0.95, surface: 'fabric' });
       }
       return true;
     }

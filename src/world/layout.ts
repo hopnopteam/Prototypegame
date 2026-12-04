@@ -119,6 +119,8 @@ export const CUBICLE_DEPTH = 1.1;
 export const SHOWER_X0 = 1.35;
 export const SIDE_DESK = { x0: 0.85, z0: 2.4, x1: 1.55, z1: 3.7 };
 export const SIDE_QUEUE_SLOTS: Vec2[] = [{ x: 2.0, z: 3.05 }, { x: 2.0, z: 2.35 }];
+/** The Family Sleeper's desk line past its two places: the lounge's corner on the lake side, off every walkway (G1). */
+export const SIDE_QUEUE_OVERFLOW: Vec2[] = [{ x: -1.05, z: 1.75 }, { x: -1.6, z: 1.8 }, { x: -1.05, z: 2.3 }, { x: -1.6, z: 2.35 }];
 
 /** The lobby queue: slot 0 at the desk, a row across the lobby, then back along a second row. */
 export const QUEUE_SLOTS: Vec2[] = [
@@ -359,6 +361,8 @@ export interface CarriageLayout {
   bathrooms: BathroomLayout[];
   anchors: Record<string, Vec2>;
   queue: Vec2[];
+  /** Where a desk's line waits past its places (third guest on), when the floor by the door is not open (G1). */
+  queueOverflow?: Vec2[];
   nodes: NavNodeDef[];
   edges: NavEdgeDef[];
   doors: DoorLayout[];
@@ -770,6 +774,9 @@ function buildSleeper(tier: number, type: 'sleeper' | 'familySleeper' | 'honeymo
     b.anchor('home_porter', -1.6, 2.7);
     b.anchor('tile_up_porter', -1.6, 2.7);
     b.layout.queue = SIDE_QUEUE_SLOTS.map((p) => ({ ...p }));
+    // Zero clipping, G1 (owner-approved): the door's loose group stood inside this desk, so the line's overflow waits in
+    // the lounge's open corner across the vestibule, each spot in a straight line from the door clear of the desk.
+    b.layout.queueOverflow = SIDE_QUEUE_OVERFLOW.map((p) => ({ ...p }));
     b.node('lounge', -1.05, 3.4);
     b.node('desk', serve.x, serve.z);
     b.node('desk_aisle', SIDE_DESK.x0 - 0.5, serve.z);

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { StaffRole } from '../core/types';
 import type { IconName } from '../ui/icons';
 import { GeoBuilder } from './geo';
+import { softSlab } from './Cloth';
 import { MATERIALS, SHADOW_GEOMETRY } from './materials';
 import { PALETTE } from './palette';
 import { bubbleTexture, makeSprite, moodBubbleTexture, type BubbleStyle, type Mood } from './sprites';
@@ -400,8 +401,10 @@ function blanketGeometry(color: string): THREE.BufferGeometry {
   if (!g) {
     g = new GeoBuilder()
       // Zero clipping: 20 cm past the feet (35 cm reached the next cabana's wall past a short bed's foot).
-      .rounded(0, 0.22, -0.225, 0.64, 0.3, 0.85, 0.12, color, { shade: 0.9 })
-      .rounded(0, 0.235, -0.64, 0.66, 0.28, 0.12, 0.05, PALETTE.linen, { shade: 0.95 })
+      // Owner (4 Dec: "too stiff"): a soft duvet, every edge rounded, settling lower over the legs with soft folds,
+      // and a rolled-back sheet at the chest; inside the box the old ones filled, so nothing new can clip.
+      .add(softSlab(0.64, 0.3, 0.85, { radius: 0.11, wrinkle: 0.014, seed: 3, step: 0.05, profile: (z) => -0.07 * Math.max(0, (z + 0.1) / 0.525) ** 1.4 }), color, 0, 0.22, -0.225, 0, 0, 0, { shade: 0.9, surface: 'fabric' })
+      .add(softSlab(0.66, 0.28, 0.12, { radius: 0.055, wrinkle: 0.005, seed: 5, step: 0.04 }), PALETTE.linen, 0, 0.235, -0.64, 0, 0, 0, { shade: 0.95, surface: 'fabric' })
       .build();
     blanketCache.set(color, g);
   }
