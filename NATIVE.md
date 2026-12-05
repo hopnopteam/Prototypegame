@@ -102,9 +102,12 @@ change to the game, `npm run app:sync` again. The app icon and launch screen are
 - The privacy policy: `site/privacy/index.html`, published by `.github/workflows/pages.yml` on GitHub Pages at
   https://hopnopteam.github.io/Prototypegame/privacy/ (one-time: Settings → Pages → Source: GitHub Actions). The same
   address is in `src/config/privacy.ts` and `privacyPolicyUrl` in `android/app/build.gradle`.
-- Consent: with no AdMob app id in the build, the game asks with its own card (EEA, UK, Switzerland; MAX is held back
-  until the answer, which goes to AppLovin `setHasUserConsent` and Adjust's third-party sharing). Add the AdMob app id
-  and Google's form (UMP, through MAX's flow) takes over instead.
+- Consent: MAX's Terms and Privacy Policy flow with Google's form (UMP), on since the AdMob app id
+  `ca-app-pub-1872918396301901~9689514992` went into `android/app/build.gradle` (`admobAppId`, also the manifest's
+  `com.google.android.gms.ads.APPLICATION_ID`). The form shows only what AdMob → Privacy & messaging holds: a GDPR
+  message must be created and published there for this app (and, optionally, a US state message). The game has no
+  card of its own (`OWN_CONSENT_CARD` false); Settings → Privacy shows UMP's privacy options where the region has them,
+  otherwise opens the policy.
 
 ## Purchases and ads
 
