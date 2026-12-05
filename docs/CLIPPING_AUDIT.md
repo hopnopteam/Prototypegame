@@ -137,35 +137,43 @@ Counts are cases (samples) in the first run; *after* is the final run.
 
 ## After (so far: not zero yet)
 
-Static: the geometry audit reads **0 flicker and 0 object clipping** on the Countryside, the Riviera and the classic look
-(every carriage, every tier, part-bought trains, the platform with every upgrade). UI audit: passes at every size and
-variant. Character tests (`classicClip`, `carryClip`, `walkSmooth`): 0. Pacing: byte-identical after every change.
+Static: the geometry audit reads **0 flicker and 0 object clipping** on the Countryside, the Riviera, the classic look and
+the classic Riviera (every carriage, every tier, part-bought trains, the platform with every upgrade), now with no cap
+that can hide an overlap. UI audit: passes at every size and variant. Character tests (`classicClip`, `carryClip`,
+`walkSmooth`): 0. Store screenshots: every still passes the clip detector (`scripts/store-play.mjs` refuses one that
+does not, and tries the conductor a little elsewhere first). Pacing: byte-identical after every change.
 
-Dynamic, the latest complete round (5 minutes a scenario, 300 samples each):
+Dynamic, samples (one a second of play) by scenario, 5 minutes each:
 
-| Scenario | Cases | Samples by kind |
-|---|---|---|
-| new | 7 | people 2, wall 2, object 4 |
-| full | 76 | people 111, object 199, wall 14 |
-| end | 81 | people 158, object 171, wall 14 |
-| broken | 99 | people 129, object 89, wall 11 |
-| mid | 59 | people 47, object 62, wall 7 |
-| riviera | 137 | people 139, object 44, wall 255 |
-| riviera-new | 1 | object 41 (a child by a station bench) |
-| riviera-broken | 172 | people 161, object 53, wall 237 |
+| Scenario | 4 Dec | 5 Dec (r10) | People | Objects | Walls |
+|---|---|---|---|---|---|
+| new | 8 | 5 | 3 | 2 | 0 |
+| full | 324 | 123 | 79 | 34 | 9 |
+| end | 343 | 112 | 69 | 28 | 15 |
+| broken | 229 | 112 | 99 | 12 | 1 |
+| mid | 116 | 73 | 36 | 32 | 5 |
+| riviera | 438 | 199 | 124 | 28 | 47 |
+| riviera-new | 41 | 1 | 0 | 1 | 0 |
+| riviera-broken | 451 | 297 | 196 | 48 | 53 |
 
-What remains, largest first (samples over all eight scenarios):
+Fixed on 5 Dec (each a root cause, drawing only): a counter gesture (stamping a ticket) went on while walking past the
+desk, the arm through the wall; an idle flourish next to a wall; a load pressed against a counter, or carried past one,
+not turned clear; an item in flight read its carrier's position a frame (in test runs, a sample) late and swung through
+the linen cupboard; back-to-back diners at neighbouring café tables both drawn back into each other; the platform's
+main bench missing from the solids children and strollers avoid (a child stood in it for 41 s); the Riviera's ticket
+kiosk drawn 16 cm wider than its counter; the shower's riser beside a showering guest's head; a sleeper's feet at the
+foot wall of the Riviera's short cabana beds. Since r10: the sleeper case and half the Riviera's wall samples gone
+(riviera walls 47 → 23 in a check run).
+
+What remains, largest first (samples over all eight scenarios, r10):
 
 | What | Samples | Status |
 |---|---|---|
-| A swimmer resting on a pool lounger, feet and blanket at the outer wall | 374 | fixed since (drawn 20 cm further from the wall), to be measured |
-| Guests at the Family Sleeper's desk line (G1 below) | 207 + ~120 of the people pairs | approved and built (4 Dec): its own overflow places on open floor, to be measured |
-| A seated diner's head by a dining planter | 161 | fixed since (the check now looks either side of the head), to be measured |
-| People standing close in queues and aisles (2–20 cm) | ~400 over many pairs | partly fixed (spacing passes, side-by-side walkers); the rest are crowded spots where the drawing has no room to part them |
-| Guests at a washroom's cubicle panel or shower (1–4 cm) | ~100 | fittings reworked twice; still brushed |
-| A family's child by a station bench | 41 | to look at |
-| Staff and guests' arms at a wall (3–8 cm) | ~100 | to look at |
-| Guests at the platform's ticket kiosk window (2–6 cm) | 22 | to look at |
+| People standing close in crowds: travellers getting off together on the platform, the lobby's desk line, café loungers, groups walking to a venue | ~600 | the drawing parts standing figures up to 32 cm; in a crowd with no free floor it cannot. The lobby's desk line is G2 below (needs your call) |
+| Guests passing a washroom cubicle (1.7 cm, constant) | ~45 | the panels were drawn in by 3.5 cm and the stub removed, and the depth did not change: the shape the detector reads there is still to find |
+| Riviera: guests walking past the pool's edge, a lifeguard among swimmers, diners' backs at the dining car's outer wall | ~90 | to look at |
+| An attendant carrying past the lobby's outer wall | 19 | to look at |
+| Children walking with a parent past a wall (3–4 cm) | ~20 | to look at |
 
 ## Hidden by the audit's own cap (found and fixed 4 Dec)
 
@@ -183,6 +191,7 @@ Each moves where play puts someone, so each waits for approval.
 | Case | What happens | Proposed fix | Measured effect |
 |---|---|---|---|
 | **G1. The Family Sleeper's desk line** (approved, built 4 Dec) | The desk has two places in line; a third guest and on waited in a group worked out from the carriage's door (`Guests.slotPosition`), which in the Family Sleeper is where the desk stands, so the third and fourth guests stood inside it (17–19 cm deep). | The desk now has its own overflow places (`SIDE_QUEUE_OVERFLOW` in `layout.ts`, `CarriageLayout.queueOverflow`, `Guests.overflowSlots`): the lounge's open corner on the lake side, off every walkway, each reached in a straight line from the door clear of the desk (tested in `tests/zeroClip.test.ts`). The lobby is unchanged. | Fast seed 1: identical until the Family Sleeper couples (carriage 7 at 91 min); route complete 163.7 → 162.2 min, the eighth carriage 129.0 → 130.7, level 8 130.7 → 131.8, the longest stop 131 → 108 s. |
+| **G2. The lobby's desk line on a busy stop** (proposed, not built) | The lobby desk holds six in two rows 72 cm apart (`QUEUE_SLOTS`); a seventh guest and on wait in a group worked out from the door, packed round the rug with the conductor in among them. On the Riviera's busy stops this is the largest single source of people standing in each other (15–20 samples a run). The drawing cannot part them: there is no free floor within its 32 cm reach. | Overflow places of the lobby's own on open floor (the same treatment as G1), or a wider second row. Either moves where play puts a waiting guest, so it waits for the owner. | Not measured yet. |
 
 ## What the detectors cannot catch
 

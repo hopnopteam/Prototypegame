@@ -166,7 +166,7 @@ const LITTER_SCALE = 1.35;
  * by the front panel, and how far its door stands open (radians from shut). */
 // Zero clipping: a wider doorway (guests brushed its edges walking in) and a door that swings just past flat, toward
 // the front (at 1.35 its leaf brushed a guest at the loo's spot).
-const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.06, post: 0.1, open: 1.6 };
+const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.02, post: 0.1, open: 1.55, inset: 0.035 };
 /** Session 53: the shower's curtain rail and corner shelf heights. */
 const SHOWER = { rail: 1.0, shelf: 0.74 };
 /** The shower tray's height (a low walk-in tray, under the 1 cm a foot may rest in). */
@@ -3470,27 +3470,34 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
       const metal = tier <= 0 ? PALETTE.iron : tier >= 3 ? PALETTE.brass : PALETTE.chrome;
       const metalStyle: PartStyle = { shade: 1, surface: tier >= 3 ? 'brass' : 'steel' };
       const t = CUBICLE.thick;
+      // Zero clipping: the panels stand a little in from the cubicle's own line (guests walking to the basin and the
+      // door pass along that line, their arms 1.7 cm over it).
+      const x0 = r.x0 + CUBICLE.inset;
       const y0 = y + CUBICLE.gap;
       const y1 = y + CUBICLE.height;
       const doorZ0 = r.z0 + CUBICLE.stub;
       const doorZ1 = r.z1 - CUBICLE.post;
-      const sideX = r.x0 + t / 2;
+      const sideX = x0 + t / 2;
       const frontZ = r.z1 - t / 2;
       const style: PartStyle = { shade: 0.9, surface: tier >= 3 ? 'varnish' : 'matte' };
       // The side panel by the front wall, the post by the door, and the front panel to the outer wall.
-      b.box(sideX, (y0 + y1) / 2, (r.z0 + doorZ0) / 2, t, y1 - y0, doorZ0 - r.z0, panel, 0, style);
+      // Zero clipping: no stub of panel before the door (guests coming in past the front wall brushed it); the door
+      // hangs on the corner itself.
+      if (CUBICLE.stub >= 0.05) b.box(sideX, (y0 + y1) / 2, (r.z0 + doorZ0) / 2, t, y1 - y0, doorZ0 - r.z0, panel, 0, style);
       b.box(sideX, (y0 + y1) / 2, (doorZ1 + r.z1 - t) / 2, t, y1 - y0, r.z1 - t - doorZ1, panel, 0, style);
-      b.box((r.x0 + r.x1 - 0.004) / 2, (y0 + y1) / 2, frontZ, r.x1 - 0.004 - r.x0, y1 - y0, t, panel, 0, style);
+      b.box((x0 + r.x1 - 0.004) / 2, (y0 + y1) / 2, frontZ, r.x1 - 0.004 - x0, y1 - y0, t, panel, 0, style);
       // The top rail and the feet.
-      b.box(sideX, y1 + 0.012, (r.z0 + doorZ0) / 2, t + 0.012, 0.024, doorZ0 - r.z0, metal, 0, metalStyle);
-      b.box((r.x0 + r.x1 - 0.004) / 2, y1 + 0.012, frontZ, r.x1 - 0.004 - r.x0, 0.024, t + 0.012, metal, 0, metalStyle);
-      for (const [fx, fz] of [[sideX, r.z0 + 0.12], [sideX, doorZ1 + 0.02], [r.x0 + 0.1, frontZ], [r.x1 - 0.12, frontZ]] as const) {
+      if (CUBICLE.stub >= 0.05) b.box(sideX, y1 + 0.012, (r.z0 + doorZ0) / 2, t + 0.012, 0.024, doorZ0 - r.z0, metal, 0, metalStyle);
+      b.box((x0 + r.x1 - 0.004) / 2, y1 + 0.012, frontZ, r.x1 - 0.004 - x0, 0.024, t + 0.012, metal, 0, metalStyle);
+      const feet: [number, number][] = [[sideX, doorZ1 + 0.02], [x0 + 0.1, frontZ], [r.x1 - 0.12, frontZ]];
+      if (CUBICLE.stub >= 0.05) feet.push([sideX, r.z0 + 0.12]);
+      for (const [fx, fz] of feet) {
         b.cylinder(fx, y + CUBICLE.gap / 2, fz, 0.016, 0.022, CUBICLE.gap, metal, 8, 'y', metalStyle);
       }
       // The door, open into the cubicle (hinged on the stub), with its handle and the green vacant sign.
       const leaf = doorZ1 - doorZ0 - 0.02;
       const open = CUBICLE.open;
-      const hx = r.x0 + t;
+      const hx = x0 + t;
       b.box(hx + Math.sin(open) * leaf / 2, (y0 + y1) / 2, doorZ0 + Math.cos(open) * leaf / 2, leaf, y1 - y0 - 0.01, t * 0.8, panel, open - Math.PI / 2, style);
       const tipX = hx + Math.sin(open) * (leaf - 0.06);
       const tipZ = doorZ0 + Math.cos(open) * (leaf - 0.06);

@@ -151,10 +151,10 @@ const tmp = new THREE.Vector3();
 const PILLOW_Z = 0.27;
 /**
  * Zero clipping: the tallest guests (×1.06) lying with their head on the pillow reached 5 cm into the wall at the bed's
- * head; they lie 11 cm further down the bed (only where the figure is drawn; nothing in play reads it; the Riviera's cabanas
- * needed 3 cm more).
+ * head; they lie 6 cm further down the bed (only where the figure is drawn; nothing in play reads it). Not more: on the
+ * Riviera's shorter cabana beds the tallest guests' feet then reached the wall at the foot (1.10 left 1.6 cm in).
  */
-const SLEEPER_HEAD = 1.13;
+const SLEEPER_HEAD = 1.08;
 /**
  * Room doors swing open when someone comes this close to the doorway (metres), early enough to be wide open
  * before they get there even at a stride, and stay open until everyone is a little further off (`ROOM_DOOR_KEEP`)
