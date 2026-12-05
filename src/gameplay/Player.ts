@@ -37,6 +37,8 @@ const IDLE_MOVES: readonly [CharacterAction, number][] = [['heels', 2.6], ['watc
 const IDLE_FIRST = 3.5;
 /** Below this speed (m/s) a conductor pushing into something is drawn as standing (their load turned clear). */
 const PRESSING_SPEED = 0.6;
+/** How far (in 15° steps either way) a walking conductor's body may be angled for their load to clear something. */
+const WALK_TURN_STEPS = 4;
 /** How much room (metres) the conductor needs round them for an idle flourish. */
 const IDLE_ROOM = 0.6;
 const IDLE_GAPS = [4.5, 6.5, 5.5];
@@ -250,9 +252,11 @@ export class Player implements Actor {
     // for the drawing (the tray reached into the desk as the conductor walked up to it).
     const pressing = moving && this.speedNow < PRESSING_SPEED;
     const still = !moving || pressing;
-    const target = reach > 0 && still ? clearFacing(w.map.playerWalk, this.pos.x, this.pos.z, this.facing, reach, STACK_HALF) : this.facing;
-    if (Number.isNaN(this.shownFacing) || !still) this.shownFacing = target;
-    else this.shownFacing = dampAngle(this.shownFacing, target, SHOWN_TURN, dt);
+    // Walking past a counter with a tray, the body is angled up to 30° away from it so the tray clears it.
+    const target = reach > 0 ? clearFacing(w.map.playerWalk, this.pos.x, this.pos.z, this.facing, reach, STACK_HALF, still ? 12 : WALK_TURN_STEPS) : this.facing;
+    if (Number.isNaN(this.shownFacing)) this.shownFacing = target;
+    else if (!still && reach <= 0) this.shownFacing = target;
+    else this.shownFacing = dampAngle(this.shownFacing, target, still ? SHOWN_TURN : TURN_SHARPNESS, dt);
     this.view.setFacing(this.shownFacing);
     // Character pass 2: what is carried sets the arms, and every item taken or handed over gets its own quick move.
     // The supplies box is the bottom of the stack (CarryStack.setSupply); a relaunch or a reset never leaves it behind.

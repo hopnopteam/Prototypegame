@@ -15,7 +15,7 @@ export const STACK_HALF = 0.2;
 const LOAD_MARGIN = 0.03;
 
 /** The facing nearest `want` (radians) at which a load of `reach` and half-width `half` is clear; `want` if none. */
-export function clearFacing(walk: Walkable, x: number, z: number, want: number, reach: number, half: number): number {
+export function clearFacing(walk: Walkable, x: number, z: number, want: number, reach: number, half: number, steps = 12): number {
   const clear = (a: number): boolean => {
     const fx = Math.sin(a), fz = Math.cos(a);
     for (const f of [1, 0.6]) {
@@ -27,7 +27,7 @@ export function clearFacing(walk: Walkable, x: number, z: number, want: number, 
     return true;
   };
   if (clear(want)) return want;
-  for (let k = 1; k <= 12; k++) {
+  for (let k = 1; k <= steps; k++) {
     const a = want + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
     if (clear(a)) return a;
   }

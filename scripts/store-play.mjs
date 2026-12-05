@@ -82,14 +82,27 @@ async function open(jump, { drop = null, quality = QUALITY, route = null } = {})
     const verdict = await ev(verifyStill);
     if (verdict.cases.length) {
       console.log(`  REFUSED ${name}: ${JSON.stringify(verdict.cases)}`);
-      refused.push({ name, cases: verdict.cases });
-      return;
+      if (!retrying) refused.push({ name, cases: verdict.cases });
+      return false;
     }
     if (verdict.staged) await settle(page, 300);
     await page.screenshot({ path: `${out}/${name}.png` });
     checked.push({ name, staged: verdict.staged });
     console.log('  hidden', JSON.stringify(hidden));
     console.log('shot', name);
+    return true;
+  };
+  // Tries each staging in turn (the conductor a little elsewhere) until the clip detector passes the still.
+  let retrying = false;
+  const shotTry = async (name, stagings, opts) => {
+    for (let i = 0; i < stagings.length; i++) {
+      retrying = i < stagings.length - 1;
+      await stagings[i]();
+      const ok = await shot(name, opts);
+      retrying = false;
+      if (ok) return true;
+    }
+    return false;
   };
   const look = (x, z, zoom) => ev(([a, b, c]) => window.__s.look(a, b, c), [x, z, zoom]);
   const until = (phase, from = 0, to = 1, limit = 400) => ev(([p, a, b, l]) => window.__s.until(p, a, b, l), [phase, from, to, limit]);
@@ -114,7 +127,7 @@ async function open(jump, { drop = null, quality = QUALITY, route = null } = {})
       await until('onTheMove', 0.05, 0.12);
     }
   };
-  return { page, ev, shot, look, until, conductor, busyVenue, populate };
+  return { page, ev, shot, shotTry, look, until, conductor, busyVenue, populate };
 }
 /** Every still's verdict from the clip detector (written next to the shots). */
 const checked = [];
@@ -227,10 +240,12 @@ const scenes = {
       if (m) { await s.conductor(m, v.busy?.[0] ?? m, ['latte', 'croissant'], 0.9, 0.5); await s.look(m.x + 0.4, m.z, CLOSE); await s.shot('c-cafe'); await s.shot('c-cafe-hud', { hud: true }); } }
     // Dining (5).
     { const v = await s.busyVenue(5); const m = busyMid(v);
-      if (m) { await s.conductor(v.busy?.[1] ?? m, v.busy?.[1] ?? m, ['meal'], 0.8, 0.3); await s.look(m.x + 0.3, m.z, CLOSE); await s.shot('c-dining'); } }
+      if (m) { const at = v.busy?.[1] ?? m;
+        await s.shotTry('c-dining', [[0.8, 0.3], [0.9, 0.5], [0.95, 0.1], [0.7, 0.6], [1.0, 0.35]].map(([dx, dz]) => async () => { await s.conductor(at, at, ['meal'], dx, dz); await s.look(m.x + 0.3, m.z, CLOSE); })); } }
     // Bar at Happy Hour (4).
     { await s.ev(() => window.__s.happyHour()); const v = await s.busyVenue(4); await s.ev(() => window.__s.happyHour()); const m = busyMid(v);
-      if (m) { await s.conductor(v.busy?.[0] ?? m, v.busy?.[0] ?? m, ['cocktail', 'cocktail'], 0.9, 0.4); await s.look(m.x + 0.3, m.z, CLOSE); await s.shot('c-bar', { hud: true }); } }
+      if (m) { const at = v.busy?.[0] ?? m;
+        await s.shotTry('c-bar', [[0.9, 0.4, 0.3], [0.9, 0.4, 0.6], [0.8, 0.6, 0.5], [1.0, 0.2, 0.8]].map(([dx, dz, lx]) => async () => { await s.conductor(at, at, ['cocktail', 'cocktail'], dx, dz); await s.look(m.x + lx, m.z, CLOSE); }), { hud: true }); } }
     // Cinema with the film on (7).
     { const v = await s.busyVenue(7, 16);
       await s.ev(() => {
@@ -248,8 +263,7 @@ const scenes = {
       await s.look(0.2, z2 + 6.5, MEDIUM); await s.shot('c-royal');
       await s.look(0.2, z2 + 6.5, MEDIUM); await s.shot('c-royal-b', { wait: 1500 });
       const z6 = await s.ev(() => window.__s.carriageZ(6));
-      await s.conductor({ x: -0.9, z: z6 + 8 }, { x: 1, z: z6 + 8 }, ['snack'], 0, 0);
-      await s.look(0.2, z6 + 8, MEDIUM); await s.shot('c-family');
+      await s.shotTry('c-family', [[-0.9, 8], [-0.9, 7.6], [-0.8, 8.4], [-0.95, 7.2]].map(([x, dz]) => async () => { await s.conductor({ x, z: z6 + dz }, { x: 1, z: z6 + dz }, ['snack'], 0, 0); await s.look(0.2, z6 + 8, MEDIUM); }));
       const desk = await s.ev(() => window.__s.zoneSpot('desk'));
       if (desk) { await s.conductor(desk, { x: desk.x - 1, z: desk.z }, [], 0, 0); await s.look(desk.x - 0.4, desk.z + 0.3, MEDIUM); await s.shot('c-lobby'); } }
     // Café and sleeper again at the same framing as the run-down train, for the pairs.

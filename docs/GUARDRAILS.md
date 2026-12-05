@@ -26,6 +26,9 @@ Rules every change to Night Express keeps. Run the gate before pushing:
 11. **Fixtures that stand where people do.** A shower tray, a cubicle door, a rain head, a parasol's canopy, a counter's depth: measure them against the spot the person uses (and the height of their head and arms in the gesture they make there), not just against the walls.
 12. **Something fitted once.** A cash stack fitted round the furniture as its first bill landed did not see a nightstand bought later. Fit again when the solids change (`SolidField.version`), and have a compact fallback for cramped rooms.
 13. **A figure posed from the wrong end.** A lying figure's origin is at its feet: placing it from the middle of a lounger laid it on the deck. Measure where the body ends up.
+14. **An audit cap keyed too broadly.** The coplanar check capped its ray tests per label, and unnamed meshes share labels, so four hidden overlaps hid a real one elsewhere. Caps on detectors are per pair of parts and per place (`audit` in `geoaudit.ts`).
+15. **A flourish with no room.** An idle gesture (a raised hand, a jig) or a load pressed against a counter reaches past the body's clearance. Idle moves start only with `IDLE_ROOM` round the conductor; a load pushed against something is turned clear like a load at rest (`Player`, `PRESSING_SPEED`).
+16. **Lit surfaces that bloom.** Only lamps and glows may pass the bloom threshold. A highlight fills only the headroom its surface leaves, and everything lit eases into a shoulder under the threshold (`LIT_KNEE`, `LIT_CEILING` in `materials.ts`): a white table in low sun had flared into a halo ("flashbang"). Check a lighting change with and without highlights on High at golden hour, dusk and night.
 
 ## How to add things without clipping
 

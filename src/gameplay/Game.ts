@@ -5,6 +5,7 @@ import { PlatformView } from '../world/PlatformView';
 import { PLATFORM } from '../world/platformLayout';
 import { INTRO_BEATS } from '../config/coach';
 import * as THREE from 'three';
+import { CarryStack } from './CarryStack';
 import { PoseHistory } from '../world/Interpolation';
 import { SIM_STEP, advanceClock } from '../sim/stepClock';
 import { AudioEngine, isAndroid } from '../audio/AudioEngine';
@@ -319,6 +320,7 @@ export class Game implements World {
     this.econ = structuredClone(ECONOMY);
     this.particles.solids = this.solidField;
     this.cashView.solids = this.solidField;
+    CarryStack.solids = this.solidField;
 
     const storage = new BrowserSaveStorage();
     storage.onWrite = (key, contents) => mirrorSave(key, contents);

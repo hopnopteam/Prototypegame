@@ -65,17 +65,48 @@ export function sourceStay(w: World, zone: Zone, actor: Actor, dt: number, spec:
   zone.repeat = spec.interval;
 
   if (canReturn) {
-    actor.stack.remove(back, () => spec.point());
+    actor.stack.remove(back, () => clearOfSolids(w, spec.point().clone()));
     spec.giveBack!(back);
     w.audio.play('drop', { pitch: 1.2 });
     w.events.emit('item.returned', { item: back, byPlayer: actor.isPlayer });
     return true;
   }
-  actor.stack.add(spec.kind, tmp.copy(spec.point()));
+  const from = clearOfSolids(w, tmp.copy(spec.point()));
+  actor.stack.add(spec.kind, from, overTop(w, from, actor.pos.x, actor.pos.z));
   spec.take();
   actor.view.bounce(0.3);
   w.audio.play('pickup', { pitch: 1 + actor.stack.count * 0.08 });
   if (actor.isPlayer) w.haptics.light();
   w.events.emit('item.picked', { item: spec.kind, byPlayer: actor.isPlayer });
   return true;
+}
+
+/** How far over the top of what holds it a taken item starts its flight (metres). */
+const SOURCE_CLEAR = 0.04;
+
+/**
+ * Zero clipping (drawing only): an item taken from (or given back to) a source starts (or ends) its flight on top of
+ * whatever stands there, never inside it (a cup taken at the urn appeared inside the pile of linen beside it).
+ */
+function clearOfSolids(w: World, p: THREE.Vector3): THREE.Vector3 {
+  const top = w.solids.topAt(p.x, p.y, p.z);
+  if (Number.isFinite(top)) p.y = top + SOURCE_CLEAR;
+  return p;
+}
+
+/** Samples along a flight's ground track. */
+const TRACK_SAMPLES = 10;
+
+/**
+ * Zero clipping (drawing only): the highest thing standing between a source and the carrier, which the item's arc
+ * must clear (a cup from the urn flew through the tall linen cupboard beside it). NaN when the way is open.
+ */
+function overTop(w: World, from: THREE.Vector3, x: number, z: number): number {
+  let top = NaN;
+  for (let i = 1; i < TRACK_SAMPLES; i++) {
+    const f = i / TRACK_SAMPLES;
+    const t = w.solids.columnTop(from.x + (x - from.x) * f, from.z + (z - from.z) * f);
+    if (Number.isFinite(t) && !(t <= top) && t > from.y) top = t;
+  }
+  return top;
 }

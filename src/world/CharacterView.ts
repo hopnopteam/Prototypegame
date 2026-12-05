@@ -424,6 +424,10 @@ function eyelidGeometryFor(skin: string): THREE.BufferGeometry {
  * Little things people do (the world reacts to them): sweeping a cabin, reading on the bed, sipping the tea
  * you brought, checking a watch in the queue, washing hands, stamping tickets, hugging a pillow.
  */
+/** Gestures made standing at a counter; not drawn while walking faster than `GESTURE_WALK_SPEED` (m/s). */
+const COUNTER_GESTURES: ReadonlySet<string> = new Set(['stamp', 'work']);
+const GESTURE_WALK_SPEED = 0.8;
+
 export type CharacterAction = 'none' | 'sweep' | 'read' | 'sip' | 'watch' | 'wash' | 'stamp' | 'hug' | 'wave' | 'look' | 'phone' | 'chat' | 'yawn' | 'waveTicket' | 'stomp' | 'pickup' | 'place' | 'cheer' | 'work' | 'skim' | 'tipCap' | 'heels' | 'jig';
 
 /**
@@ -1018,6 +1022,9 @@ export class CharacterView {
    * Do something for a moment (`seconds`), or keep doing it by calling every frame: the cleaner sweeps
    * while they clean, the porter stamps while checking in. Props appear only while the action runs.
    */
+  /** The ground speed this frame (for gestures that are only made standing). */
+  private gaitSpeed = 0;
+
   act(action: CharacterAction, seconds = 0.25): void {
     const same = action === this.action;
     if (SNAP_ACTIONS.has(action)) {
@@ -1071,6 +1078,13 @@ export class CharacterView {
       this.actionTime -= dt;
       this.actionClock += dt;
       if (this.actionTime <= 0) this.action = 'none';
+    }
+    // Zero clipping: a counter gesture (stamping a ticket, working a machine) belongs to someone standing at the
+    // counter. A job's area is generous, so it could carry on while walking past, the arm out through the wall.
+    if (this.gaitSpeed > GESTURE_WALK_SPEED && COUNTER_GESTURES.has(this.action)) {
+      this.showProp(null);
+      this.showInHand(null);
+      return;
     }
     const a = this.action;
     const spec = ACTION_PROPS[a];
@@ -1486,6 +1500,7 @@ export class CharacterView {
     }
     // Session 64 (owner: "walk only, no running animations until we get the upgrade for movement"): the animation's
     // pace stops at a walk until the conductor has shoes or a speed level (`runGait` 1); the ground speed is unchanged.
+    this.gaitSpeed = speed;
     if (this.runGait < 1) speed = Math.min(speed, WALK_ANIM_SPEED);
     this.bubbleTime += dt;
     if (this.bubble?.visible) {

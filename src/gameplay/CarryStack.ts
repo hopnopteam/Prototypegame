@@ -13,6 +13,9 @@ const BOARD_SCALE = 0.72;
 const FLY_AROUND = 0.5;
 const FLY_LIFT = 0.45;
 const FLY_AHEAD = 0.25;
+/** How far over the tallest thing on its way a flying item's arc passes (metres). */
+const ARC_CLEAR = 0.12;
+const flyTmp = new THREE.Vector3();
 /**
  * Zero clipping: the supplies box tossed from the cart onto the shoulder arcs at least this high over the floor at its
  * peak, over the top of a carriage's 1.1 m walls when it is caught through a doorway.
@@ -140,6 +143,7 @@ export class CarryStack {
       const rz = this.frontDz;
       mesh.rotation.set(0, 0, 0);
       if (from) {
+        CarryStack.fresh(this.anchor);
         const start = this.anchor.worldToLocal(tmp.copy(from));
         const sx = start.x;
         const sy = start.y;
@@ -381,8 +385,11 @@ export class CarryStack {
     return n;
   }
 
-  /** Adds an item; if `from` is given, it flies there from that world position. */
-  add(kind: ItemKind, from?: THREE.Vector3): boolean {
+  /**
+   * Adds an item; if `from` is given, it flies there from that world position, its arc clearing `over` (the world
+   * height of the tallest thing between, when there is one).
+   */
+  add(kind: ItemKind, from?: THREE.Vector3, over = NaN): boolean {
     if (this.isFull) return false;
     this.items.push(kind);
     const mesh = createItemMesh(kind);
@@ -399,6 +406,10 @@ export class CarryStack {
     mesh.rotation.set(0, rest.rotY, 0);
     mesh.scale.setScalar(rest.scale);
     this.placeBoard(mesh, index);
+    // The arc's highest point clears whatever stands between (in the anchor's space; it only turns about y).
+    if (from) CarryStack.fresh(anchor);
+    const overY = Number.isFinite(over) && from ? anchor.worldToLocal(tmp.set(from.x, over, from.z)).y + ARC_CLEAR : -Infinity;
+    if (from) CarryStack.fresh(anchor);
     if (from && this.places[index].at === 'hand') {
       // Into the hand: up from where it was taken and down onto the hand from above, never through the body.
       const start = anchor.worldToLocal(tmp.copy(from));
@@ -409,8 +420,10 @@ export class CarryStack {
       this.tweens.run(0.3, (t) => {
         const r = this.restOf(this.meshes.indexOf(mesh));
         const u = 1 - t;
-        const cy = Math.max(sy, r.y) + 0.35;
+        // A quadratic arc peaks at half its control height above the ends: the control point is set to clear `over`.
+        const cy = Math.max(Math.max(sy, r.y) + 0.35, 2 * overY - (sy + r.y) / 2);
         mesh.position.set(u * u * sx + 2 * u * t * r.x + t * t * r.x, u * u * sy + 2 * u * t * cy + t * t * r.y, u * u * sz + 2 * u * t * r.z + t * t * r.z);
+        if (t < 0.9) this.keepOut(mesh, kind);
         mesh.scale.setScalar(r.scale * (0.7 + 0.3 * t));
       }, { ease: easeInOutCubic, owner: mesh });
     } else if (from) {
@@ -428,10 +441,11 @@ export class CarryStack {
         const r = this.restOf(this.meshes.indexOf(mesh));
         const target = r.y;
         const cx = sz < 0 ? side * FLY_AROUND : (sx + r.x) / 2;
-        const cy = Math.max(sy, target) + FLY_LIFT;
+        const cy = Math.max(Math.max(sy, target) + FLY_LIFT, 2 * overY - (sy + target) / 2);
         const cz = Math.max(sz, r.z) + FLY_AHEAD;
         const u = 1 - t;
         mesh.position.set(u * u * sx + 2 * u * t * cx + t * t * r.x, u * u * sy + 2 * u * t * cy + t * t * target, u * u * sz + 2 * u * t * cz + t * t * r.z);
+        if (t < 0.9) this.keepOut(mesh, kind);
         mesh.scale.setScalar((0.6 + 0.4 * t) * r.scale);
       }, { ease: easeInOutCubic, owner: mesh });
     }
@@ -456,7 +470,8 @@ export class CarryStack {
     this.tweens.kill(mesh);
     this.relayout();
     if (to) {
-      const start = mesh.getWorldPosition(new THREE.Vector3());
+      CarryStack.fresh(mesh);
+      const start = new THREE.Vector3().setFromMatrixPosition(mesh.matrixWorld);
       mesh.removeFromParent();
       this.scene.add(mesh);
       mesh.position.copy(start);
@@ -464,6 +479,7 @@ export class CarryStack {
         const end = to();
         mesh.position.lerpVectors(start, end, t);
         mesh.position.y += Math.sin(t * Math.PI) * 0.6;
+        if (t < 0.9) this.keepOut(mesh);
         mesh.scale.setScalar(1 - t * 0.5);
       }, {
         ease: easeInOutCubic,
@@ -600,6 +616,40 @@ export class CarryStack {
         mesh.scale.setScalar(s0 + (r.scale - s0) * t);
         mesh.quaternion.slerpQuaternions(q0, q1, t);
       }, { owner: mesh, ease: easeInOutCubic });
+    }
+  }
+
+  /** Every solid of the train and the platform (set by the game): a flying item is kept out of them. */
+  static solids: { topAt(x: number, y: number, z: number): number } | null = null;
+
+  /**
+   * Zero clipping (drawing only): an item on its way into or out of the hands never passes through anything; inside
+   * a solid it is lifted onto its top (a cup from the urn swung through the tall linen cupboard beside it).
+   */
+  private keepOut(mesh: THREE.Object3D, kind?: ItemKind): void {
+    const solids = CarryStack.solids;
+    if (!solids || !mesh.parent) return;
+    CarryStack.fresh(mesh);
+    const p = flyTmp.setFromMatrixPosition(mesh.matrixWorld);
+    const top = solids.topAt(p.x, p.y, p.z);
+    if (!Number.isFinite(top)) return;
+    p.y = top + (kind ? ITEM_HEIGHT[kind] * 0.5 : 0.08) + 0.02;
+    mesh.position.copy(mesh.parent.worldToLocal(p));
+  }
+
+  /**
+   * The world matrices from the scene down to `o`, composed now. A character's root is composed once a frame by the
+   * batch (`matrixWorldAutoUpdate` off), so between frames (and in lockstep runs, between samples) it lags: an item
+   * taken while walking started its flight from where its carrier had been.
+   */
+  private static fresh(o: THREE.Object3D): void {
+    const chain: THREE.Object3D[] = [];
+    for (let n: THREE.Object3D | null = o; n; n = n.parent) chain.push(n);
+    for (let i = chain.length - 1; i >= 0; i--) {
+      const n = chain[i];
+      if (n.matrixAutoUpdate) n.updateMatrix();
+      if (n.parent) n.matrixWorld.multiplyMatrices(n.parent.matrixWorld, n.matrix);
+      else n.matrixWorld.copy(n.matrix);
     }
   }
 }

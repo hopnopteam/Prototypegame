@@ -103,4 +103,17 @@ export class SolidField {
     }
     return top;
   }
+
+  /** The top of the highest solid standing at (x, z) at any height, or NaN if there is none (an arc's clearance). */
+  columnTop(x: number, z: number): number {
+    const list = this.grid.get(Math.floor(x / CELL) * 100003 + Math.floor(z / CELL));
+    if (!list) return NaN;
+    const b = this.boxes;
+    let top = NaN;
+    for (const i of list) {
+      const o = i * 6;
+      if (x > b[o] && x < b[o + 3] && z > b[o + 2] && z < b[o + 5] && !(b[o + 4] <= top)) top = b[o + 4];
+    }
+    return top;
+  }
 }
