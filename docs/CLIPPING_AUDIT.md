@@ -167,13 +167,14 @@ What remains, largest first (samples over all eight scenarios):
 | Staff and guests' arms at a wall (3–8 cm) | ~100 | to look at |
 | Guests at the platform's ticket kiosk window (2–6 cm) | 22 | to look at |
 
-## Hidden by the audit's own cap (found 4 Dec)
+## Hidden by the audit's own cap (found and fixed 4 Dec)
 
-The coplanar check stops looking at a pair of labels after four hidden hits, and labels are shared by many unnamed
-meshes (`mesh/… part 6`), so an overlap can stay unreported until other geometry changes the order the triangles are
-visited. With the cap lifted (400), the shipped look on the Countryside reads 0; the classic look shows one pre-existing
-overlap in the Family Sleeper's bunk rooms (upper-bunk height, tiers 2–5, present on the previous commit too) and the
-Riviera one. Both are to fix, and the cap should become per mesh rather than per label.
+The coplanar check stopped ray-testing a pair of labels after four hidden hits, and labels are shared by many unnamed
+meshes (`mesh/… part 6`), so a real overlap could stay unreported behind four hidden ones elsewhere. The cap is now per
+pair of parts and per metre (`audit` in `src/geoaudit.ts`), and the two it had hidden are fixed: the Family Sleeper's
+painted footboard band (classic look, tiers 2–5) sat level with the bunk frame's top (now 1 cm under it), and a crack
+branching off a run-down wall's hole climbed past the wall's cap (both ends of a crack now stay on the plaster). Every
+variant reads 0 again: Countryside, Riviera, classic look, classic Riviera.
 
 ## Gameplay positions for the owner's decision (§4)
 
