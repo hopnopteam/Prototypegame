@@ -78,9 +78,12 @@ change to the game, `npm run app:sync` again. The app icon and launch screen are
   unsigned, to be signed by hand as below.
 - Signing: the upload key lives outside the repository with the owner (keystore file, alias `upload`, and its
   password); Play App Signing holds the release key. Sign each bundle with the same upload key:
-  `jarsigner -keystore nightexpress-upload.jks -signedjar night-express-<run>.aab night-express-store-<run>-unsigned.aab upload`
+  `jarsigner -keystore night-express-upload-2026.jks -signedjar night-express-<run>.aab night-express-store-<run>-unsigned.aab upload`
   (it asks for the password), then `jarsigner -verify night-express-<run>.aab`. A lost upload key can be reset
-  through Play Console support, but only with the account owner's request.
+  through Play Console support, but only with the account owner's request. The first key
+  (`nightexpress-upload.jks`, SHA-256 `E8:CB:1F:A9:…:0E:3F`) was lost; on 5 Dec 2026 a new one was made
+  (`night-express-upload-2026.jks`, SHA-256 `58:6D:21:0D:…:AC:BE`, its `upload_certificate.pem` for the reset
+  request in Play Console → Test and release → App integrity → Request upload key reset).
 - Target: API 36 (Capacitor 8), as Play requires for new apps.
 - Adjust (session 45): the native Android SDK 5.8.1 with the Play install referrer and the advertising id
   client, started in `NightExpressApp` (app token `sgueyly4m60w`); it tracks installs, attribution and sessions
