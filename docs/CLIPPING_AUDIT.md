@@ -152,7 +152,7 @@ Dynamic, samples (one a second of play) by scenario, 5 minutes each:
 | end | 343 | 112 | 69 | 28 | 15 |
 | broken | 229 | 112 | 99 | 12 | 1 |
 | mid | 116 | 73 | 36 | 32 | 5 |
-| riviera | 438 | 199 | 124 | 28 | 47 |
+| riviera | 438 | 200 | 124 | 28 | 47 |
 | riviera-new | 41 | 1 | 0 | 1 | 0 |
 | riviera-broken | 451 | 297 | 196 | 48 | 53 |
 
