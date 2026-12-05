@@ -42,7 +42,11 @@ function emit(result) {
   // Visual overhaul: Fredoka (OFL), the display face of the new look's HUD numbers and titles (only used under body.look-new).
   const fredoka = readFileSync(resolve(root, 'node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2')).toString('base64');
   const fontFace = `@font-face { font-family: 'Jost'; font-style: normal; font-weight: 100 900; font-display: block; src: url(data:font/woff2;base64,${jost}) format('woff2'); }\n${serifFace(400)}\n${serifFace(700)}\n${serifFace(900)}\n${serifFace(400, 'italic')}\n@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 600; font-display: swap; src: url(data:font/woff2;base64,${fredoka}) format('woff2'); }`;
-  const head = `<title>Night Express</title>\n<style>\n${fontFace}\n${css}\n</style>\n`;
+  // The loading screen's painted art (owner, 5 Dec): inlined so it is part of the very first paint, plus a tiny copy
+  // that blurs into the backdrop where the screen is wider than the picture.
+  const art = (file) => `url(data:image/webp;base64,${readFileSync(resolve(root, 'assets/loading', file)).toString('base64')})`;
+  const loaderArt = `:root { --loader-art: ${art('loading.webp')}; --loader-art-blur: ${art('loading-blur.webp')}; }`;
+  const head = `<title>Night Express</title>\n<style>\n${fontFace}\n${loaderArt}\n${css}\n</style>\n`;
   const script = `<script>\n${js}\n</script>\n`;
   // The Artifact skeleton already pads :root by the safe-area insets, so the fragment must not add them again.
   const artifactFit = '<style>:root { --safe-top: 0px; --safe-bottom: 0px; } html { box-sizing: border-box; }</style>\n';

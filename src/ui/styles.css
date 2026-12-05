@@ -811,6 +811,35 @@ ul.perks li::before { content: ''; width: 10px; height: 10px; border-radius: 50%
 .loader-hint .loading { opacity: 0.6; }
 .loader-credit { font-weight: 700; font-size: 11px; letter-spacing: 0.3em; text-indent: 0.3em; text-transform: uppercase; opacity: 0.4; }
 
+/* The painted loading art (owner, 5 Dec: "adjust according to all resolution, never pixelated or weirdly stretched").
+   The picture keeps its own proportions: on a phone it covers the screen, trimmed a little at the sides or the top and
+   bottom (anchored just above the middle so the conductor stays whole); on a screen wider than 4:5 (tablets, desktop)
+   the whole picture shows at full height over a soft blur of itself. It is stored at 1440 px wide, so a 1440p phone
+   draws it 1:1. The tunnel's loading card (the line change) keeps its own dark look. */
+.loader:not(.tunnel) { background: #6EC3F5; }
+.loader-art { position: absolute; inset: 0; pointer-events: none; isolation: isolate; overflow: hidden; }
+/* The picture, with a soft dusk over its foot so the loading bar reads over the carpet. */
+.loader-art::before {
+  content: ''; position: absolute; inset: 0; background-repeat: no-repeat;
+  background-image: linear-gradient(180deg, transparent 80%, #0B122244 88%, #0B1222CC 100%), var(--loader-art);
+  background-size: 100% 100%, cover; background-position: 0 0, 50% 42%;
+}
+/* Wider than 4:5 (tablets, desktop): the whole picture at full height over a blur of itself. */
+.loader-art::after { content: none; }
+@media (min-aspect-ratio: 4/5) {
+  .loader-art::before { background-size: 100% 100%, contain; background-position: 0 0, 50% 50%; }
+  .loader-art::after {
+    content: ''; position: absolute; inset: -8%; z-index: -1;
+    background: var(--loader-art-blur) center / cover no-repeat; filter: blur(28px) saturate(1.1) brightness(0.92);
+  }
+}
+.loader.tunnel .loader-art { display: none; }
+/* Over the art the picture is the title: no moon, no name card, just the bar, the word and the credit at the foot. */
+.loader:not(.tunnel) .loader-moon, .loader:not(.tunnel) .loader-card { display: none; }
+.loader:not(.tunnel) .loader-foot { grid-row: 2; margin-bottom: 6px; gap: 6px; }
+.loader:not(.tunnel) .loader-hint { height: 18px; font-size: 12px; text-shadow: 0 1px 3px #000A; }
+.loader:not(.tunnel) .loader-credit { grid-row: 3; opacity: 0.75; font-size: 10px; text-shadow: 0 1px 2px #0008; }
+
 /* ── Level up (session 26): a celebration card, not a list ── */
 .levelup-sheet header { display: none; }
 .levelup-sheet .content { align-items: stretch; padding-top: 18px; }
