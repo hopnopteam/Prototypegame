@@ -72,6 +72,10 @@ change to the game, `npm run app:sync` again. The app icon and launch screen are
 - The bundle: the `store` job in `.github/workflows/android-apk.yml` builds an unsigned
   `night-express-store-<run>-unsigned.aab` (release `android-store-<run>`) on every push. `versionCode` is the
   run number, so each new bundle is higher than the last, as Play requires.
+- Signing on CI: with the repository secrets `UPLOAD_KEYSTORE_B64` (the `nightexpress-upload.jks` file as base64),
+  `UPLOAD_KEYSTORE_PASSWORD` (and `UPLOAD_KEY_PASSWORD` only if the key's password differs) set, the `store` job signs
+  the bundle itself and publishes `night-express-store-<run>.aab`, ready for the Play Console. Without them it stays
+  unsigned, to be signed by hand as below.
 - Signing: the upload key lives outside the repository with the owner (keystore file, alias `upload`, and its
   password); Play App Signing holds the release key. Sign each bundle with the same upload key:
   `jarsigner -keystore nightexpress-upload.jks -signedjar night-express-<run>.aab night-express-store-<run>-unsigned.aab upload`
