@@ -35,6 +35,10 @@ const PLAYER_SCALE = 1.1;
 const IDLE_MOVES: readonly [CharacterAction, number][] = [['heels', 2.6], ['watch', 2.6], ['tipCap', 1.4], ['look', 4.6], ['jig', 2.2], ['yawn', 2.1]];
 /** Seconds standing before the first idle move, and the rest between moves (in turn). */
 const IDLE_FIRST = 3.5;
+/** Below this speed (m/s) a conductor pushing into something is drawn as standing (their load turned clear). */
+const PRESSING_SPEED = 0.6;
+/** How much room (metres) the conductor needs round them for an idle flourish. */
+const IDLE_ROOM = 0.6;
 const IDLE_GAPS = [4.5, 6.5, 5.5];
 
 /** The conductor: one finger to walk, everything else happens by walking over things. */
@@ -242,8 +246,12 @@ export class Player implements Actor {
     // Zero clipping (drawing only): standing still with a stack in front, the conductor is drawn turned so it clears
     // the walls and furniture (a tray over the desk dipped into it). `facing` itself is unchanged.
     const reach = this.stack.stacked > 0 ? STACK_NOSE + this.stack.reach : 0;
-    const target = reach > 0 && !moving ? clearFacing(w.map.playerWalk, this.pos.x, this.pos.z, this.facing, reach, STACK_HALF) : this.facing;
-    if (Number.isNaN(this.shownFacing) || moving) this.shownFacing = target;
+    // Pressed up against a counter the stick still says "moving" while the body has stopped: that counts as standing
+    // for the drawing (the tray reached into the desk as the conductor walked up to it).
+    const pressing = moving && this.speedNow < PRESSING_SPEED;
+    const still = !moving || pressing;
+    const target = reach > 0 && still ? clearFacing(w.map.playerWalk, this.pos.x, this.pos.z, this.facing, reach, STACK_HALF) : this.facing;
+    if (Number.isNaN(this.shownFacing) || !still) this.shownFacing = target;
     else this.shownFacing = dampAngle(this.shownFacing, target, SHOWN_TURN, dt);
     this.view.setFacing(this.shownFacing);
     // Character pass 2: what is carried sets the arms, and every item taken or handed over gets its own quick move.
@@ -292,6 +300,10 @@ export class Player implements Actor {
     }
     if (this.idleMove && this.view.currentAction !== this.idleMove) this.idleMove = null;
     if (this.idleSeconds < this.idleNext || this.view.currentAction !== 'none') return;
+    // Zero clipping: a flourish (a raised hand, a jig) only where there is room for it; beside a wall or a counter
+    // the conductor simply stands (a cap tipped by the lobby's window put a hand through the wall).
+    const walk = w.map.playerWalk;
+    if (!walk.clearOfWalls(this.pos.x, this.pos.z, IDLE_ROOM) || !walk.clearOfFurniture(this.pos.x, this.pos.z, IDLE_ROOM)) return;
     const [move, seconds] = IDLE_MOVES[this.idleTurn % IDLE_MOVES.length];
     this.view.act(move, seconds);
     this.idleMove = move;
