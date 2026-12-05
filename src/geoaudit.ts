@@ -202,10 +202,14 @@ export function audit(root: THREE.Object3D): AuditIssue[] {
             prev.area += area;
             continue;
           }
-          const tries = hiddenTries.get(id) ?? 0;
+          // The cap on ray tests is per pair of parts and per metre of floor, never per label: labels like
+          // "mesh/MeshStandardMaterial part N" are shared by many meshes, and a label-wide cap once hid two real
+          // overlaps behind four hidden ones elsewhere (found 4 Dec).
+          const where = `${a.part < b.part ? a.part + ':' + b.part : b.part + ':' + a.part}@${Math.round(point.x)},${Math.round(point.y)},${Math.round(point.z)}`;
+          const tries = hiddenTries.get(where) ?? 0;
           if (tries >= 4) continue;
           if (!visible(targets, point, a.n)) {
-            hiddenTries.set(id, tries + 1);
+            hiddenTries.set(where, tries + 1);
             continue;
           }
           const c = point;

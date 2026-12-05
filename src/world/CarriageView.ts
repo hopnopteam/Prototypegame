@@ -2166,8 +2166,11 @@ export class CarriageView {
       };
       const top = FLOOR_Y + wall.height - 0.04;
       const crack = (u0: number, y0: number, u1: number, y1: number, width = PLASTER_CRACK_W): void => {
-        const y1c = Math.min(top, Math.max(FLOOR_Y + SKIRT_WORN_H + 0.03, y1));
-        put((u0 + u1) / 2, (y0 + y1c) / 2, Math.hypot(u1 - u0, y1c - y0) + width * 0.5, width, PLASTER_CRACK_OUT, PLASTER_CRACK_DEPTH, PLASTER_CRACK, Math.atan2(y1c - y0, u1 - u0));
+        // Both ends kept on the plaster: a crack's branch off a hole's top corner climbed past the cap.
+        const clampY = (y: number): number => Math.min(top, Math.max(FLOOR_Y + SKIRT_WORN_H + 0.03, y));
+        const y0c = clampY(y0);
+        const y1c = clampY(y1);
+        put((u0 + u1) / 2, (y0c + y1c) / 2, Math.hypot(u1 - u0, y1c - y0c) + width * 0.5, width, PLASTER_CRACK_OUT, PLASTER_CRACK_DEPTH, PLASTER_CRACK, Math.atan2(y1c - y0c, u1 - u0));
       };
       // A ragged hole: broken plaster round it, the dark gap behind (two overlapping pieces, so it is never a neat
       // rectangle), and laths across it, one snapped short.
@@ -4485,5 +4488,6 @@ function buildBunk(b: GeoBuilder, r: Rect, theme: CarriageTheme, tier: number): 
   const lz = r.z1 - inset;
   for (const lx of [r.x0 + 0.12, r.x0 + 0.38]) b.box(lx, (y + top) / 2, lz + 0.02, 0.03, top - y, 0.03, frame, 0, FLAT);
   for (let i = 1; i <= 3; i++) b.box(r.x0 + 0.25, y + (top - y) * (i / 4), lz + 0.02, 0.28, 0.025, 0.03, frame, 0, FLAT);
-  if (tier >= 2) b.box(cx, top - (NEW_LOOK ? 0.105 : 0.095), r.z1 - inset, w - 0.1, 0.05, 0.02, theme.deep, 0, FLAT);
+  // The painted band on the foot, its top just under the frame's (level with it, the two flickered in the classic look).
+  if (tier >= 2) b.box(cx, top - 0.105, r.z1 - inset, w - 0.1, 0.05, 0.02, theme.deep, 0, FLAT);
 }
