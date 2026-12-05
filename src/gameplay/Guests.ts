@@ -314,6 +314,9 @@ export function* warmPassengerLooks(): Generator<void, void> {
  */
 /** Zero clipping: how far a seated diner is drawn back from their table, and how far behind them their back reaches. */
 const SEAT_BACK = 0.2;
+/** Two guests sat back to back are drawn at least this far apart (metres), when seats lie within `SEAT_PAIR_SIDE` across. */
+const SEAT_PAIR_GAP = 0.62;
+const SEAT_PAIR_SIDE = 0.45;
 /** Zero clipping: how far a child's body and arms reach from their middle. */
 const CHILD_ROOM = 0.2;
 /** Zero clipping: where a swimmer resting on a pool lounger lies from, past the lounger's middle (their feet). */
@@ -1260,6 +1263,15 @@ export class Guests {
             return true;
           };
           while (back > 0 && !clear(back + SEAT_BEHIND)) back -= 0.02;
+          // Nor back into the guest in the next seat behind (chairs back to back between two tables): each of the
+          // two keeps to its half of the gap between them.
+          for (const other of seat.venue.seats) {
+            if (other === seat) continue;
+            const ox = other.sit.x - seat.sit.x, oz = other.sit.z - seat.sit.z;
+            const behind = -(ox * fx + oz * fz);
+            if (behind <= 0 || Math.abs(ox * fz - oz * fx) > SEAT_PAIR_SIDE) continue;
+            back = Math.min(back, (behind - SEAT_PAIR_GAP) / 2);
+          }
           back = Math.max(0, back);
           guest.view.setPosition(seat.sit.x - fx * back, y + seat.layout.top - 0.24, seat.sit.z - fz * back);
           guest.view.setFacing(f);

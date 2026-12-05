@@ -401,7 +401,7 @@ export class PlatformView {
     this.painter.setFacing(-Math.PI / 2);
     this.group.add(this.painter.root);
 
-    this.strollers = new Strollers(this.group, PLATFORM_X0, () => this.kioskOwned, () => [...this.solids, ...this.upgradeSolids, ...this.strollerSolids]);
+    this.strollers = new Strollers(this.group, PLATFORM_X0, () => this.kioskOwned, () => [...this.solids, ...this.upgradeSolids, ...this.strollerSolids, PLATFORM.bench]);
 
     this.master = new CharacterView(MASTER_LOOK);
     this.master.leans = false;

@@ -102,10 +102,12 @@ export function buildBookingOffice(b: GeoBuilder, r: Rect, panel: string = PALET
 function buildTicketKiosk(b: GeoBuilder, r: Rect, panel: string): void {
   const y = FLOOR_Y;
   const H = 1.04;
-  const x0 = r.x0 - 0.16;
+  // Zero clipping: the booth hugs the counter (it stood 16 cm out into the queue at the window and the porter at its
+  // end), and the ticket ledge stays inside its wall's line.
+  const x0 = r.x0 - 0.08;
   const x1 = r.x1 + 0.02;
-  const z0 = r.z0 - 0.16;
-  const z1 = r.z1 + 0.16;
+  const z0 = r.z0 - 0.08;
+  const z1 = r.z1 + 0.08;
   const T = 0.07;
   const cream = PALETTE.creamBand;
   b.object('platform:ticketKiosk');
@@ -124,7 +126,7 @@ function buildTicketKiosk(b: GeoBuilder, r: Rect, panel: string): void {
   for (const ez of [z0 - 0.006, z1 + 0.006]) {
     for (const dx of [0.25, 0.62]) b.box(x0 + dx, y + 0.55, ez, 0.26, 0.5, 0.012, PALETTE.navyDark, 0, { shade: 0.85, surface: 'paint' });
   }
-  b.box(x0 - 0.06, y + H - 0.02, (r.z0 + r.z1) / 2, 0.12, 0.03, 0.9, cream, 0, { shade: 1, surface: 'varnish' });
+  b.box(x0 + 0.03, y + H - 0.02, (r.z0 + r.z1) / 2, 0.12, 0.03, 0.9, cream, 0, { shade: 1, surface: 'varnish' });
   // Turned corner posts with brass caps, a little taller than the walls.
   for (const [px, pz] of [[x0 + T / 2, z0 + T / 2], [x0 + T / 2, z1 - T / 2], [x1 - 0.04, z0 + T / 2], [x1 - 0.04, z1 - T / 2]] as const) {
     b.cylinder(px, y + 0.6, pz, 0.045, 0.05, 1.2, cream, 10, 'y', { shade: 0.95, surface: 'varnish' });

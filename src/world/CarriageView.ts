@@ -166,13 +166,15 @@ const LITTER_SCALE = 1.35;
  * by the front panel, and how far its door stands open (radians from shut). */
 // Zero clipping: a wider doorway (guests brushed its edges walking in) and a door that swings just past flat, toward
 // the front (at 1.35 its leaf brushed a guest at the loo's spot).
-const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.16, post: 0.1, open: 1.66 };
+const CUBICLE = { thick: 0.035, gap: 0.1, height: 0.86, stub: 0.06, post: 0.1, open: 1.6 };
 /** Session 53: the shower's curtain rail and corner shelf heights. */
 const SHOWER = { rail: 1.0, shelf: 0.74 };
 /** The shower tray's height (a low walk-in tray, under the 1 cm a foot may rest in). */
 const SHOWER_TRAY = 0.01;
 /** How far out from the wall the shower's rain head hangs. */
 const SHOWER_HEAD_OUT = 0.15;
+/** How far in from the shower's back end its riser stands (clear of the gathered curtain at the corner). */
+const SHOWER_RISER_BACK = 0.17;
 /** The rail's stub across the open side, from the wall to just past the gathered curtain. */
 const SHOWER_STUB = 0.28;
 const WASH_SHELF = { side: 0.03, middle: 0.33, top: 0.6, height: 0.64 };
@@ -3517,7 +3519,9 @@ export function buildProp(b: GeoBuilder, lamps: GeoBuilder, prop: PropDef, theme
       // The tiled panel on the outer wall (small square tiles in two tones).
       b.box(r.x1 - 0.008, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY) / 2, cz, 0.012, SHOWER.rail - SHOWER_TRAY, d - 0.02, tile, 0, { shade: 0.95, surface: 'ceramic', pattern: PATTERN.checker, color2: tile2, scale: 0.09 });
       // The riser, the rain head on its arm, and the mixer.
-      const rz = cz + 0.05;
+      // Zero clipping: the riser in the back corner, away from where a guest stands to shower (mid-tray, the rain head
+      // was at their head's height right beside it).
+      const rz = r.z1 - SHOWER_RISER_BACK;
       b.cylinder(r.x1 - 0.04, y + SHOWER_TRAY + (SHOWER.rail - SHOWER_TRAY - 0.04) / 2, rz, 0.014, 0.014, SHOWER.rail - SHOWER_TRAY - 0.04, metal, 8, 'y', metalStyle);
       // Zero clipping: the rain head on a short arm, close to the wall (it hung over the showering guest's head).
       b.cylinder(r.x1 - 0.04 - 0.05, top - 0.04, rz, 0.012, 0.012, 0.1, metal, 8, 'x', metalStyle);
