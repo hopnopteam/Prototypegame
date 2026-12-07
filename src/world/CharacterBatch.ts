@@ -366,6 +366,8 @@ function reference(attributes: string[], from: THREE.BufferGeometry | null, inde
 export class CharacterBatch {
   /** The Grand Departure: nobody is drawn while the old train rolls into its shed and the new one runs for the tunnel. */
   hideEveryone = false;
+  /** The first-person build: anyone whose feet are within this of the eyes (metres, on the floor) is not drawn. */
+  nearCut = 0;
   /** Zero clipping (dev tool, `?clip=1`): treat everyone as on screen, so every figure is posed in full and checked. */
   everyoneInView = false;
   /** Add to the scene once: it holds the batched meshes. */
@@ -497,6 +499,11 @@ export class CharacterBatch {
         this.sphere.center.set(0, CULL_HEIGHT, 0).applyMatrix4(root.matrixWorld);
         this.sphere.radius = CULL_RADIUS * root.scale.x;
         inView = this.frustum.intersectsSphere(this.sphere);
+      }
+      if (inView && this.nearCut > 0 && camera) {
+        const e = root.matrixWorld.elements;
+        const cp = camera.position;
+        if (Math.hypot(e[12] - cp.x, e[14] - cp.z) < this.nearCut) inView = false;
       }
       const drawn = inView && (!this.hideEveryone || root.userData.cinematic === true) && root.visible && visibleChain(parent);
       // Final audit (B05): whether this figure was drawn, for work that only matters on screen (the arms' clearance).

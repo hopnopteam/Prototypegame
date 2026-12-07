@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { VISUALS } from '../config/visuals';
 import { damp, dampAngle } from '../core/math';
+import { FIRST_PERSON, FPS } from '../config/cameraStyle';
+import { FLOOR_Y } from './CarriageView';
 
 /**
  * Pads, tiles and the guide arrow draw on their own camera layer, so the intro can show the train alone
@@ -106,6 +108,14 @@ export class CameraRig {
     if (m < 1e-6) {
       out.x = 0;
       out.y = 0;
+      return out;
+    }
+    if (FIRST_PERSON) {
+      // Up the stick walks the way the eyes look, sideways steps to the side (forward (sin h, cos h), right (−cos h, sin h)).
+      const fx = Math.sin(this.heading);
+      const fz = Math.cos(this.heading);
+      out.x = -sy * fx - sx * fz;
+      out.y = -sy * fz + sx * fx;
       return out;
     }
     // Ground distances along the view are foreshortened on screen by sin(pitch): undo it.
@@ -254,9 +264,77 @@ export class CameraRig {
     return this.direct;
   }
 
+  /**
+   * The first-person build: the way the eyes look (radians: forward is (sin h, cos h) in train x/z; π looks toward the
+   * locomotive) and up or down (radians, negative looks down).
+   */
+  heading = Math.PI;
+  lookPitch = (FPS.pitchRest * Math.PI) / 180;
+  /** Drags the view (pixels on screen: right turns right, down looks down). */
+  look(dx: number, dy: number): void {
+    this.heading -= dx * FPS.lookPerPixel;
+    this.lookPitch = Math.min((FPS.pitchMax * Math.PI) / 180, Math.max((FPS.pitchMin * Math.PI) / 180, this.lookPitch - dy * FPS.lookPerPixel));
+  }
+  /** Turns the view toward a heading (the way a dash or the autopilot walks), at `sharpness`. */
+  turnToward(heading: number, sharpness: number, dt: number): void {
+    this.heading = dampAngle(this.heading, heading, sharpness, dt);
+  }
+  /** Eases the view's tilt back toward its rest (walking somewhere on its own). */
+  settlePitch(dt: number): void {
+    this.lookPitch = damp(this.lookPitch, (FPS.pitchRest * Math.PI) / 180, 2, dt);
+  }
+
+  private updateFirstPerson(dt: number, x: number, z: number): void {
+    // A new thing to see (a reveal, a coupling): turn to look at it while it lasts.
+    if (this.overrideTarget && this.overrideTime > 0) {
+      this.overrideTime -= dt;
+      const dx = this.overrideTarget.x - x;
+      const dz = this.overrideTarget.z - z;
+      if (Math.hypot(dx, dz) > 0.6) {
+        this.heading = dampAngle(this.heading, Math.atan2(dx, dz), FPS.followTurn, dt);
+        const down = Math.atan2(-FPS.eye * 0.7, Math.hypot(dx, dz));
+        this.lookPitch = damp(this.lookPitch, Math.max((FPS.pitchMin * Math.PI) / 180, down), FPS.followTurn, dt);
+      }
+      if (this.overrideTime <= 0) this.overrideTarget = null;
+    }
+    let sr = 0;
+    let su = 0;
+    if (this.shakeTime > 0) {
+      this.shakeTime -= dt;
+      const k = this.shakeStrength * Math.min(1, this.shakeTime * 3) * 0.25;
+      sr = (Math.random() - 0.5) * k;
+      su = (Math.random() - 0.5) * k;
+      if (this.shakeTime <= 0) this.shakeStrength = 0;
+    }
+    const fx = Math.sin(this.heading);
+    const fz = Math.cos(this.heading);
+    const cp = Math.cos(this.lookPitch);
+    // Keep the 2D view vectors in step (other systems read them).
+    this.forward.set(fx, fz);
+    this.right.set(-fz, fx);
+    const cam = this.camera;
+    const ex = x - fz * sr;
+    const ez = z + fx * sr;
+    const ey = FLOOR_Y + FPS.eye + su;
+    cam.position.set(ex, ey, ez);
+    cam.lookAt(ex + fx * cp, ey + Math.sin(this.lookPitch), ez + fz * cp);
+    if (cam.fov !== this.fov) {
+      cam.fov = this.fov;
+      cam.updateProjectionMatrix();
+    }
+    // Scenery, the lighting and the ambient life stage themselves round the conductor.
+    this.focus.set(x, 0, z);
+    this.distance = this.baseDistance;
+    this.initialised = true;
+  }
+
   update(dt: number, followX: number, followZ: number): void {
     if (this.direct) {
       this.updateDirect(dt);
+      return;
+    }
+    if (FIRST_PERSON) {
+      this.updateFirstPerson(dt, followX, followZ);
       return;
     }
     const cfg = VISUALS.camera;

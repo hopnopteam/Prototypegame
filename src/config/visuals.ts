@@ -1,4 +1,4 @@
-import { applyTune, CAMERA_STYLE, styleTune } from './cameraStyle';
+import { applyFirstPerson, applyTune, CAMERA_STYLE, styleTune } from './cameraStyle';
 import { NEW_LOOK, NEW_LOOK_NIGHT, NEW_LOOK_TIERS } from './look';
 import { ACTIVE_ROUTE } from './routes';
 /**
@@ -275,7 +275,8 @@ export const VISUALS = {
 };
 
 // Session 58: the My Perfect Hotel camera build sets its own view (config/cameraStyle.ts).
-if (CAMERA_STYLE !== 'default') applyTune(VISUALS.camera, styleTune());
+if (CAMERA_STYLE === 'fps') applyFirstPerson(VISUALS.camera);
+else if (CAMERA_STYLE !== 'default') applyTune(VISUALS.camera, styleTune());
 
 // Visual overhaul (config/look.ts): the new look's night, light and tiers over the classic ones, before anything reads them.
 function deepAssign(target: Record<string, unknown>, from: Record<string, unknown>): void {

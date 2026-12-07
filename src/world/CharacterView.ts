@@ -807,6 +807,25 @@ export class CharacterView {
     CharacterView.batch?.register(this.root);
   }
 
+  /**
+   * The first-person build: the body is not drawn (the camera is its eyes), only what it carries, with the stack held
+   * low in front of the eyes (`stackY`, `stackZ`, in the figure's own scale).
+   */
+  firstPerson(stackY: number, stackZ: number): void {
+    this.stackAnchor.position.set(0, stackY - this.body.position.y, stackZ);
+    const keep = (o: THREE.Object3D): boolean => {
+      for (let n: THREE.Object3D | null = o; n && n !== this.root; n = n.parent) {
+        if (n === this.stackAnchor || n === this.boardAnchor || n === this.trolleyAnchor || this.handAnchors.includes(n)) return true;
+      }
+      return false;
+    };
+    this.root.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh || (o as THREE.Sprite).isSprite) {
+        if (!keep(o)) o.visible = false;
+      }
+    });
+  }
+
   /** Changes outfit in place (geometry is cached per look, so this is cheap after the first time). */
   setLook(look: CharacterLook): void {
     this.look = look;

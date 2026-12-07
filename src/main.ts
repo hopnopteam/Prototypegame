@@ -87,7 +87,7 @@ async function boot(): Promise<void> {
   }
   ui.bind(game);
   // Session 58: the My Perfect Hotel camera build's tuning panel.
-  if (CAMERA_STYLE !== 'default') new CameraTuner(document.body, game.stage.rig, game.econ.camera);
+  if (CAMERA_STYLE !== 'default' && CAMERA_STYLE !== 'fps') new CameraTuner(document.body, game.stage.rig, game.econ.camera);
   (window as unknown as { nightExpress: Game }).nightExpress = game;
   // Zero clipping (dev tool): `?clip=1` exposes the read-only clip detector; scripts/clip-run.mjs samples it.
   if (new URLSearchParams(location.search).get('clip') === '1') void import('./debug/ClipDetector').then((m) => { (window as unknown as { __clip: unknown }).__clip = new m.ClipDetector(game); });

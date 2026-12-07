@@ -1,4 +1,4 @@
-import { CUTAWAY_FRONT, CUTAWAY_SIDE } from '../config/cameraStyle';
+import { CUTAWAY_FRONT, CUTAWAY_SIDE, FIRST_PERSON, FPS } from '../config/cameraStyle';
 import { ACTIVE_ROUTE, routeItem, type RouteLayout } from '../config/routes';
 import { rect, type CarriageType, type ItemKind, type Rect, type Vec2, type VenueKind } from '../core/types';
 
@@ -54,7 +54,8 @@ export const SHOE_FROM_PARTITION = 0.68;
 export const ROOM_DOOR_WIDTH = 1.4;
 /** A doorway centred on a room's corridor wall. */
 const centredDoor = (z0: number, z1: number): [number, number] => [(z0 + z1) / 2 - ROOM_DOOR_WIDTH / 2, (z0 + z1) / 2 + ROOM_DOOR_WIDTH / 2];
-export const EXTERIOR_WALL_HEIGHT = 1.1;
+/** The first-person build (config/cameraStyle.ts) raises every wall to a room's height under a ceiling. */
+export const EXTERIOR_WALL_HEIGHT = FIRST_PERSON ? FPS.wallHeight : 1.1;
 /**
  * Walls between rooms (owner: "the walls of the rooms higher… objects in the room are exceeding the wall… like My
  * Perfect Hotel, walls correctly proportioned"): as tall as the outer walls, so beds, wardrobes and the four-poster
@@ -74,7 +75,7 @@ export const ROOM_DOOR = { hingeInset: 0.04, meetGap: 0.01, swing: Math.PI * 0.4
  * The rear end wall faces the camera (it looks down the train from the back): cut down to a low sill so the
  * end of every carriage, where its improvement and staff tiles stand, is in full view.
  */
-export const CUTAWAY_WALL_HEIGHT = 0.36;
+export const CUTAWAY_WALL_HEIGHT = FIRST_PERSON ? FPS.wallHeight : 0.36;
 /**
  * Walls along the train between the corridor and the rooms: as tall as the rest, except in the side-view camera build
  * (session 59b), where the camera looks across them and they are cut to waist height so the corridor stays in view.
@@ -363,6 +364,8 @@ export interface CarriageLayout {
   queue: Vec2[];
   /** Where a desk's line waits past its places (third guest on), when the floor by the door is not open (G1). */
   queueOverflow?: Vec2[];
+  /** The first-person build: the wall over each doorway, from the door's head to the ceiling (drawing only). */
+  lintels?: WallBox[];
   nodes: NavNodeDef[];
   edges: NavEdgeDef[];
   doors: DoorLayout[];
@@ -405,8 +408,15 @@ class LayoutBuilder {
     this.layout.walls.push({ ...rect(x0, z0, x1, z1), height, kind });
   }
 
+  /** The first-person build: closes the wall over a doorway (a wide opening stays open to the ceiling). */
+  private lintel(x0: number, z0: number, x1: number, z1: number, kind: WallBox['kind']): void {
+    if (x1 - x0 <= 0.05 || z1 - z0 <= 0.05 || Math.max(x1 - x0, z1 - z0) > 2.4) return;
+    (this.layout.lintels ??= []).push({ ...rect(x0, z0, x1, z1), height: FPS.wallHeight, kind });
+  }
+
   /** A wall along z from z0 to z1 at [x0,x1], leaving the given gaps open. */
   wallAlongZ(x0: number, x1: number, z0: number, z1: number, gaps: [number, number][], kind: WallBox['kind']): void {
+    if (FIRST_PERSON) for (const [g0, g1] of gaps) this.lintel(x0, Math.max(z0, g0), x1, Math.min(z1, g1), kind);
     let cursor = z0;
     for (const [g0, g1] of [...gaps].sort((a, b) => a[0] - b[0])) {
       if (g0 > cursor) this.wall(x0, cursor, x1, g0, kind);
@@ -417,6 +427,7 @@ class LayoutBuilder {
 
   /** A wall across x from x0 to x1 at [z0,z1], leaving the given gaps open. */
   wallAlongX(z0: number, z1: number, x0: number, x1: number, gaps: [number, number][], kind: WallBox['kind'], height?: number): void {
+    if (FIRST_PERSON && (height === undefined || height >= FPS.wallHeight)) for (const [g0, g1] of gaps) this.lintel(Math.max(x0, g0), z0, Math.min(x1, g1), z1, kind);
     let cursor = x0;
     for (const [g0, g1] of [...gaps].sort((a, b) => a[0] - b[0])) {
       if (g0 > cursor) this.wall(cursor, z0, g0, z1, kind, height);
@@ -961,8 +972,8 @@ export function royalBathRect(bed: Rect): Rect {
 }
 
 /** Side windows: the usual band, and the venue carriages' band above the table tops (session 21). */
-export const DEFAULT_WINDOW_BAND: readonly [number, number] = [0.44, 0.94];
-export const VENUE_WINDOW_BAND: readonly [number, number] = [0.79, 1.03];
+export const DEFAULT_WINDOW_BAND: readonly [number, number] = FIRST_PERSON ? [0.5, 1.24] : [0.44, 0.94];
+export const VENUE_WINDOW_BAND: readonly [number, number] = FIRST_PERSON ? [0.79, 1.28] : [0.79, 1.03];
 
 /** Facing angles (as CharacterView takes them): toward +z, −z, +x, −x. */
 const FACE = { rear: 0, front: Math.PI, right: Math.PI / 2, left: -Math.PI / 2 };

@@ -3,6 +3,7 @@ import { VISUALS } from '../config/visuals';
 import { ACTIVE_ROUTE } from '../config/routes';
 import * as THREE from 'three';
 import { LOOK_SUN_OFFSET, NEW_LOOK, SUN_PATCH } from '../config/look';
+import { FIRST_PERSON, FPS } from '../config/cameraStyle';
 import { rect, type CarriageType, type Rect, type VenueKind } from '../core/types';
 import type { ComfortKey } from '../config/content';
 import { bedMessParts, buildLitter, buildMessPiece, buildMessPillow, LITTER_KINDS, seeded, type BedMess, type MessPiece } from './Mess';
@@ -18,6 +19,7 @@ import {
   DOOR_Z0,
   DOOR_Z1,
   EXTERIOR_WALL_HEIGHT,
+  GANGWAY_HALF,
   GANGWAY_LENGTH,
   HALF_WIDTH,
   INNER,
@@ -184,10 +186,11 @@ const WASH_SHELF = { side: 0.03, middle: 0.33, top: 0.6, height: 0.64 };
  * doorway is only ~0.3 m, too short for sliding leaves to clear a 1.4 m opening (they used to stop at a third of
  * it); a swing reads clearly from above and needs no wall to hide in.
  */
-const LEAF_HEIGHT = PARTITION_HEIGHT - 0.04;
+const LEAF_HEIGHT = (FIRST_PERSON ? FPS.doorHeight : PARTITION_HEIGHT) - 0.04;
 const { hingeInset: HINGE_INSET, meetGap: LEAF_MEET_GAP, swing: DOOR_SWING, thickness: LEAF_THICKNESS } = ROOM_DOOR;
 /** The gangway's concertina sides. */
-const BELLOWS_HEIGHT = 0.4;
+/** The first-person build closes the gangway up to the doors' head (a corridor between the cars). */
+const BELLOWS_HEIGHT = FIRST_PERSON ? FPS.doorHeight + 0.06 : 0.4;
 /** Session 69: the lobby's folded linen (one layer's thickness) and the ribbon round each pile. */
 const LINEN_LAYER = 0.075;
 const LINEN_RIBBON = 0.035;
@@ -1759,6 +1762,7 @@ export class CarriageView {
       this.buildWall(s, liv, trim, glass, lamps, wall);
       if (++n % WALLS_PER_SLICE === 0) yield;
     }
+    if (FIRST_PERSON) this.buildCeiling(s, liv, lamps);
     yield;
     n = 0;
     // A venue's tables and extras are built on their own (they appear when bought): see buildVenue.
@@ -2398,6 +2402,57 @@ export class CarriageView {
     return depth;
   }
 
+  /**
+   * The first-person build (config/cameraStyle.ts): the wall over every doorway, a ceiling over the whole carriage with a
+   * flush lamp over every room, a roof over it seen from the platform, and a covered gangway to the next car.
+   */
+  private buildCeiling(s: GeoBuilder, liv: GeoBuilder, lamps: GeoBuilder): void {
+    const top = FLOOR_Y + FPS.wallHeight;
+    const head = FLOOR_Y + FPS.doorHeight;
+    const L = CARRIAGE_LENGTH;
+    s.object('fps:lintel');
+    for (const w of this.layout.lintels ?? []) {
+      const alongZ = w.z1 - w.z0 >= w.x1 - w.x0;
+      // A doorway's head: the wall's finish under a moulding, a touch inside the wall's own faces.
+      const r = alongZ ? rect(w.x0 + 0.004, w.z0, w.x1 - 0.004, w.z1) : rect(w.x0, w.z0 + 0.004, w.x1, w.z1 - 0.004);
+      if (w.kind === 'interior' || this.tier > 0) s.slab(r, head, top, this.tier <= 0 ? '#8C8273' : this.finish.wall, 0, 0, { shade: 0.86 });
+      else s.slab(r, head, top, '#7B7266', 0, 0, { shade: 0.8 });
+      s.slab(alongZ ? rect(r.x0 - 0.02, r.z0, r.x1 + 0.02, r.z1) : rect(r.x0, r.z0 - 0.02, r.x1, r.z1 + 0.02), head - 0.03, head, this.tier <= 0 ? '#5E544A' : this.finish.cap, 0, 0, FLAT);
+    }
+    s.endObject();
+    s.object('fps:ceiling');
+    const worn = this.tier <= 0;
+    const ceiling = worn ? '#A39889' : TROPICAL ? '#F2E3C2' : '#EFE5D2';
+    s.slab(rect(-INNER, WALL, INNER, L - WALL), top - 0.001, top + 0.04, ceiling, 0, 0, worn ? { pattern: PATTERN.grime, color2: WALL_GRIME, scale: 1, shade: 0.9 } : { shade: 0.95 });
+    // Ribs across it every metre and a half, like a coach's roof hoops.
+    for (let z = 1.2; z < L - 0.6; z += 1.5) s.box(0, top - 0.018, z, INNER * 2 - 0.02, 0.036, 0.05, worn ? '#6E6457' : this.finish.cap, 0, FLAT);
+    s.endObject();
+    // The roof, seen from the platform: a shallow curve in the livery over the walls' cap.
+    liv.slab(rect(-HALF_WIDTH - 0.06, 0, HALF_WIDTH + 0.06, L), top + 0.05, top + 0.09, '#FFFFFF', 0, 0, { shade: 0.7 });
+    for (const [half, y0, y1] of [[HALF_WIDTH - 0.35, top + 0.09, top + 0.15], [HALF_WIDTH - 0.9, top + 0.15, top + 0.2], [HALF_WIDTH - 1.6, top + 0.2, top + 0.24]] as const) {
+      liv.slab(rect(-half, 0.1, half, L - 0.1), y0, y1, '#FFFFFF', 0, 0, { shade: 0.62 });
+    }
+    // A flush lamp over every room and along the corridor.
+    lamps.object('fps:ceilingLamp~glow');
+    for (const room of this.layout.rooms) {
+      const cx = (room.x0 + room.x1) / 2;
+      const len = room.z1 - room.z0;
+      const n = Math.max(1, Math.round(len / 3.2));
+      for (let i = 0; i < n; i++) {
+        const cz = room.z0 + (len * (i + 0.5)) / n;
+        s.cylinder(cx, top - 0.012, cz, 0.09, 0.09, 0.02, worn ? '#5E544A' : PALETTE.brass, 10, 'y', FLAT);
+        lamps.sphere(cx, top - 0.04, cz, 0.06, PALETTE.lampShade, 0, 1, FLAT);
+      }
+    }
+    lamps.endObject();
+    // The gangway: a roof and side panels over it, so the walk to the next car is a short covered passage.
+    if (this.layout.rearNode) {
+      s.object('fps:gangway');
+      s.slab(rect(-GANGWAY_HALF - 0.12, L, GANGWAY_HALF + 0.12, L + GANGWAY_LENGTH), head + 0.06, head + 0.1, '#3C3A42', 0, 0, { shade: 0.8 });
+      s.endObject();
+    }
+  }
+
   private buildWall(s: GeoBuilder, liv: GeoBuilder, trim: GeoBuilder, glass: PaneBuilder, lamps: GeoBuilder, wall: WallBox): void {
     const alongZ = wall.z1 - wall.z0 >= wall.x1 - wall.x0;
     if (wall.kind === 'interior') this.partition(s, wall, wall.height, alongZ);
@@ -2503,7 +2558,8 @@ export class CarriageView {
         // with a sliver of light. Now the glass sits just inside the face under a slim frame (never sharing a face
         // with the panels round it), and curtains hang as flat drapes over the wall either side under a pelmet.
         glass.paneX(outerFace - out * 0.012, y0, y1, w0, w1, out as 1 | -1, false, fin.curtains ? fin.curtain ?? this.theme.curtain : '#FFFFFF');
-        glass.paneX(innerFace - inward * 0.022, y0, y1, w0, w1, inward as 1 | -1, true);
+        // First person: no night glass on the room side, so the scenery shows through the window.
+        if (!FIRST_PERSON) glass.paneX(innerFace - inward * 0.022, y0, y1, w0, w1, inward as 1 | -1, true);
         trim.box(outerFace + out * 0.012, y0 - 0.015, zc, 0.02, 0.03, width + 0.07, white, 0, FLAT);
         trim.box(outerFace + out * 0.011, y1 + 0.013, zc, 0.018, 0.026, width + 0.07, white, 0, FLAT);
         for (const pz of [w0 - 0.012, w1 + 0.012]) trim.box(outerFace + out * 0.01, (y0 + y1) / 2, pz, 0.016, y1 - y0 - 0.002, 0.024, white, 0, FLAT);

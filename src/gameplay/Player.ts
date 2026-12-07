@@ -13,6 +13,7 @@ const TURN_SHARPNESS = 22;
 const SHOWN_TURN = 8;
 import type { Vec2 } from '../core/types';
 import { FLOOR_Y } from '../world/CarriageView';
+import { FIRST_PERSON, FPS } from '../config/cameraStyle';
 
 /** Session 69: pushing this long without moving checks for a sealed pocket of floor. */
 const POCKET_CHECK_SECONDS = 1.5;
@@ -257,7 +258,8 @@ export class Player implements Actor {
     if (Number.isNaN(this.shownFacing)) this.shownFacing = target;
     else if (!still && reach <= 0) this.shownFacing = target;
     else this.shownFacing = dampAngle(this.shownFacing, target, still ? SHOWN_TURN : TURN_SHARPNESS, dt);
-    this.view.setFacing(this.shownFacing);
+    // First person: the body (hidden) turns with the eyes, so what is carried stays in front of them.
+    this.view.setFacing(FIRST_PERSON ? w.stage.rig.heading : this.shownFacing);
     // Character pass 2: what is carried sets the arms, and every item taken or handed over gets its own quick move.
     // The supplies box is the bottom of the stack (CarryStack.setSupply); a relaunch or a reset never leaves it behind.
     if (this.stack.supply && !w.station.supplyInHand) this.stack.setSupply(false);
@@ -286,6 +288,7 @@ export class Player implements Actor {
       speed: this.speedNow,
       carrying: !this.stack.isEmpty,
     });
+    if (FIRST_PERSON) this.view.firstPerson((FPS.eye - FPS.stackBelow) / PLAYER_SCALE, FPS.stackAhead / PLAYER_SCALE);
     this.stack.update(dt, moving, w.time);
 
     if (this.boosted && moving && Math.random() < dt * 12) {

@@ -1,5 +1,14 @@
 import * as THREE from 'three';
 import { WORLD_UI_LAYER } from './CameraRig';
+import { FIRST_PERSON } from '../config/cameraStyle';
+
+/**
+ * The first-person build: a floating label's height on screen, as metres per metre of distance, at most (a badge a
+ * metre from the eyes would fill the screen) and at least (one across the carriage would be a speck), within `FAR`.
+ */
+const FP_MAX = 0.17;
+const FP_MIN = 0.07;
+const FP_FAR = 14;
 
 /**
  * Zero clipping (world UI, §2D): one layout pass over every floating label (guest bubbles, job badges, tile markers,
@@ -30,6 +39,9 @@ const PRIORITY: Record<string, number> = {
   'class-chip': 7,
   'venue-sign': 8,
 };
+
+/** The first-person build: the labels a wall hides. */
+const OCCLUDED = new Set(['bubble', 'job-badge', 'job-fill', 'cash-badge', 'dnd-sign', 'class-chip', 'venue-sign']);
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }
 
@@ -63,10 +75,61 @@ export class LabelLayout {
    * `obstacles` are screen boxes (canvas pixels) labels keep out of: the HUD's bars and rail, a pop-up. `width` and
    * `height` are the canvas's size in CSS pixels.
    */
+  /** The first-person build: sprites resized for this frame, and their own scales (put back after the draw). */
+  private readonly resized: THREE.Sprite[] = [];
+  private readonly ownScale: THREE.Vector3[] = [];
+
+  /** Puts back the scales the first-person build changed for the frame's draw. */
+  afterRender(): void {
+    for (let i = 0; i < this.resized.length; i++) this.resized[i]!.scale.copy(this.ownScale[i]!);
+    this.resized.length = 0;
+  }
+
+  /**
+   * The first-person build: whether a wall stands between the eyes and a point on the floor (set by the game). Guest
+   * bubbles and job badges behind a wall are held back, so a carriage's every wish does not hang through its walls; the
+   * guide arrow and the price markers always show (they are how things are found).
+   */
+  wallBetween: ((x: number, z: number) => boolean) | null = null;
+
+  private fitFirstPerson(camera: THREE.PerspectiveCamera): void {
+    camera.updateMatrixWorld();
+    for (const s of LABELS) {
+      if (!s.parent) continue;
+      if (this.wallBetween && OCCLUDED.has(s.name) && s.layers.mask & (1 << WORLD_UI_LAYER)) {
+        s.getWorldPosition(v);
+        if (this.wallBetween(v.x, v.z)) {
+          s.layers.set(HELD_LAYER);
+          this.held.push(s);
+          continue;
+        }
+      }
+      const mat = s.material as THREE.SpriteMaterial;
+      if (mat.sizeAttenuation === false) continue;
+      s.getWorldPosition(v);
+      v2.copy(v).applyMatrix4(camera.matrixWorldInverse);
+      const depth = Math.max(camera.near, -v2.z);
+      s.getWorldScale(scale);
+      const hgt = Math.abs(scale.y);
+      if (hgt < 1e-4) continue;
+      let f = Math.min(1, (FP_MAX * depth) / hgt);
+      if (depth < FP_FAR) f = Math.max(f, (FP_MIN * depth) / hgt);
+      if (Math.abs(f - 1) < 0.02) continue;
+      const i = this.resized.length;
+      this.resized.push(s);
+      (this.ownScale[i] ??= new THREE.Vector3()).copy(s.scale);
+      s.scale.multiplyScalar(f);
+    }
+  }
+
   update(camera: THREE.PerspectiveCamera, width: number, height: number, obstacles: readonly Box[]): void {
     // Undo last frame's moves first.
     for (const s of this.held) s.layers.set(WORLD_UI_LAYER);
     this.held.length = 0;
+    if (FIRST_PERSON) {
+      this.afterRender();
+      this.fitFirstPerson(camera);
+    }
     for (const s of LABELS) {
       const base = s.userData.labelCenter as THREE.Vector2 | undefined;
       if (base) s.center.copy(base);

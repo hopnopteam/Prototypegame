@@ -60,6 +60,7 @@ import { beginMaskFrame, setEdgeTest, setPopupTest } from '../world/screenMask';
 import { CharacterBatch } from '../world/CharacterBatch';
 import { CARRIAGE_LENGTH, CARRIAGE_PITCH, carriageOriginZ, GANGWAY_LENGTH, HALF_WIDTH, INNER, LOCOMOTIVE_LENGTH, PLATFORM_WIDTH, PLATFORM_X0, REAR_DECK_LENGTH } from '../world/layout';
 import { VISUALS, type QualityTier, type TierSettings } from '../config/visuals';
+import { FIRST_PERSON, FPS } from '../config/cameraStyle';
 import { setLivery, SHADOW_GEOMETRY } from '../world/materials';
 import { LIVERIES, liveryFor, type Livery } from '../world/palette';
 import { CashView } from '../world/CashView';
@@ -1187,6 +1188,14 @@ export class Game implements World {
     this.frameCamera(realDt);
     this.updateCinematic(realDt);
     if (VISUALS.camera.roomView) rig.setRoomView(this.roomAround(this.player.pos.x, this.player.pos.z));
+    if (FIRST_PERSON) {
+      this.steerFirstPerson(realDt);
+      this.characters.nearCut = 0.55;
+      const cam = rig.camera.position;
+      const walk = this.map.playerWalk;
+      // Only from inside the train: out on the platform everything the train asks for stays in sight.
+      this.labelLayout.wallBetween = Math.abs(cam.x) < HALF_WIDTH ? (x, z) => Math.abs(x) < HALF_WIDTH && !walk.lineClear(cam.x, cam.z, x, z) : null;
+    }
     const p = this.player.pos;
     const following = blend && p.x === this.playerCur.x && p.z === this.playerCur.z;
     rig.update(
@@ -1222,6 +1231,7 @@ export class Game implements World {
       // Zero clipping (world UI): no floating label over another, under the HUD or cut by the screen's edge.
       this.labelLayout.update(this.stage.rig.camera, this.stage.width, this.stage.height, this.ui.labelObstacles?.() ?? NO_BOXES);
       this.stage.render(realDt);
+      if (FIRST_PERSON) this.labelLayout.afterRender();
       this.perfOverlay?.update(realDt, () => this.perfReport());
       this.characterDebug?.update(realDt);
     }
@@ -1347,6 +1357,34 @@ export class Game implements World {
   }
   /** The camera's eased distance factor (session 38b). */
   private camZoom = ECONOMY.camera.standZoom;
+  private readonly lookDrag = { x: 0, y: 0 };
+  private fpAimed = false;
+
+  /**
+   * The first-person build: the right thumb (or the turning keys) turns the view; a dash on the train map or the
+   * autopilot turns it to face the way it walks.
+   */
+  private steerFirstPerson(dt: number): void {
+    const rig = this.stage.rig;
+    // The first look: toward the first thing to do (the ticket stand at Millbrook).
+    const aim = this.guidance.focus;
+    if (!this.fpAimed && aim && !this.loading) {
+      this.fpAimed = true;
+      rig.heading = Math.atan2(aim.x - this.player.pos.x, aim.z - this.player.pos.z);
+    }
+    const drag = this.input.takeLook(this.lookDrag);
+    if (drag.x !== 0 || drag.y !== 0) rig.look(drag.x, drag.y);
+    const turn = this.input.keyTurn();
+    if (turn !== 0) rig.heading -= turn * FPS.keyTurn * dt;
+    const auto = this.player.travel.active || this.input.override !== null;
+    if (auto && !this.input.looking && turn === 0) {
+      const v = this.player.velocity;
+      if (Math.hypot(v.x, v.z) > 0.6) {
+        rig.turnToward(Math.atan2(v.x, v.z), FPS.followTurn, dt);
+        rig.settlePitch(dt);
+      }
+    }
+  }
 
   private dayCycleOverride: number | null = null;
 

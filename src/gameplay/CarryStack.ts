@@ -1,3 +1,4 @@
+import { FIRST_PERSON } from '../config/cameraStyle';
 import * as THREE from 'three';
 import { easeInOutCubic } from '../core/math';
 import type { Tweens } from '../core/Tween';
@@ -217,7 +218,7 @@ export class CarryStack {
     }
     // Both hands hold the supplies box: nothing goes in them meanwhile.
     const hands = this.holder && !this.supplyMesh ? (this.rightBusy ? 1 : 2) : 0;
-    const inHands = loose.length > 0 && loose.length <= hands * 2 && loose.length <= BAGS_IN_HANDS && loose.every((k) => k === 'luggage');
+    const inHands = !FIRST_PERSON && loose.length > 0 && loose.length <= hands * 2 && loose.length <= BAGS_IN_HANDS && loose.every((k) => k === 'luggage');
     const perHand = [0, 0];
     if (inHands) for (let n = 0; n < loose.length; n++) perHand[hands === 1 ? 0 : n % 2]++;
     const used = [0, 0];

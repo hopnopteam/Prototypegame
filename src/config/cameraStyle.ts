@@ -54,11 +54,11 @@
 
 declare const __CAMERA_STYLE__: string | undefined;
 
-export type CameraStyle = 'default' | 'mph' | 'showcase' | 'side';
+export type CameraStyle = 'default' | 'mph' | 'showcase' | 'side' | 'fps';
 
 const fromUrl = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('cam') : null;
 const built = typeof __CAMERA_STYLE__ !== 'undefined' ? __CAMERA_STYLE__ : '';
-const pick = (v: string | null): CameraStyle | null => (v === 'mph' || v === 'showcase' || v === 'side' ? v : null);
+const pick = (v: string | null): CameraStyle | null => (v === 'mph' || v === 'showcase' || v === 'side' || v === 'fps' ? v : null);
 
 export const CAMERA_STYLE: CameraStyle = pick(built) ?? pick(fromUrl) ?? 'default';
 
@@ -129,7 +129,7 @@ export function saveTune(t: CameraTune | null): void {
  * Session 59: the camera looks from the locomotive's end (its yaw past 90°), so the carriages' front end walls face it
  * and are cut down like the rear ones (read by the floor plans once, at load).
  */
-export const CUTAWAY_FRONT = CAMERA_STYLE !== 'default' && Math.cos((styleTune().yaw * Math.PI) / 180) < -0.2;
+export const CUTAWAY_FRONT = CAMERA_STYLE !== 'default' && CAMERA_STYLE !== 'fps' && Math.cos((styleTune().yaw * Math.PI) / 180) < -0.2;
 
 /**
  * Session 59b, the side view: the camera looks across the train from the platform side like a dollhouse with its front
@@ -191,4 +191,56 @@ export function applyFraming(cam: CameraFraming, t: CameraTune = styleTune()): v
   cam.platformZoom = t.platform;
   cam.travelZoom = 1;
   cam.prologueLean = { x: 0, z: 0 };
+}
+
+/**
+ * The first-person experiment (owner, 7 Dec: "go for a first person view instead… how the game would be if we are going
+ * with first person mode"), built with CAMERA_STYLE=fps (`OUT=fps.html`) or `?cam=fps`. The camera stands at the
+ * conductor's eyes; the body is hidden and only what they carry shows, low in front. Drag on the left of the screen to
+ * walk (relative to where you look), on the right to look round; WASD and the arrow keys on a desk. The carriages get
+ * full-height walls, lintels over the doorways and a ceiling (`FPS.wallHeight`), so standing in a corridor is being
+ * inside a train. Gameplay, the economy and the simulation are untouched.
+ */
+export const FIRST_PERSON = CAMERA_STYLE === 'fps';
+
+export const FPS = {
+  /** Eye height above the floor (metres; the conductor is drawn 1.1× a 1.2 m figure). */
+  eye: 1.12,
+  /** Vertical field of view (degrees; a portrait screen sees about 45° across at this). */
+  fov: 78,
+  /** The near plane (metres): what is carried sits about 35 cm in front of the eye. */
+  near: 0.05,
+  /** How far the view may look down and up (degrees). */
+  pitchMin: -62,
+  pitchMax: 40,
+  /** Where the view rests looking down a little, so the floor's jobs and tiles read (degrees). */
+  pitchRest: -12,
+  /** Radians the view turns per pixel dragged. */
+  lookPerPixel: 0.0062,
+  /** Radians a second the keys and the auto-turn turn the view. */
+  keyTurn: 2.4,
+  /** How briskly the view turns to face the way a dash or the autopilot goes, and to look at a new thing. */
+  followTurn: 5,
+  /** Walls, the end walls included, and the ceiling over them (metres above the floor). */
+  wallHeight: 1.62,
+  /** The top of a doorway; a lintel closes the wall over it. */
+  doorHeight: 1.34,
+  /** The share of the screen's width (from the left) that walks; the rest looks. */
+  moveShare: 0.5,
+  /** Where the carried stack sits in front of the eye (metres below it, in front of it). */
+  stackBelow: 0.42,
+  stackAhead: 0.46,
+};
+
+/** The first-person view part of `VISUALS.camera`. */
+export function applyFirstPerson(cam: CameraVisuals & { near: number }): void {
+  cam.fovDeg = FPS.fov;
+  cam.near = FPS.near;
+  cam.axisSnapDeg = 0;
+  cam.fixedZoom = true;
+  cam.shake = true;
+  cam.smoothTime = 0;
+  cam.roomView = false;
+  cam.viewLead = 0;
+  cam.railX = NaN;
 }
